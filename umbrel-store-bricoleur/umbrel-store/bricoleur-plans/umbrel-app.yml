@@ -1,0 +1,24 @@
+manifestVersion: 1
+id: bricoleur-plans
+category: files
+name: Les plans du bricoleur
+version: "1.0.0"
+tagline: Plans de mobilier en tube d'acier, hors ligne
+description: >-
+  Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
+  débit, plan de coupe, aperçu 3D, PDF et DXF gratuits. Les utilisateurs qui le souhaitent
+  peuvent envoyer leurs plans (modèle et cotes, sans nom) pour constituer une bibliothèque.
+  La page /admin affiche les plans reçus.
+developer: Le bricoleur
+website: ""
+dependencies: []
+repo: ""
+support: ""
+port: 8088
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+submitter: Le bricoleur
+submission: ""
+releaseNotes: Première version.
