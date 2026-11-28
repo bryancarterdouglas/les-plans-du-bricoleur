@@ -343,6 +343,16 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
 #printCover table td{font-size:15px;padding:8px 10px}
 #printCover .lic{font-size:11px;color:#5d6877;margin-top:40px;border-top:1px solid #ccc;padding-top:10px}
 }
+#phView{overflow:auto;max-height:70vh;border:1px solid var(--line,#2a3340);border-radius:10px;touch-action:pan-x pan-y pinch-zoom;background:#0a0c10}
+#phInner{position:relative;line-height:0;width:100%}
+#phImg{width:100%;display:block;user-select:none;-webkit-user-drag:none}
+#phSvg{position:absolute;left:0;top:0;width:100%;height:100%;cursor:crosshair}
+.phmodes{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.phmodes button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#phForm{margin:10px 0}
+#phForm .row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+#phList input[type=number]{width:96px}
+#phList select{max-width:170px}
 </style>
 
 </head>
@@ -532,6 +542,24 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
       </div>
     </div>
 
+
+    <div class="sub" style="margin-top:22px" id="photoTitle">Photo : mesurer un meuble ou lire les cotes d'un plan</div>
+    <p class="note" style="margin-top:0">La photo reste dans ton téléphone, elle n'est envoyée nulle part. Pour mesurer, étalonne d'abord avec une longueur que tu connais. Fiable seulement si la photo est prise bien de face (sans perspective) : compte sur 5 à 10 % d'écart.</p>
+    <div class="field" style="max-width:420px"><label for="phFile">Choisir ou prendre une photo</label><input id="phFile" type="file" accept="image/*"></div>
+    <div id="phBox" style="display:none">
+      <div class="phmodes" role="group" aria-label="Mode">
+        <button type="button" data-mode="cal">1. Étalonner</button>
+        <button type="button" data-mode="mes">2. Mesurer</button>
+        <button type="button" data-mode="read">Noter une cote lue sur un plan</button>
+        <button type="button" id="phZm" aria-label="Réduire">−</button><button type="button" id="phZp" aria-label="Agrandir">+</button>
+      </div>
+      <p class="note" id="phHelp" style="margin:4px 0 8px"></p>
+      <div id="phForm"></div>
+      <div id="phView"><div id="phInner"><img id="phImg" alt="Photo à mesurer"><svg id="phSvg" preserveAspectRatio="none"></svg></div></div>
+      <ul class="plist" id="phList"></ul>
+      <div style="margin-top:10px"><button type="button" class="primary" id="phApply">Appliquer au plan</button> <button type="button" id="phUndo">Annuler le dernier point</button> <button type="button" id="phClear">Tout effacer</button></div>
+      <p class="note" id="phMsg" aria-live="polite"></p>
+    </div>
 
     <h3 class="sub" style="margin-top:22px">Types de soudure à connaître</h3>
     <div style="overflow:auto">
@@ -2140,6 +2168,147 @@ function render() {
   document.addEventListener('click', function (ev) {
     if (ev.target.closest && ev.target.closest('#pdfBtn')) { try { window.print(); } catch (e) { /* ignore */ } }
   });
+})();
+
+/* ---------- Photo : mesurer sur une photo, lire des cotes d'un plan, puis les appliquer au plan ---------- */
+(function photoTool() {
+  const file = el('phFile'); if (!file) return;
+  const svg = el('phSvg'), img = el('phImg'), view = el('phView'), inner = el('phInner');
+  const TARGETS = [['', '— choisir —'], ['L', 'Longueur'], ['W', 'Profondeur'], ['H', 'Hauteur'], ['e', 'Épaisseur du plateau'], ['d', 'Débord du plateau'], ['zb', '1er cadre bas (hauteur)']];
+  const UNITS = { mm: 1, cm: 10, m: 1000 };
+  let url = null, nw = 1, nh = 1, mode = 'cal', zoom = 1, scale = null, cal = null, pend = [], items = [], seq = 0;
+  const HELP = {
+    cal: 'Touche deux points dont tu connais la distance réelle (par exemple les deux bouts d\'un tube mesuré, ou une règle sur la photo).',
+    mes: 'Touche deux points pour mesurer la distance entre eux.',
+    read: 'Touche l\'endroit d\'une cote écrite sur le plan, puis tape le nombre que tu lis.'
+  };
+  const msg = function (t) { el('phMsg').textContent = t || ''; };
+  const fmtMm = function (v) { return (Math.round(v * 10) / 10).toLocaleString('fr-FR'); };
+
+  function setMode(m) {
+    mode = m; pend = []; el('phForm').innerHTML = '';
+    document.querySelectorAll('.phmodes [data-mode]').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === m); });
+    el('phHelp').textContent = HELP[m] + (m === 'mes' && !scale ? ' Étalonne d\'abord (étape 1).' : '');
+    draw();
+  }
+
+  function draw() {
+    const r = Math.max(4, nw / 130), fs = Math.max(12, nw / 38), sw = Math.max(2, nw / 400);
+    let o = '';
+    const dot = function (p, c) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + r + '" fill="' + c + '" stroke="#000" stroke-width="' + sw / 2 + '"/>'; };
+    const label = function (x, y, t, c) { return '<text x="' + x + '" y="' + y + '" font-size="' + fs + '" font-weight="700" fill="' + c + '" stroke="#000" stroke-width="' + sw + '" paint-order="stroke" font-family="system-ui,sans-serif">' + t + '</text>'; };
+    if (cal) o += '<line x1="' + cal.a[0] + '" y1="' + cal.a[1] + '" x2="' + cal.b[0] + '" y2="' + cal.b[1] + '" stroke="#4ad6ff" stroke-width="' + sw + '" stroke-dasharray="' + sw * 3 + ' ' + sw * 2 + '"/>' + dot(cal.a, '#4ad6ff') + dot(cal.b, '#4ad6ff') + label((cal.a[0] + cal.b[0]) / 2 + r, (cal.a[1] + cal.b[1]) / 2 - r, 'repère ' + fmtMm(cal.mm), '#4ad6ff');
+    items.forEach(function (it) {
+      if (it.a) { o += '<line x1="' + it.a[0] + '" y1="' + it.a[1] + '" x2="' + it.b[0] + '" y2="' + it.b[1] + '" stroke="#ff7a1a" stroke-width="' + sw * 1.5 + '"/>' + dot(it.a, '#ff7a1a') + dot(it.b, '#ff7a1a') + label((it.a[0] + it.b[0]) / 2 + r, (it.a[1] + it.b[1]) / 2 - r, fmtMm(it.mm), '#ffb066'); }
+      else { o += dot(it.p, '#7dff7a') + label(it.p[0] + r * 1.5, it.p[1] - r, fmtMm(it.mm), '#7dff7a'); }
+    });
+    pend.forEach(function (q) { o += dot(q, '#ffffff'); });
+    if (pend.length === 2) o += '<line x1="' + pend[0][0] + '" y1="' + pend[0][1] + '" x2="' + pend[1][0] + '" y2="' + pend[1][1] + '" stroke="#fff" stroke-width="' + sw + '"/>';
+    svg.setAttribute('viewBox', '0 0 ' + nw + ' ' + nh);
+    svg.innerHTML = o;
+  }
+
+  function drawList() {
+    const ul = el('phList');
+    if (!items.length) { ul.innerHTML = ''; return; }
+    ul.innerHTML = items.map(function (it) {
+      return '<li data-id="' + it.id + '"><span class="pn">' + (it.a ? 'Mesure' : 'Cote lue') + '<span class="pm">' + (it.a ? 'sur la photo, à vérifier' : 'sur le plan') + '</span></span>' +
+        '<span><input type="number" data-val inputmode="decimal" step="any" value="' + (Math.round(it.mm * 10) / 10) + '" aria-label="Valeur en mm"> mm ' +
+        '<select data-tg aria-label="Utiliser pour">' + TARGETS.map(function (t) { return '<option value="' + t[0] + '"' + (it.target === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select> ' +
+        '<button type="button" data-rm aria-label="Retirer">✕</button></span></li>';
+    }).join('');
+  }
+
+  function unitSel() { return '<select id="phU" aria-label="Unité"><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option></select>'; }
+  function showForm(kind) {
+    const f = el('phForm');
+    if (kind === 'cal') f.innerHTML = '<div class="row"><div class="field" style="margin:0"><label for="phV">Distance réelle entre les 2 points</label><input id="phV" type="number" inputmode="decimal" step="any" min="0"></div>' + unitSel() + '<button type="button" class="primary" id="phOk">Valider l\'étalonnage</button></div>';
+    else f.innerHTML = '<div class="row"><div class="field" style="margin:0"><label for="phV">Valeur lue</label><input id="phV" type="number" inputmode="decimal" step="any" min="0"></div>' + unitSel() + '<button type="button" class="primary" id="phOk">Ajouter cette cote</button></div>';
+    const v = el('phV'); if (v) v.focus({ preventScroll: true });
+    el('phOk').onclick = function () {
+      const val = parseFloat(el('phV').value); const mm = val * UNITS[el('phU').value];
+      if (!(mm > 0)) { msg('Entre un nombre supérieur à 0.'); return; }
+      if (kind === 'cal') {
+        const px = Math.hypot(pend[0][0] - pend[1][0], pend[0][1] - pend[1][1]);
+        if (px < 5) { msg('Les deux points sont trop proches.'); return; }
+        scale = mm / px; cal = { a: pend[0], b: pend[1], mm: mm }; pend = []; msg('Étalonné. Passe à l\'étape 2 : touche deux points pour mesurer.'); el('phForm').innerHTML = ''; setMode('mes');
+      } else {
+        items.push({ id: ++seq, p: pend[0], mm: mm, target: '' }); pend = []; msg('Cote ajoutée. Choisis à quoi elle correspond dans la liste.'); el('phForm').innerHTML = ''; draw(); drawList();
+      }
+    };
+  }
+
+  function tap(x, y) {
+    msg('');
+    if (mode === 'cal') {
+      if (pend.length >= 2) pend = [];
+      pend.push([x, y]); draw();
+      if (pend.length === 2) showForm('cal');
+    } else if (mode === 'mes') {
+      if (!scale) { msg('Étalonne d\'abord : étape 1.'); return; }
+      pend.push([x, y]);
+      if (pend.length === 2) {
+        const mm = Math.hypot(pend[0][0] - pend[1][0], pend[0][1] - pend[1][1]) * scale;
+        items.push({ id: ++seq, a: pend[0], b: pend[1], mm: Math.round(mm / 5) * 5 || mm, target: '' }); pend = []; drawList();
+      }
+      draw();
+    } else {
+      pend = [[x, y]]; draw(); showForm('read');
+    }
+  }
+
+  /* un appui court = un point ; un glissement = défilement de la photo */
+  let down = null;
+  svg.addEventListener('pointerdown', function (ev) { down = ev.isPrimary ? { x: ev.clientX, y: ev.clientY, t: Date.now() } : null; });
+  svg.addEventListener('pointercancel', function () { down = null; });
+  svg.addEventListener('pointerup', function (ev) {
+    if (!down || !ev.isPrimary) { down = null; return; }
+    const moved = Math.hypot(ev.clientX - down.x, ev.clientY - down.y), dt = Date.now() - down.t; down = null;
+    if (moved > 8 || dt > 600) return;
+    const r = svg.getBoundingClientRect();
+    tap((ev.clientX - r.left) / r.width * nw, (ev.clientY - r.top) / r.height * nh);
+  });
+
+  file.addEventListener('change', function () {
+    const f = file.files && file.files[0]; if (!f) return;
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(f);
+    img.onload = function () {
+      nw = img.naturalWidth || 1; nh = img.naturalHeight || 1; scale = null; cal = null; pend = []; items = []; zoom = 1; inner.style.width = '100%';
+      el('phBox').style.display = ''; msg(''); setMode('cal'); drawList();
+      el('phBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+    img.onerror = function () { msg('Cette image ne peut pas être lue.'); };
+    img.src = url;
+  });
+
+  document.querySelectorAll('.phmodes [data-mode]').forEach(function (b) { b.onclick = function () { setMode(b.dataset.mode); }; });
+  const setZoom = function (z) { zoom = Math.max(1, Math.min(5, z)); inner.style.width = (zoom * 100) + '%'; };
+  el('phZp').onclick = function () { setZoom(zoom * 1.5); };
+  el('phZm').onclick = function () { setZoom(zoom / 1.5); };
+  el('phUndo').onclick = function () { if (pend.length) pend.pop(); else if (items.length) items.pop(); el('phForm').innerHTML = ''; draw(); drawList(); };
+  el('phClear').onclick = function () { pend = []; items = []; cal = null; scale = null; el('phForm').innerHTML = ''; msg(''); setMode('cal'); drawList(); };
+
+  el('phList').addEventListener('input', function (ev) {
+    const li = ev.target.closest('li'); if (!li) return;
+    const it = items.filter(function (x) { return String(x.id) === li.dataset.id; })[0]; if (!it) return;
+    if (ev.target.matches('[data-val]')) { const v = parseFloat(ev.target.value); if (v > 0) { it.mm = v; draw(); } }
+    if (ev.target.matches('[data-tg]')) it.target = ev.target.value;
+  });
+  el('phList').addEventListener('click', function (ev) {
+    const b = ev.target.closest('[data-rm]'); if (!b) return;
+    const id = b.closest('li').dataset.id; items = items.filter(function (x) { return String(x.id) !== id; }); draw(); drawList();
+  });
+
+  el('phApply').onclick = function () {
+    const got = {}; items.forEach(function (it) { if (it.target) got[it.target] = Math.round(it.mm); });
+    const keys = Object.keys(got);
+    if (!keys.length) { msg('Choisis d\'abord, dans la liste, à quoi correspond chaque cote (Longueur, Hauteur…).'); return; }
+    keys.forEach(function (k) { const n = el(k); if (n) n.value = got[k]; });
+    msg(TARGETS.filter(function (t) { return got[t[0]] !== undefined; }).map(function (t) { return t[1] + ' : ' + got[t[0]] + ' mm'; }).join(' · ') + '. Appliqué au plan.');
+    try { render(); } catch (e) { /* ignore */ }
+    const g = el('generateur'); if (g && g.scrollIntoView) g.scrollIntoView({ behavior: 'smooth' });
+  };
 })();
 
 (function init() {
