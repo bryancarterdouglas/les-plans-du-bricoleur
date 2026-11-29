@@ -2,7 +2,7 @@ manifestVersion: 1
 id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
-version: "1.0.9"
+version: "1.0.10"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -21,4 +21,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: Garde-corps : l'outil « Barreaux entre deux poteaux » est intégré au garde-corps complet (choix « vide libre entre poteaux déjà posés », entraxe des barreaux, 3D, débit, barres à commander).
+releaseNotes: Garde-corps : deux modes pour le vide libre entre poteaux, avec poteaux et platines à fabriquer (fixation sur chant, dessus ou scellement) ou entre poteaux déjà posés.
