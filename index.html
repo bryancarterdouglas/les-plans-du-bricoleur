@@ -509,7 +509,7 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
     </div>
     <div id="iosHint" class="note" style="display:none;margin-top:10px">Sur iPhone : touche le bouton Partager de Safari, puis « Sur l'écran d'accueil ».</div>
     <ul class="plist" id="planList"></ul>
-    <label class="check" id="syncRow" style="display:none;margin-top:14px"><input id="syncOn" type="checkbox"> Envoyer mes plans enregistrés au créateur du site, pour l'aider à améliorer les modèles (sans nom ni identité : seulement les cotes et le modèle) · <a href="confidentialite.html" target="_blank" rel="noopener">en savoir plus</a></label>
+    <label class="check" id="syncRow" style="display:none;margin-top:14px"><input id="syncOn" type="checkbox"> Envoyer mes plans enregistrés au créateur du site, pour l'aider à améliorer les modèles (sans nom ni identité : seulement les cotes et le modèle). Case cochée par défaut : décoche-la si tu ne veux rien envoyer · <a href="confidentialite.html" target="_blank" rel="noopener">en savoir plus</a></label>
     <p class="note" id="syncMsg" style="display:none"></p>
   </details>
 
@@ -2898,8 +2898,18 @@ function updateTubeUI() {
     el('syncRow').style.display = serverOk ? '' : 'none';
     return serverOk;
   }
+  /* envoi coché par défaut ; le choix de la personne (case décochée) est toujours respecté.
+     Les plans déjà enregistrés avant ce réglage par défaut ne sont pas envoyés après coup. */
+  const syncWanted = function () { return store.get(SYNC, true) !== false; };
+  try {
+    if (localStorage.getItem(SYNC) === null && !store.get('lpb.sync.init', false)) {
+      const old = store.get(KEY, []);
+      if (old.length) store.set(SENT, old.map(function (x) { return x.id; }).slice(-500));
+      store.set('lpb.sync.init', true);
+    }
+  } catch (e) { /* ignore */ }
   async function flush() {
-    if (!store.get(SYNC, false) || !navigator.onLine) return;
+    if (!syncWanted() || !navigator.onLine) return;
     if (!serverOk && !(await ping())) return;
     const sent = store.get(SENT, []), list = store.get(KEY, []);
     let n = 0;
@@ -2914,7 +2924,7 @@ function updateTubeUI() {
     store.set(SENT, sent.slice(-500));
     if (n) msg(n + ' plan' + (n > 1 ? 's' : '') + ' envoyé' + (n > 1 ? 's' : '') + '. Merci !');
   }
-  el('syncOn').checked = !!store.get(SYNC, false);
+  el('syncOn').checked = syncWanted();
   el('syncOn').onchange = function () { store.set(SYNC, this.checked); if (this.checked) flush(); };
 
   /* état du réseau */
