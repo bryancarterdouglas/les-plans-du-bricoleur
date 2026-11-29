@@ -2,7 +2,7 @@ manifestVersion: 1
 id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
-version: "1.0.14"
+version: "1.0.15"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -21,4 +21,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: Garde-corps : nombre de trous par platine au choix (4 aux quatre coins, 2 en ligne verticale ou horizontale), débit et 3D mis à jour.
+releaseNotes: L'envoi anonyme des plans enregistrés (modèle et cotes, sans nom) est maintenant coché par défaut, décochable à tout moment dans Mes plans. Les plans déjà enregistrés ne sont pas envoyés. Page de confidentialité mise à jour.
