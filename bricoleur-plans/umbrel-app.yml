@@ -2,7 +2,7 @@ manifestVersion: 1
 id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
-version: "1.0.13"
+version: "1.0.14"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -21,4 +21,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: Garde-corps : platines à chant côté intérieur (vers le milieu de la barrière) ou côté extérieur (vers les bouts), avec contrôle du chevauchement des platines entre poteaux voisins.
+releaseNotes: Garde-corps : nombre de trous par platine au choix (4 aux quatre coins, 2 en ligne verticale ou horizontale), débit et 3D mis à jour.
