@@ -2,7 +2,7 @@ manifestVersion: 1
 id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
-version: "1.0.4"
+version: "1.0.5"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -21,4 +21,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: Types de soudure en 3D pivotable.
+releaseNotes: Garde-corps complet : barreaux ou lisses, main courante, plinthe, matières.
