@@ -2,7 +2,7 @@ manifestVersion: 1
 id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
-version: "1.0.17"
+version: "1.0.18"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -21,4 +21,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: Garde-corps : l épaisseur de la dalle et la hauteur de fixation de la platine (distance sous le dessus de dalle) entrent maintenant dans le calcul, le dessin 3D, le PDF et le DXF, avec des alertes si la platine ou les trous ne tiennent pas dans la dalle.
+releaseNotes: Garde-corps : on peut donner directement la longueur des poteaux ou le haut des poteaux, des cotes de pose sont affichées (lisse basse, haut des poteaux), et une platine sur mesure règle ses trous automatiquement au lieu de masquer le résultat.
