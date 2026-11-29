@@ -33,7 +33,7 @@ if not TOKEN:                                   # pas de mot de passe donné : o
 hits = defaultdict(deque)
 ID_RE = re.compile(r'^[a-z0-9]{6,40}$')
 SAFE_VAL = re.compile(r'^[0-9A-Za-z .:,_\-+/]{0,40}$')
-KEYS = {'L','W','H','e','d','sec','bar','kerf','levels','shelves','shelfE','zb','mat','metal','mDens','mE','mRe','adj','topPlate','fill','fillN','closed','upOn','Hu','Wu','levU'}
+KEYS = {'L','W','H','e','d','sec','lgP','lgA','lgB','lgT','lgO','frP','frA','frB','frT','frO','bar','kerf','levels','shelves','shelfE','zb','mat','metal','mDens','mE','mRe','adj','topPlate','fill','fillN','closed','upOn','Hu','Wu','levU'}
 
 def seen_ids():
     ids = set()
@@ -73,7 +73,7 @@ async function load(){const t=encodeURIComponent($('t').value);
  const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
  $('o').innerHTML='<p><b>'+rows.length+'</b> plan(s) reçu(s). '+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(e=>esc(e[0])+' : '+e[1]).join(' · ')+'</p>'+
  '<p><button id="dl">Télécharger tout (JSON)</button></p><table><tr><th>Date</th><th>Modèle</th><th>L×P×H (mm)</th><th>Tube</th></tr>'+
- rows.slice().reverse().map(x=>'<tr><td class="m">'+esc((x.received||'').slice(0,10))+'</td><td>'+esc(x.model)+'</td><td>'+esc(x.v.L)+' × '+esc(x.v.W)+' × '+esc(x.v.H)+'</td><td>'+esc(x.v.sec||'')+'</td></tr>').join('')+'</table>';
+ rows.slice().reverse().map(x=>'<tr><td class="m">'+esc((x.received||'').slice(0,10))+'</td><td>'+esc(x.model)+'</td><td>'+esc(x.v.L)+' × '+esc(x.v.W)+' × '+esc(x.v.H)+'</td><td>'+esc(x.v.lgA?('pieds '+x.v.lgA+'×'+x.v.lgB+'×'+x.v.lgT+' / cadres '+x.v.frA+'×'+x.v.frB+'×'+x.v.frT):(x.v.sec||''))+'</td></tr>').join('')+'</table>';
  $('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,1)],{type:'application/json'}));a.download='plans-recus.json';a.click()};}
 $('go').onclick=load;$('t').onkeydown=e=>{if(e.key==='Enter')load()};
 const k=sessionStorage.getItem('tk');if(k){$('t').value=k;load()}
