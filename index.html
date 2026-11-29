@@ -661,13 +661,15 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
     </div>
     <div class="row3" id="gcFixRow">
       <div class="field"><label for="gcFix">Fixation du garde-corps</label><select id="gcFix"></select></div>
-      <div class="field" id="gcChantF"><label for="gcChant">Hauteur du chant de dalle (mm)</label><input id="gcChant" type="number" inputmode="decimal" value="200" step="10"></div>
-      <div class="field" id="gcDropF"><label for="gcDrop">Poteaux sous le dessus de dalle (mm)</label><input id="gcDrop" type="number" inputmode="decimal" value="150" step="10"></div>
+      <div class="field" id="gcChantF"><label for="gcChant">Épaisseur de la dalle, hauteur du chant (mm)</label><input id="gcChant" type="number" inputmode="decimal" value="200" step="10"></div>
+      <div class="field" id="gcDropF"><label for="gcDrop">Poteaux sous le dessus de dalle (mm)</label><input id="gcDrop" type="number" inputmode="decimal" value="180" step="10"></div>
     </div>
     <div id="gcPlateRow"><div id="gcPlateF">
       <div class="row3"><div class="field"><label for="gcPlate">Platine de fixation</label><select id="gcPlate"></select></div></div>
       <div class="row2" id="gcPlPosF"><div class="field"><label for="gcPlPos">Position de la platine</label><select id="gcPlPos"></select></div></div>
       <p class="hint" id="gcPlPosH">Devant : le poteau est soudé à plat sur la platine, centré. À chant : la platine est soudée par sa tranche sur le côté du poteau, dans le même plan que sa face arrière, contre la dalle. Gauche et droite sont vues de l'extérieur, comme sur la 3D, la dalle derrière. Intérieur : les platines sont vers l'intérieur de la barrière (poteau de gauche : platine à droite, poteau de droite : platine à gauche). Extérieur : l'inverse, vers les bouts. Avec un poteau au milieu, sa platine est à droite.</p>
+      <div id="gcPlZRow"><div class="row2"><div class="field"><label for="gcPlZ">Haut de la platine, sous le dessus de dalle (mm)</label><input id="gcPlZ" type="number" inputmode="decimal" value="30" step="5" min="0"></div></div>
+      <p class="hint">Hauteur de fixation de la platine : distance entre le dessus de la dalle et le haut de la platine. Le bas du poteau est à la profondeur « poteaux sous le dessus de dalle » ; la platine doit rester dans l'épaisseur de la dalle et recouvrir le poteau pour la soudure.</p></div>
       <div class="row3">
         <div class="field"><label for="gcPlW">Largeur (mm)</label><input id="gcPlW" type="number" inputmode="decimal" step="5"></div>
         <div class="field"><label for="gcPlH" id="gcPlHL">Hauteur (mm)</label><input id="gcPlH" type="number" inputmode="decimal" step="5"></div>
@@ -2558,7 +2560,7 @@ function updateTubeUI() {
       const post = prof('Post'), rail = prof('Rail'), br = prof('Bar'), low = fillK === 'v' ? prof('Low') : null;
       const bad0 = [post, rail, br, low].filter(function (x) { return x && x.err; })[0];
       if (bad0) return { err: bad0.err };
-      const fix = posed ? 'none' : el('gcFix').value, chant = num('gcChant') || 200, drop = Math.max(0, num('gcDrop') || 0), pd = plateDims(), plW = pd[0], plH = pd[1], plT = pd[2], plHx = num('gcPlHx'), plHy = num('gcPlHy'), plD = num('gcPlD'), plN = el('gcPlN').value, plPos = fix === 'chant' ? el('gcPlPos').value : 'face';
+      const fix = posed ? 'none' : el('gcFix').value, chant = num('gcChant') || 200, drop = Math.max(0, num('gcDrop') || 0), pd = plateDims(), plW = pd[0], plH = pd[1], plT = pd[2], plHx = num('gcPlHx'), plHy = num('gcPlHy'), plD = num('gcPlD'), plN = el('gcPlN').value, plPos = fix === 'chant' ? el('gcPlPos').value : 'face', plZ = fix === 'chant' ? Math.max(0, num('gcPlZ') || 0) : 0;
       if (fix === 'chant' || fix === 'top') {
         if (!(plW > 0 && plH > 0 && plT > 0)) return { err: 'Platine : entre une largeur, une hauteur et une épaisseur.' };
         const useX = plN !== '2v', useY = plN !== '2h';
@@ -2606,7 +2608,7 @@ function updateTubeUI() {
         g.lens.sort(function (a, b) { return b - a; }).forEach(function (l) { const b = bins.find(function (x) { return x + l + KERF <= BAR + KERF + 1e-9; }); if (b === undefined) bins.push(l + KERF); else bins[bins.indexOf(b)] = b + l + KERF; });
         return { name: g.pr.label + (g.pr.mk !== genK ? ' · ' + g.pr.m[0] : (Object.keys(used).length > 1 ? ' · ' + g.pr.m[0] : '')), bars: bins.length, join: g.join };
       });
-      return { vide: vide, posed: posed, L: L, H: H, fl: fl, fillK: fillK, genK: genK, gen: gen, post: post, rail: rail, br: br, low: low, ph: ph, pt: pt, nP: nP, s: s, c: c, nS: nS, zTop: zTop, zLow: zLow, nb: nb, gReal: gReal, mL: mL, gV: gV, gmax: gmax, rows: rows, total: tot, usedK: Object.keys(used), buy: buy, needFl: needFl, fix: fix, chant: chant, drop: drop, plW: plW, plH: plH, plT: plT, plHx: plHx, plHy: plHy, plN: plN, plD: plD, plPos: plPos, zBot: zBot };
+      return { vide: vide, posed: posed, L: L, H: H, fl: fl, fillK: fillK, genK: genK, gen: gen, post: post, rail: rail, br: br, low: low, ph: ph, pt: pt, nP: nP, s: s, c: c, nS: nS, zTop: zTop, zLow: zLow, nb: nb, gReal: gReal, mL: mL, gV: gV, gmax: gmax, rows: rows, total: tot, usedK: Object.keys(used), buy: buy, needFl: needFl, fix: fix, chant: chant, drop: drop, plW: plW, plH: plH, plT: plT, plHx: plHx, plHy: plHy, plN: plN, plD: plD, plPos: plPos, plZ: plZ, zBot: zBot };
     }
     const matLabel = function (r) { return r.usedK.length === 1 ? MATS[r.usedK[0]][0] : 'matières mixtes'; };
 
@@ -2625,9 +2627,16 @@ function updateTubeUI() {
         if (!pr.sym && ratio >= 3) bad(x[0] + ' ' + pr.label + ', ' + pr.ori + ' : environ ' + n0(ratio) + ' fois moins rigide face à la poussée que tourné de 90°. La poussée sur la main courante est la charge principale : change le sens ou valide par un essai de charge.');
       });
       if (r.fix === 'chant') {
-        if (r.plH > r.drop) bad('La platine (' + n0(r.plH) + ' mm de haut) dépasse le dessus de la dalle : augmente la longueur des poteaux sous le dessus de dalle (au moins ' + n0(r.plH) + ' mm).');
-        else ok('Platine de ' + n0(r.plH) + ' mm sur le chant, sous le dessus de la dalle');
-        if (r.drop > r.chant - 20) bad('Les poteaux descendent de ' + n0(r.drop) + ' mm : plus que le chant de la dalle (' + n0(r.chant) + ' mm).');
+        const zb = r.plZ + r.plH;
+        if (zb > r.chant) bad('La platine descend jusqu\'à ' + n0(zb) + ' mm sous le dessus de la dalle : plus que l\'épaisseur de la dalle (' + n0(r.chant) + ' mm).');
+        else ok('Platine de ' + n0(r.plH) + ' mm de haut, de ' + n0(r.plZ) + ' à ' + n0(zb) + ' mm sous le dessus de la dalle (épaisseur ' + n0(r.chant) + ' mm)');
+        const ov = Math.min(r.plH, r.drop - r.plZ);
+        if (ov < 50) bad('Le poteau ne recouvre que ' + n0(Math.max(0, ov)) + ' mm de la platine (bas du poteau à ' + n0(r.drop) + ' mm sous le dessus, haut de la platine à ' + n0(r.plZ) + ' mm) : cordon de soudure trop court, allonge le poteau ou remonte la platine.');
+        else if (r.drop < zb - 0.01) ok('Le poteau (bas à ' + n0(r.drop) + ' mm) recouvre ' + n0(ov) + ' mm de la platine, qui descend ' + n0(zb - r.drop) + ' mm plus bas que lui');
+        if (r.drop > r.chant - 20) bad('Les poteaux descendent de ' + n0(r.drop) + ' mm : presque ou plus que l\'épaisseur de la dalle (' + n0(r.chant) + ' mm).');
+        const hh = r.plN === '2h' ? 0 : r.plHy / 2, dTop = r.plZ + r.plH / 2 - hh, dBot = r.chant - (r.plZ + r.plH / 2 + hh);
+        if (Math.min(dTop, dBot) < 30) bad('Un trou est à ' + n0(Math.max(0, Math.min(dTop, dBot))) + ' mm du bord de la dalle (dessus ou dessous) : très près du bord, vérifie la distance minimale au bord dans la notice de la cheville.');
+        else ok('Trous à ' + n0(dTop) + ' mm sous le dessus de la dalle et à ' + n0(dBot) + ' mm du dessous : à comparer à la distance au bord de la notice de la cheville');
         for (let i = 0; i < r.nP - 1; i++) {
           const iv = function (k) { const sd = r.fix === 'chant' ? sideOf(k, r.nP, r.plPos) : 'face', X0 = k * r.s + r.post.p / 2; return sd === 'g' ? [X0 - r.post.p / 2 - r.plW, X0 - r.post.p / 2] : sd === 'd' ? [X0 + r.post.p / 2, X0 + r.post.p / 2 + r.plW] : [X0 - r.plW / 2, X0 + r.plW / 2]; };
           if (iv(i)[1] > iv(i + 1)[0] - 1) { bad('Les platines de deux poteaux voisins se touchent ou se chevauchent (poteaux espacés de ' + n0(r.s) + ' mm) : réduis la largeur de platine ou change leur position.'); break; }
@@ -2647,7 +2656,7 @@ function updateTubeUI() {
         });
         if (gap < 8) bad('Trou à ' + n0(Math.max(0, gap)) + ' mm du poteau : pas assez de place pour le cordon de soudure, la rondelle et la clé (viser 10 mm ou plus).');
       }
-      else if (r.fix === 'seal') bad('Scellement : la profondeur ' + n0(r.drop) + ' mm doit être validée selon l\'effort et le béton.');
+      else if (r.fix === 'seal') { bad('Scellement : la profondeur ' + n0(r.drop) + ' mm doit être validée selon l\'effort et le béton.'); if (r.drop > r.chant - 20) bad('Scellement sur ' + n0(r.drop) + ' mm : presque ou plus que l\'épaisseur de la dalle (' + n0(r.chant) + ' mm).'); }
       if (r.s > 1500) bad('Entraxe de poteaux de ' + n0(r.s) + ' mm : grand, la tenue à l\'effort sur main courante est à vérifier par essai (NF P01-013)');
       if (r.needFl && r.fl > 110) bad('Jeu sous le garde-corps de ' + n0(r.fl) + ' mm : supérieur à 110 mm, un enfant peut passer dessous');
       const fam = {}; r.usedK.forEach(function (k) { if (FAMILY[k]) fam[FAMILY[k]] = 1; });
@@ -2685,7 +2694,7 @@ function updateTubeUI() {
       for (let i = 0; i <= maxS; i++) {
         member(sc, [X(i), 0, r.fix === 'seal' ? 0 : r.zBot], [X(i), 0, r.zTop], r.post, hP, sP);
         if (r.fix === 'chant') {
-          const z0 = -r.drop;
+          const z0 = -r.plZ - r.plH;
           const cx = X(i) + offOf(i), yb = r.plPos === 'face' ? qh : qh - r.plT, yf = r.plPos === 'face' ? qh + r.plT : qh;
           if (i === 0) sc.text([cx - r.plW / 2 - 10, yf, z0 + r.plH / 2], 'platine', '#e8590c', 'end');
           sc.box([cx - r.plW / 2, yb, z0], [cx + r.plW / 2, yf, z0 + r.plH], hP, sP);
@@ -2722,7 +2731,7 @@ function updateTubeUI() {
       if (r.err) { box.innerHTML = '<p class="note" style="color:var(--ink)">⚠ ' + r.err + '</p>'; return; }
       const nSp = r.nS ? Math.round(r.nb / r.nS) : 0;
       const fillTxt = r.fillK === 'v' ? '<b>' + r.nb + ' barreaux</b>' + (r.nS > 1 ? ' (' + nSp + ' par module)' : '') + ', vide réel ' + f1(r.gReal) + ' mm, entraxe des barreaux ' + f1(r.gReal + r.br.p) + ' mm' : '<b>' + r.mL * r.nS + ' lisses</b>' + (r.nS > 1 ? ' (' + r.mL + ' par module)' : '') + ', vide vertical ' + f1(r.gV) + ' mm, entraxe des lisses ' + f1(r.gV + r.br.p) + ' mm';
-      let h = '<p class="note" style="color:var(--ink)">' + (r.posed ? '<b>Entre deux poteaux déjà posés</b>, vide libre ' + n0(r.c) + ' mm : ' : '<b>' + r.nP + ' poteaux</b> de ' + n0(r.zTop - r.zBot) + ' mm (' + (r.fix === 'chant' ? 'fixés sur le chant de la dalle, ' + n0(r.drop) + ' mm sous le dessus' : r.fix === 'top' ? 'platine sur le dessus' : 'scellés sur ' + n0(r.drop) + ' mm') + '), entraxe ' + n0(r.s) + ' mm (vide libre entre poteaux ' + n0(r.c) + ' mm), ') + fillTxt + '</p>';
+      let h = '<p class="note" style="color:var(--ink)">' + (r.posed ? '<b>Entre deux poteaux déjà posés</b>, vide libre ' + n0(r.c) + ' mm : ' : '<b>' + r.nP + ' poteaux</b> de ' + n0(r.zTop - r.zBot) + ' mm (' + (r.fix === 'chant' ? 'fixés sur le chant de la dalle de ' + n0(r.chant) + ' mm d\'épaisseur, bas du poteau à ' + n0(r.drop) + ' mm sous le dessus, haut de la platine à ' + n0(r.plZ) + ' mm' : r.fix === 'top' ? 'platine sur le dessus' : 'scellés sur ' + n0(r.drop) + ' mm') + '), entraxe ' + n0(r.s) + ' mm (vide libre entre poteaux ' + n0(r.c) + ' mm), ') + fillTxt + '</p>';
       h += '<div class="tablewrap"><table><thead><tr><th>Pièce</th><th>Qté</th><th>Longueur (mm)</th><th>Poids (kg)</th></tr></thead><tbody>' + r.rows.map(function (x) { return '<tr><td>' + x.name + '</td><td>' + x.qty + '</td><td>' + (x.dim || n0(x.len)) + '</td><td>' + (x.kg ? f1(x.kg) : '—') + '</td></tr>'; }).join('') +
         '</tbody><tfoot><tr><th colspan="3">Total (' + matLabel(r) + ')</th><th>' + f1(r.total) + ' kg</th></tr></tfoot></table></div>';
       h += '<p class="note" style="color:var(--ink);margin-top:10px"><b>Barres de 6 m à commander</b> (traits de scie de 2 mm, chutes non réutilisées) :</p><ul class="clean">' + r.buy.map(function (x) { return '<li>' + x.bars + ' × ' + x.name + (x.join ? ' (une pièce dépasse 6 m : à raccorder)' : '') + '</li>'; }).join('') + '</ul>';
@@ -2754,8 +2763,8 @@ function updateTubeUI() {
       }
       if (r.fix === 'chant') for (let i = 0; i < r.nP; i++) {
         const cx = X(i) + sideX(r, i);
-        R.push({ l: 'PLATINES', x0: cx - r.plW / 2, x1: cx + r.plW / 2, y0: -r.drop, y1: -r.drop + r.plH });
-        HOLES[r.plN].forEach(function (q) { C.push({ l: 'TROUS', x: cx + q[0] * r.plHx / 2, y: -r.drop + r.plH / 2 + q[1] * r.plHy / 2, r: r.plD / 2 }); });
+        R.push({ l: 'PLATINES', x0: cx - r.plW / 2, x1: cx + r.plW / 2, y0: -r.plZ - r.plH, y1: -r.plZ });
+        HOLES[r.plN].forEach(function (q) { C.push({ l: 'TROUS', x: cx + q[0] * r.plHx / 2, y: -r.plZ - r.plH / 2 + q[1] * r.plHy / 2, r: r.plD / 2 }); });
       }
       else if (r.fix === 'top') for (let i = 0; i < r.nP; i++) R.push({ l: 'PLATINES', x0: X(i) - r.plW / 2, x1: X(i) + r.plW / 2, y0: 0, y1: r.plT });
       return { R: R, C: C, X: X };
@@ -2773,7 +2782,7 @@ function updateTubeUI() {
     };
     const dxfFace = function (r) {
       const g = elev(r), xmax = r.L;
-      return dxfWrite(g.R, g.C, [{ l: 'SOL', x0: -100, y0: 0, x1: xmax + 100, y1: 0 }], [{ l: 'NOTES', x: 0, y: -(r.fix === 'chant' ? r.drop : 0) - 60, h: 20, t: 'Garde-corps - vue de face - cotes en mm - dessus de dalle = 0 - ' + matLabel(r) }]);
+      return dxfWrite(g.R, g.C, [{ l: 'SOL', x0: -100, y0: 0, x1: xmax + 100, y1: 0 }].concat(r.fix === 'chant' ? [{ l: 'DALLE', x0: -100, y0: -r.chant, x1: xmax + 100, y1: -r.chant }] : []), [{ l: 'NOTES', x: 0, y: -(r.fix === 'chant' ? Math.max(r.drop, r.chant) : 0) - 60, h: 20, t: 'Garde-corps - vue de face - cotes en mm - dessus de dalle = 0 - ' + matLabel(r) }]);
     };
     const dxfPlates = function (r) {
       const poly = [], circ = [], text = [], gap = 30;
@@ -2787,18 +2796,19 @@ function updateTubeUI() {
     };
     /* dessin SVG pour le PDF */
     const elevSvg = function (r) {
-      const g = elev(r), yMin = Math.min(0, r.zBot) - 60, yMax = r.H + 90, xMin = -60, xMax = r.L + 60, W = 700, k = Math.min((W - 20) / (xMax - xMin), 340 / (yMax - yMin)), Hh = (yMax - yMin) * k + 10;
+      const g = elev(r), yMin = Math.min(0, r.zBot, r.fix === 'chant' ? -r.chant : 0) - 130, yMax = r.H + 90, xMin = -60, xMax = r.L + 60, W = 700, k = Math.min((W - 20) / (xMax - xMin), 340 / (yMax - yMin)), Hh = (yMax - yMin) * k + 10;
       const X = function (x) { return ((x - xMin) * k + 10).toFixed(1); }, Y = function (y) { return ((yMax - y) * k + 5).toFixed(1); };
       const col = { POTEAUX: '#16202c', POTEAUX_POSES: '#7b8794', MAIN_COURANTE: '#16202c', LISSE_BASSE: '#16202c', BARREAUX: '#16202c', LISSES: '#16202c', TOLE: '#9aa5b1', PLINTHE: '#9aa5b1', PLATINES: '#e8590c' };
       let h = '<svg viewBox="0 0 ' + W + ' ' + Hh.toFixed(0) + '" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">';
       h += '<line x1="' + X(xMin) + '" y1="' + Y(0) + '" x2="' + X(xMax) + '" y2="' + Y(0) + '" stroke="#5d6877" stroke-width="0.8" stroke-dasharray="5 3"/>';
+      if (r.fix === 'chant') h += '<line x1="' + X(xMin) + '" y1="' + Y(-r.chant) + '" x2="' + X(xMax) + '" y2="' + Y(-r.chant) + '" stroke="#5d6877" stroke-width="0.8" stroke-dasharray="5 3"/><text x="' + X(xMax) + '" y="' + (+Y(-r.chant) + 11).toFixed(1) + '" font-size="9" text-anchor="end" fill="#5d6877">dessous de dalle (épaisseur ' + n0(r.chant) + ' mm)</text>';
       g.R.forEach(function (q) { h += '<rect x="' + X(q.x0) + '" y="' + Y(q.y1) + '" width="' + Math.max(0.6, (q.x1 - q.x0) * k).toFixed(1) + '" height="' + Math.max(0.6, (q.y1 - q.y0) * k).toFixed(1) + '" fill="' + (q.l === 'PLATINES' ? 'rgba(232,89,12,.12)' : q.l.indexOf('POTEAUX') === 0 ? '#dfe5ec' : 'none') + '" stroke="' + col[q.l] + '" stroke-width="0.8"/>'; });
       g.C.forEach(function (c) { h += '<circle cx="' + X(c.x) + '" cy="' + Y(c.y) + '" r="' + Math.max(1, c.r * k).toFixed(1) + '" fill="none" stroke="#e8590c" stroke-width="0.8"/>'; });
       /* cotes */
       const tx = function (x, y, t, a) { return '<text x="' + x + '" y="' + y + '" font-size="10" text-anchor="' + (a || 'middle') + '" fill="#16202c">' + t + '</text>'; };
       h += '<line x1="' + X(0) + '" y1="' + Y(r.H + 45) + '" x2="' + X(r.L) + '" y2="' + Y(r.H + 45) + '" stroke="#e8590c" stroke-width="1"/>' + tx(((+X(0) + +X(r.L)) / 2).toFixed(1), (+Y(r.H + 45) - 4).toFixed(1), r.posed ? 'vide libre ' + n0(r.c) + ' mm' : 'longueur ' + n0(r.L) + ' mm', 'middle');
       h += '<line x1="' + X(-30) + '" y1="' + Y(0) + '" x2="' + X(-30) + '" y2="' + Y(r.H) + '" stroke="#e8590c" stroke-width="1"/>' + '<text transform="translate(' + (+X(-30) - 4).toFixed(1) + ',' + ((+Y(0) + +Y(r.H)) / 2).toFixed(1) + ') rotate(-90)" font-size="10" text-anchor="middle" fill="#16202c">hauteur ' + n0(r.H) + ' mm</text>';
-      if (r.nP > 1 && !r.posed) h += tx(((+X(g.X(0)) + +X(g.X(1))) / 2).toFixed(1), (+Y(Math.min(0, r.zBot) - 25)).toFixed(1), 'entraxe ' + n0(r.s) + ' mm (vide libre ' + n0(r.c) + ')', 'middle');
+      if (r.nP > 1 && !r.posed) h += tx(((+X(g.X(0)) + +X(g.X(1))) / 2).toFixed(1), (+Y(Math.min(0, r.zBot, r.fix === 'chant' ? -r.chant : 0)) + (r.fix === 'chant' ? 25 : 14)).toFixed(1), 'entraxe ' + n0(r.s) + ' mm (vide libre ' + n0(r.c) + ')', 'middle');
       return h + '</svg>';
     };
     const plateSvg = function (r) {
@@ -2895,7 +2905,7 @@ function updateTubeUI() {
       el('gcFixRow').style.display = posed ? 'none' : ''; el('gcSpanF').style.display = vide ? 'none' : ''; el('gcPlateRow').style.display = posed ? 'none' : '';
       el('gcLL').textContent = vide ? 'Vide libre entre poteaux (mm)' : 'Longueur totale (mm)';
       el('gcPostH').textContent = posed ? 'Poteaux (déjà posés)' : 'Poteaux';
-      el('gcChantF').style.display = f === 'chant' ? '' : 'none'; el('gcDropF').style.display = f === 'top' ? 'none' : ''; el('gcPlateF').style.display = f === 'seal' ? 'none' : '';
+      el('gcChantF').style.display = ''; el('gcPlZRow').style.display = f === 'chant' ? '' : 'none'; el('gcDropF').style.display = f === 'top' ? 'none' : ''; el('gcPlateF').style.display = f === 'seal' ? 'none' : '';
       el('gcPlPosF').style.display = f === 'chant' ? '' : 'none'; el('gcPlPosH').style.display = f === 'chant' ? '' : 'none';
       el('gcPlHxF').style.display = el('gcPlN').value === '2v' ? 'none' : ''; el('gcPlHyF').style.display = el('gcPlN').value === '2h' ? 'none' : '';
       el('gcPlHL').textContent = f === 'top' ? 'Profondeur (mm)' : 'Hauteur (mm)'; el('gcPlHyL').textContent = f === 'top' ? 'Entraxe des trous, en profondeur (mm)' : 'Entraxe des trous, en hauteur (mm)';
@@ -2907,13 +2917,13 @@ function updateTubeUI() {
     el('gcPlN').addEventListener('change', refreshAll);
     applyPlate('150×150×8');
     el('gcFix').addEventListener('change', function () {
-      if (this.value === 'chant') { applyPlate('150×150×8'); el('gcDrop').value = 150; }
+      if (this.value === 'chant') { applyPlate('150×150×8'); el('gcDrop').value = 180; el('gcPlZ').value = 30; }
       if (this.value === 'top') applyPlate('150×150×8');
       if (this.value === 'seal') el('gcDrop').value = 150;
       showFix(); refreshAll();
     });
     showFix();
-    ['gcL', 'gcH', 'gcFloor', 'gcMode', 'gcFill', 'gcMat', 'gcGap', 'gcSpan', 'gcPl', 'gcPlT', 'gcFix', 'gcChant', 'gcDrop', 'gcPlPos'].forEach(function (id) { const n = el(id); n.addEventListener('input', refreshAll); n.addEventListener('change', refreshAll); });
+    ['gcL', 'gcH', 'gcFloor', 'gcMode', 'gcFill', 'gcMat', 'gcGap', 'gcSpan', 'gcPl', 'gcPlT', 'gcFix', 'gcChant', 'gcDrop', 'gcPlPos', 'gcPlZ'].forEach(function (id) { const n = el(id); n.addEventListener('input', refreshAll); n.addEventListener('change', refreshAll); });
     let modeWas = 'tot';
     el('gcMode').addEventListener('change', function () { if ((this.value === 'tot') !== (modeWas === 'tot')) el('gcL').value = this.value === 'tot' ? 3000 : 1200; modeWas = this.value; refreshAll(); });
     el('gcFill').addEventListener('change', function () { const v = this.value === 'v' ? 110 : 180; el('gcGap').value = v; refreshAll(); });
