@@ -1,7 +1,7 @@
 /* Les plans du bricoleur : mise en cache pour l'utilisation hors ligne.
    Changer VERSION à chaque mise à jour du site pour forcer le rafraîchissement. */
-const VERSION = 'lpb-v24';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'confidentialite.html'];
+const VERSION = 'lpb-v25';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'hero-icon.webp', 'confidentialite.html'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
