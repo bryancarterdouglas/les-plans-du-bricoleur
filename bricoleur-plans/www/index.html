@@ -652,7 +652,7 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
     <div id="gcPlateRow"><div id="gcPlateF">
       <div class="row3"><div class="field"><label for="gcPlate">Platine de fixation</label><select id="gcPlate"></select></div></div>
       <div class="row2" id="gcPlPosF"><div class="field"><label for="gcPlPos">Position de la platine</label><select id="gcPlPos"></select></div></div>
-      <p class="hint" id="gcPlPosH">Devant : le poteau est soudé à plat sur la platine, centré. À chant : la platine est soudée par sa tranche sur le côté du poteau, dans le même plan que sa face arrière, contre la dalle. Gauche et droite sont vues de l'extérieur, comme sur la 3D, la dalle derrière.</p>
+      <p class="hint" id="gcPlPosH">Devant : le poteau est soudé à plat sur la platine, centré. À chant : la platine est soudée par sa tranche sur le côté du poteau, dans le même plan que sa face arrière, contre la dalle. Gauche et droite sont vues de l'extérieur, comme sur la 3D, la dalle derrière. Intérieur : les platines sont vers l'intérieur de la barrière (poteau de gauche : platine à droite, poteau de droite : platine à gauche). Extérieur : l'inverse, vers les bouts. Avec un poteau au milieu, sa platine est à droite.</p>
       <div class="row3">
         <div class="field"><label for="gcPlW">Largeur (mm)</label><input id="gcPlW" type="number" inputmode="decimal" step="5"></div>
         <div class="field"><label for="gcPlH" id="gcPlHL">Hauteur (mm)</label><input id="gcPlH" type="number" inputmode="decimal" step="5"></div>
@@ -2448,7 +2448,7 @@ function updateTubeUI() {
     const ORI = { v: { pl: 'de face', out: 'de profil' }, h: { pl: 'sur chant', out: 'à plat' } };
     const ORIL = { v: { pl: 'De face (grand côté visible)', out: 'De profil (grand côté vers l\'extérieur)' }, h: { pl: 'Sur chant (grand côté vertical)', out: 'À plat (grand côté horizontal)' } };
     const fill = function (id, obj, sel) { const n = el(id); Object.keys(obj).forEach(function (k) { const o = document.createElement('option'); o.value = k; o.textContent = typeof obj[k] === 'string' ? obj[k] : (obj[k][0] || k); if (k === sel) o.selected = true; n.appendChild(o); }); };
-    fill('gcMode', MODES, 'tot'); fill('gcFill', FILLS, 'v'); fill('gcMat', MATS, 'acier'); fill('gcPl', PLINTH, '0'); fill('gcFix', FIX, 'chant'); fill('gcPlate', PLATES, '150×150×8'); fill('gcPlPos', { face: 'Devant le poteau', g: 'À chant, à gauche', d: 'À chant, à droite' }, 'face');
+    fill('gcMode', MODES, 'tot'); fill('gcFill', FILLS, 'v'); fill('gcMat', MATS, 'acier'); fill('gcPl', PLINTH, '0'); fill('gcFix', FIX, 'chant'); fill('gcPlate', PLATES, '150×150×8'); fill('gcPlPos', { face: 'Devant le poteau', g: 'À chant, à gauche', d: 'À chant, à droite', in: 'À chant, intérieur', out: 'À chant, extérieur' }, 'face');
 
     /* blocs de saisie des 4 pièces */
     let presetOpts = '<option value="c">Autre : cotes à saisir</option>';
@@ -2516,6 +2516,12 @@ function updateTubeUI() {
     };
     const syncPlate = function () { const k = num('gcPlW') + '×' + num('gcPlH') + '×' + num('gcPlE'); el('gcPlate').value = PLATES[k] === 1 ? k : 'perso'; };
     const plateDims = function () { return [num('gcPlW'), num('gcPlH'), num('gcPlE')]; };
+    /* côté de la platine soudée à chant pour le poteau i sur n : 'g', 'd' ou 'face' (devant). Intérieur : platines vers le milieu de la barrière ; extérieur : vers les bouts. Poteau du milieu (nombre impair) : à droite. */
+    const sideOf = function (i, n, pos) {
+      if (pos !== 'in' && pos !== 'out') return pos;
+      const m = (n - 1) / 2; if (i === m) return 'd';
+      return ((pos === 'in') === (i < m)) ? 'd' : 'g';
+    };
     const kg = function (area, len, dens) { return area * len * dens * 1e-9; };
     const n0 = function (v) { return Math.round(v).toLocaleString('fr-FR'); };
     const f2 = function (x) { return (Math.round(x * 100) / 100).toLocaleString('fr-FR'); };
@@ -2548,7 +2554,7 @@ function updateTubeUI() {
       const pushS = function (name, mk, qty, len, area, dim) { rows.push({ name: name, qty: qty, len: len, kg: qty * kg(area, len, MATS[mk][1]), mk: mk, dim: dim }); };
       if (!posed) push('Poteaux', post, nP, zTop - zBot);
       if (fix !== 'seal' && fix !== 'none') {
-        pushS('Platines ' + n0(plW) + '×' + n0(plH) + '×' + d2(plT) + (plPos === 'g' ? ', à chant à gauche du poteau' : plPos === 'd' ? ', à chant à droite du poteau' : ''), post.mk, nP, plT, plW * plH, n0(plW) + '×' + n0(plH) + '×' + d2(plT));
+        pushS('Platines ' + n0(plW) + '×' + n0(plH) + '×' + d2(plT) + (plPos === 'g' ? ', à chant à gauche du poteau' : plPos === 'd' ? ', à chant à droite du poteau' : plPos === 'in' ? ', à chant côté intérieur' : plPos === 'out' ? ', à chant côté extérieur' : ''), post.mk, nP, plT, plW * plH, n0(plW) + '×' + n0(plH) + '×' + d2(plT));
         rows.push({ name: 'Trous de platine, 4 par platine : Ø' + d2(plD) + ', entraxe ' + d2(plHx) + ' × ' + d2(plHy) + ' mm (chevilles à choisir selon le béton)', qty: nP * 4, len: 0, kg: 0, dim: 'Ø' + d2(plD) });
       }
       if (posed) push('Main courante entre poteaux', rail, 1, c); else push('Main courante', rail, 1, L);
@@ -2598,6 +2604,10 @@ function updateTubeUI() {
         if (r.plH > r.drop) bad('La platine (' + n0(r.plH) + ' mm de haut) dépasse le dessus de la dalle : augmente la longueur des poteaux sous le dessus de dalle (au moins ' + n0(r.plH) + ' mm).');
         else ok('Platine de ' + n0(r.plH) + ' mm sur le chant, sous le dessus de la dalle');
         if (r.drop > r.chant - 20) bad('Les poteaux descendent de ' + n0(r.drop) + ' mm : plus que le chant de la dalle (' + n0(r.chant) + ' mm).');
+        for (let i = 0; i < r.nP - 1; i++) {
+          const iv = function (k) { const sd = r.fix === 'chant' ? sideOf(k, r.nP, r.plPos) : 'face', X0 = k * r.s + r.post.p / 2; return sd === 'g' ? [X0 - r.post.p / 2 - r.plW, X0 - r.post.p / 2] : sd === 'd' ? [X0 + r.post.p / 2, X0 + r.post.p / 2 + r.plW] : [X0 - r.plW / 2, X0 + r.plW / 2]; };
+          if (iv(i)[1] > iv(i + 1)[0] - 1) { bad('Les platines de deux poteaux voisins se touchent ou se chevauchent (poteaux espacés de ' + n0(r.s) + ' mm) : réduis la largeur de platine ou change leur position.'); break; }
+        }
         if (r.plPos !== 'face' && r.plT > r.post.q) bad('Platine soudée à chant plus épaisse (' + d2(r.plT) + ' mm) que le poteau n\'est profond (' + f1(r.post.q) + ' mm) : elle dépasse devant le poteau.');
         if (r.plPos === 'face' && r.post.p < 25) bad('Contre la platine, le poteau ne présente que ' + f1(r.post.p) + ' mm de large : cordon de soudure court, prévoir un renfort (gousset) ou tourner le poteau.');
         bad('Fixation sur chant : vérifie la qualité du béton, la distance des chevilles au bord et l\'épaisseur de la dalle (notice de la cheville), car l\'effort de la main courante arrache la platine.');
@@ -2637,8 +2647,10 @@ function updateTubeUI() {
       const hP = r.post.m[2], sP = r.post.m[3], hR = r.rail.m[2], sR = r.rail.m[3], hB = r.br.m[2], sB = r.br.m[3];
       const X = function (i) { return x0 + i * r.s; };
       const xe0 = X(maxS) + r.post.p / 2, qh = r.post.q / 2, edgeY = qh + (r.fix === 'chant' && r.plPos === 'face' ? r.plT : 0), sl = Math.max(120, r.chant);
-      const pOff = r.plPos === 'g' ? -(r.post.p / 2 + r.plW / 2) : r.plPos === 'd' ? (r.post.p / 2 + r.plW / 2) : 0;
-      const slabL = Math.min(0, X(0) + pOff - r.plW / 2) - 80, slabR = Math.max(xe0, X(maxS) + pOff + r.plW / 2) + 80;
+      const offOf = function (i) { const sd = r.fix === 'chant' ? sideOf(i, r.nP, r.plPos) : 'face'; return sd === 'g' ? -(r.post.p / 2 + r.plW / 2) : sd === 'd' ? (r.post.p / 2 + r.plW / 2) : 0; };
+      let slabL = 0, slabR = xe0;
+      for (let i = 0; i <= maxS; i++) { slabL = Math.min(slabL, X(i) + offOf(i) - r.plW / 2); slabR = Math.max(slabR, X(i) + offOf(i) + r.plW / 2); }
+      slabL -= 80; slabR += 80;
       if (r.fix === 'chant') sc.box([slabL, edgeY, -sl], [slabR, edgeY + 350, 0], 30, 6, 1e6);
       else if (r.fix === 'top') sc.box([-80, -200, -sl], [xe0 + 80, 200, 0], 30, 6, 1e6);
       else if (r.fix !== 'none') sc.box([-80, -200, -sl], [xe0 + 80, 200, 0], 30, 6, 1e6);   // scellement : la partie enterrée n'est pas dessinée
@@ -2646,7 +2658,7 @@ function updateTubeUI() {
         member(sc, [X(i), 0, r.fix === 'seal' ? 0 : r.zBot], [X(i), 0, r.zTop], r.post, hP, sP);
         if (r.fix === 'chant') {
           const z0 = -r.drop;
-          const cx = X(i) + pOff, yb = r.plPos === 'face' ? qh : qh - r.plT, yf = r.plPos === 'face' ? qh + r.plT : qh;
+          const cx = X(i) + offOf(i), yb = r.plPos === 'face' ? qh : qh - r.plT, yf = r.plPos === 'face' ? qh + r.plT : qh;
           if (i === 0) sc.text([cx - r.plW / 2 - 10, yf, z0 + r.plH / 2], 'platine', '#e8590c', 'end');
           sc.box([cx - r.plW / 2, yb, z0], [cx + r.plW / 2, yf, z0 + r.plH], hP, sP);
           [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { const bx = cx + q[0] * r.plHx / 2, bz = z0 + r.plH / 2 + q[1] * r.plHy / 2; member(sc, [bx, yb - 8, bz], [bx, yb, bz], { round: true, p: r.plD, q: r.plD }, 40, 8); });
