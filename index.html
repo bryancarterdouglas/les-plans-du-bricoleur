@@ -73,12 +73,14 @@ h1{font-family:var(--font-display);font-weight:700;font-size:34px;letter-spacing
 .field label{font-size:13px;font-weight:500}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#tubeEls .gcEl{margin-bottom:12px}
 .gcEl{border:1px solid var(--line);border-radius:6px;padding:10px 12px 2px;margin:0 0 12px}
 .gcElH{font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;color:var(--ink)}
 .gcEl .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .gcEl .g4{grid-template-columns:repeat(4,1fr)}
 .gcEl .g>*{min-width:0}
 @media (max-width:620px){.gcEl .g{grid-template-columns:1fr}.gcEl .g4{grid-template-columns:1fr 1fr}.gcEl .g4>.first{grid-column:1/-1}}
+@media (max-width:620px){.gcEl .g.g3{grid-template-columns:repeat(3,1fr);gap:6px;align-items:end}.gcEl .g.g3 label{font-size:12px}}
 input[type=number],select{width:100%;font:inherit;font-family:var(--font-mono);font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 9px;min-height:38px}
 select{font-family:var(--font-body)}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -423,16 +425,8 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
       <p class="hint">Le débord est la part du plateau qui dépasse du cadre, de chaque côté.</p>
 
       <details class="adv" id="advStruct"><summary>Tube, niveaux, tablettes</summary><div class="in">
-      <div class="field">
-        <label for="sec">Tube carré (mm)</label>
-        <select id="sec">
-          <option value="25:2">25 × 25 × 2</option>
-          <option value="30:2" selected>30 × 30 × 2</option>
-          <option value="40:2">40 × 40 × 2</option>
-          <option value="40:3">40 × 40 × 3</option>
-          <option value="50:3">50 × 50 × 3</option>
-        </select>
-      </div>
+      <div id="tubeEls"></div>
+      <p class="hint">Tube carré ou rectangulaire, de la liste ou aux cotes que tu tapes. Le cadre haut reste à 45° ; les cadres bas se soudent entre les pieds.</p>
       <div class="field">
         <label for="metal">Métal du tube</label>
         <select id="metal">
@@ -440,6 +434,12 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
           <option value="i304">Inox 304</option>
           <option value="i316">Inox 316</option>
           <option value="t2">Titane grade 2</option>
+          <option value="galva">Acier galvanisé</option>
+          <option value="corten">Acier Corten (patinable)</option>
+          <option value="i430">Inox 430 (ferritique)</option>
+          <option value="alu">Aluminium 6060</option>
+          <option value="laiton">Laiton</option>
+          <option value="cuivre">Cuivre</option>
           <option value="t5">Titane grade 5 (Ti-6Al-4V)</option>
           <option value="custom">Personnalisé</option>
         </select>
@@ -692,14 +692,22 @@ const METALS = {
   i304:   { label: 'Inox 304', density: 7.93, E: 193000, Re: 210, weld: 'Soudage TIG ou MIG avec fil inox adapté ; disques et brosses réservés à l\'inox (pas ceux de l\'acier, pour ne pas le contaminer), décapage et passivation des soudures.' },
   i316:   { label: 'Inox 316', density: 8.0, E: 193000, Re: 220, weld: 'Soudage TIG ou MIG avec fil inox 316 ; matériel réservé à l\'inox, décapage et passivation. Il résiste mieux à la corrosion que le 304 (milieux salins, chlorés).' },
   t2:     { label: 'Titane grade 2', density: 4.51, E: 105000, Re: 275, weld: 'Soudage TIG uniquement, sous protection d\'argon sur l\'endroit ET l\'envers de la soudure, propreté absolue. Un titane mal protégé devient cassant.' },
-  t5:     { label: 'Titane grade 5 (Ti-6Al-4V)', density: 4.43, E: 114000, Re: 830, weld: 'Soudage TIG sous protection d\'argon complète (endroit, envers, buse prolongée). À confier à un soudeur qualifié titane.' }
+  t5:     { label: 'Titane grade 5 (Ti-6Al-4V)', density: 4.43, E: 114000, Re: 830, weld: 'Soudage TIG sous protection d\'argon complète (endroit, envers, buse prolongée). À confier à un soudeur qualifié titane.' },
+  galva:  { label: 'Acier galvanisé', density: 7.85, E: 210000, Re: 235, std: true, weld: 'Le soudage brûle le zinc : fumées à aspirer (masque adapté, local ventilé), puis retouche de la zone soudée avec une peinture riche en zinc ou une galvanisation à froid.' },
+  corten: { label: 'Acier Corten (patinable)', density: 7.85, E: 210000, Re: 355, weld: 'Soudage MAG ou électrode avec un produit d\'apport pour acier patinable, pour que la soudure prenne la même patine. La rouille de surface tache le béton et le sol les premiers mois.' },
+  i430:   { label: 'Inox 430 (ferritique)', density: 7.7, E: 200000, Re: 205, weld: 'Inox ferritique : il se soude moins bien que le 304 (grossissement du grain, fragilité). Réserve-le à des pièces peu sollicitées, plutôt en intérieur.' },
+  alu:    { label: 'Aluminium 6060', density: 2.7, E: 69000, Re: 110, weld: 'Soudage TIG en courant alternatif ou MIG avec fil adapté ; la résistance baisse nettement autour de la soudure (la limite d\'élasticité retenue ici est volontairement prudente). Il est plus souple : prévoir des sections plus fortes.' },
+  laiton: { label: 'Laiton', density: 8.45, E: 100000, Re: 150, weld: 'Assemblage plutôt par brasage ou soudage TIG adapté ; le zinc du laiton dégage des fumées. Coût élevé, valeurs variables selon l\'état.' },
+  cuivre: { label: 'Cuivre', density: 8.94, E: 120000, Re: 100, weld: 'Assemblage plutôt par brasage ; il conduit très bien la chaleur, donc préchauffage important en soudage. Métal mou : sections plus fortes.' }
 };
+// Profil de tube : pieds ou cadres, tube rectangulaire ou carré (a, b côtés, t paroi) ; mm
+const dimTxt = function (x) { return String(Math.round(x * 100) / 100).replace('.', ','); };
+const tubeLabel = function (hi, lo, t) { return (hi === lo ? 'Tube carré ' : 'Tube rect. ') + dimTxt(hi) + '×' + dimTxt(lo) + '×' + dimTxt(t); };
 // Charge répartie (kg) que supportent les deux lisses d'un niveau : flexion à 43 % de la limite d'élasticité
 // (100 MPa pour l'acier S235) et flèche limitée à portée/300.
-function railLoadKg(sec, t, span, metal) {
-  const b = sec, bi = sec - 2 * t;
-  const I = (Math.pow(b, 4) - Math.pow(bi, 4)) / 12;          // mm4
-  const W = (Math.pow(b, 4) - Math.pow(bi, 4)) / (6 * b);     // mm3
+function railLoadKg(fw, fh, t, span, metal) {
+  const I = (fw * Math.pow(fh, 3) - (fw - 2 * t) * Math.pow(fh - 2 * t, 3)) / 12;   // mm4, flexion verticale
+  const W = I / (fh / 2);                                                          // mm3
   const E = metal.E, sigma = 0.43 * metal.Re;
   const byStress = 16 * W * sigma / span;                     // N
   const byDeflection = 0.512 * E * I / (span * span);         // N
@@ -734,34 +742,55 @@ function computePlan(i) {
   }
   const mat = MATS[i.matType];
   const hasPlate = i.topPlate !== false;
-  const L = i.L, W = i.W, H = i.H, e = hasPlate ? i.e : 0, d = hasPlate ? i.d : 0, s = i.sec, kerf = i.kerf;
+  // Profils : pieds (empreinte lx × ly) et cadres (largeur fw dans le plan × hauteur fh), tubes rectangulaires ou carrés.
+  // Anciennes entrées : un seul tube carré (sec, t) pour tout.
+  const mkSpec = function (sp, role, ori) {
+    if (!sp || ![sp.a, sp.b, sp.t].every(Number.isFinite)) return { err: role + ' : renseigne les cotes du tube.' };
+    const hi = Math.max(sp.a, sp.b), lo = Math.min(sp.a, sp.b), t = sp.t;
+    if (lo < 10 || hi > 200) return { err: role + ' : cotes du tube entre 10 et 200 mm.' };
+    if (!(t > 0) || 2 * t >= lo - 1) return { err: role + ' : épaisseur de paroi trop forte pour ce tube (maximum ' + dimTxt(Math.floor((lo - 1) / 2 * 10) / 10) + ' mm).' };
+    const area = hi * lo - (hi - 2 * t) * (lo - 2 * t);
+    return { hi: hi, lo: lo, t: t, area: area, kgm: area * metal.density / 1000, sq: hi === lo, key: hi + 'x' + lo + 'x' + t, dim: dimTxt(hi) + '×' + dimTxt(lo) + '×' + dimTxt(t), label: tubeLabel(hi, lo, t), o: ori };
+  };
+  const legSp = mkSpec(i.leg || { a: i.sec, b: i.sec, t: i.t }, 'Pieds', (i.leg && i.leg.o) === 'y' ? 'y' : 'x');
+  const frSp = mkSpec(i.fr || { a: i.sec, b: i.sec, t: i.t }, 'Cadres', (i.fr && i.fr.o) === 'flat' ? 'flat' : 'edge');
+  if (legSp.err) return { err: [legSp.err] };
+  if (frSp.err) return { err: [frSp.err] };
+  const lx = legSp.o === 'y' ? legSp.lo : legSp.hi, ly = legSp.o === 'y' ? legSp.hi : legSp.lo;
+  const fw = frSp.o === 'edge' ? frSp.lo : frSp.hi, fh = frSp.o === 'edge' ? frSp.hi : frSp.lo;
+  const twoProf = legSp.key !== frSp.key;
+  legSp.ori = legSp.sq ? '' : (legSp.o === 'y' ? 'grand côté en profondeur' : 'grand côté en longueur');
+  frSp.ori = frSp.sq ? '' : (frSp.o === 'edge' ? 'sur chant' : 'à plat');
+  const L = i.L, W = i.W, H = i.H, e = hasPlate ? i.e : 0, d = hasPlate ? i.d : 0, kerf = i.kerf;
   const Hl = H - e;                      // dessus du cadre haut = dessous du plateau
   const Lc = L - 2 * d, Wc = W - 2 * d;  // cadre extérieur (grand côté des coupes à 45°)
-  if (Lc - 2 * s < 100 || Wc - 2 * s < 100) {
+  if (Lc - 2 * Math.max(lx, fw) < 100 || Wc - 2 * Math.max(ly, fw) < 100) {
     return { err: ['Le débord est trop grand pour ces dimensions : le cadre devient trop petit.'] };
   }
-  const topZ = Hl - s;                   // dessous du cadre haut
+  const topZ = Hl - fh;                  // dessous du cadre haut
   const m = i.levels - 1;                // nombre de cadres bas
   let zb = i.zb;
   const zs = [];
   if (m >= 1) {
     if (zb < 50) { zb = 50; warn.push('Premier cadre bas remonté à 50 mm du sol (minimum).'); }
     if (m === 1) {
-      const zmax = topZ - s - 100;
+      const zmax = topZ - fh - 100;
       if (zb > zmax) { zb = zmax; warn.push('Cadre bas abaissé à ' + fmt(zmax) + ' mm : il ne peut pas être plus haut avec cette hauteur.'); }
     }
     const spacing = (topZ - zb) / m;
-    if (zb < 50 || spacing < s + 100) {
+    if (zb < 50 || spacing < fh + 100) {
       return { err: ['Trop de niveaux pour cette hauteur : réduis leur nombre ou baisse le premier cadre.'] };
     }
     for (let k = 0; k < m; k++) zs.push(zb + k * spacing);
   }
 
+  if (m >= 1 && fw > lx + 0.01 && fw > ly + 0.01) return { err: ['Cadres bas : le tube (' + dimTxt(fw) + ' mm de large) est plus large que les pieds (' + dimTxt(lx) + ' × ' + dimTxt(ly) + ' mm), les cadres se croiseraient aux angles. Pose le cadre sur chant ou choisis des pieds plus larges.'] };
   const nCross = L > 2400 ? 2 : (L > 1500 ? 1 : 0);
   if (nCross > 0) warn.push(nCross + ' traverse' + (nCross > 1 ? 's' : '') + ' centrale' + (nCross > 1 ? 's' : '') + ' ajoutée' + (nCross > 1 ? 's' : '') + ' dans le cadre haut pour soutenir le plateau sur cette longueur.');
-  if (Lc > 1800 && i.sec < 40) warn.push('Pour plus de 1800 mm de cadre, un tube 40 × 40 est préférable.');
-  if (Lc > 1200 && i.sec < 30) warn.push('Le tube 25 × 25 est léger pour cette longueur : choisis au moins 30 × 30.');
-  if (i.heavy && i.sec < 40) warn.push('Pour cet usage (charges lourdes), choisis au moins du tube 40 × 40.');
+  if (Lc > 1800 && fh < 40) warn.push('Pour plus de 1800 mm de cadre, un tube 40 × 40 est préférable.');
+  if (Lc > 1200 && fh < 30) warn.push('Le tube 25 × 25 est léger pour cette longueur : choisis au moins 30 × 30.');
+  if (i.heavy && (fh < 40 || Math.min(lx, ly) < 40)) warn.push('Pour cet usage (charges lourdes), choisis au moins du tube 40 × 40.');
+  if (lx > fw + 0.01 && ly > fw + 0.01) warn.push('Le pied (' + dimTxt(lx) + ' × ' + dimTxt(ly) + ' mm) dépasse du cadre haut (' + dimTxt(fw) + ' mm de large) : le haut du pied reste ouvert, bouche-le avec un bouchon ou une platine soudée.');
   if (i.hMin && (H < i.hMin || H > i.hMax)) warn.push('Hauteur inhabituelle pour ce meuble (usuel : ' + i.hMin + ' à ' + i.hMax + ' mm).');
   if (d > 80) warn.push('Un grand débord rend le meuble instable si on s\'appuie sur le bord.');
   const shelves = !!i.shelves && m >= 1;
@@ -771,47 +800,59 @@ function computePlan(i) {
   if (fill === 'drawers' && m !== 1) return { err: ['Tiroirs : utilise exactement 2 niveaux (un cadre bas, un cadre haut).'] };
   let sub = null;
   if (i.up && i.up.on) {
-    sub = computePlan({ L: Lc, W: i.up.W, H: i.up.H, e: i.shelfE, d: 0, zb: 100, kerf: kerf, sec: i.sec, t: i.t, barLen: i.barLen,
+    sub = computePlan({ L: Lc, W: i.up.W, H: i.up.H, e: i.shelfE, d: 0, zb: 100, kerf: kerf, sec: i.sec, t: i.t, leg: i.leg, fr: i.fr, barLen: i.barLen,
       levels: i.up.levels, shelves: true, shelfE: i.shelfE, adj: false, matType: i.matType, kind: 'storage', heavy: i.heavy, topPlate: false, fill: 'none', up: null, metal: i.metal });
     if (sub.err.length) return { err: ['Module haut : ' + sub.err.join(' ')] };
     if (i.up.W > W) return { err: ['Module haut : sa profondeur ne peut pas dépasser celle de l\'établi.'] };
   }
-  const legCut = Hl - s - (i.adj ? 30 : 0); // le cadre haut repose sur les pieds
+  const legCut = Hl - fh - (i.adj ? 30 : 0); // le cadre haut repose sur les pieds
   const pieces = [];
-  pieces.push({ ref: 'A', name: 'Pied', len: legCut, qty: 4, miter: false });
-  pieces.push({ ref: 'B', name: 'Cadre haut, grand côté', len: Lc, qty: 2, miter: true });
-  pieces.push({ ref: 'C', name: 'Cadre haut, petit côté', len: Wc, qty: 2, miter: true });
+  pieces.push({ ref: 'A', name: 'Pied', len: legCut, qty: 4, miter: false, prof: 'leg' });
+  pieces.push({ ref: 'B', name: 'Cadre haut, grand côté', len: Lc, qty: 2, miter: true, prof: 'fr' });
+  pieces.push({ ref: 'C', name: 'Cadre haut, petit côté', len: Wc, qty: 2, miter: true, prof: 'fr' });
   if (m >= 1) {
-    pieces.push({ ref: 'D', name: 'Cadre bas, grand côté (entre les pieds)', len: Lc - 2 * s, qty: 2 * m, miter: false });
-    pieces.push({ ref: 'E', name: 'Cadre bas, petit côté (entre les pieds)', len: Wc - 2 * s, qty: 2 * m, miter: false });
+    pieces.push({ ref: 'D', name: 'Cadre bas, grand côté (entre les pieds)', len: Lc - 2 * lx, qty: 2 * m, miter: false, prof: 'fr' });
+    pieces.push({ ref: 'E', name: 'Cadre bas, petit côté (entre les pieds)', len: Wc - 2 * ly, qty: 2 * m, miter: false, prof: 'fr' });
   }
-  if (nCross > 0) pieces.push({ ref: 'F', name: 'Traverse centrale', len: Wc - 2 * s, qty: nCross, miter: false });
+  if (nCross > 0) pieces.push({ ref: 'F', name: 'Traverse centrale', len: Wc - 2 * fw, qty: nCross, miter: false, prof: 'fr' });
   const nDr = (fill === 'drawers' && Number.isInteger(i.fillN) && i.fillN >= 1 && i.fillN <= 8) ? i.fillN : 0;
-  if (nDr > 0) pieces.push({ ref: 'R', name: 'Rail de coulisse (soudé entre pied avant et pied arrière)', len: Wc - 2 * s, qty: 2 * nDr, miter: false });
-  if (sub) sub.pieces.forEach(function (q) { pieces.push({ ref: 'H' + q.ref, name: 'Module haut : ' + q.name.charAt(0).toLowerCase() + q.name.slice(1), len: q.len, qty: q.qty, miter: q.miter }); });
-  pieces.forEach(function (q) { q.inner = q.miter ? q.len - 2 * s : null; });
+  if (nDr > 0) pieces.push({ ref: 'R', name: 'Rail de coulisse (soudé entre pied avant et pied arrière)', len: Wc - 2 * ly, qty: 2 * nDr, miter: false, prof: 'fr' });
+  if (sub) sub.pieces.forEach(function (q) { pieces.push({ ref: 'H' + q.ref, name: 'Module haut : ' + q.name.charAt(0).toLowerCase() + q.name.slice(1), len: q.len, qty: q.qty, miter: q.miter, prof: q.prof }); });
+  pieces.forEach(function (q) { q.inner = q.miter ? q.len - 2 * fw : null; });
 
   // Calepinage dans les barres (plus longues pièces d'abord).
   // Une coupe à 45° consomme kerf x racine de 2 le long de la barre.
   const items = [];
   pieces.forEach(function (q) {
-    for (let k = 0; k < q.qty; k++) items.push({ ref: q.ref, len: q.len, c: q.miter ? kerf * SQ2 : kerf, miter: q.miter });
+    for (let k = 0; k < q.qty; k++) items.push({ ref: q.ref, len: q.len, c: q.miter ? kerf * SQ2 : kerf, miter: q.miter, prof: q.prof });
   });
   items.sort(function (a, b) { return b.len - a.len; });
   const barLen = i.barLen;
   if (items.length && items[0].len > barLen) {
     return { err: ['Une pièce (' + fmt(items[0].len) + ' mm) dépasse la longueur d\'une barre. Choisis des barres plus longues.'] };
   }
-  const bars = [];
+  // un lot de barres par profil (un seul si pieds et cadres ont le même tube)
+  const bars = [], pools = [], poolMap = {};
   items.forEach(function (it) {
-    let placed = false;
-    for (let b = 0; b < bars.length; b++) {
-      const bar = bars[b];
-      const nu = bar.used + it.c + it.len;
-      if (nu <= barLen + 1e-9) { bar.items.push(it); bar.used = nu; placed = true; break; }
-    }
-    if (!placed) bars.push({ items: [it], used: it.len });
+    const key = it.prof === 'leg' ? legSp.key : frSp.key;
+    if (!poolMap[key]) { poolMap[key] = { prof: it.prof, items: [] }; pools.push(poolMap[key]); }
+    poolMap[key].items.push(it);
   });
+  pools.sort(function (a, b) { return (a.prof === 'leg' ? 0 : 1) - (b.prof === 'leg' ? 0 : 1); });
+  pools.forEach(function (pool) {
+    const mine = [];
+    pool.items.forEach(function (it) {
+      let placed = false;
+      for (let b = 0; b < mine.length; b++) {
+        const bar = mine[b];
+        const nu = bar.used + it.c + it.len;
+        if (nu <= barLen + 1e-9) { bar.items.push(it); bar.used = nu; placed = true; break; }
+      }
+      if (!placed) mine.push({ items: [it], used: it.len });
+    });
+    mine.forEach(function (b) { b.prof = pool.prof; b.label = twoProf ? (pool.prof === 'leg' ? 'pieds ' + legSp.dim : 'cadres ' + frSp.dim) : ''; bars.push(b); });
+  });
+  const kgmOf = function (pr) { return pr === 'leg' ? legSp.kgm : frSp.kgm; };
   const totalLen = items.reduce(function (a, it) { return a + it.len; }, 0);
   const waste = bars.length * barLen - totalLen;
 
@@ -819,7 +860,7 @@ function computePlan(i) {
   const levels = [];
   for (let k = 0; k < m; k++) {
     const next = (k + 1 < m) ? zs[k + 1] : topZ;
-    const topOf = zs[k] + s + (shelves ? i.shelfE : 0);
+    const topOf = zs[k] + fh + (shelves ? i.shelfE : 0);
     levels.push({ name: 'Niveau ' + (k + 1), frameZ: zs[k], topZ: topOf, clear: next - topOf, shelf: shelves });
   }
   levels.push({ name: hasPlate ? 'Plateau' : 'Cadre haut', frameZ: topZ, topZ: H, clear: null, shelf: true });
@@ -828,32 +869,32 @@ function computePlan(i) {
 
   // Tiroirs, portes, joues : panneaux en contreplaqué, quincaillerie
   const panels = [], hw = [], ctp = MATS.ctp;
-  const zFloor = m >= 1 ? zs[0] + s : 0, zone = topZ - zFloor, doorH0 = m >= 1 ? topZ - zs[0] : 0;
+  const zFloor = m >= 1 ? zs[0] + fh : 0, zone = topZ - zFloor, doorH0 = m >= 1 ? topZ - zs[0] : 0;
   let drawerInfo = null;
   if (fill === 'drawers') {
     const n = i.fillN;
     if (!Number.isInteger(n) || n < 1 || n > 8) return { err: ['Tiroirs : un nombre entier entre 1 et 8.'] };
     const gap = 3, hf = (zone - (n + 1) * gap) / n;
     if (hf < 70) return { err: ['Tiroirs : trop nombreux pour cette hauteur (façade de ' + fmt(hf) + ' mm).'] };
-    const sl = Math.max(250, Math.min(600, Math.floor((Wc - s - 20) / 50) * 50));
-    const bw = Lc - 2 * s - 2 * 13;
+    const sl = Math.max(250, Math.min(600, Math.floor((Wc - fw - 20) / 50) * 50));
+    const bw = Lc - 2 * fw - 2 * 13;
     if (bw < 150) return { err: ['Tiroirs : trop étroits (largeur utile ' + fmt(bw) + ' mm).'] };
-    panels.push({ ref: 'T1', name: 'Façade de tiroir', a: Lc - 2 * s - 4, b: hf, e: 18, qty: n });
+    panels.push({ ref: 'T1', name: 'Façade de tiroir', a: Lc - 2 * lx - 4, b: hf, e: 18, qty: n });
     panels.push({ ref: 'T2', name: 'Côté de tiroir', a: sl, b: hf - 40, e: 15, qty: 2 * n });
     panels.push({ ref: 'T3', name: 'Devant et derrière de tiroir', a: bw - 30, b: hf - 40, e: 15, qty: 2 * n });
     panels.push({ ref: 'T4', name: 'Fond de tiroir', a: bw, b: sl, e: 8, qty: n });
-    hw.push(n + ' paires de coulisses à billes de ' + sl + ' mm, vissées sur la face intérieure des rails (largeur entre rails : ' + fmt(Lc - 2 * s) + ' mm, jeu de 13 mm par coulisse)');
+    hw.push(n + ' paires de coulisses à billes de ' + sl + ' mm, vissées sur la face intérieure des rails (largeur entre rails : ' + fmt(Lc - 2 * fw) + ' mm, jeu de 13 mm par coulisse)');
     hw.push(n + ' poignées');
     const railZ = [], slideZ = [];
     for (let k = 0; k < n; k++) {
       const zc = zFloor + gap + k * (hf + gap) + hf / 2;
-      railZ.push(zc - s / 2); slideZ.push(zc - 22.5);
+      railZ.push(zc - fh / 2); slideZ.push(zc - 22.5);
     }
-    if (railZ[n - 1] + s > topZ - 2) return { err: ['Tiroirs : le rail du tiroir du haut touche le cadre haut. Réduis le nombre de tiroirs ou la taille du tube.'] };
+    if (railZ[n - 1] + fh > topZ - 2) return { err: ['Tiroirs : le rail du tiroir du haut touche le cadre haut. Réduis le nombre de tiroirs ou la taille du tube.'] };
     drawerInfo = { n: n, hf: hf, sl: sl, gap: gap, railZ: railZ, slideZ: slideZ };
   } else if (fill === 'doors') {
-    const nd = (Lc - 2 * s) > 800 ? 2 : 1;
-    const dh = doorH0 - 4, dw = (Lc - 2 * s - 4 - (nd - 1) * 3) / nd;
+    const nd = (Lc - 2 * lx) > 800 ? 2 : 1;
+    const dh = doorH0 - 4, dw = (Lc - 2 * lx - 4 - (nd - 1) * 3) / nd;
     if (dh < 200) return { err: ['Portes : hauteur insuffisante.'] };
     panels.push({ ref: 'P1', name: 'Porte', a: dw, b: dh, e: 18, qty: nd });
     hw.push(nd * (dh > 1000 ? 3 : 2) + ' charnières (' + (dh > 1000 ? 3 : 2) + ' par porte, vis sur le cadre tube ou platine soudée)');
@@ -861,18 +902,16 @@ function computePlan(i) {
     drawerInfo = { nd: nd, dw: dw, dh: dh };
   }
   if (i.closed) {
-    panels.push({ ref: 'J1', name: 'Joue latérale', a: Wc - 2 * s, b: doorH0 || (topZ - 0), e: 10, qty: 2 });
-    panels.push({ ref: 'J2', name: 'Fond', a: Lc - 2 * s, b: doorH0 || (topZ - 0), e: 8, qty: 1 });
+    panels.push({ ref: 'J1', name: 'Joue latérale', a: Wc - 2 * ly, b: doorH0 || (topZ - 0), e: 10, qty: 2 });
+    panels.push({ ref: 'J2', name: 'Fond', a: Lc - 2 * lx, b: doorH0 || (topZ - 0), e: 8, qty: 1 });
   }
   const panelsKg = panels.reduce(function (a, q) { return a + q.a * q.b * q.e / 1e6 * ctp.density * q.qty; }, 0);
 
   // Poids
-  const sec = i.sec, t = i.t;
-  const areaMm2 = sec * sec - (sec - 2 * t) * (sec - 2 * t);
-  const kgPerM = areaMm2 * metal.density / 1000;
-  const tubeKg = totalLen / 1000 * kgPerM;
+  const kgPerM = frSp.kgm;
+  const tubeKg = items.reduce(function (a, it) { return a + it.len / 1000 * kgmOf(it.prof); }, 0);
   const topKg = hasPlate ? L * W * e / 1e6 * mat.density : 0;
-  const shelfArea = Lc * Wc - 4 * s * s;
+  const shelfArea = Lc * Wc - 4 * lx * ly;
   const shelfKg = shelves ? m * shelfArea * i.shelfE / 1e6 * mat.density : 0;
 
   // Soudure : 4 joints à 45° (cadre haut, tour complet du tube), 4 pieds soudés sous les angles,
@@ -880,15 +919,15 @@ function computePlan(i) {
   const miterJoints = 4, legJoints = 4, buttJoints = 8 * m;
   const railJoints = 4 * nDr;
   const joints = miterJoints + legJoints + buttJoints + 2 * nCross + railJoints;
-  const weldMm = miterJoints * (2 * SQ2 * s + 2 * s) + (legJoints + buttJoints + 2 * nCross + railJoints) * 4 * s;
+  const weldMm = miterJoints * (2 * SQ2 * fw + 2 * fh) + legJoints * 2 * (lx + ly) + (buttJoints + 2 * nCross + railJoints) * 2 * (fw + fh);
 
   const plateIsSteel = i.matType === 'acier';
   const bracketsTop = (plateIsSteel || !hasPlate) ? 0 : (L > 1500 ? 8 : 6);
   const bracketsShelf = (plateIsSteel || !shelves) ? 0 : 4 * m;
 
   // Charges indicatives (kg, réparties)
-  const spanRail = Lc - 2 * s, spanPlate = Wc - 2 * s;
-  const rail = railLoadKg(sec, t, spanRail, metal);
+  const spanRail = Lc - 2 * lx, spanPlate = Wc - 2 * fw;
+  const rail = railLoadKg(fw, fh, frSp.t, spanRail, metal);
   const cap = i.heavy ? 200 : 100;   // plafond de prudence : assemblages et pieds non calculés
   const loadTop = !hasPlate ? null : r5(Math.min(rail, plateLoadKg(mat, e, Lc, spanPlate), cap));
   const loadShelf = shelves ? r5(Math.min(rail, plateLoadKg(mat, i.shelfE, Lc, spanPlate), cap)) : null;
@@ -905,7 +944,7 @@ function computePlan(i) {
   checks.push({ level: 'info', text: 'Casse les arêtes et les angles du plateau et des tablettes, ébavure les tubes. Les normes de tables traitent notamment le risque de coincement des doigts (annexe A de l\'EN 12521).' });
   checks.push({ level: 'info', text: i.adj ? 'Pieds réglables : pense à les régler de niveau avant de charger le meuble.' : 'Pieds sans réglage : prévois des embouts, et vérifie le niveau du sol, surtout au cellier et au garage.' });
   checks.push({ level: 'info', text: 'Soudures : niveau de qualité C conseillé (EN ISO 5817) et niveau B pour les joints à 45° visibles et meulés. Conseil du site, pas une exigence.' });
-  if (metal === METALS.s235) checks.push({ level: 'info', text: 'Tubes : demande des profils conformes à la norme EN 10219 (tolérances et caractéristiques de section), nuance S235JRH la plus courante.' });
+  if (metal === METALS.s235 || metal.std) checks.push({ level: 'info', text: 'Tubes : demande des profils conformes à la norme EN 10219 (tolérances et caractéristiques de section), nuance S235JRH la plus courante.' });
   else checks.push({ level: 'info', text: 'Tubes ' + metal.label.toLowerCase() + ' : la norme EN 10219 ne vise que l\'acier non allié. Demande à ton fournisseur la norme et le certificat matière de ton tube (nuance, tolérances).' });
   if (metal.weld) checks.push({ level: metal === METALS.s235 ? 'info' : 'warn', text: 'Soudure : ' + metal.weld });
   if (metal.E < 150000) checks.push({ level: 'info', text: 'Ce métal est environ ' + fmt(210000 / metal.E, 1) + ' fois plus souple que l\'acier : à section égale, les lisses fléchissent plus. Le calcul de charge en tient compte.' });
@@ -915,11 +954,11 @@ function computePlan(i) {
   if (!hasPlate) checks.push({ level: 'ok', text: 'Sans plateau : le cadre haut à 45° reste soudé sur les pieds. Il ferme le haut des tubes, aucun bout n\'est ouvert à l\'air libre. Meule les joints à ras sur le dessus.' });
   return {
     err: [], warn: warn, hasPlate: hasPlate, metal: metal, checks: checks, kind: i.kind, heavy: !!i.heavy,
-    L: L, W: W, H: H, e: e, d: d, s: s, sec: sec, t: t,
+    L: L, W: W, H: H, e: e, d: d, lx: lx, ly: ly, fw: fw, fh: fh, leg: legSp, fr: frSp, twoProf: twoProf,
     Hl: Hl, Lc: Lc, Wc: Wc, zb: zb, zs: zs, m: m, shelves: shelves, shelfE: i.shelfE,
     adj: i.adj, nCross: nCross, legCut: legCut, pieces: pieces, bars: bars, barLen: barLen,
     totalLen: totalLen, waste: waste, kgPerM: kgPerM, tubeKg: tubeKg, topKg: topKg, shelfKg: shelfKg,
-    totalKg: tubeKg + topKg + shelfKg + panelsKg + (sub ? sub.tubeKg + sub.shelfKg : 0), joints: joints + (sub ? sub.joints : 0), weldM: weldMm / 1000 + (sub ? sub.weldM : 0),
+    totalKg: tubeKg + topKg + shelfKg + panelsKg + (sub ? sub.shelfKg : 0), joints: joints + (sub ? sub.joints : 0), weldM: weldMm / 1000 + (sub ? sub.weldM : 0),
     panels: panels, hw: hw, fill: fill, fillInfo: drawerInfo, sub: sub, panelsKg: panelsKg, zFloor: zFloor, doorH0: doorH0,
     bracketsTop: bracketsTop, bracketsShelf: bracketsShelf, levels: levels, minClear: minClear,
     loadTop: loadTop, loadShelf: loadShelf, shelfArea: shelfArea,
@@ -930,52 +969,52 @@ function computePlan(i) {
 // Volumes pour l'aperçu 3D et la vue de face.
 function buildBoxes(p) {
   const boxes = [];
-  const s = p.s, d = p.d, Hl = p.Hl, Lc = p.Lc, Wc = p.Wc;
+  const lx = p.lx, ly = p.ly, fw = p.fw, fh = p.fh, d = p.d, Hl = p.Hl, Lc = p.Lc, Wc = p.Wc;
   const xa = d, ya = d, xb = d + Lc, yb = d + Wc;
   const pk = p.matType === 'acier' ? 'steel' : 'wood';
   const add = function (x, y, z, dx, dy, dz, role, kind, seams, top) {
     boxes.push({ x: x, y: y, z: z, dx: dx, dy: dy, dz: dz, role: role, kind: kind, seams: seams || [], top: !!top });
   };
-  [[xa, ya], [xb - s, ya], [xa, yb - s], [xb - s, yb - s]].forEach(function (q) { add(q[0], q[1], 0, s, s, Hl - s, 'leg', 'tube'); });
+  [[xa, ya], [xb - lx, ya], [xa, yb - ly], [xb - lx, yb - ly]].forEach(function (q) { add(q[0], q[1], 0, lx, ly, Hl - fh, 'leg', 'tube'); });
   // Cadre haut à 45° : chaque tube est un prisme à bouts biseautés (vue de dessus en trapèze), posé sur les pieds
   const addPoly = function (poly) {
     const xs = poly.map(function (q) { return q[0]; }), ys = poly.map(function (q) { return q[1]; });
     const x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys);
-    boxes.push({ x: x0, y: y0, z: Hl - s, dx: Math.max.apply(null, xs) - x0, dy: Math.max.apply(null, ys) - y0, dz: s, role: 'rail', kind: 'tube', seams: [], top: false, poly: poly });
+    boxes.push({ x: x0, y: y0, z: Hl - fh, dx: Math.max.apply(null, xs) - x0, dy: Math.max.apply(null, ys) - y0, dz: fh, role: 'rail', kind: 'tube', seams: [], top: false, poly: poly });
   };
-  addPoly([[xa, ya], [xb, ya], [xb - s, ya + s], [xa + s, ya + s]]);
-  addPoly([[xa + s, yb - s], [xb - s, yb - s], [xb, yb], [xa, yb]]);
-  addPoly([[xa, ya], [xa + s, ya + s], [xa + s, yb - s], [xa, yb]]);
-  addPoly([[xb, ya], [xb, yb], [xb - s, yb - s], [xb - s, ya + s]]);
+  addPoly([[xa, ya], [xb, ya], [xb - fw, ya + fw], [xa + fw, ya + fw]]);
+  addPoly([[xa + fw, yb - fw], [xb - fw, yb - fw], [xb, yb], [xa, yb]]);
+  addPoly([[xa, ya], [xa + fw, ya + fw], [xa + fw, yb - fw], [xa, yb]]);
+  addPoly([[xb, ya], [xb, yb], [xb - fw, yb - fw], [xb - fw, ya + fw]]);
   // Cadres bas : coupes droites, tubes bout à bout entre les pieds
   p.zs.forEach(function (z) {
-    add(xa + s, ya, z, Lc - 2 * s, s, s, 'rail', 'tube');
-    add(xa + s, yb - s, z, Lc - 2 * s, s, s, 'rail', 'tube');
-    add(xa, ya + s, z, s, Wc - 2 * s, s, 'rail', 'tube');
-    add(xb - s, ya + s, z, s, Wc - 2 * s, s, 'rail', 'tube');
+    add(xa + lx, ya, z, Lc - 2 * lx, fw, fh, 'rail', 'tube');
+    add(xa + lx, yb - fw, z, Lc - 2 * lx, fw, fh, 'rail', 'tube');
+    add(xa, ya + ly, z, fw, Wc - 2 * ly, fh, 'rail', 'tube');
+    add(xb - fw, ya + ly, z, fw, Wc - 2 * ly, fh, 'rail', 'tube');
     if (p.shelves) {
-      // tablette avec une encoche s x s à chaque angle, pour passer les pieds
-      add(xa + s, ya, z + s, Lc - 2 * s, Wc, p.shelfE, 'plate', pk);
-      add(xa, ya + s, z + s, s, Wc - 2 * s, p.shelfE, 'plate', pk);
-      add(xb - s, ya + s, z + s, s, Wc - 2 * s, p.shelfE, 'plate', pk);
+      // tablette avec une encoche lx x ly à chaque angle, pour passer les pieds
+      add(xa + lx, ya, z + fh, Lc - 2 * lx, Wc, p.shelfE, 'plate', pk);
+      add(xa, ya + ly, z + fh, lx, Wc - 2 * ly, p.shelfE, 'plate', pk);
+      add(xb - lx, ya + ly, z + fh, lx, Wc - 2 * ly, p.shelfE, 'plate', pk);
     }
   });
   for (let k = 1; k <= p.nCross; k++) {
-    add(d + Lc * k / (p.nCross + 1) - s / 2, ya + s, Hl - s, s, Wc - 2 * s, s, 'rail', 'tube');
+    add(d + Lc * k / (p.nCross + 1) - fw / 2, ya + fw, Hl - fh, fw, Wc - 2 * fw, fh, 'rail', 'tube');
   }
   if (p.hasPlate) add(0, 0, Hl, p.L, p.W, p.e, 'plate', pk, [], true);
   if (p.fill === 'drawers') {
     const f = p.fillInfo;
     for (let k = 0; k < f.n; k++) {
-      add(xa, ya + s, f.railZ[k], s, p.Wc - 2 * s, s, 'rail', 'tube');
-      add(xb - s, ya + s, f.railZ[k], s, p.Wc - 2 * s, s, 'rail', 'tube');
-      add(xa + s, yb - f.sl, f.slideZ[k], 13, f.sl, 45, 'slide', 'slide');
-      add(xb - s - 13, yb - f.sl, f.slideZ[k], 13, f.sl, 45, 'slide', 'slide');
+      add(xa, ya + ly, f.railZ[k], fw, p.Wc - 2 * ly, fh, 'rail', 'tube');
+      add(xb - fw, ya + ly, f.railZ[k], fw, p.Wc - 2 * ly, fh, 'rail', 'tube');
+      add(xa + fw, yb - f.sl, f.slideZ[k], 13, f.sl, 45, 'slide', 'slide');
+      add(xb - fw - 13, yb - f.sl, f.slideZ[k], 13, f.sl, 45, 'slide', 'slide');
     }
-    for (let k = 0; k < f.n; k++) add(xa + s + 2, yb - 18, p.zFloor + f.gap + k * (f.hf + f.gap), p.Lc - 2 * s - 4, 18, f.hf, 'plate', 'wood');
+    for (let k = 0; k < f.n; k++) add(xa + lx + 2, yb - 18, p.zFloor + f.gap + k * (f.hf + f.gap), p.Lc - 2 * lx - 4, 18, f.hf, 'plate', 'wood');
   } else if (p.fill === 'doors') {
     const f = p.fillInfo;
-    for (let k = 0; k < f.nd; k++) add(xa + s + 2 + k * (f.dw + 3), yb - 18, p.zs[0] + 2, f.dw, 18, f.dh, 'plate', 'wood');
+    for (let k = 0; k < f.nd; k++) add(xa + lx + 2 + k * (f.dw + 3), yb - 18, p.zs[0] + 2, f.dw, 18, f.dh, 'plate', 'wood');
   }
   if (p.sub) {
     buildBoxes(p.sub).forEach(function (b) {
@@ -1288,7 +1327,7 @@ function selectModel(id) {
   currentCat = m.cat;
   const v = m.v;
   el('L').value = v.L; el('W').value = v.W; el('H').value = v.H;
-  el('e').value = v.e; el('d').value = v.d; el('sec').value = v.sec;
+  el('e').value = v.e; el('d').value = v.d; setTubes(v.sec);
   el('levels').value = v.levels; el('shelves').checked = v.shelves; el('shelfE').value = v.shelfE;
   el('zb').value = v.zb; el('mat').value = v.mat; el('adj').checked = false; el('topPlate').checked = true; el('metal').value = 's235';
   el('fill').value = v.fill || 'none'; el('fillN').value = v.fillN || 3; el('closed').checked = !!v.closed;
@@ -1305,12 +1344,12 @@ function readMetal() {
 }
 
 function readInputs() {
-  const sec = el('sec').value.split(':');
+  const tube = function (id) { return { a: parseFloat(el(id + 'A').value), b: parseFloat(el(id + 'B').value), t: parseFloat(el(id + 'T').value), o: el(id + 'O').value }; };
   return {
     L: parseFloat(el('L').value), W: parseFloat(el('W').value), H: parseFloat(el('H').value),
     e: parseFloat(el('e').value), d: parseFloat(el('d').value),
     zb: parseFloat(el('zb').value), kerf: parseFloat(el('kerf').value),
-    sec: parseFloat(sec[0]), t: parseFloat(sec[1]),
+    leg: tube('lg'), fr: tube('fr'),
     barLen: parseFloat(el('bar').value),
     levels: parseInt(el('levels').value, 10), shelves: el('shelves').checked, shelfE: parseFloat(el('shelfE').value),
     metal: readMetal(), adj: el('adj').checked, topPlate: el('topPlate').checked,
@@ -1456,7 +1495,7 @@ function frontSVG(p) {
   });
   o += hDim(X(0), X(p.L), Y(0) + 26, fmt(p.L) + ' mm');
   o += vDim(X(p.L) + 22, Y(HT), Y(0), fmt(HT) + ' mm');
-  o += vDim(X(0) - 26, Y(p.Hl - p.s), Y(0), 'pied ' + fmt(p.Hl - p.s));
+  o += vDim(X(0) - 26, Y(p.Hl - p.fh), Y(0), 'pied ' + fmt(p.Hl - p.fh));
   return '<svg viewBox="0 0 ' + w.toFixed(0) + ' ' + h.toFixed(0) + '" role="img" aria-label="Vue de face">' + o + '</svg>';
 }
 
@@ -1467,7 +1506,7 @@ function topSVG(p) {
   const X = function (x) { return ox + x * k; };
   const Y = function (y) { return oy + y * k; };
   const w = p.L * k + ox + 74, h = p.W * k + oy + 44;
-  const s = p.s, d = p.d;
+  const lx = p.lx, ly = p.ly, fw = p.fw, d = p.d;
   const xa = d, ya = d, xb = d + p.Lc, yb = d + p.Wc;
   const pg = function (arr, cls) {
     return '<polygon class="o ' + cls + '" points="' + arr.map(function (q) { return X(q[0]).toFixed(1) + ',' + Y(q[1]).toFixed(1); }).join(' ') + '"/>';
@@ -1475,28 +1514,36 @@ function topSVG(p) {
   let o = '';
   o += rect(X(0), Y(0), p.L * k, p.W * k, 'ghost');
   // cadre haut à 45° : quatre trapèzes
-  o += pg([[xa, ya], [xb, ya], [xb - s, ya + s], [xa + s, ya + s]], 'flat-tube');
-  o += pg([[xa + s, yb - s], [xb - s, yb - s], [xb, yb], [xa, yb]], 'flat-tube');
-  o += pg([[xa, ya], [xa + s, ya + s], [xa + s, yb - s], [xa, yb]], 'flat-tube');
-  o += pg([[xb, ya], [xb, yb], [xb - s, yb - s], [xb - s, ya + s]], 'flat-tube');
+  o += pg([[xa, ya], [xb, ya], [xb - fw, ya + fw], [xa + fw, ya + fw]], 'flat-tube');
+  o += pg([[xa + fw, yb - fw], [xb - fw, yb - fw], [xb, yb], [xa, yb]], 'flat-tube');
+  o += pg([[xa, ya], [xa + fw, ya + fw], [xa + fw, yb - fw], [xa, yb]], 'flat-tube');
+  o += pg([[xb, ya], [xb, yb], [xb - fw, yb - fw], [xb - fw, ya + fw]], 'flat-tube');
   for (let n = 1; n <= p.nCross; n++) {
-    const cx = d + p.Lc * n / (p.nCross + 1) - s / 2;
-    o += rect(X(cx), Y(ya + s), s * k, (p.Wc - 2 * s) * k, 'flat-tube');
+    const cx = d + p.Lc * n / (p.nCross + 1) - fw / 2;
+    o += rect(X(cx), Y(ya + fw), fw * k, (p.Wc - 2 * fw) * k, 'flat-tube');
   }
   // pieds cachés sous les angles du cadre haut (pointillés)
-  [[xa, ya], [xb - s, ya], [xa, yb - s], [xb - s, yb - s]].forEach(function (q) {
-    o += rect(X(q[0]), Y(q[1]), s * k, s * k, 'ghost');
+  [[xa, ya], [xb - lx, ya], [xa, yb - ly], [xb - lx, yb - ly]].forEach(function (q) {
+    o += rect(X(q[0]), Y(q[1]), lx * k, ly * k, 'ghost');
   });
   o += hDim(X(0), X(p.L), Y(p.W) + 26, fmt(p.L) + ' mm');
   o += vDim(X(p.L) + 22, Y(0), Y(p.W), fmt(p.W) + ' mm');
   return '<svg viewBox="0 0 ' + w.toFixed(0) + ' ' + h.toFixed(0) + '" role="img" aria-label="Vue de dessus">' + o + '</svg>';
 }
 
+/* ---------- Texte des profils ---------- */
+// Un seul tube : « Tube carré 30x30x2 mm » ; deux profils : pieds et cadres, avec le sens du tube
+function tubesText(p, times) {
+  const nx = function (t) { return times === 'x' ? t.replace(/×/g, 'x') : t; };
+  if (!p.twoProf && !p.leg.ori && !p.fr.ori) return nx(p.leg.label) + ' mm';
+  return 'Pieds : ' + nx(p.leg.label) + ' mm' + (p.leg.ori ? ' (' + p.leg.ori + ')' : '') + ' · cadres : ' + nx(p.fr.label) + ' mm' + (p.fr.ori ? ' (' + p.fr.ori + ')' : '');
+}
+
 /* ---------- Texte du débit (copie) ---------- */
 function cutText(p) {
   const lines = [];
   lines.push(current.name.toUpperCase() + ' ' + fmt(p.L) + ' x ' + fmt(p.W) + ' x ' + fmt(p.H) + ' mm');
-  lines.push('Tube carré ' + p.sec + 'x' + p.sec + 'x' + p.t + ' mm, plateau ' + p.matLabel.toLowerCase() + ' ' + fmt(p.e) + ' mm, ' + (p.m + 1) + ' niveau(x)');
+  lines.push(tubesText(p, 'x') + ', plateau ' + p.matLabel.toLowerCase() + ' ' + fmt(p.e) + ' mm, ' + (p.m + 1) + ' niveau(x)');
   lines.push('');
   lines.push('LISTE DE DÉBIT (cadre haut à 45° mesuré au grand côté, le reste en coupe droite)');
   p.pieces.forEach(function (q) {
@@ -1508,7 +1555,7 @@ function cutText(p) {
     const cnt = {};
     b.items.forEach(function (it) { const key = it.ref + ' ' + fmt(it.len); cnt[key] = (cnt[key] || 0) + 1; });
     const parts = Object.keys(cnt).map(function (key) { return cnt[key] + 'x ' + key; });
-    lines.push('Barre ' + (n + 1) + ' : ' + parts.join(' + ') + ' (reste ' + fmt(p.barLen - b.used) + ' mm)');
+    lines.push('Barre ' + (n + 1) + (b.label ? ' (' + b.label + ')' : '') + ' : ' + parts.join(' + ') + ' (reste ' + fmt(p.barLen - b.used) + ' mm)');
   });
   if (p.m > 0) {
     lines.push('');
@@ -1520,6 +1567,15 @@ function cutText(p) {
 }
 
 /* ---------- Rendu ---------- */
+// Lignes « matériel » : un tube, ou un lot de barres par profil
+function tubeList(p) {
+  const counts = {};
+  p.bars.forEach(function (b) { counts[b.prof] = (counts[b.prof] || 0) + 1; });
+  const line = function (kind, sp, n, what) { return '<li>' + sp.label + ' mm' + (sp.ori ? ' (' + sp.ori + ')' : '') + (what ? ' ' + what : '') + ' : ' + n + ' barre' + (n > 1 ? 's' : '') + ' de ' + fmt(p.barLen / 1000) + ' m (' + fmt(sp.kgm, 2) + ' kg/m)</li>'; };
+  if (!p.twoProf) return line('fr', p.fr, p.bars.length, '');
+  return line('leg', p.leg, counts.leg || 0, 'pour les pieds') + line('fr', p.fr, counts.fr || 0, 'pour les cadres et traverses');
+}
+
 function render() {
   try {
     if (el('fill').value !== 'none' || el('upOn').checked) el('advFill').open = true;
@@ -1529,6 +1585,7 @@ function render() {
   const p = computePlan(readInputs());
   const box = el('results');
   const multi = parseInt(el('levels').value, 10) > 1;
+  try { updateTubeUI(); } catch (err) { /* ignore */ }
   el('zbField').style.display = multi ? '' : 'none';
   el('shelvesField').style.display = multi ? '' : 'none';
   el('shelfEField').style.display = (multi && el('shelves').checked) ? '' : 'none';
@@ -1557,7 +1614,8 @@ function render() {
     '<div class="tile"><div class="v">' + fmt(p.metal.density, 2) + '<small>g/cm³</small></div><div class="l">Densité</div></div>' +
     '<div class="tile"><div class="v">' + fmt(p.metal.E / 1000) + '<small>GPa</small></div><div class="l">Module d\'élasticité</div></div>' +
     '<div class="tile"><div class="v">' + fmt(p.metal.Re) + '<small>MPa</small></div><div class="l">Limite d\'élasticité</div></div>' +
-    '<div class="tile"><div class="v">' + fmt(p.kgPerM, 2) + '<small>kg/m</small></div><div class="l">Poids du tube ' + p.sec + '×' + p.sec + '×' + p.t + '</div></div>' +
+    (p.twoProf ? '<div class="tile"><div class="v">' + fmt(p.leg.kgm, 2) + '<small>kg/m</small></div><div class="l">Poids du tube des pieds ' + p.leg.dim + '</div></div><div class="tile"><div class="v">' + fmt(p.fr.kgm, 2) + '<small>kg/m</small></div><div class="l">Poids du tube des cadres ' + p.fr.dim + '</div></div>'
+      : '<div class="tile"><div class="v">' + fmt(p.kgPerM, 2) + '<small>kg/m</small></div><div class="l">Poids du tube ' + p.fr.dim + '</div></div>') +
     '</div><p class="note">Valeurs usuelles du métal, à confirmer sur la fiche du fournisseur (elles varient selon la nuance et le mode de fabrication). Les calculs de poids et de charge les utilisent. Les prix du comparateur en bas de page concernent l\'acier.</p></section>';
 
   lastPlan = p;
@@ -1577,7 +1635,7 @@ function render() {
 
   html += '<section class="panel"><h2>Liste de débit</h2><div class="tablewrap"><table><thead><tr><th>Rep.</th><th>Pièce</th><th>Coupe</th><th>Section</th><th class="n">Grand côté (mm)</th><th class="n">Petit côté (mm)</th><th class="n">Qté</th></tr></thead><tbody>' +
     p.pieces.map(function (q) {
-      return '<tr><td class="ref">' + q.ref + '</td><td>' + q.name + '</td><td class="cut">' + (q.miter ? '45° + 45°' : '90°') + '</td><td>' + p.sec + '×' + p.sec + '×' + p.t + '</td><td class="n">' + fmt(q.len) + '</td><td class="n">' + (q.miter ? fmt(q.inner) : '—') + '</td><td class="n">' + q.qty + '</td></tr>';
+      return '<tr><td class="ref">' + q.ref + '</td><td>' + q.name + '</td><td class="cut">' + (q.miter ? '45° + 45°' : '90°') + '</td><td>' + (q.prof === 'leg' ? p.leg.dim : p.fr.dim) + '</td><td class="n">' + fmt(q.len) + '</td><td class="n">' + (q.miter ? fmt(q.inner) : '—') + '</td><td class="n">' + q.qty + '</td></tr>';
     }).join('') +
     '</tbody><tfoot><tr><td colspan="4">Longueur de tube utile</td><td class="n">' + fmt(p.totalLen) + '</td><td></td><td class="n">' + p.pieces.reduce(function (a, q) { return a + q.qty; }, 0) + '</td></tr></tfoot></table></div>' +
     '<p class="note">Cadre haut à 45° pour ne laisser aucun tube ouvert sur le dessus : la longueur se mesure sur le côté extérieur (le plus long), le petit côté est la longueur intérieure. Alterne le sens du tube d\'une coupe à l\'autre pour ne pas perdre de matière. Cadres bas en coupes droites, entre les pieds : les bouts des tubes sont fermés par la soudure.' + (p.adj ? ' Pieds réglables : les pieds sont coupés 30 mm plus courts pour garder de la course.' : '') + '</p>' +
@@ -1587,7 +1645,7 @@ function render() {
         return '<span style="flex:' + it.len + ' 1 0" title="' + it.ref + ' ' + fmt(it.len) + ' mm">' + it.ref + ' ' + fmt(it.len) + '</span>';
       }).join('');
       const rest = p.barLen - b.used;
-      return '<div><div class="barlab">Barre ' + (n + 1) + ' · reste ' + fmt(rest) + ' mm</div><div class="bar">' + segs + '<span class="rest" style="flex:' + Math.max(rest, 1) + ' 1 0"></span></div></div>';
+      return '<div><div class="barlab">Barre ' + (n + 1) + (b.label ? ' (' + b.label + ')' : '') + ' · reste ' + fmt(rest) + ' mm</div><div class="bar">' + segs + '<span class="rest" style="flex:' + Math.max(rest, 1) + ' 1 0"></span></div></div>';
     }).join('') + '</div>' +
     '<p class="note">Chaque coupe compte dans le calcul des chutes : ' + fmt(p.kerf, 1) + ' mm en coupe droite, ' + fmt(p.kerf * SQ2, 1) + ' mm le long de la barre pour une coupe à 45°.</p>' +
     '<div style="margin-top:12px"><button type="button" class="primary" id="copyCut">Copier le débit</button></div><div id="copyBox"></div></section>';
@@ -1633,12 +1691,12 @@ function render() {
   const plateDesc = p.matLabel.toLowerCase() + ', ' + fmt(p.L) + ' × ' + fmt(p.W) + ' mm, ép. ' + fmt(p.e) + ' mm';
   const bracketsAll = p.bracketsTop + p.bracketsShelf;
   html += '<div class="two"><section class="panel"><h2>Matériel</h2><ul class="clean">' +
-    '<li>Tube carré ' + p.sec + '×' + p.sec + '×' + p.t + ' mm : ' + p.bars.length + ' barre' + (p.bars.length > 1 ? 's' : '') + ' de ' + fmt(p.barLen / 1000) + ' m (' + fmt(p.kgPerM, 2) + ' kg/m)</li>' +
+    tubeList(p) +
     (p.hasPlate ? '<li>Plateau : ' + plateDesc + '</li>' : '') +
-    (p.shelves ? '<li>' + p.m + ' tablette' + (p.m > 1 ? 's' : '') + ' : ' + p.matLabel.toLowerCase() + ', ' + fmt(p.Lc) + ' × ' + fmt(p.Wc) + ' mm, ép. ' + fmt(p.shelfE) + ' mm, avec une encoche de ' + fmt(p.s) + ' × ' + fmt(p.s) + ' mm à chaque angle</li>' : '') +
+    (p.shelves ? '<li>' + p.m + ' tablette' + (p.m > 1 ? 's' : '') + ' : ' + p.matLabel.toLowerCase() + ', ' + fmt(p.Lc) + ' × ' + fmt(p.Wc) + ' mm, ép. ' + fmt(p.shelfE) + ' mm, avec une encoche de ' + fmt(p.lx) + ' × ' + fmt(p.ly) + ' mm à chaque angle</li>' : '') +
     (bracketsAll ? '<li>' + bracketsAll + ' pattes de fixation et ' + (bracketsAll * 2) + ' vis à bois</li>' : (!p.hasPlate ? '' : '<li>Plateau en tôle : points de soudure tous les 150 mm environ, sur le cadre</li>')) +
     p.hw.map(function (h) { return '<li>' + h + '</li>'; }).join('') +
-    (p.adj ? '<li>4 pieds réglables à visser dans des écrous ou platines soudés</li>' : '<li>4 embouts de protection pour tube ' + p.sec + '×' + p.sec + '</li>') +
+    (p.adj ? '<li>4 pieds réglables à visser dans des écrous ou platines soudés</li>' : '<li>4 embouts de protection pour tube ' + p.leg.dim.split('×').slice(0, 2).join('×') + '</li>') +
     (p.wall ? '<li>Fixation murale : équerres ou sangles avec chevilles adaptées au mur (fixations conçues pour cet usage, voir NF EN 15939)</li>' : '') +
     '<li>Fil ou électrodes, disque à tronçonner, disque à meuler ou à lamelles pour araser les soudures</li>' +
     '<li>Primaire antirouille, peinture ou vernis</li>' +
@@ -1662,7 +1720,7 @@ function render() {
     '</ol></section></div>';
 
   // Normes et contrôles
-  const normKeys = current.norms.concat(p.metal === METALS.s235 ? ['weld', 'tube'] : ['weld']);
+  const normKeys = current.norms.concat((p.metal === METALS.s235 || p.metal.std) ? ['weld', 'tube'] : ['weld']);
   html += '<div class="two"><section class="panel"><h2>Normes de référence</h2>' +
     normKeys.map(function (k) {
       const nm = NORMS[k];
@@ -1729,7 +1787,62 @@ function render() {
   };
 }
 
-['L', 'W', 'H', 'e', 'd', 'zb', 'kerf', 'mat', 'sec', 'bar', 'levels', 'shelves', 'shelfE', 'adj', 'topPlate', 'metal', 'mDens', 'mE', 'mRe', 'fill', 'fillN', 'closed', 'upOn', 'Hu', 'Wu', 'levU'].forEach(function (id) {
+/* ---------- Tube des pieds et des cadres : profil courant, cotes libres, sens du tube ---------- */
+const TUBE_PRESETS = [
+  ['Tubes carrés', [[20, 20, 1.5], [20, 20, 2], [25, 25, 2], [30, 30, 2], [30, 30, 3], [35, 35, 2], [40, 40, 2], [40, 40, 3], [50, 50, 2], [50, 50, 3], [60, 60, 3], [80, 80, 3], [100, 100, 3]]],
+  ['Tubes rectangulaires', [[30, 15, 1.5], [30, 20, 2], [40, 20, 2], [40, 20, 3], [40, 25, 2], [40, 30, 2], [50, 20, 2], [50, 30, 2], [50, 30, 3], [60, 30, 2], [60, 40, 2], [60, 40, 3], [80, 40, 3], [100, 50, 3]]]
+];
+const TUBE_FLAT = []; TUBE_PRESETS.forEach(function (g) { g[1].forEach(function (q) { TUBE_FLAT.push(q); }); });
+const TUBE_EL = [
+  { k: 'lg', name: 'Pieds', ori: [['x', 'Grand côté dans le sens de la longueur'], ['y', 'Grand côté dans le sens de la profondeur']] },
+  { k: 'fr', name: 'Cadres et traverses', ori: [['edge', 'Sur chant (grand côté vertical)'], ['flat', 'À plat (grand côté horizontal)']] }
+];
+(function buildTubeUI() {
+  const host = document.getElementById('tubeEls'); if (!host) return;
+  let opts = '<option value="c">Autre : cotes à saisir</option>', n = 0;
+  TUBE_PRESETS.forEach(function (g) { opts += '<optgroup label="' + g[0] + '">'; g[1].forEach(function (q) { opts += '<option value="' + (n++) + '">' + tubeLabel(q[0], q[1], q[2]) + '</option>'; }); opts += '</optgroup>'; });
+  TUBE_EL.forEach(function (e) {
+    const id = e.k, box = document.createElement('div');
+    box.className = 'gcEl';
+    box.innerHTML = '<div class="gcElH">' + e.name + '</div>' +
+      '<div class="g"><div class="field first"><label for="' + id + 'P">Profil courant</label><select id="' + id + 'P">' + opts + '</select></div>' +
+      '<div class="field" id="' + id + 'OF"><label for="' + id + 'O">Sens du tube</label><select id="' + id + 'O">' + e.ori.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="g g3"><div class="field"><label for="' + id + 'A">Grand côté A (mm)</label><input id="' + id + 'A" type="number" inputmode="decimal" step="0.1"></div>' +
+      '<div class="field"><label for="' + id + 'B">Petit côté B (mm)</label><input id="' + id + 'B" type="number" inputmode="decimal" step="0.1"></div>' +
+      '<div class="field"><label for="' + id + 'T">Épaisseur de paroi (mm)</label><input id="' + id + 'T" type="number" inputmode="decimal" step="0.1"></div></div>' +
+      '<div class="note" id="' + id + 'I" style="margin:0 0 10px"></div>';
+    host.appendChild(box);
+    el(id + 'P').addEventListener('change', function () { if (this.value !== 'c') applyTube(id, +this.value); });
+    ['A', 'B', 'T'].forEach(function (c) { el(id + c).addEventListener('input', function () { syncTube(id); }); });
+    applyTube(id, TUBE_FLAT.findIndex(function (q) { return q[0] === 30 && q[1] === 30 && q[2] === 2; }));
+  });
+})();
+function applyTube(id, i) { const q = TUBE_FLAT[i]; el(id + 'P').value = String(i); el(id + 'A').value = q[0]; el(id + 'B').value = q[1]; el(id + 'T').value = q[2]; }
+function syncTube(id) {
+  const a = parseFloat(el(id + 'A').value), b = parseFloat(el(id + 'B').value), t = parseFloat(el(id + 'T').value), hi = Math.max(a, b), lo = Math.min(a, b);
+  const i = TUBE_FLAT.findIndex(function (q) { return q[0] === hi && q[1] === lo && q[2] === t; });
+  el(id + 'P').value = i >= 0 ? String(i) : 'c';
+}
+// « 30:2 » (anciens plans et modèles) : tube carré identique pour les pieds et les cadres
+function setTubes(sec) {
+  const q = String(sec || '30:2').split(':'), a = parseFloat(q[0]), t = parseFloat(q[1]);
+  TUBE_EL.forEach(function (e) { el(e.k + 'A').value = a; el(e.k + 'B').value = a; el(e.k + 'T').value = t; syncTube(e.k); });
+}
+function updateTubeUI() {
+  const dens = readMetal().density;
+  TUBE_EL.forEach(function (e) {
+    const id = e.k, a = parseFloat(el(id + 'A').value), b = parseFloat(el(id + 'B').value), t = parseFloat(el(id + 'T').value);
+    el(id + 'OF').style.display = (a > 0 && a === b) ? 'none' : '';
+    const hi = Math.max(a, b), lo = Math.min(a, b), box = el(id + 'I');
+    if (!(a > 0 && b > 0 && t > 0)) { box.textContent = '⚠ Renseigne les cotes du tube.'; return; }
+    if (2 * t >= lo - 1) { box.textContent = '⚠ Épaisseur de paroi trop forte pour ce tube.'; return; }
+    const kgm = (hi * lo - (hi - 2 * t) * (lo - 2 * t)) * dens / 1000, o = el(id + 'O').value;
+    const ori = hi === lo ? '' : (o === 'x' ? ', grand côté en longueur' : o === 'y' ? ', grand côté en profondeur' : o === 'edge' ? ', sur chant' : ', à plat');
+    box.textContent = tubeLabel(hi, lo, t) + ori + ' : ' + fmt(kgm, 2) + ' kg/m (' + readMetal().label + ')';
+  });
+}
+
+['L', 'W', 'H', 'e', 'd', 'zb', 'kerf', 'mat', 'lgP', 'lgA', 'lgB', 'lgT', 'lgO', 'frP', 'frA', 'frB', 'frT', 'frO', 'bar', 'levels', 'shelves', 'shelfE', 'adj', 'topPlate', 'metal', 'mDens', 'mE', 'mRe', 'fill', 'fillN', 'closed', 'upOn', 'Hu', 'Wu', 'levU'].forEach(function (id) {
   el(id).addEventListener('input', render);
   el(id).addEventListener('change', render);
 });
@@ -2684,7 +2797,7 @@ function render() {
 
 /* ---------- Mes plans : enregistrement local, envoi facultatif, installation, hors ligne ---------- */
 (function mine() {
-  const FIELDS = ['L', 'W', 'H', 'e', 'd', 'sec', 'bar', 'kerf', 'levels', 'shelves', 'shelfE', 'zb', 'mat', 'metal', 'mDens', 'mE', 'mRe', 'adj', 'topPlate', 'fill', 'fillN', 'closed', 'upOn', 'Hu', 'Wu', 'levU'];
+  const FIELDS = ['L', 'W', 'H', 'e', 'd', 'lgP', 'lgA', 'lgB', 'lgT', 'lgO', 'frP', 'frA', 'frB', 'frT', 'frO', 'bar', 'kerf', 'levels', 'shelves', 'shelfE', 'zb', 'mat', 'metal', 'mDens', 'mE', 'mRe', 'adj', 'topPlate', 'fill', 'fillN', 'closed', 'upOn', 'Hu', 'Wu', 'levU'];
   const KEY = 'lpb.plans.v1', SYNC = 'lpb.sync', SENT = 'lpb.sent';
   const store = {
     get: function (k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -2701,6 +2814,7 @@ function render() {
   }
   function restore(plan) {
     selectModel(plan.model);
+    if (plan.v && plan.v.sec && !('lgA' in plan.v)) setTubes(plan.v.sec);   // plan enregistré avant les profils séparés
     FIELDS.forEach(function (id) { const n = el(id); if (n && plan.v && id in plan.v) { if (n.type === 'checkbox') n.checked = !!plan.v[id]; else n.value = plan.v[id]; } });
     render();
     const t = el('generateur'); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth' });
@@ -2781,11 +2895,11 @@ function render() {
   function coverHtml() {
     const r = el('results'), mh = r.querySelector('.modelhead');
     if (!mh || !current) return '';
-    const metal = el('metal').selectedOptions[0].text, sec = el('sec').selectedOptions[0].text;
+    const metal = el('metal').selectedOptions[0].text, tubes = (lastPlan && lastPlan.leg) ? tubesText(lastPlan) : '';
     const tile = r.querySelector('.tile .v');
     return '<div style="font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#5d6877;margin-bottom:18px">Les plans du bricoleur</div><h1>' + current.name + '</h1><div class="sub2">' + current.desc + '</div><table><tbody>' +
       '<tr><td>Dimensions hors tout</td><td><b>' + el('L').value + ' × ' + el('W').value + ' × ' + el('H').value + ' mm</b></td></tr>' +
-      '<tr><td>Tube carré</td><td>' + sec + ' mm, ' + metal + '</td></tr>' +
+      '<tr><td>Tubes</td><td>' + tubes + ', ' + metal + '</td></tr>' +
       (tile ? '<tr><td>Poids estimé</td><td>' + tile.textContent + '</td></tr>' : '') +
       '<tr><td>Contenu</td><td>Cotes, aperçu 3D, vues cotées, liste de débit, plan de coupe, matériel, ordre de montage, normes de référence, contrôles de conception</td></tr></tbody></table>' +
       '<div class="lic">Plan indicatif à usage personnel. Aucune attestation de conformité n\'est délivrée : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; le fabricant reste responsable de son ouvrage.</div>';
