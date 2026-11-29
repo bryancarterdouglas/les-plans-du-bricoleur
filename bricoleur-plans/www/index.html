@@ -353,6 +353,8 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
 #phForm .row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
 #phList input[type=number]{width:96px}
 #phList select{max-width:170px}
+.fig3{touch-action:none;cursor:grab;margin:8px 0}
+.fig3 svg{width:100%;max-width:400px;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:6px;color:var(--ink)}
 </style>
 
 </head>
@@ -526,12 +528,14 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
           <div class="field"><label for="mS">Largeur du tube (mm)</label><input id="mS" type="number" inputmode="decimal" value="40" step="1"></div>
         </div>
         <div class="field"><label for="mLi">Longueur intérieure voulue (mm)</label><input id="mLi" type="number" inputmode="decimal" value="1000" step="1"></div>
+        <div id="miter3d"></div>
         <div id="miterFig"></div>
         <div id="miterOut" class="note" style="font-size:14px;color:var(--ink)"></div>
       </div>
       <div>
         <div class="sub">Perçage et taraudage (vis métriques ISO)</div>
         <div class="field"><label for="tapM">Vis</label><select id="tapM"></select></div>
+        <div id="tap3d"></div>
         <div id="tapOut" class="note" style="font-size:14px;color:var(--ink)"></div>
         <div class="sub" style="margin-top:16px">Convertisseur mm / pouces</div>
         <div class="row2">
@@ -616,6 +620,7 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
           <div class="field"><label for="oH">Décalage à rattraper (mm)</label><input id="oH" type="number" inputmode="decimal" value="150" step="1"></div>
           <div class="field"><label for="oA">Angle des coudes (°)</label><input id="oA" type="number" inputmode="decimal" value="45" step="1" min="5" max="85"></div>
         </div>
+        <div id="off3d"></div>
         <div id="oOut" class="note" style="font-size:14px;color:var(--ink)"></div>
         <div class="sub" style="margin-top:16px">Cintrage : longueur développée</div>
         <div class="row3">
@@ -625,6 +630,7 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
         </div>
         <div class="field"><label for="bR">Rayon de cintrage, à l'axe du tube (mm)</label><input id="bR" type="number" inputmode="decimal" value="100" step="1"></div>
         <p class="hint">Les côtés A et B se mesurent jusqu'au point où les deux axes se croiseraient, comme sur un plan.</p>
+        <div id="bend3d"></div>
         <div id="bOut" class="note" style="font-size:14px;color:var(--ink)"></div>
       </div>
     </div>
@@ -636,6 +642,7 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
           <div class="field"><label for="sLh">Longueur à l'horizontale (mm)</label><input id="sLh" type="number" inputmode="decimal" value="3600" step="10"></div>
           <div class="field"><label for="sHt">Hauteur des montants (mm)</label><input id="sHt" type="number" inputmode="decimal" value="1000" step="10"></div>
         </div>
+        <div id="stair3d"></div>
         <div id="sOut" class="note" style="font-size:14px;color:var(--ink)"></div>
       </div>
       <div>
@@ -645,6 +652,7 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
           <div class="field"><label for="gB">Largeur d'un barreau (mm)</label><input id="gB" type="number" inputmode="decimal" value="12" step="1"></div>
           <div class="field"><label for="gMax">Vide maxi (mm)</label><input id="gMax" type="number" inputmode="decimal" value="110" step="1"></div>
         </div>
+        <div id="bal3d"></div>
         <div id="gOut" class="note" style="font-size:14px;color:var(--ink)"></div>
         <p class="note">Pour un garde-corps à barreaudage vertical, le vide maximal est de 11 cm d'après les résumés de la norme NF P01-012, et la hauteur minimale est de 1 m pour une chute de 1 m ou plus. Cette norme a été révisée en novembre 2024 : vérifie la version applicable à ton chantier et ses autres exigences (zone pleine à la base, résistance aux efforts, essais de la NF P01-013), car ces outils ne remplacent pas la lecture de la norme.</p>
       </div>
@@ -1984,6 +1992,254 @@ function render() {
   miterFig(); piquageFig();
 
 
+})();
+
+
+/* ---------- Figures 3D des outils d'atelier : onglet, vis et perçage, décalage, cintrage, escalier, barreaux ---------- */
+(function viz3d() {
+  const D2R = Math.PI / 180;
+  const add = function (a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; };
+  const sub = function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; };
+  const mul = function (a, k) { return [a[0] * k, a[1] * k, a[2] * k]; };
+  const dot = function (a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
+  const cross = function (a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; };
+  const len = function (a) { return Math.hypot(a[0], a[1], a[2]); };
+  const norm = function (a) { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const lerp = function (a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
+  const num = function (id) { return parseFloat(String(el(id).value).replace(',', '.')); };
+  const f1 = function (x) { return (Math.round(x * 10) / 10).toLocaleString('fr-FR'); };
+  const LIGHT = norm([-0.45, 0.65, 0.62]);
+
+  /* petite scène : faces et traits, vue orbitale, ordre du peintre */
+  function Scene() { this.items = []; }
+  Scene.prototype.poly = function (pts, n, hue, sat, lum) { this.items.push({ k: 'p', pts: pts, n: n, hue: hue, sat: sat, lum: lum || 0 }); };
+  Scene.prototype.line = function (a, b, col, w, dash) { this.items.push({ k: 'l', a: a, b: b, col: col, w: w, dash: dash }); };
+  Scene.prototype.text = function (p, t, col, anchor) { this.items.push({ k: 't', p: p, t: t, col: col || 'var(--ink)', anchor: anchor || 'middle' }); };
+  /* solide balayé : anneaux de même nombre de points */
+  Scene.prototype.loft = function (rings, hueOf, sat, inward, caps) {
+    const self = this, N = rings[0].length;
+    const ctr = rings.map(function (r) { let c = [0, 0, 0]; r.forEach(function (q) { c = add(c, q); }); return mul(c, 1 / N); });
+    for (let i = 0; i < rings.length - 1; i++) {
+      for (let j = 0; j < N; j++) {
+        const j2 = (j + 1) % N;
+        const q = [rings[i][j], rings[i][j2], rings[i + 1][j2], rings[i + 1][j]];
+        let n = norm(cross(sub(q[1], q[0]), sub(q[3], q[0])));
+        const cq = mul(add(add(q[0], q[1]), add(q[2], q[3])), 0.25), ref = sub(cq, lerp(ctr[i], ctr[i + 1], 0.5));
+        if (dot(n, ref) < 0) n = mul(n, -1);
+        if (inward) n = mul(n, -1);
+        self.poly(q, n, typeof hueOf === 'function' ? hueOf(i) : hueOf, sat);
+      }
+    }
+    if (caps !== false && rings.length > 1) {
+      const h0 = typeof hueOf === 'function' ? hueOf(0) : hueOf, h1 = typeof hueOf === 'function' ? hueOf(rings.length - 2) : hueOf;
+      self.poly(rings[0], norm(sub(ctr[0], ctr[1])), h0, sat, -6);
+      self.poly(rings[rings.length - 1].slice().reverse(), norm(sub(ctr[rings.length - 1], ctr[rings.length - 2])), h1, sat, -6);
+    }
+  };
+  /* boîte alignée sur les axes */
+  Scene.prototype.box = function (a, b, hue, sat) {
+    const x0 = a[0], y0 = a[1], z0 = a[2], x1 = b[0], y1 = b[1], z1 = b[2], P = function (x, y, z) { return [x, y, z]; };
+    const F = [
+      [[P(x0, y0, z0), P(x0, y1, z0), P(x0, y1, z1), P(x0, y0, z1)], [-1, 0, 0]], [[P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], [1, 0, 0]],
+      [[P(x0, y0, z0), P(x1, y0, z0), P(x1, y0, z1), P(x0, y0, z1)], [0, -1, 0]], [[P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], [0, 1, 0]],
+      [[P(x0, y0, z0), P(x1, y0, z0), P(x1, y1, z0), P(x0, y1, z0)], [0, 0, -1]], [[P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], [0, 0, 1]]
+    ];
+    const self = this; F.forEach(function (f) { self.poly(f[0], f[1], hue, sat); });
+  };
+  Scene.prototype.render = function (az, el_, VW, VH, caption) {
+    const A = az * D2R, E = el_ * D2R, cA = Math.cos(A), sA = Math.sin(A), cE = Math.cos(E), sE = Math.sin(E);
+    const view = function (p) { const x1 = p[0] * cA - p[1] * sA, y1 = p[0] * sA + p[1] * cA; return [x1, p[2] * cE + y1 * sE, y1 * cE - p[2] * sE]; };
+    const vnorm = function (n) { const x1 = n[0] * cA - n[1] * sA, y1 = n[0] * sA + n[1] * cA; return [x1, n[2] * cE + y1 * sE, -(y1 * cE - n[2] * sE)]; };
+    let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+    const grow = function (p) { for (let i = 0; i < 3; i++) { if (p[i] < mn[i]) mn[i] = p[i]; if (p[i] > mx[i]) mx[i] = p[i]; } };
+    this.items.forEach(function (it) { if (it.pts) it.pts.forEach(grow); else if (it.a) { grow(it.a); grow(it.b); } });
+    const C = mul(add(mn, mx), 0.5), R = Math.max(1, len(sub(mx, mn)) / 2), pad = 16;
+    const k = (Math.min(VW, VH - 18) / 2 - pad) / R, cv = view(C);
+    const X = function (v) { return (VW / 2 + (v[0] - cv[0]) * k).toFixed(1); }, Y = function (v) { return ((VH - 18) / 2 - (v[1] - cv[1]) * k).toFixed(1); };
+    const list = [];
+    this.items.forEach(function (it) {
+      if (it.k === 'p') {
+        const nv = vnorm(it.n); if (nv[2] <= 0.01) return;
+        const vs = it.pts.map(view); let z = 0; vs.forEach(function (q) { z += q[2]; });
+        const b = Math.max(0, nv[0] * LIGHT[0] + nv[1] * LIGHT[1] + nv[2] * LIGHT[2]);
+        list.push({ z: z / vs.length, s: '<polygon points="' + vs.map(function (q) { return X(q) + ',' + Y(q); }).join(' ') + '" fill="hsl(' + it.hue + ',' + it.sat + '%,' + Math.max(8, 26 + 50 * b + it.lum).toFixed(0) + '%)" stroke="hsl(' + it.hue + ',' + it.sat + '%,' + Math.max(8, 26 + 50 * b + it.lum).toFixed(0) + '%)" stroke-width="0.5" stroke-linejoin="round"/>' });
+      } else if (it.k === 'l') {
+        const a = view(it.a), b = view(it.b);
+        list.push({ z: (a[2] + b[2]) / 2 - 4 / k, s: '<line x1="' + X(a) + '" y1="' + Y(a) + '" x2="' + X(b) + '" y2="' + Y(b) + '" stroke="' + it.col + '" stroke-width="' + it.w + '" stroke-linecap="round"' + (it.dash ? ' stroke-dasharray="4 3"' : '') + '/>' });
+      } else {
+        const p = view(it.p); list.push({ z: -1e9, s: '<text x="' + X(p) + '" y="' + Y(p) + '" font-size="10" font-weight="700" text-anchor="' + it.anchor + '" fill="' + it.col + '" stroke="var(--card)" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">' + it.t + '</text>' });
+      }
+    });
+    list.sort(function (p, q) { return q.z - p.z; });
+    return '<svg viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Vue 3D pivotable">' + list.map(function (q) { return q.s; }).join('') +
+      '<text x="' + VW / 2 + '" y="' + (VH - 5) + '" font-size="9.5" text-anchor="middle" fill="var(--muted)">' + caption + '</text></svg>';
+  };
+
+  /* chemin arrondi (rayon aux sommets) et tube balayé */
+  function rounded(pts, Rb, steps) {
+    const out = [{ p: pts[0], bend: false }];
+    for (let i = 1; i < pts.length - 1; i++) {
+      const V = pts[i], u1 = norm(sub(pts[i - 1], V)), u2 = norm(sub(pts[i + 1], V));
+      const ang = Math.acos(Math.max(-1, Math.min(1, dot(u1, u2))));
+      if (ang > Math.PI - 0.01) { out.push({ p: V, bend: false }); continue; }
+      let T = Rb / Math.tan(ang / 2); const lim = Math.min(len(sub(pts[i - 1], V)), len(sub(pts[i + 1], V))) * 0.48; if (T > lim) T = lim;
+      const rr = T * Math.tan(ang / 2), Aa = add(V, mul(u1, T)), Bb = add(V, mul(u2, T)), Cc = add(V, mul(norm(add(u1, u2)), rr / Math.sin(ang / 2)));
+      const a0 = sub(Aa, Cc), a1 = sub(Bb, Cc);
+      for (let s = 0; s <= steps; s++) { const t = s / steps; out.push({ p: add(Cc, mul(norm(lerp(a0, a1, t)), rr)), bend: true }); }
+    }
+    out.push({ p: pts[pts.length - 1], bend: false });
+    return out;
+  }
+  function sweep(scene, path, r, hueStraight, hueBend, planeN) {
+    const N = 18, rings = [], flags = [];
+    for (let i = 0; i < path.length; i++) {
+      const a = path[Math.max(0, i - 1)].p, b = path[Math.min(path.length - 1, i + 1)].p, t = norm(sub(b, a));
+      const s = norm(cross(t, planeN)), n = cross(s, t), c = path[i].p, ring = [];
+      for (let j = 0; j < N; j++) { const ph = j / N * 2 * Math.PI; ring.push(add(c, add(mul(n, r * Math.cos(ph)), mul(s, r * Math.sin(ph))))); }
+      rings.push(ring); flags.push(path[i].bend);
+    }
+    scene.loft(rings, function (i) { return (flags[i] && flags[i + 1]) ? hueBend : hueStraight; }, 14);
+  }
+
+  /* conteneur pivotable */
+  function mount(id, state, draw) {
+    const box = el(id); if (!box) return function () {};
+    box.classList.add('fig3'); let drag = null, q = false;
+    const redraw = function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; box.innerHTML = draw(state.az, state.el) || ''; }); };
+    box.addEventListener('pointerdown', function (ev) { drag = { x: ev.clientX, y: ev.clientY, az: state.az, el: state.el }; try { box.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } });
+    box.addEventListener('pointermove', function (ev) { if (!drag) return; state.az = drag.az + (ev.clientX - drag.x) * 0.7; state.el = Math.max(-80, Math.min(85, drag.el + (ev.clientY - drag.y) * 0.5)); redraw(); });
+    const end = function () { drag = null; }; box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+    box.innerHTML = draw(state.az, state.el) || '';
+    return redraw;
+  }
+  const onInput = function (ids, fn) { ids.forEach(function (id) { const n = el(id); if (n) { n.addEventListener('input', fn); n.addEventListener('change', fn); } }); };
+  const HUE_STEEL = 212, HUE_ARC = 22;
+
+  /* 1. Onglet entre deux tubes carrés */
+  (function () {
+    const st = { az: -30, el: 28 };
+    const draw = function (az, e) {
+      const ang = num('mAng'), s = num('mS'); if (!(ang > 20 && ang < 170 && s > 0)) return '';
+      const th = ang * D2R, a = [1, 0, 0], b = [Math.cos(th), Math.sin(th), 0], m = norm(sub(a, b)), Ld = s * 4, h = s / 2, sc = new Scene();
+      const leg = function (d) {
+        const n2 = [-d[1], d[0], 0], P0 = mul(d, Ld), N = 7, c0 = [], c1 = [];
+        [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(function (c) {
+          const off = add(mul(n2, c[0] * h), [0, 0, c[1] * h]), p0 = add(P0, off), t = dot(mul(p0, -1), m) / dot(d, m);
+          c0.push(p0); c1.push(add(p0, mul(d, t)));
+        });
+        const rings = []; for (let i = 0; i <= N; i++) rings.push(c0.map(function (p, j) { return lerp(p, c1[j], i / N); }));
+        sc.loft(rings, HUE_STEEL, 14);
+        for (let j = 0; j < 4; j++) sc.line(c1[j], c1[(j + 1) % 4], '#e8590c', 2.6);
+      };
+      leg(a); leg(b);
+      sc.line([0, 0, h], [0, 0, h + s * 0.9], 'var(--ink)', 0.8, true);
+      return sc.render(az, e, 380, 270, 'Onglet à ' + f1(ang / 2) + '° sur chaque tube, soudure en orange · glisse');
+    };
+    const r = mount('miter3d', st, draw); onInput(['mAng', 'mS'], r);
+  })();
+
+  /* 2. Vis et perçage */
+  (function () {
+    const st = { az: -35, el: 26 };
+    const TAP = { M3: [0.5, 2.5, 3.4], M4: [0.7, 3.3, 4.5], M5: [0.8, 4.2, 5.5], M6: [1, 5, 6.6], M8: [1.25, 6.8, 9], M10: [1.5, 8.5, 11], M12: [1.75, 10.2, 13.5], M14: [2, 12, 15.5], M16: [2, 14, 17.5] };
+    const draw = function (az, e) {
+      const key = el('tapM').value, v = TAP[key]; if (!v) return '';
+      const D = parseFloat(key.slice(1)), pitch = v[0], dr = v[1], sc = new Scene(), side = D * 4.6, ht = D * 1.6, N = 40;
+      const ring = function (r, z) { const o = []; for (let i = 0; i < N; i++) o.push([r * Math.cos(i / N * 2 * Math.PI), r * Math.sin(i / N * 2 * Math.PI), z]); return o; };
+      // plaque percée : anneau du dessus (carré -> cercle), parois du trou
+      const outer = [], inner = ring(dr / 2, ht), innerB = ring(dr / 2, 0), h2 = side / 2;
+      for (let i = 0; i < N; i++) { const a = i / N * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), m = Math.max(Math.abs(c), Math.abs(s)); outer.push([c / m * h2, s / m * h2, ht]); }
+      for (let i = 0; i < N; i++) { const j = (i + 1) % N; sc.poly([outer[i], outer[j], inner[j], inner[i]], [0, 0, 1], 205, 8); }
+      sc.loft([inner, innerB], 205, 8, true, false);
+      sc.box([-h2, -h2, 0], [h2, h2, 0.001], 205, 8);
+      [[[-h2, -h2, 0], [h2, -h2, 0], [h2, -h2, ht], [-h2, -h2, ht], [0, -1, 0]], [[h2, -h2, 0], [h2, h2, 0], [h2, h2, ht], [h2, -h2, ht], [1, 0, 0]], [[h2, h2, 0], [-h2, h2, 0], [-h2, h2, ht], [h2, h2, ht], [0, 1, 0]], [[-h2, h2, 0], [-h2, -h2, 0], [-h2, -h2, ht], [-h2, h2, ht], [-1, 0, 0]]].forEach(function (f) { sc.poly(f.slice(0, 4), f[4], 208, 12); });
+      // vis au-dessus : tête hexagonale, tige filetée (hélice en orange)
+      const zb = ht + D * 2.2, Ls = D * 3.2, kk = D * 0.65, hex = [];
+      for (let i = 0; i < 6; i++) hex.push([D * 0.95 * Math.cos(i / 6 * 2 * Math.PI), D * 0.95 * Math.sin(i / 6 * 2 * Math.PI)]);
+      const topH = zb + Ls + kk, rb = hex.map(function (p) { return [p[0], p[1], zb + Ls]; }), rt = hex.map(function (p) { return [p[0], p[1], topH]; });
+      sc.loft([rb, rt], 215, 6, false, true);
+      const sh = [ring(D / 2, zb), ring(D / 2, zb + Ls)]; sc.loft(sh, 212, 10);
+      const turns = Ls / pitch; let pv = null;
+      for (let i = 0; i <= 160; i++) { const t = i / 160, a = t * turns * 2 * Math.PI, p = [D / 2 * 1.02 * Math.cos(a), D / 2 * 1.02 * Math.sin(a), zb + t * Ls]; if (pv) sc.line(pv, p, '#e8590c', 1.1); pv = p; }
+      sc.line([0, 0, ht], [0, 0, zb], 'var(--ink)', 0.8, true);
+      return sc.render(az, e, 380, 270, key + ' : pas ' + f1(pitch) + ' · foret ' + f1(dr) + ' · passage ' + f1(v[2]) + ' mm · glisse');
+    };
+    const r = mount('tap3d', st, draw); onInput(['tapM'], r);
+  })();
+
+  /* 3. Décalage (deux coudes) */
+  (function () {
+    const st = { az: -25, el: 22 };
+    const draw = function (az, e) {
+      const H = num('oH'), a = num('oA'); if (!(H > 0 && a >= 5 && a <= 85)) return '';
+      const dx = H / Math.tan(a * D2R), L = Math.max(H, dx) * 0.9 + 20, ext = 2 * L + dx, r = ext * 0.03;
+      const P = [[-L, 0, 0], [0, 0, 0], [dx, 0, H], [dx + L, 0, H]], sc = new Scene();
+      sweep(sc, rounded(P, r * 3.2, 8), r, HUE_STEEL, HUE_ARC, [0, 1, 0]);
+      sc.line([0, 0, 0], [dx + L, 0, 0], 'var(--ink)', 0.8, true);
+      sc.line([dx + L, 0, 0], [dx + L, 0, H], '#e8590c', 1.6);
+      sc.text([dx + L, 0, H / 2], f1(H) + ' mm', '#e8590c', 'start');
+      sc.text([dx / 2, 0, H / 2 - r * 3], 'angle ' + f1(a) + '°', 'var(--ink)');
+      return sc.render(az, e, 380, 270, 'Décalage de ' + f1(H) + ' mm, deux coudes à ' + f1(a) + '° (orange) · glisse');
+    };
+    const r = mount('off3d', st, draw); onInput(['oH', 'oA'], r);
+  })();
+
+  /* 4. Cintrage */
+  (function () {
+    const st = { az: -25, el: 22 };
+    const draw = function (az, e) {
+      const A = num('bA'), B = num('bB'), ang = num('bAng'), R = num('bR'); if (!(A > 0 && B > 0 && ang >= 5 && ang <= 175 && R > 0)) return '';
+      const phi = ang * D2R, dirB = [Math.cos(phi), 0, Math.sin(phi)], V = [0, 0, 0], ext = A + B, r = Math.min(R * 0.3, ext * 0.03);
+      const P = [[-A, 0, 0], V, mul(dirB, B)], sc = new Scene();
+      sweep(sc, rounded(P, R, 14), r, HUE_STEEL, HUE_ARC, [0, 1, 0]);
+      sc.line([0, 0, 0], mul(dirB, Math.min(B, R * 1.6 + 30)), 'var(--ink)', 0.8, true);
+      sc.line([0, 0, 0], [-Math.min(A, R * 1.6 + 30), 0, 0], 'var(--ink)', 0.8, true);
+      sc.text([-A / 2, 0, r * 3], 'A ' + f1(A), 'var(--ink)'); sc.text(mul(dirB, B / 2), 'B ' + f1(B), 'var(--ink)', 'start');
+      const u1 = [-1, 0, 0], ia = Math.acos(Math.max(-1, Math.min(1, dot(u1, dirB)))), Ce = mul(norm(add(u1, dirB)), R / Math.sin(ia / 2));
+      sc.line(Ce, add(Ce, mul(norm(sub(V, Ce)), R)), '#e8590c', 1.2, true); sc.text(Ce, 'R ' + f1(R), '#e8590c');
+      return sc.render(az, e, 380, 270, 'Pliage de ' + f1(ang) + '°, rayon ' + f1(R) + ' mm (cintré en orange) · glisse');
+    };
+    const r = mount('bend3d', st, draw); onInput(['bA', 'bB', 'bAng', 'bR'], r);
+  })();
+
+  /* 5. Garde-corps d'escalier */
+  (function () {
+    const st = { az: -28, el: 20 };
+    const draw = function (az, e) {
+      const H = num('sH'), Lh = num('sLh'), Ht = num('sHt'); if (!(H > 0 && Lh > 0 && Ht > 0)) return '';
+      const n = Math.max(2, Math.min(24, Math.round(H / 180))), tr = Lh / n, ri = H / n, Wd = Math.max(600, Lh * 0.25), sc = new Scene();
+      for (let i = 0; i < n; i++) sc.box([i * tr, 0, 0], [(i + 1) * tr, Wd, (i + 1) * ri], 30, 10);
+      const ps = Math.max(30, Lh * 0.012), y0 = ps * 0.6, xs = [tr * 0.35, Lh - tr * 0.35];
+      const base = [[xs[0], y0, ri], [xs[1], y0, H]];
+      base.forEach(function (b) { sc.box([b[0] - ps / 2, b[1] - ps / 2, b[2]], [b[0] + ps / 2, b[1] + ps / 2, b[2] + Ht], HUE_STEEL, 14); });
+      const t0 = [xs[0], y0, ri + Ht], t1 = [xs[1], y0, H + Ht], rail = [{ p: t0, bend: false }, { p: t1, bend: false }];
+      sweep(sc, rail, ps * 0.55, HUE_STEEL, HUE_STEEL, [0, 1, 0]);
+      const m0 = [xs[0], y0, ri + Ht * 0.5], m1 = [xs[1], y0, H + Ht * 0.5];
+      sweep(sc, [{ p: m0, bend: false }, { p: m1, bend: false }], ps * 0.3, HUE_STEEL, HUE_STEEL, [0, 1, 0]);
+      const pente = Math.atan(H / Lh) / D2R, lisse = Math.hypot(Lh, H);
+      sc.line([0, y0 + ps, 0], [Lh, y0 + ps, 0], 'var(--ink)', 0.8, true); sc.line([Lh, y0 + ps, 0], [Lh, y0 + ps, H], '#e8590c', 1.6, false);
+      sc.text([Lh, y0 + ps, H / 2], f1(H), '#e8590c', 'start'); sc.text([Lh / 2, y0 + ps, 0], f1(Lh), 'var(--ink)');
+      return sc.render(az, e, 380, 270, 'Pente ' + f1(pente) + '° · lisse ' + f1(lisse) + ' mm · ' + n + ' marches · glisse');
+    };
+    const r = mount('stair3d', st, draw); onInput(['sH', 'sLh', 'sHt'], r);
+  })();
+
+  /* 6. Barreaux entre deux poteaux */
+  (function () {
+    const st = { az: -22, el: 16 };
+    const draw = function (az, e) {
+      const L = num('gL'), b = num('gB'), gm = num('gMax'); if (!(L > 0 && b > 0 && gm > 0)) return '';
+      const n = Math.max(0, Math.ceil((L - gm) / (gm + b))), g = (L - n * b) / (n + 1), ht = Math.max(900, L * 0.8), ps = 40, sc = new Scene(), vis = Math.max(b, L / 160);
+      sc.box([-ps, 0, 0], [0, ps, ht], HUE_STEEL, 14); sc.box([L, 0, 0], [L + ps, ps, ht], HUE_STEEL, 14);
+      sc.box([-ps, 0, ht - 30], [L + ps, ps, ht], HUE_STEEL, 14); sc.box([-ps, 0, 100], [L + ps, ps, 130], HUE_STEEL, 14);
+      const drawn = Math.min(n, 70);
+      for (let i = 0; i < drawn; i++) { const x = (i + 1) * g + i * b + b / 2; sc.box([x - vis / 2, ps / 2 - vis / 2, 130], [x + vis / 2, ps / 2 + vis / 2, ht - 30], 215, 10); }
+      sc.line([0, -30, ht + 60], [L, -30, ht + 60], '#e8590c', 1.6); sc.text([L / 2, -30, ht + 90], 'vide ' + f1(L), '#e8590c');
+      const ok = g <= gm + 0.01;
+      return sc.render(az, e, 380, 250, n + ' barreaux · vide réel ' + f1(g) + ' mm ' + (ok ? '(≤ ' + f1(gm) + ' : conforme à ce critère)' : '(> ' + f1(gm) + ' : trop grand)') + ' · glisse');
+    };
+    const r = mount('bal3d', st, draw); onInput(['gL', 'gB', 'gMax'], r);
+  })();
 })();
 
 
