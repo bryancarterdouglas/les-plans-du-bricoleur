@@ -2,7 +2,7 @@ manifestVersion: 1
 id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
-version: "1.0.8"
+version: "1.0.9"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -21,4 +21,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: Meubles : profils séparés pour les pieds et les cadres (tube carré ou rectangulaire, cotes libres, sens du tube), 11 métaux, plan de coupe par profil. Correction du poids total avec module haut.
+releaseNotes: Garde-corps : l'outil « Barreaux entre deux poteaux » est intégré au garde-corps complet (choix « vide libre entre poteaux déjà posés », entraxe des barreaux, 3D, débit, barres à commander).
