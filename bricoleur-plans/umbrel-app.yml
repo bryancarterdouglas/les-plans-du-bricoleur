@@ -2,7 +2,7 @@ manifestVersion: 1
 id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
-version: "1.0.19"
+version: "1.0.20"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -21,4 +21,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: Garde-corps : la cote de la lisse basse peut être donnée depuis le bas du poteau (dalle comprise, la dalle est déduite automatiquement), depuis le haut du poteau ou depuis la main courante ; hauteur totale du bas du poteau au dessus de la main courante.
+releaseNotes: Garde-corps : la hauteur se donne maintenant par défaut en hauteur totale, du bas du poteau au dessus de la main courante (dalle comprise), donc la cote saisie n est plus augmentée de la partie dans la dalle ; la cote hors tout est rappelée dans le résultat.
