@@ -2,7 +2,7 @@ manifestVersion: 1
 id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
-version: "1.0.20"
+version: "1.0.21"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -21,4 +21,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: Garde-corps : la hauteur se donne maintenant par défaut en hauteur totale, du bas du poteau au dessus de la main courante (dalle comprise), donc la cote saisie n est plus augmentée de la partie dans la dalle ; la cote hors tout est rappelée dans le résultat.
+releaseNotes: Alertes en trois couleurs sur les meubles et le garde-corps, rouge quand une règle n est pas respectée, jaune pour ce qui est à vérifier, vert quand c est conforme. Meubles, choix du fichier PDF ou DXF avec toutes les cotes (vue de face, vue de dessus, pièces à découper cotées). Garde-corps, calcul simplifié de la charge sur les chevilles et cotes complètes dans le PDF et le DXF.
