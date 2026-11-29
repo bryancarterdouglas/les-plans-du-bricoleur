@@ -355,6 +355,8 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
 #phList select{max-width:170px}
 .fig3{touch-action:none;cursor:grab;margin:8px 0}
 .fig3 svg{width:100%;max-width:400px;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:6px;color:var(--ink)}
+.weldgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.weldgrid .fig3 svg{max-width:100%}
 </style>
 
 </head>
@@ -566,38 +568,8 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
     </div>
 
     <h3 class="sub" style="margin-top:22px">Types de soudure à connaître</h3>
-    <div style="overflow:auto">
-    <svg viewBox="0 0 760 215" style="width:100%;max-width:760px;height:auto;color:var(--ink)" role="img" aria-label="Quatre types de soudure : cordon d'angle, bout à bout en V, onglet à 45°, piquage">
-      <g transform="translate(0,0)">
-        <rect x="10" y="120" width="150" height="20" fill="var(--steel-t)" stroke="currentColor" stroke-width="1"/>
-        <rect x="75" y="40" width="20" height="80" fill="var(--steel-r)" stroke="currentColor" stroke-width="1"/>
-        <polygon points="95,120 95,102 113,120" fill="var(--weld)"/><polygon points="75,120 75,102 57,120" fill="var(--weld)"/>
-        <text x="85" y="165" font-size="12" text-anchor="middle" fill="currentColor" font-weight="600">Cordon d'angle</text>
-        <text x="85" y="181" font-size="11" text-anchor="middle" fill="var(--muted)">pied sur cadre, tube en T</text>
-      </g>
-      <g transform="translate(190,0)">
-        <path d="M10,100 L72,100 L82,122 L82,140 L10,140 Z" fill="var(--steel-t)" stroke="currentColor" stroke-width="1"/>
-        <path d="M160,100 L98,100 L88,122 L88,140 L160,140 Z" fill="var(--steel-t)" stroke="currentColor" stroke-width="1"/>
-        <path d="M72,100 L98,100 L88,122 L82,122 Z" fill="var(--weld)"/>
-        <text x="85" y="165" font-size="12" text-anchor="middle" fill="currentColor" font-weight="600">Bout à bout, chanfrein en V</text>
-        <text x="85" y="181" font-size="11" text-anchor="middle" fill="var(--muted)">tôle ou tube épais</text>
-      </g>
-      <g transform="translate(380,0)">
-        <polygon points="10,50 160,50 160,80 40,80" fill="var(--steel-t)" stroke="currentColor" stroke-width="1"/>
-        <polygon points="10,50 40,80 40,150 10,150" fill="var(--steel-r)" stroke="currentColor" stroke-width="1"/>
-        <line x1="10" y1="50" x2="40" y2="80" stroke="var(--weld)" stroke-width="3.5"/>
-        <text x="85" y="165" font-size="12" text-anchor="middle" fill="currentColor" font-weight="600">Onglet à 45°, coin de cadre</text>
-        <text x="85" y="181" font-size="11" text-anchor="middle" fill="var(--muted)">tout le tour, puis meulé à ras</text>
-      </g>
-      <g transform="translate(570,0)">
-        <rect x="10" y="110" width="150" height="36" fill="var(--steel-r)" stroke="currentColor" stroke-width="1"/>
-        <rect x="65" y="30" width="40" height="80" fill="var(--steel-t)" stroke="currentColor" stroke-width="1"/>
-        <ellipse cx="85" cy="110" rx="22" ry="5" fill="none" stroke="var(--weld)" stroke-width="3.5"/>
-        <text x="85" y="165" font-size="12" text-anchor="middle" fill="currentColor" font-weight="600">Piquage</text>
-        <text x="85" y="181" font-size="11" text-anchor="middle" fill="var(--muted)">tube sur tube, soudure tout autour</text>
-      </g>
-    </svg></div>
-    <p class="note">Schémas de principe, pas à l'échelle ; le cordon est dessiné en orange. Sur un meuble : cadres hauts en onglet à 45° soudés sur tout le tour puis meulés, pieds et cadres bas en cordon d'angle. La gorge (hauteur utile du cordon) se dimensionne en général par rapport à l'épaisseur de la pièce la plus mince : c'est un ordre de grandeur à valider avec ton procédé, pas une règle de ce site.</p>
+    <div class="weldgrid"><div id="w3a"></div><div id="w3b"></div><div id="w3c"></div><div id="w3d"></div></div>
+    <p class="note">Schémas de principe en 3D, pas à l'échelle, à faire tourner ; le cordon est dessiné en orange. Sur un meuble : cadres hauts en onglet à 45° soudés sur tout le tour puis meulés, pieds et cadres bas en cordon d'angle. La gorge (hauteur utile du cordon) se dimensionne en général par rapport à l'épaisseur de la pièce la plus mince : c'est un ordre de grandeur à valider avec ton procédé, pas une règle de ce site.</p>
     <h3 class="sub" style="margin-top:22px">Tuyauterie et garde-corps</h3>
     <div class="two">
       <div>
@@ -2239,6 +2211,48 @@ function render() {
       return sc.render(az, e, 380, 250, n + ' barreaux · vide réel ' + f1(g) + ' mm ' + (ok ? '(≤ ' + f1(gm) + ' : conforme à ce critère)' : '(> ' + f1(gm) + ' : trop grand)') + ' · glisse');
     };
     const r = mount('bal3d', st, draw); onInput(['gL', 'gB', 'gMax'], r);
+  })();
+  /* 7. Types de soudure en 3D */
+  (function () {
+    const W = 22, WS = 90;
+    const prism = function (sc, poly, y0, y1, hue, sat) { sc.loft([poly.map(function (q) { return [q[0], y0, q[1]]; }), poly.map(function (q) { return [q[0], y1, q[1]]; })], hue, sat); };
+    const cases = {
+      w3a: { az: -35, el: 24, cap: 'Cordon d\'angle : pied sur cadre, tube en T · glisse', build: function (sc) {
+        sc.box([-80, -50, 0], [80, 50, 10], 208, 10); sc.box([-8, -50, 10], [8, 50, 95], 212, 12);
+        prism(sc, [[8, 10], [24, 10], [8, 26]], -50, 50, W, WS); prism(sc, [[-8, 10], [-8, 26], [-24, 10]], -50, 50, W, WS);
+      } },
+      w3b: { az: -30, el: 26, cap: 'Bout à bout, chanfrein en V : tôle ou tube épais · glisse', build: function (sc) {
+        const g = 3, t = 20, rf = 4, tg = Math.tan(30 * D2R), xg = g + (t - rf) * tg;
+        prism(sc, [[-90, 0], [-g, 0], [-g, rf], [-xg, t], [-90, t]], 0, 100, 208, 10);
+        prism(sc, [[g, 0], [90, 0], [90, t], [xg, t], [g, rf]], 0, 100, 208, 10);
+        prism(sc, [[-g, 0], [g, 0], [g, rf], [-g, rf]], 0, 100, W, WS);
+        prism(sc, [[-g, rf], [g, rf], [xg, t], [xg * 0.55, t + 3], [-xg * 0.55, t + 3], [-xg, t]], 0, 100, W, WS);
+      } },
+      w3c: { az: -38, el: 26, cap: 'Onglet à 45° : coin de cadre, soudé sur tout le tour · glisse', build: function (sc) {
+        const s = 30, h = s / 2, Ld = 110, a = [1, 0, 0], b = [0, 1, 0], m = norm(sub(a, b));
+        const leg = function (d) {
+          const n2 = [-d[1], d[0], 0], P0 = mul(d, Ld), c0 = [], c1 = [];
+          [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(function (c) { const off = add(mul(n2, c[0] * h), [0, 0, c[1] * h]), p0 = add(P0, off), t = dot(mul(p0, -1), m) / dot(d, m); c0.push(p0); c1.push(add(p0, mul(d, t))); });
+          const rings = []; for (let i = 0; i <= 6; i++) rings.push(c0.map(function (q, j) { return lerp(q, c1[j], i / 6); }));
+          sc.loft(rings, 212, 14);
+          for (let j = 0; j < 4; j++) sc.line(c1[j], c1[(j + 1) % 4], '#e8590c', 3.4);
+        };
+        leg(a); leg(b);
+      } },
+      w3d: { az: -30, el: 22, cap: 'Piquage : tube sur tube, soudure tout autour · glisse', build: function (sc) {
+        const R = 40, r = 24, N = 36, rings = [], base = [], top = [];
+        for (let i = 0; i <= 8; i++) { const x = -110 + 220 * i / 8, ring = []; for (let j = 0; j < N; j++) { const ph = j / N * 2 * Math.PI; ring.push([x, R * Math.cos(ph), R * Math.sin(ph)]); } rings.push(ring); }
+        sc.loft(rings, 208, 10);
+        for (let j = 0; j < N; j++) { const ph = j / N * 2 * Math.PI, x = r * Math.cos(ph), y = r * Math.sin(ph); base.push([x, y, Math.sqrt(Math.max(0, R * R - y * y))]); top.push([x, y, 130]); }
+        const mid = base.map(function (q, j) { return lerp(q, top[j], 0.5); });
+        sc.loft([base, mid, top], 212, 12);
+        for (let j = 0; j < N; j++) sc.line(base[j], base[(j + 1) % N], '#e8590c', 3.4);
+      } }
+    };
+    Object.keys(cases).forEach(function (id) {
+      const c = cases[id], st = { az: c.az, el: c.el };
+      mount(id, st, function (az, e) { const sc = new Scene(); c.build(sc); return sc.render(az, e, 300, 235, c.cap); });
+    });
   })();
 })();
 
