@@ -2,7 +2,7 @@ manifestVersion: 1
 id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
-version: "1.0.6"
+version: "1.0.7"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -21,4 +21,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: Garde-corps : fixation sur chant ou sur dessus de dalle, platines, longueur des poteaux.
+releaseNotes: Garde-corps : profil, cotes, sens et matière libres pour chaque pièce (tube rectangulaire 40×10×2, plat, rond, bois), 11 matières, barres de 6 m à commander.
