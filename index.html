@@ -651,6 +651,12 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
       <div class="field"><label for="gcSpan">Entraxe maxi des poteaux (mm)</label><input id="gcSpan" type="number" inputmode="decimal" value="1200" step="50"></div>
       <div class="field"><label for="gcPl">Plinthe (tôle de 3 mm)</label><select id="gcPl"></select></div>
     </div>
+    <div class="row3">
+      <div class="field"><label for="gcFix">Fixation du garde-corps</label><select id="gcFix"></select></div>
+      <div class="field" id="gcChantF"><label for="gcChant">Hauteur du chant de dalle (mm)</label><input id="gcChant" type="number" inputmode="decimal" value="200" step="10"></div>
+      <div class="field" id="gcDropF"><label for="gcDrop">Poteaux sous le dessus de dalle (mm)</label><input id="gcDrop" type="number" inputmode="decimal" value="150" step="10"></div>
+    </div>
+    <div class="row3"><div class="field" id="gcPlateF"><label for="gcPlate">Platine de fixation (L × H × ép., mm)</label><select id="gcPlate"></select></div></div>
     <div id="gc3d"></div>
     <div id="gcOut"></div>
     <div style="margin-top:8px"><button type="button" id="gcCopy">Copier le débit</button> <span class="note" id="gcMsg"></span></div>
@@ -2289,10 +2295,13 @@ function render() {
     const RL = { 'Rond Ø42,4×2': rd(42.4, 2), 'Rond Ø48,3×2,6': rd(48.3, 2.6), 'Plat 40×8': { kind: 'box', d1: 40, d2: 8, area: 320, w: 40, depth: 8 }, 'Carré 40×40×2': sq(40, 40, 2), 'Rectangle 50×30×2': sq(50, 30, 2) };
     const BR = { 'Rond plein Ø12': { kind: 'rd', d1: 12, d2: 12, area: Math.PI * 36, w: 12, depth: 12 }, 'Rond plein Ø10': { kind: 'rd', d1: 10, d2: 10, area: Math.PI * 25, w: 10, depth: 10 }, 'Carré plein 12×12': { kind: 'box', d1: 12, d2: 12, area: 144, w: 12, depth: 12 }, 'Tube carré 15×15×1,5': sq(15, 15, 1.5), 'Tube rond Ø16×1,5': rd(16, 1.5), 'Tube rond Ø20×1,5': rd(20, 1.5) };
     const LOW = sq(20, 20, 2);
+    const FIX = { top: 'Platine posée sur le dessus de la dalle', chant: 'Platine sur le chant de la dalle (face verticale)', seal: 'Scellé dans le béton (sans platine)' };
+    const PLATES = { '100×150×8': 1, '100×200×8': 1, '120×200×10': 1, '100×250×8': 1, '150×150×8': 1, '150×200×10': 1, '200×200×10': 1 };
     const FILLS = { v: 'Barreaux verticaux', h: 'Lisses horizontales', hp: 'Lisses horizontales, bas plein (tôle) jusqu\'à 600 mm' };
     const PLINTH = { 0: 'Aucune', 100: 'Plinthe de 100 mm', 150: 'Plinthe de 150 mm' };
     const fill = function (id, obj, sel) { const n = el(id); Object.keys(obj).forEach(function (k) { const o = document.createElement('option'); o.value = k; o.textContent = typeof obj[k] === 'string' ? obj[k] : (obj[k][0] || k); if (k === sel) o.selected = true; n.appendChild(o); }); };
-    fill('gcFill', FILLS, 'v'); fill('gcMat', MATS, 'acier'); fill('gcPost', PL, 'Carré 40×40×2'); fill('gcRail', RL, 'Rond Ø42,4×2'); fill('gcBar', BR, 'Rond plein Ø12'); fill('gcPl', PLINTH, '0');
+    fill('gcFill', FILLS, 'v'); fill('gcMat', MATS, 'acier'); fill('gcPost', PL, 'Carré 40×40×2'); fill('gcRail', RL, 'Rond Ø42,4×2'); fill('gcBar', BR, 'Rond plein Ø12'); fill('gcPl', PLINTH, '0'); fill('gcFix', FIX, 'chant'); fill('gcPlate', PLATES, '100×150×8');
+    const plateDims = function () { return el('gcPlate').value.split('×').map(Number); };
     const kg = function (area, len, dens) { return area * len * dens * 1e-9; };
     const n0 = function (v) { return Math.round(v).toLocaleString('fr-FR'); };
     let last = null;
@@ -2301,11 +2310,14 @@ function render() {
       const L = num('gcL'), H = num('gcH'), fl = Math.max(0, num('gcFloor') || 0), span = num('gcSpan'), gmax = num('gcGap');
       if (!(L > 200 && H > 300 && span > 200 && gmax > 10)) return null;
       const fillK = el('gcFill').value, mat = MATS[el('gcMat').value], post = PL[el('gcPost').value], rail = RL[el('gcRail').value], br = BR[el('gcBar').value], ph = parseFloat(el('gcPl').value) || 0;
+      const fix = el('gcFix').value, chant = num('gcChant') || 200, drop = Math.max(0, num('gcDrop') || 0), pd = plateDims(), plW = pd[0], plH = pd[1], plT = pd[2];
+      const zBot = fix === 'top' ? plT : -drop;
       const nP = Math.max(2, Math.ceil((L - post.w) / span) + 1), s = (L - post.w) / (nP - 1), c = s - post.w, nS = nP - 1;
       if (!(c > 20)) return null;
       const zTop = H - rail.depth, zLow = fillK === 'hp' ? 600 : (ph ? fl + ph : (fillK === 'v' ? fl : 0)), hv = zTop - zLow - LOW.depth, needFl = fillK !== 'h' || ph > 0;
       const rows = [], push = function (name, prof, qty, len, extra) { rows.push({ name: name, qty: qty, len: len, kg: qty * kg(extra ? extra.area : prof.area, len, mat[1]), note: extra ? extra.label : '' }); };
-      push('Poteaux ' + el('gcPost').value, post, nP, zTop - fl);
+      push('Poteaux ' + el('gcPost').value, post, nP, zTop - zBot);
+      if (fix !== 'seal') { push('Platines ' + el('gcPlate').value, null, nP, plT, { area: plW * plH, label: 'platine' }); rows[rows.length - 1].dim = el('gcPlate').value; rows.push({ name: 'Fixations de platine, 4 par platine (chevilles Ø12 à choisir selon le béton)', qty: nP * 4, len: 0, kg: 0, dim: 'Ø12' }); }
       push('Main courante ' + el('gcRail').value, rail, 1, L);
       let nb = 0, gReal = 0, mL = 0, gV = 0;
       if (fillK === 'v') {
@@ -2322,7 +2334,7 @@ function render() {
       }
       if (ph) push('Plinthe plat ' + ph + '×3', null, nS, c, { area: 3 * ph, label: 'plat' });
       let tot = 0; rows.forEach(function (r) { tot += r.kg; });
-      return { L: L, H: H, fl: fl, fillK: fillK, mat: mat, post: post, rail: rail, br: br, ph: ph, nP: nP, s: s, c: c, nS: nS, zTop: zTop, zLow: zLow, nb: nb, gReal: gReal, mL: mL, gV: gV, gmax: gmax, rows: rows, total: tot, needFl: needFl };
+      return { L: L, H: H, fl: fl, fillK: fillK, mat: mat, post: post, rail: rail, br: br, ph: ph, nP: nP, s: s, c: c, nS: nS, zTop: zTop, zLow: zLow, nb: nb, gReal: gReal, mL: mL, gV: gV, gmax: gmax, rows: rows, total: tot, needFl: needFl, fix: fix, chant: chant, drop: drop, plW: plW, plH: plH, plT: plT, zBot: zBot };
     }
 
     function checks(r) {
@@ -2335,6 +2347,13 @@ function render() {
         if (r.fillK === 'h') bad('Lisses horizontales jusqu\'en bas : elles peuvent servir d\'échelle. La norme révisée vise une zone basse sans appui, de 600 mm (450 mm avant). Préfère le bas plein ou des barreaux verticaux.');
         else ok('Bas plein jusqu\'à 600 mm : pas d\'appui pour grimper dans la zone basse');
       }
+      if (r.fix === 'chant') {
+        if (r.plH > r.drop) bad('La platine (' + n0(r.plH) + ' mm de haut) dépasse le dessus de la dalle : augmente la longueur des poteaux sous le dessus de dalle (au moins ' + n0(r.plH) + ' mm).');
+        else ok('Platine de ' + n0(r.plH) + ' mm sur le chant, sous le dessus de la dalle');
+        if (r.drop > r.chant - 20) bad('Les poteaux descendent de ' + n0(r.drop) + ' mm : plus que le chant de la dalle (' + n0(r.chant) + ' mm).');
+        bad('Fixation sur chant : vérifie la qualité du béton, la distance des chevilles au bord et l\'épaisseur de la dalle (notice de la cheville), car l\'effort de la main courante arrache la platine.');
+      } else if (r.fix === 'top') bad('Platine sur le dessus : prévoir l\'étanchéité autour de la platine et des chevilles.');
+      else bad('Scellement : la profondeur ' + n0(r.drop) + ' mm doit être validée selon l\'effort et le béton.');
       if (r.s > 1500) bad('Entraxe de poteaux de ' + n0(r.s) + ' mm : grand, la tenue à l\'effort sur main courante est à vérifier par essai (NF P01-013)');
       if (r.needFl && r.fl > 110) bad('Jeu sous le garde-corps de ' + n0(r.fl) + ' mm : supérieur à 110 mm, un enfant peut passer dessous');
       return out.join('');
@@ -2351,13 +2370,26 @@ function render() {
       if (Math.abs(b[2] - a[2]) > Math.abs(b[0] - a[0])) { const h1 = prof.d1 / 2; sc.box([a[0] - h1, a[1] - h1, Math.min(a[2], b[2])], [a[0] + h1, a[1] + h1, Math.max(a[2], b[2])], hue, sat); }
       else { sc.box([Math.min(a[0], b[0]), a[1] - prof.d1 / 2, a[2] - prof.d2 / 2], [Math.max(a[0], b[0]), a[1] + prof.d1 / 2, a[2] + prof.d2 / 2], hue, sat); }
     };
-    const st = { az: -28, el: 18 };
+    const st = { az: -22, el: 12 };
     const draw = function (az, e) {
       const r = compute(); if (!r) return '';
-      const sc = new Scene(), M = r.mat, hu = M[2], sa = M[3], maxS = Math.min(r.nS, 3), x0 = r.post.w / 2;
+      const sc = new Scene(), M = r.mat, hu = M[2], sa = M[3], maxS = Math.min(r.nS, r.fix === 'seal' ? 2 : 1), x0 = r.post.w / 2;
       const X = function (i) { return x0 + i * r.s; };
-      sc.box([-80, -120, -40], [X(maxS) + r.post.w / 2 + 80, 160, 0], 30, 6);
-      for (let i = 0; i <= maxS; i++) member(sc, [X(i), 0, r.fl], [X(i), 0, r.zTop], r.post, hu, sa);
+      const xe0 = X(maxS) + r.post.w / 2, edgeY = r.post.w / 2 + (r.fix === 'chant' ? r.plT : 0), sl = Math.max(120, r.chant);
+      if (r.fix === 'chant') sc.box([-80, edgeY, -sl], [xe0 + 80, edgeY + 350, 0], 30, 6);
+      else sc.box([-80, -200, -sl], [xe0 + 80, 200, 0], 30, 6);
+      for (let i = 0; i <= maxS; i++) {
+        member(sc, [X(i), 0, r.zBot], [X(i), 0, r.zTop], r.post, hu, sa);
+        if (r.fix === 'chant') {
+          const z0 = -r.drop;
+          if (i === 0) sc.text([X(0) - r.plW / 2 - 10, r.post.w / 2 + r.plT, z0 + r.plH / 2], 'platine', '#e8590c', 'end');
+          sc.box([X(i) - r.plW / 2, r.post.w / 2, z0], [X(i) + r.plW / 2, r.post.w / 2 + r.plT, z0 + r.plH], hu, sa);
+          [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { const bx = X(i) + q[0] * (r.plW / 2 - 15), bz = z0 + r.plH / 2 + q[1] * (r.plH / 2 - 15); member(sc, [bx, r.post.w / 2 + r.plT, bz], [bx, r.post.w / 2 + r.plT + 8, bz], { kind: 'rd', d1: 16, d2: 16 }, 40, 8); });
+        } else if (r.fix === 'top') {
+          sc.box([X(i) - r.plW / 2, -r.plH / 2, 0], [X(i) + r.plW / 2, r.plH / 2, r.plT], hu, sa);
+          [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { const bx = X(i) + q[0] * (r.plW / 2 - 15), by = q[1] * (r.plH / 2 - 15); member(sc, [bx, by, r.plT], [bx, by, r.plT + 8], { kind: 'rd', d1: 16, d2: 16 }, 40, 8); });
+        }
+      }
       const xe = X(maxS) + r.post.w / 2;
       member(sc, [0, 0, r.H - r.rail.depth / 2], [xe, 0, r.H - r.rail.depth / 2], r.rail, hu, sa);
       for (let i = 0; i < maxS; i++) {
@@ -2373,7 +2405,7 @@ function render() {
         }
         if (r.ph) sc.box([xa, -2, r.fl], [xb, 2, r.fl + r.ph], hu, sa);
       }
-      sc.line([0, -60, r.H + 60], [xe, -60, r.H + 60], '#e8590c', 1.6); sc.text([xe / 2, -60, r.H + 95], n0(maxS < r.nS ? xe : r.L) + ' mm' + (maxS < r.nS ? ' (3 modules sur ' + r.nS + ')' : ''), '#e8590c');
+      sc.line([0, -60, r.H + 60], [xe, -60, r.H + 60], '#e8590c', 1.6); sc.text([xe / 2, -60, r.H + 95], n0(maxS < r.nS ? xe : r.L) + ' mm' + (maxS < r.nS ? ' (' + maxS + ' module' + (maxS > 1 ? 's' : '') + ' sur ' + r.nS + ')' : ''), '#e8590c');
       return sc.render(az, e, 380, 270, r.mat[0] + ' · ' + FILLS[r.fillK].toLowerCase() + ' · glisse');
     };
     const redraw = mount('gc3d', st, draw);
@@ -2381,19 +2413,31 @@ function render() {
     function table() {
       const r = compute(), box = el('gcOut'); last = r;
       if (!r) { box.innerHTML = '<p class="note">Vérifie les cotes : longueur, hauteur et entraxe.</p>'; return; }
-      let h = '<p class="note" style="color:var(--ink)"><b>' + r.nP + ' poteaux</b>, entraxe ' + n0(r.s) + ' mm (vide libre entre poteaux ' + n0(r.c) + ' mm), ' + (r.fillK === 'v' ? '<b>' + r.nb + ' barreaux</b>, vide réel ' + f1(r.gReal) + ' mm' : '<b>' + r.mL * r.nS + ' lisses</b> (' + r.mL + ' par module), vide vertical ' + f1(r.gV) + ' mm') + '</p>';
-      h += '<div class="tablewrap"><table><thead><tr><th>Pièce</th><th>Qté</th><th>Longueur (mm)</th><th>Poids (kg)</th></tr></thead><tbody>' + r.rows.map(function (x) { return '<tr><td>' + x.name + '</td><td>' + x.qty + '</td><td>' + n0(x.len) + '</td><td>' + f1(x.kg) + '</td></tr>'; }).join('') +
+      let h = '<p class="note" style="color:var(--ink)"><b>' + r.nP + ' poteaux</b> de ' + n0(r.zTop - r.zBot) + ' mm (' + (r.fix === 'chant' ? 'fixés sur le chant de la dalle, ' + n0(r.drop) + ' mm sous le dessus' : r.fix === 'top' ? 'platine sur le dessus' : 'scellés sur ' + n0(r.drop) + ' mm') + '), entraxe ' + n0(r.s) + ' mm (vide libre entre poteaux ' + n0(r.c) + ' mm), ' + (r.fillK === 'v' ? '<b>' + r.nb + ' barreaux</b>, vide réel ' + f1(r.gReal) + ' mm' : '<b>' + r.mL * r.nS + ' lisses</b> (' + r.mL + ' par module), vide vertical ' + f1(r.gV) + ' mm') + '</p>';
+      h += '<div class="tablewrap"><table><thead><tr><th>Pièce</th><th>Qté</th><th>Longueur (mm)</th><th>Poids (kg)</th></tr></thead><tbody>' + r.rows.map(function (x) { return '<tr><td>' + x.name + '</td><td>' + x.qty + '</td><td>' + (x.dim || n0(x.len)) + '</td><td>' + (x.kg ? f1(x.kg) : '—') + '</td></tr>'; }).join('') +
         '</tbody><tfoot><tr><th colspan="3">Total (' + r.mat[0] + ')</th><th>' + f1(r.total) + ' kg</th></tr></tfoot></table></div>';
       h += '<ul class="clean" style="margin-top:10px;list-style:none;padding-left:0">' + checks(r) + '</ul>';
       h += '<p class="note">' + (el('gcMat').value === 'titane' ? 'Titane : environ 57 % du poids de l\'acier, mais coût élevé et soudage sous protection d\'argon complète (envers compris) : réservé à des cas particuliers. ' : '') + (el('gcMat').value.indexOf('inox') === 0 ? 'Inox : soudage TIG, puis décapage et passivation des soudures ; le 316 est préférable près de la mer ou en piscine. ' : '') + (el('gcMat').value === 'alu' ? 'Aluminium : plus léger mais plus souple, prévoir des sections plus fortes. ' : '') + 'Poids calculés d\'après la masse volumique de la matière choisie, sans les platines ni les soudures. Plan indicatif : la conformité se démontre par les essais de la norme NF P01-013 sur l\'ouvrage fini.</p>';
       box.innerHTML = h;
     }
-    const all = ['gcL', 'gcH', 'gcFloor', 'gcFill', 'gcMat', 'gcGap', 'gcPost', 'gcRail', 'gcBar', 'gcSpan', 'gcPl'];
+    const showFix = function () {
+      const f = el('gcFix').value;
+      el('gcChantF').style.display = f === 'chant' ? '' : 'none'; el('gcDropF').style.display = f === 'top' ? 'none' : ''; el('gcPlateF').style.display = f === 'seal' ? 'none' : '';
+      el('gcDropF').querySelector('label').textContent = f === 'seal' ? 'Profondeur de scellement (mm)' : 'Poteaux sous le dessus de dalle (mm)';
+    };
+    el('gcFix').addEventListener('change', function () {
+      if (this.value === 'chant') { el('gcPlate').value = '100×150×8'; el('gcDrop').value = 150; }
+      if (this.value === 'top') el('gcPlate').value = '150×150×8';
+      if (this.value === 'seal') el('gcDrop').value = 150;
+      showFix(); table(); redraw();
+    });
+    showFix();
+    const all = ['gcL', 'gcH', 'gcFloor', 'gcFill', 'gcMat', 'gcGap', 'gcPost', 'gcRail', 'gcBar', 'gcSpan', 'gcPl', 'gcFix', 'gcChant', 'gcDrop', 'gcPlate'];
     all.forEach(function (id) { const n = el(id); n.addEventListener('input', function () { table(); redraw(); }); n.addEventListener('change', function () { table(); redraw(); }); });
     el('gcFill').addEventListener('change', function () { const v = this.value === 'v' ? 110 : 180; el('gcGap').value = v; table(); redraw(); });
     el('gcCopy').onclick = function () {
       if (!last) return;
-      const r = last, lines = ['Garde-corps ' + r.mat[0] + ' : ' + n0(r.L) + ' × ' + n0(r.H) + ' mm, ' + FILLS[r.fillK].toLowerCase()].concat(r.rows.map(function (x) { return x.qty + ' × ' + x.name + ' : ' + n0(x.len) + ' mm (' + f1(x.kg) + ' kg)'; }), ['Total ' + f1(r.total) + ' kg']);
+      const r = last, lines = ['Garde-corps ' + r.mat[0] + ' : ' + n0(r.L) + ' × ' + n0(r.H) + ' mm, ' + FILLS[r.fillK].toLowerCase()].concat(r.rows.map(function (x) { return x.qty + ' × ' + x.name + ' : ' + (x.dim || n0(x.len) + ' mm') + (x.kg ? ' (' + f1(x.kg) + ' kg)' : ''); }), ['Total ' + f1(r.total) + ' kg']);
       const txt = lines.join('\n');
       try { navigator.clipboard.writeText(txt).then(function () { el('gcMsg').textContent = 'Débit copié.'; }, function () { el('gcMsg').textContent = 'Copie impossible ici.'; }); } catch (e) { el('gcMsg').textContent = 'Copie impossible ici.'; }
     };
