@@ -290,6 +290,14 @@ html{scroll-padding-top:118px}
 .wdnorms b{font-family:var(--font-mono);font-size:13px;color:var(--accent)}
 .wdtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 4px}
 .wdbtn{margin-top:14px}
+.wdlbl{font:600 14.5px var(--font-cond);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.wdprocs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.wdprocs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 6px;min-height:68px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--muted);text-align:center;box-shadow:none;transform:none}
+.wdprocs button b{font:400 26px/1 var(--font-display);letter-spacing:.06em}
+.wdprocs button span{font-size:12px;line-height:1.2}
+.wdprocs button:hover{color:var(--ink);border-color:var(--accent);background:var(--card)}
+.wdprocs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 0 16px var(--glow)}
+@media (max-width:560px){.wdprocs{grid-template-columns:repeat(2,1fr)}}
 .field[hidden]{display:none}
 @media (max-width:640px){.wdtbl,.wdtbl tbody,.wdtbl tr,.wdtbl td{display:block;width:auto!important}.wdtbl tr{padding:8px 0;border-bottom:1px solid var(--line)}.wdtbl td{border:0;padding:1px 0}.wdtbl td.v{font-size:15px}.wdtbl td:last-child{color:var(--muted);font-size:13px}}
 
@@ -802,16 +810,30 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
     <div class="sec-head" id="soudure"><div class="eyebrow">Soudure</div><h2>Règle ton poste à souder</h2></div>
     <div class="beads" aria-hidden="true"></div>
     <div class="panel" id="wdPanel" aria-label="Réglage du poste à souder">
-      <p class="note" style="margin-top:0;font-size:14px;color:var(--ink)">Choisis le procédé, la matière et l'épaisseur : le site donne des réglages de départ (intensité, tension, vitesse de fil, gaz, électrode ou tungstène), les désignations normalisées des consommables, l'apport de chaleur et les normes à respecter. Ce sont des valeurs indicatives : elles ne remplacent ni la notice de ton poste, ni un descriptif de mode opératoire de soudage (DMOS / WPS) qualifié.</p>
+      <p class="note" style="margin-top:0;font-size:14px;color:var(--ink)">Choisis le procédé, la ou les matières (assemblage acier + inox possible) et l'épaisseur : le site donne des réglages de départ (intensité, tension, vitesse de fil, gaz, électrode ou tungstène), les désignations normalisées des consommables, l'apport de chaleur et les normes à respecter. Ce sont des valeurs indicatives : elles ne remplacent ni la notice de ton poste, ni un descriptif de mode opératoire de soudage (DMOS / WPS) qualifié.</p>
+      <div class="field" style="margin-top:14px"><span class="wdlbl" id="wdProcL">Procédé de soudage (EN ISO 4063)</span>
+        <div class="wdprocs" role="group" aria-labelledby="wdProcL">
+          <button type="button" data-proc="tig" aria-pressed="false"><b>TIG</b><span>141 · tungstène</span></button>
+          <button type="button" data-proc="mag" aria-pressed="true"><b>MAG</b><span>135 · fil, gaz actif</span></button>
+          <button type="button" data-proc="mig" aria-pressed="false"><b>MIG</b><span>131 · fil, gaz inerte</span></button>
+          <button type="button" data-proc="mma" aria-pressed="false"><b>MMA</b><span>111 · électrode enrobée</span></button>
+        </div>
+        <input type="hidden" id="wdProc" value="mag">
+        <p class="hint" id="wdProcHint" style="margin:8px 0 0"></p>
+      </div>
       <div class="wdform">
-        <div class="field"><label for="wdProc">Procédé (EN ISO 4063)</label><select id="wdProc">
-          <option value="tig">TIG : électrode de tungstène (141)</option>
-          <option value="mag" selected>MAG : fil sous gaz actif (135)</option>
-          <option value="mig">MIG : fil sous gaz inerte (131)</option>
-          <option value="mma">MMA : électrode enrobée (111)</option>
-        </select></div>
-        <div class="field"><label for="wdMat">Matière à souder</label><select id="wdMat">
+        <div class="field"><label for="wdMat">Matière 1</label><select id="wdMat">
           <option value="acier" selected>Acier non allié (S235, S355)</option>
+          <option value="galva">Acier galvanisé</option>
+          <option value="corten">Acier Corten</option>
+          <option value="i304">Inox 304 / 304L</option>
+          <option value="i316">Inox 316 / 316L</option>
+          <option value="al5">Aluminium 5xxx (AlMg : 5754, 5083)</option>
+          <option value="al6">Aluminium 6xxx (AlMgSi : 6060, 6082)</option>
+        </select></div>
+        <div class="field"><label for="wdMat2">Assemblée avec (matière 2)</label><select id="wdMat2">
+          <option value="same" selected>Même matière</option>
+          <option value="acier">Acier non allié (S235, S355)</option>
           <option value="galva">Acier galvanisé</option>
           <option value="corten">Acier Corten</option>
           <option value="i304">Inox 304 / 304L</option>
@@ -3941,8 +3963,20 @@ function updateTubeUI() {
   const MSUB = "<sub>2</sub>";
 
   /* procédé réellement utilisé selon la matière (MIG = gaz inerte, MAG = gaz actif) */
+  /* matière(s) à assembler : famille de réglage, consommable de liaison */
+  function mats() {
+    const k1 = el('wdMat').value, v2 = el('wdMat2').value, k2 = v2 === 'same' ? k1 : v2;
+    const A = MAT[k1], C = MAT[k2], mixed = k1 !== k2, o = { A: A, C: C, mixed: mixed };
+    if ((A.fam === 'alu') !== (C.fam === 'alu')) { o.bad = true; o.fam = A.fam; o.M = A; return o; }
+    const M = { fam: A.fam, galva: !!(A.galva || C.galva), corten: !!(A.corten || C.corten), n: mixed ? A.n + " + " + C.n : A.n };
+    if (A.fam !== C.fam) { M.fam = 'inox'; M.dis = true; M.g = (A.g === '316' || C.g === '316') ? '316' : '308'; }
+    else if (A.fam === 'inox') M.g = (A.g === '316' || C.g === '316') ? '316' : '308';
+    else if (A.fam === 'alu') M.fill = mixed ? '5356' : A.fill;
+    o.M = M; o.fam = M.fam;
+    return o;
+  }
   function effProc() {
-    const p = el('wdProc').value, fam = MAT[el('wdMat').value].fam;
+    const p = el('wdProc').value, fam = mats().fam;
     if (p === 'mig' && fam !== 'alu') return 'mag';
     if (p === 'mag' && fam === 'alu') return 'mig';
     return p;
@@ -3951,7 +3985,9 @@ function updateTubeUI() {
   function calc() {
     const B = [], K = [], rows = [], cons = [];
     const asked = el('wdProc').value, proc = effProc(), P = PROC[proc];
-    const mk = el('wdMat').value, M = MAT[mk], fam = M.fam;
+    const mt = mats();
+    if (mt.bad) return { err: "L'aluminium ne se soude pas à l'arc sur l'acier ni sur l'inox : le fer et l'aluminium forment des composés fragiles (intermétalliques) et le joint casse. Solutions : assemblage mécanique (boulons, rivets) avec une isolation plastique entre les deux métaux contre la corrosion galvanique, collage structurel, ou pièce de transition bimétallique alu/acier soudée de chaque côté dans sa propre matière." };
+    const M = mt.M, fam = mt.fam;
     const e = nv('wdE'), pos = POS[el('wdPos').value], joint = el('wdJoint').value;
     let v = nv('wdSpeed');
     if (!(v > 0)) { v = P.v0; B.push({ l: 'info', t: "Vitesse d'avance non renseignée : valeur usuelle de " + v + " cm/min utilisée pour l'apport de chaleur." }); }
@@ -3962,6 +3998,10 @@ function updateTubeUI() {
         ? "Sur " + (fam === 'inox' ? "l'inox" : "l'acier") + ", on soude avec un gaz actif (un peu de CO" + MSUB + " dans l'argon) : c'est du MAG (135). Le MIG (131, gaz inerte) est réservé à l'aluminium. Les réglages ci-dessous sont ceux du MAG."
         : "L'aluminium se soude sous argon pur (gaz inerte) : c'est du MIG (131), pas du MAG. Les réglages ci-dessous sont ceux du MIG." });
     }
+    if (mt.mixed && M.dis) B.push({ l: 'info', t: "Assemblage acier + inox : soudable à l'arc avec un consommable surallié 309L (EN ISO 14343-A), qui absorbe la dilution de l'acier. Réglages calés sur l'inox, le plus sensible à la chaleur." });
+    else if (mt.mixed && fam === 'inox') B.push({ l: 'info', t: "Assemblage inox 304 + 316 : soudable, avec un consommable 316L." });
+    else if (mt.mixed && fam === 'alu') B.push({ l: 'info', t: "Assemblage aluminium 5xxx + 6xxx : soudable, avec un fil ou une baguette 5356 (AlMg5). Le 4043 est à éviter avec un alliage au magnésium : il donne un cordon fragile. Le 5356 n'est pas conseillé au-delà d'environ 65 °C de service." });
+    else if (mt.mixed) B.push({ l: 'info', t: "Assemblage acier + acier de nuances ou de revêtements différents : soudable avec le consommable acier habituel. Les précautions de chaque matière s'ajoutent." });
     if (pos === POS.pg) B.push({ l: 'warn', t: "La position descendante (PG) est déconseillée sur une pièce porteuse : le bain coule devant l'arc et la fusion à cœur manque facilement. Réserve-la aux tôles minces non structurelles." });
     if (M.galva) K.push({ l: 'warn', t: "Galvanisé : meule le zinc sur 20 à 25 mm de chaque côté du joint, soude avec une aspiration des fumées ou une protection respiratoire adaptée (fumées de zinc), puis retouche le cordon avec une peinture riche en zinc." });
     if (M.corten) K.push({ l: 'info', t: "Corten : si le cordon reste visible et doit patiner comme la tôle, prends un fil ou une électrode spécifiques « résistant à la corrosion atmosphérique » (alliés cuivre et nickel). Pour un assemblage peint ou caché, le consommable acier courant convient." });
@@ -3996,6 +4036,7 @@ function updateTubeUI() {
       if (e <= 2) rows.push(["Courant pulsé", "1 à 4 Hz (facultatif)", "Utile sur tôle fine : limite la chauffe et aide à régler le rythme."]);
       cons.push(["Gaz de protection", "I1 : ISO 14175-I1-Ar (argon pur)"]);
       if (fam === 'acier') cons.push(["Baguette", "W3Si1 (EN ISO 636-A), équivalent AWS ER70S-6"]);
+      else if (M.dis) cons.push(["Baguette", "W 23 12 L, dite 309L (EN ISO 14343-A)" + (M.g === '316' ? " ; 309LMo possible côté 316 (fiche du fabricant)" : "")]);
       else if (fam === 'inox') cons.push(["Baguette", M.g === '316' ? "W 19 12 3 L, dite 316L (EN ISO 14343-A)" : "W 19 9 L, dite 308L (EN ISO 14343-A)"]);
       else cons.push(["Baguette", M.fill === '5356' ? "S Al 5356, AlMg5 (EN ISO 18273)" : "S Al 4043, AlSi5 (EN ISO 18273)"]);
       cons.push(["Électrode de tungstène", "EN ISO 6848 : " + (ac ? "WZ8 (blanc), WL15 (or)" : "WC20 (gris), WL15 (or), WL20 (bleu)")]);
@@ -4026,6 +4067,7 @@ function updateTubeUI() {
       rows.push(["Longueur libre du fil", "10 à 15 mm", "Distance entre le tube contact et la pièce. Trop long = arc mou et projections."]);
       cons.push(["Gaz de protection", alu ? "I1 : ISO 14175-I1-Ar (argon pur)" : fam === 'inox' ? "M12 : ISO 14175-M12-ArC-2 (argon + 2 % CO2)" : "M21 : ISO 14175-M21-ArC-18 (argon + ≈ 18 % CO2) ; C1 (CO2 pur) possible : plus de pénétration, plus de projections"]);
       if (alu) cons.push(["Fil", M.fill === '5356' ? "S Al 5356, AlMg5 (EN ISO 18273)" : "S Al 4043, AlSi5 (EN ISO 18273), le 5356 convient aussi"]);
+      else if (M.dis) cons.push(["Fil", "G 23 12 L Si, dit 309LSi (EN ISO 14343-A)" + (M.g === '316' ? " ; 309LMo possible côté 316 (fiche du fabricant)" : "")]);
       else if (fam === 'inox') cons.push(["Fil", M.g === '316' ? "G 19 12 3 L Si, dit 316LSi (EN ISO 14343-A)" : "G 19 9 L Si, dit 308LSi (EN ISO 14343-A)"]);
       else cons.push(["Fil", "G3Si1 (EN ISO 14341-A), équivalent AWS ER70S-6"]);
     } else { /* MMA */
@@ -4040,7 +4082,7 @@ function updateTubeUI() {
       const lo = rg[0] * fi, hi = rg[1] * fi;
       I = (lo + (hi - lo) * 0.5) * pos.f; I = Math.max(lo * 0.9, Math.min(I, hi));
       I = r5(I); Imin = r0(lo); Imax = r0(hi); U = P.u(I);
-      const elecName = fam === 'inox' ? (M.g === '316' ? "E 19 12 3 L R (316L)" : "E 19 9 L R (308L)") : type === 'bas' ? "E 42 4 B 42 H5 (≈ E7018-1)" : "E 42 0 RC 11 (≈ E6013)";
+      const elecName = M.dis ? "E 23 12 L R (309L)" : fam === 'inox' ? (M.g === '316' ? "E 19 12 3 L R (316L)" : "E 19 9 L R (308L)") : type === 'bas' ? "E 42 4 B 42 H5 (≈ E7018-1)" : "E 42 0 RC 11 (≈ E6013)";
       rows.push(["Électrode", "Ø " + fx(d, 1) + " mm, " + (fam === 'inox' ? "inox rutile-basique" : type === 'bas' ? "basique" : "rutile"), "Choisie selon l'épaisseur et la position."]);
       rows.push(["Courant", fam === 'inox' ? "DC+ (électrode au pôle +)" : type === 'bas' ? "DC+ (électrode au pôle +)" : "DC (souvent − ) ou AC", "Lis la polarité sur la boîte d'électrodes : elle prime."]);
       rows.push(["Intensité", I + " A", "Plage de cette électrode : " + Imin + " à " + Imax + " A. Trop fort : projections, bain trop fluide, enrobage qui rougit."]);
@@ -4064,8 +4106,14 @@ function updateTubeUI() {
     else prep = "Bout à bout : chanfrein en V ou en X (≈ 60°), talon ≈ 1 à 2 mm, plusieurs passes avec contrôle de la température entre passes. Voir EN ISO 9692-" + (fam === 'alu' ? "3" : "1") + ".";
     K.unshift({ l: 'info', t: prep });
     K.push({ l: 'info', t: "Pièce propre et sèche : dégraisse au solvant, meule la calamine, la rouille et la peinture sur environ 20 mm de chaque côté du joint." });
-    if (fam === 'acier') K.push({ l: 'info', t: "S235 / S355 : pas de préchauffage en général sous ~ 20 mm si la pièce est sèche et à plus de 5 °C (à confirmer par l'EN 1011-2 selon la composition et l'hydrogène). Température entre passes : ≤ 250 °C environ." });
+    if (fam === 'acier' || M.dis) K.push({ l: 'info', t: "S235 / S355 : pas de préchauffage en général sous ~ 20 mm si la pièce est sèche et à plus de 5 °C (à confirmer par l'EN 1011-2 selon la composition et l'hydrogène). Température entre passes : ≤ 250 °C environ." });
     if (fam === 'inox') K.push({ l: 'info', t: "Inox : outils dédiés (brosse inox, meule sans fer) pour ne pas piquer la surface avec des particules d'acier. Température entre passes ≤ 150 °C. Après soudage, décape et passive (pâte décapante puis rinçage) pour retrouver la tenue à la corrosion. Pour assembler de l'inox sur de l'acier, prends un fil ou une baguette 309L (W 23 12 L)." });
+    if (M.dis) {
+      K.push({ l: 'warn', t: "Acier + inox : n'utilise pas de 308L ni de 316L pour ce joint. Dilué avec l'acier, il donne un cordon fragile (martensite) qui se fissure. Le 309L, plus chargé en chrome et en nickel, compense cette dilution." });
+      K.push({ l: 'info', t: "Dilution faible : cordon étroit, sans balayage large. Si la fusion manque côté acier, dirige l'arc un peu plus vers l'acier (il évacue mieux la chaleur). Température entre passes ≤ 150 °C." });
+      K.push({ l: 'warn', t: "Corrosion galvanique : l'acier au contact de l'inox rouille plus vite en milieu humide. Protège l'acier et le cordon (peinture, galvanisation à froid), surtout en extérieur comme sur un garde-corps." });
+      if (M.galva) K.push({ l: 'warn', t: "Galvanisé + inox : enlève tout le zinc autour du joint. Du zinc fondu dans un cordon inox le fissure à chaud." });
+    } else if (mt.mixed && fam === 'inox') K.push({ l: 'info', t: "Inox 304 + 316 : le consommable 316L convient aux deux. Le DMOS doit couvrir les deux nuances." });
     if (fam === 'alu') K.push({ l: 'info', t: "Aluminium : brosse inox dédiée puis dégraissage juste avant de souder (l'oxyde fond vers 2 050 °C, le métal vers 660 °C). La pièce chauffe vite : baisse l'intensité en cours de cordon. Évite de dépasser ≈ 120 °C entre passes ; au-delà de 6 mm, un léger préchauffage aide la fusion (EN 1011-4)." });
     if (proc === 'tig') K.push({ l: 'info', t: "TIG : si le tungstène touche le bain, arrête, réaffûte-le sur une meule dédiée et reprends." });
     if (proc === 'mag' || proc === 'mig') K.push({ l: 'info', t: "Buse propre (anti-projections) et débit de gaz contrôlé au débitmètre : un gaz mal réglé est la première cause de porosités." });
@@ -4082,11 +4130,12 @@ function updateTubeUI() {
       ["EN ISO 14175", "Gaz de protection : désignation (I1, M12, M21…) à relever sur la bouteille."],
       ["Consommables", consNorm + ". La désignation figure sur l'emballage du fil, de la baguette ou de l'électrode."],
       [fam === 'alu' ? "EN ISO 10042" : "EN ISO 5817", "Niveaux de qualité des imperfections (B, C, D) : critère d'acceptation du cordon."],
-      ["EN 1011-1 à -" + (fam === 'alu' ? "4" : fam === 'inox' ? "3" : "2"), "Apport de chaleur, préchauffage, température entre passes (partie " + (fam === 'alu' ? "4 : aluminium" : fam === 'inox' ? "3 : inox" : "2 : aciers ferritiques") + ")."],
+      ["EN 1011-1 à -" + (fam === 'alu' ? "4" : fam === 'inox' ? "3" : "2"), "Apport de chaleur, préchauffage, température entre passes (partie " + (M.dis ? "2 pour l'acier et partie 3 pour l'inox" : fam === 'alu' ? "4 : aluminium" : fam === 'inox' ? "3 : inox" : "2 : aciers ferritiques") + ")."],
       ["EN ISO 9692-" + (fam === 'alu' ? "3" : "1"), "Préparation des bords : chanfreins, angles, talons et jeux."],
       ["EN ISO 6947", "Positions de soudage (PA, PB, PC, PF, PE, PG…)."],
       ["EN 1090-2 et EN ISO 3834", "Selon l'ouvrage (structure, garde-corps…), l'atelier peut devoir appliquer l'EN 1090-2 (classes d'exécution EXC) et un système qualité en soudage EN ISO 3834."]
     ];
+    if (M.dis) norms.splice(2, 0, ["ISO/TR 15608", "Groupes de matériaux : acier non allié = groupe 1, inox austénitique = groupe 8. Le DMOS (ISO 15614-1) et le certificat de soudeur (ISO 9606-1) doivent couvrir cette combinaison."]);
 
     return { proc: proc, P: P, M: M, fam: fam, e: e, pos: pos, joint: joint, v: v, I: I, Imin: Imin, Imax: Imax, U: U, Q: Q, rows: rows, cons: cons, B: B, K: K, norms: norms, shade: SHADE(I) };
   }
@@ -4100,7 +4149,7 @@ function updateTubeUI() {
   let last = null;
 
   function fillDia() {
-    const proc = effProc(), fam = MAT[el('wdMat').value].fam;
+    const proc = effProc(), fam = mats().fam;
     const key = proc === 'tig' ? 'tig' : proc === 'mma' ? 'mma' : fam === 'alu' ? 'migal' : 'magst';
     const sel = el('wdDia');
     if (sel.dataset.k === key) return;
@@ -4113,7 +4162,10 @@ function updateTubeUI() {
 
   function render() {
     fillDia();
-    el('wdElecF').hidden = !(effProc() === 'mma' && MAT[el('wdMat').value].fam === 'acier');
+    el('wdElecF').hidden = !(effProc() === 'mma' && mats().fam === 'acier');
+    const hints = { tig: "TIG : le plus précis et le plus propre. Tôle fine, inox, aluminium, passes de fond. Lent, deux mains.", mag: "MAG : fil continu sous gaz actif (argon + CO₂). Acier et inox, rapide, tout atelier.", mig: "MIG : fil continu sous gaz inerte (argon). Réservé à l'aluminium.", mma: "MMA : électrode enrobée, sans bouteille de gaz. Chantier, extérieur, pièces épaisses. Tôle fine déconseillée." };
+    el('wdProcHint').textContent = hints[el('wdProc').value];
+    Array.prototype.forEach.call(document.querySelectorAll('.wdprocs button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-proc') === el('wdProc').value ? 'true' : 'false'); });
     const out = el('wdOut'), r = calc();
     last = r.err ? null : r;
     if (r.err) { out.innerHTML = banners((r.banners || []).concat([{ l: 'err', t: r.err }])); return; }
@@ -4160,7 +4212,7 @@ function updateTubeUI() {
 
   let speedTouched = false;
   el('wdSpeed').addEventListener('input', function () { speedTouched = true; });
-  ['wdMat', 'wdE', 'wdJoint', 'wdPos', 'wdDia', 'wdElec', 'wdSpeed'].forEach(function (id) {
+  ['wdMat', 'wdMat2', 'wdE', 'wdJoint', 'wdPos', 'wdDia', 'wdElec', 'wdSpeed'].forEach(function (id) {
     el(id).addEventListener('input', render); el(id).addEventListener('change', render);
   });
   let lastProc = effProc();
@@ -4169,6 +4221,10 @@ function updateTubeUI() {
     if (p !== lastProc || !speedTouched) el('wdSpeed').value = PROC[p].v0;
     if (p !== lastProc) speedTouched = false;
     lastProc = p; render();
+  });
+  el('wdMat2').addEventListener('change', function () { const p = effProc(); if (p !== lastProc) { el('wdSpeed').value = PROC[p].v0; speedTouched = false; lastProc = p; render(); } });
+  Array.prototype.forEach.call(document.querySelectorAll('.wdprocs button'), function (b) {
+    b.addEventListener('click', function () { el('wdProc').value = b.getAttribute('data-proc'); el('wdProc').dispatchEvent(new Event('change')); });
   });
   el('wdMat').addEventListener('change', function () { const p = effProc(); if (p !== lastProc) { el('wdSpeed').value = PROC[p].v0; speedTouched = false; lastProc = p; render(); } });
   el('wdOut').addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('#wdPrint')) printGo(); });
