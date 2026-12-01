@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.25"
+version: "1.0.26"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: Le site est simplifié en trois catégories (Meubles, Garde-corps, Outils d'atelier). Le garde-corps d'escalier rejoint la catégorie Garde-corps. Nouveau bouton sous le développé du piquage pour imprimer le gabarit à l'échelle 1:1.
+releaseNotes: Nouvelle catégorie Soudure pour régler son poste (TIG 141, MIG 131, MAG 135, MMA 111) : intensité, tension, vitesse de fil, gaz, électrode ou tungstène, apport de chaleur, désignations normalisées des consommables et normes à respecter, avec fiche imprimable. Les meubles proposent maintenant les mêmes matières que les garde-corps (acier, galvanisé, Corten, inox 304/316/430, aluminium, laiton, cuivre, titane).
