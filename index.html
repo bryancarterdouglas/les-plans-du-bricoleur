@@ -286,6 +286,10 @@ html{scroll-padding-top:118px}
 .wdtbl td:first-child{font-weight:600;width:30%}
 .wdtbl td.v{font-family:var(--font-mono);font-weight:500;width:34%}
 .wdn li b{font-family:var(--font-mono);font-size:13px}
+.wdcal{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.wdcalrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 0}
+.wdcalrow label{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:12.5px;color:var(--muted)}
+.wdcalrow input{width:100%;min-width:0;box-sizing:border-box}
 .wdnorms{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 .wdnorms li{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:1.4}
 .wdnorms b{font-family:var(--font-mono);font-size:13px;color:var(--accent)}
@@ -895,6 +899,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
           <option value="pg">Descendante verticale (PG)</option>
         </select></div>
         <div class="field"><label for="wdDia" id="wdDiaL">Diamètre du fil</label><select id="wdDia"></select></div>
+        <div class="field" id="wdNozF" hidden><label for="wdNoz" id="wdNozL">Buse de la torche</label><select id="wdNoz"></select></div>
         <div class="field" id="wdElecF" hidden><label for="wdElec">Enrobage de l'électrode</label><select id="wdElec">
           <option value="rut" selected>Rutile : universelle, cordon propre</option>
           <option value="bas">Basique : pièces épaisses ou sollicitées</option>
@@ -3989,7 +3994,6 @@ function updateTubeUI() {
   const WIRE_RANGE = { acier: { 0.8: [40, 160], 1.0: [70, 230], 1.2: [100, 320] }, alu: { 1.0: [80, 220], 1.2: [100, 280], 1.6: [150, 350] } };
   const WIRE_AMIN = { acier: { 0.8: 19, 1.0: 27, 1.2: 34 }, alu: { 1.0: 17, 1.2: 24, 1.6: 43 } }; /* A par m/min de fil */
   const TIG_AMM = { acier: [32, 42], inox: [25, 33], alu: [45, 55] }; /* A par mm d'épaisseur */
-  const TUNG_FLOW = { 1.0: "5 à 6", 1.6: "6 à 7", 2.4: "7 à 8", 3.2: "8 à 10", 4.0: "10 à 12" };
   const TUNG_CUP = { 1.0: "4 à 5", 1.6: "5 à 6", 2.4: "6 à 7", 3.2: "7 à 8", 4.0: "10 à 11" };
   const MMA_I = {
     rut: { 1.6: [30, 55], 2: [40, 70], 2.5: [50, 100], 3.2: [80, 130], 4: [120, 170], 5: [150, 250] },
@@ -4003,6 +4007,13 @@ function updateTubeUI() {
   };
   const SHADE = function (I) { return I < 50 ? "9 à 10" : I <= 160 ? "10 à 12" : I <= 250 ? "12 à 13" : "13 à 14"; };
   const MSUB = "<sub>2</sub>";
+  const cfh = function (l) { return r0(l * 2.1189); }; /* l/min -> CFH (pieds cubes par heure) */
+  /* buses : Ø intérieur. MIG/MAG en mm ; TIG : gobelet n° = n/16 de pouce */
+  const NOZ = {
+    mag: ["Buse de la torche (Ø intérieur)", [["auto", "Automatique (selon l'intensité)"], ["10", "Ø 10 mm"], ["12", "Ø 12 mm"], ["14", "Ø 14 mm"], ["16", "Ø 16 mm"], ["18", "Ø 18 mm"], ["20", "Ø 20 mm"]]],
+    tig: ["Buse (gobelet) de la torche TIG", [["auto", "Automatique (selon le tungstène)"], ["4", "n° 4 : Ø 6,4 mm"], ["5", "n° 5 : Ø 8 mm"], ["6", "n° 6 : Ø 9,5 mm"], ["7", "n° 7 : Ø 11 mm"], ["8", "n° 8 : Ø 12,7 mm"], ["10", "n° 10 : Ø 16 mm"]]]
+  };
+  const CUPMM = { 4: 6.4, 5: 7.9, 6: 9.5, 7: 11.1, 8: 12.7, 10: 15.9 };
   /* MIG/MAG : seuils de transfert d'arc [court-circuit jusqu'à, pulvérisé à partir de], en A (ordres de grandeur, Ar + 18 % CO2, ou argon pur sur alu) */
   const TRANS = { acier: { 0.8: [150, 200], 1: [180, 240], 1.2: [200, 270] }, alu: { 1: [90, 130], 1.2: [110, 150], 1.6: [130, 170] } };
   /* MIG/MAG : étendue des jauges d'intensité, en A */
@@ -4070,7 +4081,7 @@ function updateTubeUI() {
     if (M.galva) K.push({ l: 'warn', t: "Galvanisé : meule le zinc sur 20 à 25 mm de chaque côté du joint, soude avec une aspiration des fumées ou une protection respiratoire adaptée (fumées de zinc), puis retouche le cordon avec une peinture riche en zinc." });
     if (M.corten) K.push({ l: 'info', t: "Corten : si le cordon reste visible et doit patiner comme la tôle, prends un fil ou une électrode spécifiques « résistant à la corrosion atmosphérique » (alliés cuivre et nickel). Pour un assemblage peint ou caché, le consommable acier courant convient." });
 
-    let dia = 0, I = 0, Imin = 0, Imax = 0, U = 0, Idef = 0, G = null, Kw = 0, wfs = 0, tr = null, mode = null, Ulo = 0, Uhi = 0, flow = 0;
+    let nozD = 0, nozLbl = '', gasN = '', dia = 0, I = 0, Imin = 0, Imax = 0, U = 0, Idef = 0, G = null, Kw = 0, wfs = 0, tr = null, mode = null, Ulo = 0, Uhi = 0, flow = 0;
     const C = [];
     if (e > 20) C.push({ l: 'warn', t: "Épaisseur de " + fx(e, 1) + " mm : un préchauffage est à évaluer (EN 1011-2) selon la nuance, l'épaisseur combinée et l'hydrogène du consommable." });
     const manual = (proc === 'mag' || proc === 'mig') && el('wdMode').value === 'manuel';
@@ -4099,7 +4110,10 @@ function updateTubeUI() {
       rows.push(["Affûtage du tungstène", ac ? "Bout arrondi (calotte)" : "Cône long, angle 30 à 60°, petit méplat", ac ? "La calotte se forme à l'amorçage en AC : ne pas l'affûter en pointe." : "Meule dédiée, rayures dans le sens de la longueur. Plus l'intensité est basse, plus le cône est pointu."]);
       rows.push(["Dépassement du tungstène", "2 à 4 mm hors de la buse", "Sans toucher le bain ni la baguette."]);
       rows.push(["Baguette d'apport", "Ø " + fx(dF, 1) + " mm", "Reste dans la protection gazeuse jusqu'à la fin."]);
-      rows.push(["Gaz", "Argon pur, " + TUNG_FLOW[dT] + " l/min", "Buse n° " + TUNG_CUP[dT] + (fam === 'acier' ? "" : ", gas lens conseillé") + ". Trop de gaz = turbulences et porosités."]);
+      { const nsel = el('wdNoz').value, cupN = nsel !== 'auto' ? parseInt(nsel, 10) : parseInt(TUNG_CUP[dT], 10);
+        nozD = CUPMM[cupN] || 9.5; nozLbl = "n° " + cupN + " (Ø " + fx(nozD, 1) + " mm)"; flow = Math.max(5, r0(nozD)); gasN = "Argon pur (I1)"; }
+      rows.push(["Buse (gobelet)", nozLbl, "Ø intérieur ≈ " + fx(nozD, 1) + " mm" + (fam === 'acier' ? "." : ". Gas lens conseillé : jet plus laminaire.")]);
+      rows.push(["Gaz", "Argon pur, " + flow + " l/min", "Règle d'atelier : débit en l/min ≈ Ø intérieur de la buse en mm (≈ " + cfh(flow) + " CFH). Avec une gas lens (jet laminaire), tu peux descendre d'environ 20 %. Trop de gaz = turbulences et porosités. Détendeur gradué en bar : voir « Gaz de protection »."]);
       rows.push(["Pré-gaz / post-gaz", "0,5 à 1 s / " + Math.max(fam === 'acier' ? 5 : 8, r0(I / 10)) + " s", "Le post-gaz protège le tungstène et le cordon pendant le refroidissement."]);
       rows.push(["Descente de courant", "2 à 5 s", "Évite le cratère de fin de cordon."]);
       if (ac) rows.push(["Balance et fréquence AC", "≈ 65 à 75 % (pénétration) / 80 à 120 Hz", "Plus de balance côté électrode − = plus de pénétration, moins de nettoyage de l'oxyde."]);
@@ -4155,7 +4169,10 @@ function updateTubeUI() {
       U = manual ? (ST.U != null ? Math.max(12, Math.min(34, ST.U)) : r05(U0(I))) : U0(I);
       Ulo = U0(I) - 1.5; Uhi = U0(I) + 1.5;
       wfs = I / Kw;
-      flow = alu ? r0(14 + 5 * (d - 1)) : Math.max(8, r0(10 * d));
+      { const nsel = el('wdNoz').value;
+        nozD = nsel !== 'auto' ? parseFloat(nsel) : (Imax <= 130 ? 12 : Imax <= 200 ? 14 : Imax <= 250 ? 16 : 18);
+        nozLbl = "Ø " + fx(nozD, 0) + " mm"; flow = r0(nozD); }
+      gasN = fam === 'inox' ? "Ar + 2 % CO" + MSUB + " (M12)" : alu ? "Argon pur (I1)" : "Ar + 18 % CO" + MSUB + " (M21)";
       if (alu && e < 1.5) B.push({ l: 'warn', t: "Sous 1,5 mm, le MIG sur aluminium perce facilement : préfère le TIG, ou un poste synergique pulsé." });
       if (!alu && fam === 'inox' && e < 1) B.push({ l: 'warn', t: "Sous 1 mm, l'inox se déforme et se perce vite en MAG : le TIG est plus sûr." });
       if (alu) B.push({ l: 'info', t: "Aluminium : le fil tendre se coince facilement. Utilise une gaine téflon, des galets à gorge en U, un tuyau de torche court (ou une torche push-pull), et soude en poussant." });
@@ -4177,10 +4194,12 @@ function updateTubeUI() {
         const dU = U - U0(I), ad = Math.abs(dU);
         C.push({ l: ad <= 1.5 ? 'ok' : ad <= 3 ? 'warn' : 'err', t: ad <= 1.5 ? "Tension " + fx(U, 1) + " V : accordée au courant (idéal " + fx(Ulo, 1) + " à " + fx(Uhi, 1) + " V pour " + r0(I) + " A)." : "Tension " + fx(U, 1) + " V " + (dU < 0 ? "trop basse" : "trop haute") + " pour " + r0(I) + " A (idéal " + fx(U0(I), 1) + " V, à ± 1,5 V). " + (dU < 0 ? "Arc trop court : le fil bute dans le bain, projections, cordon étroit et bombé." : "Arc trop long : il passe en globulaire, projections, porosités, cordon plat et large.") });
       } else C.push({ l: 'info', t: "Synergique : le poste règle la tension (≈ " + fx(U, 1) + " V à " + r0(I) + " A). Si l'arc est trop court ou trop long, corrige avec la « longueur d'arc » du poste, pas avec la tension." });
-      C.push(flow > 20 ? { l: 'warn', t: "Débit de gaz de " + flow + " l/min : au-delà de ~ 20 l/min, turbulences et porosités. Mets plutôt un paravent." } : { l: 'ok', t: "Débit de gaz de " + flow + " l/min : cohérent avec un fil Ø " + fx(d, 1) + " mm." });
+      C.push(flow > 20 ? { l: 'warn', t: "Débit de gaz de " + flow + " l/min : au-delà de ~ 20 l/min, turbulences et porosités. Mets plutôt un paravent." } : { l: 'ok', t: "Débit de gaz de " + flow + " l/min : égal au Ø intérieur de la buse (" + nozLbl + "), règle d'atelier." });
+      if (nozD < 12 && I > 130 || nozD < 14 && I > 200) C.push({ l: 'warn', t: "Buse " + nozLbl + " petite pour " + r0(I) + " A : elle chauffe vite et protège mal le bain. Prends une buse plus large (12 mm jusqu'à ≈ 130 A, 14 mm jusqu'à ≈ 200 A, 16 mm au-delà)." });
       { const thin = alu ? e < 1.5 : e < 1;
         C.push(thin ? { l: 'warn', t: (alu ? "MIG" : "MAG") + " sur " + fx(e, 1) + " mm : tôle très fine, perçage probable. Le TIG ou un poste synergique pulsé conviennent mieux." } : { l: 'ok', t: (alu ? "MIG" : "MAG") + " adapté à " + fx(e, 1) + " mm" + (e > 6 ? " (plusieurs passes, chanfrein préparé)." : ".") }); }
-      rows.push(["Gaz", (fam === 'inox' ? "Ar + 2 % CO" + MSUB : alu ? "Argon pur" : "Ar + 18 % CO" + MSUB) + ", " + flow + " l/min", "Ordre de grandeur : 10 l/min par mm de fil (14 à 19 l/min sur aluminium). Au-delà de ~ 20 l/min, turbulences et porosités : mets plutôt un paravent."]);
+      rows.push(["Buse de la torche", nozLbl, "Ø intérieur de la buse : c'est elle qui fixe le débit. Plus le courant monte, plus la buse est large (12 mm jusqu'à ≈ 130 A, 14 mm jusqu'à ≈ 200 A, 16 mm au-delà). Une buse chargée de projections fait des turbulences : nettoie-la."]);
+      rows.push(["Gaz", gasN + ", " + flow + " l/min", "Règle d'atelier : débit en l/min ≈ Ø intérieur de la buse en mm (buse Ø 16 mm : 16 l/min), soit ≈ " + cfh(flow) + " CFH. Au-delà de ~ 20 l/min, turbulences et porosités : mets plutôt un paravent. Détendeur gradué en bar : voir « Gaz de protection »."]);
       rows.push(["Longueur libre du fil", "10 à 15 mm", "Distance entre le tube contact et la pièce. Trop long = arc mou et projections."]);
       cons.push(["Gaz de protection", alu ? "I1 : ISO 14175-I1-Ar (argon pur)" : fam === 'inox' ? "M12 : ISO 14175-M12-ArC-2 (argon + 2 % CO2)" : "M21 : ISO 14175-M21-ArC-18 (argon + ≈ 18 % CO2) ; C1 (CO2 pur) possible : plus de pénétration, plus de projections"]);
       if (alu) cons.push(["Fil", M.fill === '5356' ? "S Al 5356, AlMg5 (EN ISO 18273)" : "S Al 4043, AlSi5 (EN ISO 18273), le 5356 convient aussi"]);
@@ -4305,7 +4324,7 @@ function updateTubeUI() {
     if (joint === 't') norms.splice(norms.length - 1, 0, [fam === 'alu' ? "EN 1999-1-1" : "EN 1993-1-8", "Calcul des assemblages soudés (" + (fam === 'alu' ? "aluminium" : "acier") + ") : la gorge a et la longueur des cordons d'angle se calculent selon l'effort à transmettre, elles ne se choisissent pas au jugé.", 'info']);
     if (M.dis) norms.splice(2, 0, ["ISO/TR 15608", "Groupes de matériaux : acier non allié = groupe 1, inox austénitique = groupe 8. Le DMOS (ISO 15614-1) et le certificat de soudeur (ISO 9606-1) doivent couvrir cette combinaison.", 'warn']);
 
-    return { proc: proc, P: P, M: M, fam: fam, e: e, pos: pos, joint: joint, v: v, I: I, Imin: Imin, Imax: Imax, U: U, Ulo: Ulo, Uhi: Uhi, Q: Q, Qlo: Qlo, Qhi: Qhi, rows: rows, cons: cons, B: B, K: K, C: C, norms: norms, shade: SHADE(Math.max(I, Imax)), G: G, manual: manual, mode: mode, Kw: Kw, wfs: wfs, tr: tr, mg: mg, bead: BEAD };
+    return { proc: proc, P: P, M: M, fam: fam, e: e, pos: pos, joint: joint, v: v, I: I, Imin: Imin, Imax: Imax, U: U, Ulo: Ulo, Uhi: Uhi, Q: Q, Qlo: Qlo, Qhi: Qhi, rows: rows, cons: cons, B: B, K: K, C: C, norms: norms, shade: SHADE(Math.max(I, Imax)), G: G, manual: manual, mode: mode, Kw: Kw, wfs: wfs, tr: tr, mg: mg, bead: BEAD, flow: flow, nozLbl: nozLbl, nozD: nozD, gasN: gasN };
   }
 
   function tbl(rows) {
@@ -4329,6 +4348,51 @@ function updateTubeUI() {
   }
 
   /* contrôles : rouge = hors plage ou à corriger, jaune = à surveiller / à vérifier, vert = conforme, bleu = information */
+  function fillNoz() {
+    const proc = effProc(), key = proc === 'tig' ? 'tig' : proc === 'mma' ? '' : 'mag', f = el('wdNozF');
+    f.hidden = !key;
+    if (!key || el('wdNoz').dataset.k === key) return;
+    const sel = el('wdNoz'), cur = sel.value, o = NOZ[key];
+    el('wdNozL').textContent = o[0];
+    sel.innerHTML = o[1].map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('');
+    sel.dataset.k = key;
+    sel.value = o[1].some(function (x) { return x[0] === cur; }) ? cur : 'auto';
+  }
+  /* étalonnage du détendeur gradué en bar : 3 points mesurés, interpolation (mémorisés sur cet appareil) */
+  const CAL = [['', ''], ['', ''], ['', '']];
+  try { const j = JSON.parse(localStorage.getItem('lpb-wd-cal') || 'null'); if (Array.isArray(j)) j.slice(0, 3).forEach(function (p, n) { if (Array.isArray(p)) CAL[n] = [String(p[0] || '').replace(/[^0-9.,]/g, ''), String(p[1] || '').replace(/[^0-9.,]/g, '')]; }); } catch (e) { }
+  function calText(flow) {
+    const num = function (v) { return parseFloat(String(v).replace(',', '.')); };
+    const pts = CAL.map(function (p) { return [num(p[0]), num(p[1])]; }).filter(function (p) { return p[0] > 0 && p[1] > 0; }).sort(function (a, b) { return a[1] - b[1]; });
+    if (pts.length < 2) return { l: 'info', t: "Entre au moins deux mesures : le site calcule alors la pression à régler pour " + flow + " l/min." };
+    for (let i = 1; i < pts.length; i++) if (pts[i][1] === pts[i - 1][1] || pts[i][0] <= pts[i - 1][0]) return { l: 'warn', t: "Tes mesures sont incohérentes : le débit et la pression doivent augmenter ensemble. Recommence-les." };
+    let a = null, b = null, ext = false;
+    for (let i = 1; i < pts.length; i++) if (flow >= pts[i - 1][1] && flow <= pts[i][1]) { a = pts[i - 1]; b = pts[i]; break; }
+    if (!a) { ext = true; if (flow < pts[0][1]) { a = pts[0]; b = pts[1]; } else { a = pts[pts.length - 2]; b = pts[pts.length - 1]; } }
+    const bar = a[0] + (b[0] - a[0]) * (flow - a[1]) / (b[1] - a[1]);
+    if (!(bar > 0)) return { l: 'warn', t: "Tes mesures ne donnent pas de pression cohérente pour " + flow + " l/min : mesure un point plus proche de ce débit." };
+    return { l: ext ? 'warn' : 'ok', t: "Pour " + flow + " l/min, règle ≈ " + fx(bar, 1) + " bar" + (ext ? " (au-delà de tes mesures : estimation, vérifie au débitmètre de bout de torche)." : " (interpolé entre tes mesures).") };
+  }
+  function gasRows(r) {
+    return [
+      ["Buse de la torche", r.nozLbl, "Ø intérieur de la buse : c'est elle qui fixe le débit."],
+      ["Débit à régler", r.flow + " l/min", "= Ø intérieur de la buse en mm (règle d'atelier), soit ≈ " + cfh(r.flow) + " CFH si ton débitmètre est gradué en pieds cubes par heure."],
+      ["Gaz", r.gasN, "Désignation normalisée : voir « Consommables »."],
+      ["Gros manomètre (bouteille)", "≠ débit", "Le manomètre haute pression (jusqu'à 200 ou 300 bar) indique le contenu de la bouteille, pas le débit. Une bouteille presque vide donne un débit instable."],
+      ["Manomètre de sortie gradué en bar", "pas de conversion universelle", "Il indique la pression de sortie, pas le débit : le débit dépend de la pression, de l'orifice du détendeur et du gaz (l'argon et le CO₂ ne donnent pas le même débit à pression égale). Le fabricant du détendeur fournit une courbe ou un tableau bar / l/min. À défaut, étalonne-le toi-même ci-dessous."]
+    ];
+  }
+  function gasBlock(r) {
+    if (r.proc === 'mma') return '';
+    const cz = calText(r.flow), rowsG = gasRows(r);
+    const inp = function (n, k, ph) { return '<input type="text" inputmode="decimal" data-cal="' + n + ':' + k + '" value="' + CAL[n][k] + '" placeholder="' + ph + '" aria-label="' + (k ? 'Débit mesuré' : 'Pression') + ' du point ' + (n + 1) + '">'; };
+    return '<h3>Gaz de protection : buse, débit et manomètre</h3>' + tbl(rowsG) +
+      '<div class="wdcal"><div class="wdlbl">Mon détendeur est gradué en bar : étalonnage</div>' +
+      '<p class="note" style="margin:6px 0 0">Mesure le débit réel au bout de la torche (débitmètre de bout de torche), gâchette appuyée, pour 2 ou 3 réglages, et note la pression lue. Les valeurs restent sur cet appareil.</p>' +
+      [0, 1, 2].map(function (n) { return '<div class="wdcalrow"><label>Pression lue (bar)' + inp(n, 0, 'ex. 2,0') + '</label><label>Débit mesuré (l/min)' + inp(n, 1, 'ex. 12') + '</label></div>'; }).join('') +
+      '<p class="wdg-z ' + cz.l + '" id="wdCalOut" role="status">' + cz.t + '</p></div>';
+  }
+
   function chkBlock(items, label, legend, sorted) {
     const order = { err: 0, warn: 1, ok: 2, info: 3 }, ico = { err: '✖', warn: '⚠', ok: '✔', info: 'ℹ' };
     const it = items.map(function (x, n) { return { l: x.l, t: x.t, n: n }; });
@@ -4428,6 +4492,7 @@ function updateTubeUI() {
       '<h3>' + (r.joint === 't' ? 'Taille de cordon et passes' : 'Passes et épaisseur par passe') + '</h3>' + tbl(r.bead) +
       '<h3>Contrôles du réglage</h3>' + chkBlock(r.C, 'Contrôles', true, true) +
       '<h3>Consommables : désignations normalisées</h3>' + tbl(r.cons.map(function (c) { return [c[0], c[1]]; })) +
+      gasBlock(r) +
       '<h3>Apport de chaleur</h3>' + qtxt +
       '<h3>Avant et pendant la soudure</h3><ul class="chk">' + r.K.map(function (k) { return '<li class="' + k.l + '">' + k.t + '</li>'; }).join('') + '</ul>' +
       '<h3>Normes à respecter</h3>' + chkBlock(normItems(r), 'Normes', false, false) +
@@ -4445,8 +4510,11 @@ function updateTubeUI() {
   }
   const keyOf = function () { return ['wdProc', 'wdMat', 'wdMat2', 'wdE', 'wdJoint', 'wdPos', 'wdDia', 'wdElec'].map(function (id) { return el(id).value; }).join('|'); };
 
+  const SIGIDS = ['wdProc', 'wdMode', 'wdMat', 'wdMat2', 'wdE', 'wdJoint', 'wdA', 'wdPos', 'wdDia', 'wdNoz', 'wdElec', 'wdSpeed'];
+  const sigOf = function () { return SIGIDS.map(function (id) { return el(id).value; }).join('|'); };
+  let lastSig = '';
   function render() {
-    fillDia();
+    fillDia(); fillNoz();
     const proc = effProc(), mg = proc === 'mag' || proc === 'mig';
     el('wdElecF').hidden = !(proc === 'mma' && mats().fam === 'acier');
     el('wdAF').hidden = el('wdJoint').value !== 't';
@@ -4460,6 +4528,7 @@ function updateTubeUI() {
     const key = keyOf(); let full = false;
     if (key !== ST.key) { ST.key = key; ST.mode = mode; ST.I = null; ST.U = null; full = true; }
     else if (mode !== ST.mode) { ST.mode = mode; ST.I = last ? last.I : null; ST.U = null; full = true; }
+    lastSig = sigOf();
     refresh(full);
   }
 
@@ -4475,6 +4544,7 @@ function updateTubeUI() {
       '<p class="s">' + r.P.n + ' (EN ISO 4063 : ' + r.P.iso + ')' + (r.mg ? ' · poste ' + (r.manual ? 'manuel' : 'synergique') : '') + ' · ' + r.M.n + ' · épaisseur ' + fx(r.e, 1) + ' mm · ' + (r.joint === 't' ? 'angle / recouvrement' : 'bout à bout') + ' · position ' + r.pos.n + '</p>' +
       '<h2>Réglages du poste (plages de départ)</h2>' + t(r.rows) +
       '<h2>Consommables</h2>' + t(r.cons) +
+      (r.proc === 'mma' ? '' : '<h2>Gaz de protection : buse, débit et manomètre</h2>' + t(gasRows(r).slice(0, 2).concat(gasRows(r).slice(4)).map(function (x) { return x[0] === 'Manomètre de sortie gradué en bar' ? [x[0], x[1], x[2].replace(' À défaut, étalonne-le toi-même ci-dessous.', '') + ' ' + calText(r.flow).t] : x; }))) +
       '<h2>' + (r.joint === 't' ? 'Taille de cordon et passes' : 'Passes et épaisseur par passe') + '</h2>' + t(r.bead) +
       '<h2>Contrôles du réglage</h2>' + ul(r.C, true) +
       '<h2>Apport de chaleur</h2><p>Q = ' + fx(r.Q, 2) + ' kJ/mm (k = ' + fx(r.P.k, 1) + ' ; U ≈ ' + fx(r.U, 1) + ' V ; I = ' + r0(r.I) + ' A ; v = ' + fx(r.v * 10, 0) + ' mm/min). Sur la plage d\'intensité : ' + fx(r.Qlo, 2) + ' à ' + fx(r.Qhi, 2) + ' kJ/mm. Teinte du filtre : ' + r.shade + '.</p>' +
@@ -4498,8 +4568,9 @@ function updateTubeUI() {
 
   let speedTouched = false;
   el('wdSpeed').addEventListener('input', function () { speedTouched = true; });
-  ['wdMat', 'wdMat2', 'wdE', 'wdJoint', 'wdA', 'wdPos', 'wdDia', 'wdElec', 'wdSpeed', 'wdMode'].forEach(function (id) {
-    el(id).addEventListener('input', render); el(id).addEventListener('change', render);
+  ['wdMat', 'wdMat2', 'wdE', 'wdJoint', 'wdA', 'wdPos', 'wdDia', 'wdNoz', 'wdElec', 'wdSpeed', 'wdMode'].forEach(function (id) {
+    el(id).addEventListener('input', render);
+    el(id).addEventListener('change', function () { if (sigOf() !== lastSig) render(); });
   });
   let lastProc = effProc();
   el('wdProc').addEventListener('change', function () {
@@ -4516,6 +4587,13 @@ function updateTubeUI() {
     b.addEventListener('click', function () { el('wdMode').value = b.getAttribute('data-mode'); el('wdMode').dispatchEvent(new Event('change')); });
   });
   el('wdMat').addEventListener('change', function () { const p = effProc(); if (p !== lastProc) { el('wdSpeed').value = PROC[p].v0; speedTouched = false; lastProc = p; render(); } });
+  el('wdOut').addEventListener('input', function (ev) {
+    const t = ev.target, c = t && t.getAttribute && t.getAttribute('data-cal');
+    if (!c || !last) return;
+    const p = c.split(':'); CAL[+p[0]][+p[1]] = String(t.value).replace(/[^0-9.,]/g, '');
+    try { localStorage.setItem('lpb-wd-cal', JSON.stringify(CAL)); } catch (e) { }
+    const z = calText(last.flow), o = el('wdCalOut'); if (o) { o.className = 'wdg-z ' + z.l; o.textContent = z.t; }
+  });
   el('wdOut').addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('#wdPrint')) printGo(); });
   render();
 })();
