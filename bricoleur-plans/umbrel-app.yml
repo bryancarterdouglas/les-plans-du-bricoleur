@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.33"
+version: "1.0.34"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Soudure : le débit de gaz se règle selon la buse de la torche (Ø intérieur en mm = débit en l/min, ex. buse Ø 16 mm : 16 l/min), avec l'équivalent en CFH et un étalonnage du détendeur gradué en bar."
+releaseNotes: "Soudure : nouvel outil Chalumeau (flamme) à côté du poste à souder. Soudage oxyacétylénique : choix de la buse (n° = débit d'acétylène en l/h), pressions en bar d'acétylène et d'oxygène, débits, baguette, vitesse, teinte des lunettes. Oxycoupage : calibre de la buse, pression d'oxygène de coupe et de gaz combustible (acétylène ou propane), débits en l/h, vitesse, saignée, biseau 30° ou 45°, durée de la bouteille. Choix manuel de la buse avec vérification, tableau de tous les débits conseillés, consignes de sécurité, normes et fiche à imprimer. Valeurs indicatives de tableaux de fabricants : la notice de ton chalumeau prime."
