@@ -262,7 +262,19 @@ header.top .prog i{position:absolute;top:-5px;left:calc(var(--p,0) * (100% - 13p
 @keyframes gl1{0%,91%,100%{opacity:0}92%{opacity:.85;transform:translate(-6px,1px);clip-path:inset(12% 0 58% 0)}94%{opacity:.85;transform:translate(7px,-1px);clip-path:inset(62% 0 10% 0)}96%{opacity:.7;transform:translate(-3px,0);clip-path:inset(36% 0 38% 0)}98%{opacity:0}}
 @keyframes gl2{0%,91%,100%{opacity:0}92%{opacity:.85;transform:translate(6px,-1px);clip-path:inset(58% 0 14% 0)}94%{opacity:.85;transform:translate(-7px,1px);clip-path:inset(8% 0 66% 0)}96%{opacity:.7;transform:translate(4px,0);clip-path:inset(40% 0 34% 0)}98%{opacity:0}}
 @media (max-width:860px){.hero{grid-template-columns:1fr;padding:34px 0 24px}.heroart{order:-1;width:min(380px,88%);justify-self:center}}
-@media (max-width:640px){nav.menu{display:none}}
+/* Catégories du site */
+.cattabs{display:flex;gap:8px;margin-left:auto}
+.cattabs button{font:400 19px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--muted);min-height:44px;padding:6px 16px;box-shadow:none;transform:none}
+.cattabs button:hover{color:var(--ink);border-color:var(--accent);background:var(--card)}
+.cattabs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 0 16px var(--glow)}
+.cta .btn{flex:0 1 auto;text-align:center}
+@media (max-width:640px){
+header.top .hbar{flex-wrap:wrap;gap:6px;padding:6px 12px}
+.cattabs{width:100%;margin:0;gap:6px}
+.cattabs button{flex:1;padding:6px 2px;font-size:16px;letter-spacing:.03em;white-space:nowrap;min-height:42px}
+.cta .btn{flex:1 1 100%}
+html{scroll-padding-top:118px}
+}
 
 /* Titres de section et cordon de soudure */
 .sec-head{display:flex;flex-direction:column;gap:10px;margin:26px 0 14px}
@@ -380,8 +392,20 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
 .weldgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
 .weldgrid .fig3 svg{max-width:100%}
 #gc3d svg{max-width:560px}
-#gcPrintDoc{display:none}
+#gcPrintDoc,#pqPrintDoc{display:none}
 @media print{
+#cat-meubles[hidden]{display:block!important}
+#cat-garde,#cat-outils,.cattabs{display:none!important}
+body.pqprint > *{display:none!important}
+body.pqprint > #pqPrintDoc{display:block!important;color:#000;font-family:Arial,sans-serif;font-size:11px;margin:0;padding:0}
+#pqPrintDoc .pqsheet{position:relative;overflow:hidden;break-after:page;page-break-after:always}
+#pqPrintDoc .pqsheet:last-child{break-after:auto;page-break-after:auto}
+#pqPrintDoc .pqh{height:14mm;line-height:1.3}
+#pqPrintDoc .pqh b{font-size:12px}
+#pqPrintDoc .pqh span{font-size:9.5px;color:#333}
+#pqPrintDoc svg{display:block;color:#000;background:#fff}
+#pqPrintDoc .pqf{position:absolute;left:0;bottom:0;width:100%;font-size:9px;line-height:1.3;color:#222}
+#pqPrintDoc .pqf p{margin:1mm 0 0}
 body.gcprint > *{display:none!important}
 body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Arial,sans-serif;font-size:12px}
 #gcPrintDoc h1{font-size:20px;margin:0 0 4px;font-family:Arial,sans-serif;letter-spacing:0}
@@ -402,7 +426,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
 <header class="top">
   <div class="hbar">
     <a class="brand" href="#top"><img src="icon-192.png" width="40" height="40" alt="" decoding="async"><span>Les plans du bricoleur</span></a>
-    <nav class="menu" aria-label="Sections"><a href="#generateur">Créer un plan</a><a href="#mine" data-open>Mes plans</a><a href="#tools" data-open>Outils</a><a href="#prices" data-open>Prix</a></nav>
+    <nav class="menu cattabs" aria-label="Catégories du site"><button type="button" data-site="meubles" aria-pressed="true">Meubles</button><button type="button" data-site="garde-corps" aria-pressed="false">Garde-corps</button><button type="button" data-site="outils" aria-pressed="false">Outils</button></nav>
   </div>
   <div class="prog" aria-hidden="true"><i></i></div>
 </header>
@@ -411,16 +435,17 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
     <canvas id="fx" aria-hidden="true"></canvas>
     <section class="hero" aria-label="Présentation">
       <div>
-        <div class="eyebrow">Plans de mobilier en tube d'acier</div>
+        <div class="eyebrow">Plans de métallerie en acier</div>
         <h1 class="glitch" data-text="Les plans du bricoleur">Les plans du bricoleur</h1>
-        <p class="lede">Choisis ton meuble et règle les cotes en millimètres. Le site calcule le débit, le plan de coupe des barres, l'aperçu en 3D, les soudures à meuler et des contrôles de conception.</p>
+        <p class="lede">Choisis ce que tu fabriques : un meuble, un garde-corps ou un calcul d'atelier. Règle les cotes en millimètres : le site donne le débit, le plan de coupe des barres, l'aperçu en 3D et les soudures à meuler.</p>
         <div class="nope"><span><i class="ring"></i>Cotes en mm</span><span><i class="ring"></i>Onglets à 45°</span><span><i class="ring"></i>Plan de coupe</span></div>
-        <div class="cta"><a class="btn main" href="#generateur">Créer mon plan</a><a class="btn alt" href="#tools" data-open>Outils d'atelier</a></div>
+        <div class="cta"><a class="btn main" href="#meubles" data-site="meubles">Fabriquer un meuble</a><a class="btn main" href="#garde-corps" data-site="garde-corps">Fabriquer un garde-corps</a><a class="btn alt" href="#outils" data-site="outils">Outils d'atelier</a></div>
       </div>
       <div class="heroart" id="heroArt"><img src="hero-icon.webp" width="768" height="768" alt="Les plans du bricoleur : scie circulaire et cagoule de soudeur" decoding="async"></div>
     </section>
   </div>
-  <div class="sec-head" id="generateur"><div class="eyebrow">01 · Ton meuble</div><h2>Crée ton plan</h2></div>
+  <section class="catpanel" id="cat-meubles" data-site="meubles">
+  <div class="sec-head" id="generateur"><div class="eyebrow">Meubles</div><h2>Fabrique ton meuble</h2></div>
   <div class="beads" aria-hidden="true"></div>
 
 
@@ -554,107 +579,13 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
     </div>
     <div id="priceOut"></div>
   </details>
+  </section>
 
-
-  <details class="panel fold" id="tools" aria-label="Outils">
-    <summary>Petits outils d'atelier</summary>
-    <div class="two">
-      <div>
-        <div class="sub">Onglet entre deux tubes</div>
-        <div class="row2">
-          <div class="field"><label for="mAng">Angle intérieur (°)</label><input id="mAng" type="number" inputmode="decimal" value="90" step="1" min="20" max="170"></div>
-          <div class="field"><label for="mS">Largeur du tube (mm)</label><input id="mS" type="number" inputmode="decimal" value="40" step="1"></div>
-        </div>
-        <div class="field"><label for="mLi">Longueur intérieure voulue (mm)</label><input id="mLi" type="number" inputmode="decimal" value="1000" step="1"></div>
-        <div id="miter3d"></div>
-        <div id="miterFig"></div>
-        <div id="miterOut" class="note" style="font-size:14px;color:var(--ink)"></div>
-      </div>
-      <div>
-        <div class="sub">Perçage et taraudage (vis métriques ISO)</div>
-        <div class="field"><label for="tapM">Vis</label><select id="tapM"></select></div>
-        <div id="tap3d"></div>
-        <div id="tapOut" class="note" style="font-size:14px;color:var(--ink)"></div>
-        <div class="sub" style="margin-top:16px">Convertisseur mm / pouces</div>
-        <div class="row2">
-          <div class="field"><label for="cvMm">Millimètres</label><input id="cvMm" type="number" inputmode="decimal" value="25.4" step="any"></div>
-          <div class="field"><label for="cvIn">Pouces</label><input id="cvIn" type="number" inputmode="decimal" value="1" step="any"></div>
-        </div>
-        <div id="cvOut" class="note"></div>
-      </div>
-    </div>
-
-
-    <div class="sub" style="margin-top:22px" id="photoTitle">Photo : mesurer un meuble ou lire les cotes d'un plan</div>
-    <p class="note" style="margin-top:0">La photo reste dans ton téléphone, elle n'est envoyée nulle part. Pour mesurer, étalonne d'abord avec une longueur que tu connais. Fiable seulement si la photo est prise bien de face (sans perspective) : compte sur 5 à 10 % d'écart.</p>
-    <div class="field" style="max-width:420px"><label for="phFile">Choisir ou prendre une photo</label><input id="phFile" type="file" accept="image/*"></div>
-    <div id="phBox" style="display:none">
-      <div class="phmodes" role="group" aria-label="Mode">
-        <button type="button" data-mode="cal">1. Étalonner</button>
-        <button type="button" data-mode="mes">2. Mesurer</button>
-        <button type="button" data-mode="read">Noter une cote lue sur un plan</button>
-        <button type="button" id="phZm" aria-label="Réduire">−</button><button type="button" id="phZp" aria-label="Agrandir">+</button>
-      </div>
-      <p class="note" id="phHelp" style="margin:4px 0 8px"></p>
-      <div id="phForm"></div>
-      <div id="phView"><div id="phInner"><img id="phImg" alt="Photo à mesurer"><svg id="phSvg" preserveAspectRatio="none"></svg></div></div>
-      <ul class="plist" id="phList"></ul>
-      <div style="margin-top:10px"><button type="button" class="primary" id="phApply">Appliquer au plan</button> <button type="button" id="phUndo">Annuler le dernier point</button> <button type="button" id="phClear">Tout effacer</button></div>
-      <p class="note" id="phMsg" aria-live="polite"></p>
-    </div>
-
-    <h3 class="sub" style="margin-top:22px">Types de soudure à connaître</h3>
-    <div class="weldgrid"><div id="w3a"></div><div id="w3b"></div><div id="w3c"></div><div id="w3d"></div></div>
-    <p class="note">Schémas de principe en 3D, pas à l'échelle, à faire tourner ; le cordon est dessiné en orange. Sur un meuble : cadres hauts en onglet à 45° soudés sur tout le tour puis meulés, pieds et cadres bas en cordon d'angle. La gorge (hauteur utile du cordon) se dimensionne en général par rapport à l'épaisseur de la pièce la plus mince : c'est un ordre de grandeur à valider avec ton procédé, pas une règle de ce site.</p>
-    <h3 class="sub" style="margin-top:22px">Tuyauterie et garde-corps</h3>
-    <div class="two">
-      <div>
-        <div class="sub">Piquage : tube rond sur tube rond</div>
-        <div class="row2">
-          <div class="field"><label for="pD">Tube principal Ø ext. (mm)</label><input id="pD" type="number" inputmode="decimal" value="42.4" step="0.1"></div>
-          <div class="field"><label for="pd">Tube piqué Ø ext. (mm)</label><input id="pd" type="number" inputmode="decimal" value="33.7" step="0.1"></div>
-        </div>
-        <div class="row2">
-          <div class="field"><label for="pA">Angle entre les axes (°)</label><input id="pA" type="number" inputmode="decimal" value="90" step="1" min="30" max="90"></div>
-          <div class="field"><label for="pL">Longueur de l'axe au bout (mm)</label><input id="pL" type="number" inputmode="decimal" value="300" step="1"></div>
-        </div>
-        <p class="hint">Les deux axes se croisent. La longueur se mesure du croisement des axes jusqu'au bout droit du tube piqué.</p>
-        <div id="pFig"></div>
-        <div id="pOut"></div>
-      </div>
-      <div>
-        <div class="sub">Décalage (deux coudes)</div>
-        <div class="row2">
-          <div class="field"><label for="oH">Décalage à rattraper (mm)</label><input id="oH" type="number" inputmode="decimal" value="150" step="1"></div>
-          <div class="field"><label for="oA">Angle des coudes (°)</label><input id="oA" type="number" inputmode="decimal" value="45" step="1" min="5" max="85"></div>
-        </div>
-        <div id="off3d"></div>
-        <div id="oOut" class="note" style="font-size:14px;color:var(--ink)"></div>
-        <div class="sub" style="margin-top:16px">Cintrage : longueur développée</div>
-        <div class="row3">
-          <div class="field"><label for="bA">Côté A (mm)</label><input id="bA" type="number" inputmode="decimal" value="500" step="1"></div>
-          <div class="field"><label for="bB">Côté B (mm)</label><input id="bB" type="number" inputmode="decimal" value="500" step="1"></div>
-          <div class="field"><label for="bAng">Angle de pliage (°)</label><input id="bAng" type="number" inputmode="decimal" value="90" step="1" min="5" max="175"></div>
-        </div>
-        <div class="field"><label for="bR">Rayon de cintrage, à l'axe du tube (mm)</label><input id="bR" type="number" inputmode="decimal" value="100" step="1"></div>
-        <p class="hint">Les côtés A et B se mesurent jusqu'au point où les deux axes se croiseraient, comme sur un plan.</p>
-        <div id="bend3d"></div>
-        <div id="bOut" class="note" style="font-size:14px;color:var(--ink)"></div>
-      </div>
-    </div>
-    <div style="margin-top:16px;max-width:560px">
-      <div>
-        <div class="sub">Garde-corps d'escalier : pente et lisse</div>
-        <div class="row3">
-          <div class="field"><label for="sH">Hauteur à monter (mm)</label><input id="sH" type="number" inputmode="decimal" value="2700" step="10"></div>
-          <div class="field"><label for="sLh">Longueur à l'horizontale (mm)</label><input id="sLh" type="number" inputmode="decimal" value="3600" step="10"></div>
-          <div class="field"><label for="sHt">Hauteur des montants (mm)</label><input id="sHt" type="number" inputmode="decimal" value="1000" step="10"></div>
-        </div>
-        <div id="stair3d"></div>
-        <div id="sOut" class="note" style="font-size:14px;color:var(--ink)"></div>
-      </div>
-    </div>
-    <div class="sub" style="margin-top:26px" id="gcTitle">Garde-corps complet : remplissage, main courante, matière</div>
+  <section class="catpanel" id="cat-garde" data-site="garde-corps" hidden>
+    <div class="sec-head" id="gardecorps"><div class="eyebrow">Garde-corps</div><h2>Fabrique ton garde-corps</h2></div>
+    <div class="beads" aria-hidden="true"></div>
+    <div class="panel" id="gcPanel">
+    <div class="sub" style="margin-top:0;border-top:0;padding-top:0" id="gcTitle">Garde-corps complet : remplissage, main courante, matière</div>
     <p class="note" style="margin-top:0">Donne la longueur totale, ou seulement le vide libre entre deux poteaux (à fabriquer avec leurs platines, ou déjà posés). Choisis le remplissage (barreaux verticaux ou lisses horizontales), puis pour chaque pièce son profil (tube rectangulaire, carré ou rond, plat, plein, bois), ses cotes, son sens et sa matière : par exemple 40×10×2 pour les poteaux et la main courante, 30×10×2 pour les barreaux. Tu obtiens la 3D, le débit, le poids et les barres à commander.</p>
     <div class="rowsel"><div class="field"><label for="gcMode">Longueur que tu donnes</label><select id="gcMode"></select></div><div class="field"><label for="gcHRef">Hauteur que tu donnes</label><select id="gcHRef"><option value="tot" selected>Hauteur totale : du bas du poteau au dessus de la main courante</option><option value="len">Longueur du poteau seul (sans la main courante)</option><option value="top">Dessus de la main courante, au-dessus de la dalle</option><option value="post">Haut des poteaux, au-dessus de la dalle</option></select></div><div class="field"><label for="gcFloorRef">Cote de la lisse basse mesurée depuis</label><select id="gcFloorRef"><option value="slab">Le dessus de la dalle</option><option value="bot">Le bas du poteau, dalle comprise</option><option value="top">Le haut du poteau, vers le bas</option><option value="mc">Le dessus de la main courante, vers le bas</option></select></div></div>
     <div class="row3">
@@ -716,8 +647,113 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
     <p class="hint" id="gcDlHint" style="margin:8px 0 0"></p>
     <div id="gcDlBox"></div>
     <p class="note">Pour un garde-corps à barreaudage vertical, le vide maximal est de 11 cm d'après les résumés de la norme NF P01-012, et la hauteur minimale est de 1 m pour une chute de 1 m ou plus. Cette norme a été révisée en novembre 2024 : vérifie la version applicable à ton chantier et ses autres exigences (zone pleine à la base, résistance aux efforts, essais de la NF P01-013), car ces outils ne remplacent pas la lecture de la norme.</p>
+    <div style="margin-top:26px;max-width:560px">
+      <div>
+        <div class="sub">Garde-corps d'escalier : pente et lisse</div>
+        <div class="row3">
+          <div class="field"><label for="sH">Hauteur à monter (mm)</label><input id="sH" type="number" inputmode="decimal" value="2700" step="10"></div>
+          <div class="field"><label for="sLh">Longueur à l'horizontale (mm)</label><input id="sLh" type="number" inputmode="decimal" value="3600" step="10"></div>
+          <div class="field"><label for="sHt">Hauteur des montants (mm)</label><input id="sHt" type="number" inputmode="decimal" value="1000" step="10"></div>
+        </div>
+        <div id="stair3d"></div>
+        <div id="sOut" class="note" style="font-size:14px;color:var(--ink)"></div>
+      </div>
+    </div>
+    </div>
+    <p class="hint" style="margin-top:12px">Piquage, cintrage et décalage pour une main courante ou un tube rond : voir <a href="#outils" data-site="outils">Outils d'atelier</a>.</p>
+  </section>
+
+  <section class="catpanel" id="cat-outils" data-site="outils" hidden>
+    <div class="sec-head" id="atelier"><div class="eyebrow">Atelier</div><h2>Petits outils d'atelier</h2></div>
+    <div class="beads" aria-hidden="true"></div>
+    <div class="panel" id="tools" aria-label="Outils">
+    <div class="two">
+      <div>
+        <div class="sub">Onglet entre deux tubes</div>
+        <div class="row2">
+          <div class="field"><label for="mAng">Angle intérieur (°)</label><input id="mAng" type="number" inputmode="decimal" value="90" step="1" min="20" max="170"></div>
+          <div class="field"><label for="mS">Largeur du tube (mm)</label><input id="mS" type="number" inputmode="decimal" value="40" step="1"></div>
+        </div>
+        <div class="field"><label for="mLi">Longueur intérieure voulue (mm)</label><input id="mLi" type="number" inputmode="decimal" value="1000" step="1"></div>
+        <div id="miter3d"></div>
+        <div id="miterFig"></div>
+        <div id="miterOut" class="note" style="font-size:14px;color:var(--ink)"></div>
+      </div>
+      <div>
+        <div class="sub">Perçage et taraudage (vis métriques ISO)</div>
+        <div class="field"><label for="tapM">Vis</label><select id="tapM"></select></div>
+        <div id="tap3d"></div>
+        <div id="tapOut" class="note" style="font-size:14px;color:var(--ink)"></div>
+        <div class="sub" style="margin-top:16px">Convertisseur mm / pouces</div>
+        <div class="row2">
+          <div class="field"><label for="cvMm">Millimètres</label><input id="cvMm" type="number" inputmode="decimal" value="25.4" step="any"></div>
+          <div class="field"><label for="cvIn">Pouces</label><input id="cvIn" type="number" inputmode="decimal" value="1" step="any"></div>
+        </div>
+        <div id="cvOut" class="note"></div>
+      </div>
+    </div>
+
+
+    <div class="sub" style="margin-top:22px" id="photoTitle">Photo : mesurer un meuble ou lire les cotes d'un plan</div>
+    <p class="note" style="margin-top:0">La photo reste dans ton téléphone, elle n'est envoyée nulle part. Pour mesurer, étalonne d'abord avec une longueur que tu connais. Fiable seulement si la photo est prise bien de face (sans perspective) : compte sur 5 à 10 % d'écart.</p>
+    <div class="field" style="max-width:420px"><label for="phFile">Choisir ou prendre une photo</label><input id="phFile" type="file" accept="image/*"></div>
+    <div id="phBox" style="display:none">
+      <div class="phmodes" role="group" aria-label="Mode">
+        <button type="button" data-mode="cal">1. Étalonner</button>
+        <button type="button" data-mode="mes">2. Mesurer</button>
+        <button type="button" data-mode="read">Noter une cote lue sur un plan</button>
+        <button type="button" id="phZm" aria-label="Réduire">−</button><button type="button" id="phZp" aria-label="Agrandir">+</button>
+      </div>
+      <p class="note" id="phHelp" style="margin:4px 0 8px"></p>
+      <div id="phForm"></div>
+      <div id="phView"><div id="phInner"><img id="phImg" alt="Photo à mesurer"><svg id="phSvg" preserveAspectRatio="none"></svg></div></div>
+      <ul class="plist" id="phList"></ul>
+      <div style="margin-top:10px"><button type="button" class="primary" id="phApply">Appliquer au plan</button> <button type="button" id="phUndo">Annuler le dernier point</button> <button type="button" id="phClear">Tout effacer</button></div>
+      <p class="note" id="phMsg" aria-live="polite"></p>
+    </div>
+
+    <h3 class="sub" style="margin-top:22px">Types de soudure à connaître</h3>
+    <div class="weldgrid"><div id="w3a"></div><div id="w3b"></div><div id="w3c"></div><div id="w3d"></div></div>
+    <p class="note">Schémas de principe en 3D, pas à l'échelle, à faire tourner ; le cordon est dessiné en orange. Sur un meuble : cadres hauts en onglet à 45° soudés sur tout le tour puis meulés, pieds et cadres bas en cordon d'angle. La gorge (hauteur utile du cordon) se dimensionne en général par rapport à l'épaisseur de la pièce la plus mince : c'est un ordre de grandeur à valider avec ton procédé, pas une règle de ce site.</p>
+    <h3 class="sub" style="margin-top:22px">Tuyauterie : piquage, décalage, cintrage</h3>
+    <div class="two">
+      <div>
+        <div class="sub">Piquage : tube rond sur tube rond</div>
+        <div class="row2">
+          <div class="field"><label for="pD">Tube principal Ø ext. (mm)</label><input id="pD" type="number" inputmode="decimal" value="42.4" step="0.1"></div>
+          <div class="field"><label for="pd">Tube piqué Ø ext. (mm)</label><input id="pd" type="number" inputmode="decimal" value="33.7" step="0.1"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="pA">Angle entre les axes (°)</label><input id="pA" type="number" inputmode="decimal" value="90" step="1" min="30" max="90"></div>
+          <div class="field"><label for="pL">Longueur de l'axe au bout (mm)</label><input id="pL" type="number" inputmode="decimal" value="300" step="1"></div>
+        </div>
+        <p class="hint">Les deux axes se croisent. La longueur se mesure du croisement des axes jusqu'au bout droit du tube piqué.</p>
+        <div id="pFig"></div>
+        <div id="pOut"></div>
+      </div>
+      <div>
+        <div class="sub">Décalage (deux coudes)</div>
+        <div class="row2">
+          <div class="field"><label for="oH">Décalage à rattraper (mm)</label><input id="oH" type="number" inputmode="decimal" value="150" step="1"></div>
+          <div class="field"><label for="oA">Angle des coudes (°)</label><input id="oA" type="number" inputmode="decimal" value="45" step="1" min="5" max="85"></div>
+        </div>
+        <div id="off3d"></div>
+        <div id="oOut" class="note" style="font-size:14px;color:var(--ink)"></div>
+        <div class="sub" style="margin-top:16px">Cintrage : longueur développée</div>
+        <div class="row3">
+          <div class="field"><label for="bA">Côté A (mm)</label><input id="bA" type="number" inputmode="decimal" value="500" step="1"></div>
+          <div class="field"><label for="bB">Côté B (mm)</label><input id="bB" type="number" inputmode="decimal" value="500" step="1"></div>
+          <div class="field"><label for="bAng">Angle de pliage (°)</label><input id="bAng" type="number" inputmode="decimal" value="90" step="1" min="5" max="175"></div>
+        </div>
+        <div class="field"><label for="bR">Rayon de cintrage, à l'axe du tube (mm)</label><input id="bR" type="number" inputmode="decimal" value="100" step="1"></div>
+        <p class="hint">Les côtés A et B se mesurent jusqu'au point où les deux axes se croiseraient, comme sur un plan.</p>
+        <div id="bend3d"></div>
+        <div id="bOut" class="note" style="font-size:14px;color:var(--ink)"></div>
+      </div>
+    </div>
     <p class="note">Valeurs indicatives, à vérifier sur ta machine et ton matériau. Diamètres de perçage : pas gros, vis à filet courant.</p>
-  </details>
+    </div>
+  </section>
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
   <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a></p>
 </div>
@@ -1352,6 +1388,18 @@ function el(id) { return document.getElementById(id); }
 function modelById(id) {
   for (let k = 0; k < MODELS.length; k++) if (MODELS[k].id === id) return MODELS[k];
   return null;
+}
+
+/* --- Catégories du site : meubles, garde-corps, outils d'atelier --- */
+const SITE_CATS = { 'meubles': 'cat-meubles', 'garde-corps': 'cat-garde', 'outils': 'cat-outils' };
+const OLD_HASH = { tools: 'outils', generateur: 'meubles', mine: 'meubles', prices: 'meubles', gardecorps: 'garde-corps', atelier: 'outils' };
+function showCat(id, opt) {
+  opt = opt || {};
+  if (!SITE_CATS[id]) id = 'meubles';
+  Object.keys(SITE_CATS).forEach(function (k) { const p = el(SITE_CATS[k]); if (p) p.hidden = (k !== id); });
+  Array.prototype.forEach.call(document.querySelectorAll('.cattabs button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-site') === id ? 'true' : 'false'); });
+  if (!opt.noHash) { try { history.replaceState(null, '', '#' + (id === 'meubles' && current ? current.id : id)); } catch (err) { /* cadre sans historique */ } }
+  if (!opt.noScroll) { const p = el(SITE_CATS[id]); if (p && p.scrollIntoView) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
 
 function renderNav() {
@@ -2129,6 +2177,52 @@ function updateTubeUI() {
 
   /* --- Tuyauterie et garde-corps --- */
   const rad = Math.PI / 180;
+  /* impression du gabarit de piquage à l'échelle 1:1 : A4 portrait ou paysage, plusieurs feuilles à assembler si besoin */
+  const PQ = { M: 12, HEAD: 14, FOOT: 20, OV: 10 };   // marge, bandeau haut, bandeau bas, recouvrement entre feuilles (mm)
+  let pqLast = null;
+  function pqPlan(W, H) {
+    let best = null;
+    [['portrait', 210, 297], ['paysage', 297, 210]].forEach(function (o) {
+      const tw = o[1] - 2 * PQ.M, th = o[2] - 2 * PQ.M - PQ.HEAD - PQ.FOOT - 2;
+      const cnt = function (len, t) { return len <= t ? 1 : 1 + Math.ceil((len - t) / (t - PQ.OV)); };
+      const c = cnt(W, tw), r = cnt(H, th);
+      if (!best || c * r < best.c * best.r) best = { o: o[0], css: o[0] === 'portrait' ? 'portrait' : 'landscape', pw: o[1], ph: o[2], tw: tw, th: th, c: c, r: r };
+    });
+    return best;
+  }
+  function pqPrintGo() {
+    const q = pqLast, msg = el('pqMsg');
+    if (!q) return;
+    const P = pqPlan(q.W, q.H), n = P.c * P.r;
+    const ink = q.inner.replace(/var\(--weld\)/g, '#000');
+    const head = 'Gabarit de piquage : tube Ø' + fmt(q.d, 1) + ' sur tube Ø' + fmt(q.D, 1) + ', angle ' + fmt(q.a, 1) + '°';
+    const sub = 'Longueur de l\'axe au bout : ' + fmt(q.L, 1) + ' mm · périmètre ' + fmt(q.circ, 1) + ' mm · profondeur ' + fmt(q.depth, 1) + ' mm';
+    let ruler = '<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="6mm" viewBox="0 0 100 6"><line x1="0.2" y1="1" x2="99.8" y2="1" stroke="#000" stroke-width="0.3"/>';
+    for (let i = 0; i <= 10; i++) ruler += '<line x1="' + (i === 0 ? 0.2 : i === 10 ? 99.8 : i * 10) + '" y1="1" x2="' + (i === 0 ? 0.2 : i === 10 ? 99.8 : i * 10) + '" y2="' + (i % 5 ? 3 : 4) + '" stroke="#000" stroke-width="0.3"/>';
+    ruler += '<text x="50" y="5.6" font-size="2.4" text-anchor="middle" fill="#000">100 mm</text></svg>';
+    let sheets = '';
+    for (let r = 0; r < P.r; r++) {
+      for (let c = 0; c < P.c; c++) {
+        const x0 = c * (P.tw - PQ.OV), y0 = r * (P.th - PQ.OV);
+        const w = Math.min(P.tw, q.W - x0), h = Math.min(P.th, q.H - y0), k = r * P.c + c + 1;
+        sheets += '<div class="pqsheet" style="width:' + P.tw + 'mm;height:' + (P.ph - 2 * PQ.M - 2) + 'mm">' +
+          '<div class="pqh"><b>' + head + '</b><br><span>' + sub + (n > 1 ? ' · feuille ' + k + ' sur ' + n : '') + '</span></div>' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="' + w.toFixed(2) + 'mm" height="' + h.toFixed(2) + 'mm" viewBox="' + x0.toFixed(2) + ' ' + y0.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2) + '">' + ink + '</svg>' +
+          '<div class="pqf">' + ruler + '<p>Contrôle : cette barre doit mesurer 100 mm. Imprimer à 100 % (taille réelle), sans « ajuster à la page ».' + (n > 1 ? ' Les feuilles se recouvrent de ' + PQ.OV + ' mm : superpose les tracés et colle.' : '') + '</p>' +
+          (k === 1 ? '<p>Découpe le long de la courbe et enroule le papier autour du tube, bouts qui se rejoignent. La ligne droite est perpendiculaire à l\'axe, à ' + fmt(q.L - q.tmax, 1) + ' mm du bout droit du tube ; le repère 0 se place dans le plan des deux axes, côté angle obtus.</p>' : '') + '</div></div>';
+      }
+    }
+    let doc = el('pqPrintDoc'); if (!doc) { doc = document.createElement('div'); doc.id = 'pqPrintDoc'; document.body.appendChild(doc); }
+    doc.innerHTML = sheets;
+    let st = el('pqPageStyle'); if (!st) { st = document.createElement('style'); st.id = 'pqPageStyle'; document.head.appendChild(st); }
+    st.textContent = '@page{size:A4 ' + P.css + ';margin:' + PQ.M + 'mm}';
+    const t0 = document.title; document.title = 'Gabarit piquage ' + fmt(q.d, 1) + ' sur ' + fmt(q.D, 1);
+    document.body.classList.add('pqprint');
+    const done = function () { document.body.classList.remove('pqprint'); doc.innerHTML = ''; const s2 = el('pqPageStyle'); if (s2) s2.textContent = ''; document.title = t0; window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    if (msg) msg.textContent = 'Dans la fenêtre d\'impression, choisis une échelle de 100 % (taille réelle), pas « ajuster ». Vérifie ensuite la barre de 100 mm avec une règle.';
+    setTimeout(function () { try { window.print(); } catch (e) { done(); } }, 80);
+  }
   function piquage() {
     const D = num('pD'), d = num('pd'), a = num('pA'), Lx = num('pL'), out = el('pOut');
     if (!(D > 0 && d > 0 && a >= 30 && a <= 90 && Lx > 0)) { out.innerHTML = '<p class="note">Entre des diamètres, un angle de 30° à 90° et une longueur.</p>'; return; }
@@ -2152,9 +2246,12 @@ function updateTubeUI() {
       ticks += '<line x1="' + X + '" y1="' + (top - 6) + '" x2="' + X + '" y2="' + (top + dy).toFixed(2) + '" stroke="currentColor" stroke-width="0.25" stroke-dasharray="1.2 1.2"/>' +
         '<text x="' + X + '" y="' + (top - 8) + '" font-size="2.8" text-anchor="middle" fill="currentColor">' + fmt(x, 0) + '</text>';
     });
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W.toFixed(2) + ' ' + H.toFixed(2) + '" width="' + W.toFixed(2) + 'mm" height="' + H.toFixed(2) + 'mm" style="max-width:100%;height:auto;color:var(--ink);background:var(--card);border:1px solid var(--line)" role="img" aria-label="Gabarit de piquage à l\'échelle 1:1, repères en millimètres">' +
-      '<line x1="' + mx + '" y1="' + top + '" x2="' + (mx + circ).toFixed(2) + '" y2="' + top + '" stroke="currentColor" stroke-width="0.35"/>' +
-      ticks + '<path d="' + path + '" fill="none" stroke="var(--weld)" stroke-width="0.7"/></svg>';
+    const inner = '<line x1="' + mx + '" y1="' + top + '" x2="' + (mx + circ).toFixed(2) + '" y2="' + top + '" stroke="currentColor" stroke-width="0.35"/>' +
+      ticks + '<path d="' + path + '" fill="none" stroke="var(--weld)" stroke-width="0.7"/>';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W.toFixed(2) + ' ' + H.toFixed(2) + '" width="' + W.toFixed(2) + 'mm" height="' + H.toFixed(2) + 'mm" style="max-width:100%;height:auto;color:var(--ink);background:var(--card);border:1px solid var(--line)" role="img" aria-label="Gabarit de piquage à l\'échelle 1:1, repères en millimètres">' + inner + '</svg>';
+    pqLast = { inner: inner, W: W, H: H, circ: circ, depth: depth, tmax: tmax, D: D, d: d, a: a, L: Lx };
+    const plan = pqPlan(W, H), nPages = plan.c * plan.r;
+    const pqInfo = nPages === 1 ? 'Tient sur 1 feuille A4 en ' + plan.o + '.' : 'Trop grand pour une seule feuille : il s\'imprime sur ' + nPages + ' feuilles A4 en ' + plan.o + ', à assembler (elles se recouvrent de ' + PQ.OV + ' mm).';
     // tableau : positions en mm tous les "step" mm, puis la fin
     let cells = [];
     xs.forEach(function (x) { cells.push([fmt(x, 1), fmt(depthAt(x), 1)]); });
@@ -2164,17 +2261,18 @@ function updateTubeUI() {
       const c1 = cells[i], c2 = cells[i + half];
       rows += '<tr><td class="n">' + c1[0] + '</td><td class="n"><b>' + c1[1] + '</b></td>' + (c2 ? '<td class="n">' + c2[0] + '</td><td class="n"><b>' + c2[1] + '</b></td>' : '<td></td><td></td>') + '</tr>';
     }
-    const warnA4 = circ > 190 ? '<div class="banner warn" style="margin-top:8px">Le gabarit fait ' + fmt(circ) + ' mm de large : trop large pour une feuille A4 en portrait. Imprime en paysage, ou trace-le à la main avec le tableau ci-dessous.</div>' : '';
     out.innerHTML =
       '<p style="margin:8px 0">Périmètre du tube piqué : <b>' + fmt(circ, 1) + ' mm</b>. Profondeur du profil : <b>' + fmt(depth, 1) + ' mm</b>. Génératrice la plus courte : <b>' + fmt(Lx - tmax, 1) + ' mm</b>, la plus longue : <b>' + fmt(Lx - tmin, 1) + ' mm</b>.</p>' +
-      '<div style="overflow:auto">' + svg + '</div>' + warnA4 +
+      '<div style="overflow:auto">' + svg + '</div>' +
+      '<div style="margin:10px 0 2px"><button type="button" class="primary" id="pqPrint">Imprimer le gabarit à l\'échelle 1:1</button> <span class="note" id="pqMsg"></span></div>' +
+      '<p class="note" style="margin-top:6px">' + pqInfo + '</p>' +
       '<div class="sub" style="margin-top:12px">Tracer le gabarit à la main sur une feuille</div>' +
       '<ol class="steps"><li>Trace une ligne droite de <b>' + fmt(circ, 1) + ' mm</b> de long (le périmètre du tube). Marque le point 0 à gauche, et un repère tous les <b>' + step + ' mm</b>.</li>' +
       '<li>À chaque repère, trace un trait perpendiculaire vers le bas de la longueur donnée dans le tableau (colonne « Profondeur »).</li>' +
       '<li>Relie les bouts des traits par une courbe lisse : c\'est la ligne de coupe. Découpe le papier le long de la courbe.</li>' +
       '<li>Enroule la feuille autour du tube, la ligne droite perpendiculaire à l\'axe et placée à <b>' + fmt(Lx - tmax, 1) + ' mm</b> du bout droit du tube, les deux bouts du papier qui se rejoignent. Le repère 0 se place dans le plan des deux axes, côté angle obtus' + (a === 90 ? ' (sans importance à 90°)' : '') + '.</li></ol>' +
       '<div class="tablewrap"><table><thead><tr><th class="n">Position (mm)</th><th class="n">Profondeur (mm)</th><th class="n">Position (mm)</th><th class="n">Profondeur (mm)</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<p class="note">Le gabarit à l\'écran est à imprimer à 100 % (sans mise à l\'échelle) : vérifie qu\'une règle posée sur la feuille donne bien les mêmes millimètres. Contrôle toujours avec ton mètre sur le tube.</p>';
+      '<p class="note">Le bouton imprime le gabarit à l\'échelle réelle, avec une barre de contrôle de 100 mm : si elle ne mesure pas 100 mm sur la feuille, recommence à 100 % sans « ajuster à la page ». Contrôle toujours avec ton mètre sur le tube.</p>';
   }
   function decalage() {
     const H = num('oH'), a = num('oA'), out = el('oOut');
@@ -2195,6 +2293,7 @@ function updateTubeUI() {
     out.innerHTML = 'Pente : <b>' + fmt(a, 1) + '°</b> (' + fmt(100 * H / Lh, 0) + ' %).<br>Longueur de la lisse (axe, entre les deux bouts) : <b>' + fmt(len, 0) + ' mm</b>.<br>Coupe du haut des montants, parallèle à la lisse : <b>' + fmt(a, 1) + '°</b> par rapport à l\'horizontale. Les montants restent verticaux, hauteur de ' + fmt(Ht) + ' mm mesurée à la verticale.';
   }
   ['pD', 'pd', 'pA', 'pL'].forEach(function (id) { el(id).addEventListener('input', piquage); });
+  el('pOut').addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('#pqPrint')) pqPrintGo(); });
   ['oH', 'oA'].forEach(function (id) { el(id).addEventListener('input', decalage); });
   ['bA', 'bB', 'bAng', 'bR'].forEach(function (id) { el(id).addEventListener('input', cintrage); });
   ['sH', 'sLh', 'sHt'].forEach(function (id) { el(id).addEventListener('input', escalier); });
@@ -3328,8 +3427,13 @@ function updateTubeUI() {
     if (t) { const r = t.getBoundingClientRect(); t.style.setProperty('--mx', (ev.clientX - r.left) + 'px'); t.style.setProperty('--my', (ev.clientY - r.top) + 'px'); }
   }, { passive: true });
   document.addEventListener('click', function (ev) {
+    const s = ev.target.closest && ev.target.closest('a[data-site],.cattabs button');
+    if (s) { ev.preventDefault(); showCat(s.getAttribute('data-site')); return; }
     const a = ev.target.closest && ev.target.closest('a[data-open]');
-    if (a) { const d = document.querySelector(a.getAttribute('href')); if (d && d.tagName === 'DETAILS') d.open = true; }
+    if (a) {
+      const d = document.querySelector(a.getAttribute('href'));
+      if (d) { const pn = d.closest('.catpanel'); if (pn) showCat(pn.getAttribute('data-site'), { noScroll: true }); if (d.tagName === 'DETAILS') d.open = true; }
+    }
   });
   // étincelles de soudure
   const cv = el('fx');
@@ -3384,6 +3488,7 @@ function updateTubeUI() {
     if (plan.v && plan.v.sec && !('lgA' in plan.v)) setTubes(plan.v.sec);   // plan enregistré avant les profils séparés
     FIELDS.forEach(function (id) { const n = el(id); if (n && plan.v && id in plan.v) { if (n.type === 'checkbox') n.checked = !!plan.v[id]; else n.value = plan.v[id]; } });
     render();
+    showCat('meubles', { noScroll: true });
     const t = el('generateur'); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth' });
   }
   function msg(t) { const m = el('syncMsg'); if (!m) return; m.textContent = t || ''; m.style.display = t ? '' : 'none'; }
@@ -3482,7 +3587,7 @@ function updateTubeUI() {
       '<div class="lic">Plan indicatif à usage personnel. Aucune attestation de conformité n\'est délivrée : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; le fabricant reste responsable de son ouvrage.</div>';
   }
   window.addEventListener('beforeprint', function () {
-    if (document.body.classList.contains('gcprint')) return;
+    if (document.body.classList.contains('gcprint') || document.body.classList.contains('pqprint')) return;
     let c = el('printCover');
     if (!c) { c = document.createElement('section'); c.id = 'printCover'; el('results').parentNode.insertBefore(c, el('results')); }
     c.innerHTML = coverHtml();
@@ -3642,14 +3747,28 @@ function updateTubeUI() {
     keys.forEach(function (k) { const n = el(k); if (n) n.value = got[k]; });
     msg(TARGETS.filter(function (t) { return got[t[0]] !== undefined; }).map(function (t) { return t[1] + ' : ' + got[t[0]] + ' mm'; }).join(' · ') + '. Appliqué au plan.');
     try { render(); } catch (e) { /* ignore */ }
+    showCat('meubles', { noScroll: true });
     const g = el('generateur'); if (g && g.scrollIntoView) g.scrollIntoView({ behavior: 'smooth' });
   };
 })();
 
 (function init() {
-  let id = 'table-manger';
-  try { const h = location.hash.replace('#', ''); if (modelById(h) && !modelById(h).soon) id = h; } catch (err) { /* ignore */ }
+  let id = 'table-manger', site = 'meubles';
+  try {
+    const h = location.hash.replace('#', '');
+    if (modelById(h) && !modelById(h).soon) id = h;
+    else if (SITE_CATS[h]) site = h;
+    else if (OLD_HASH[h]) site = OLD_HASH[h];
+  } catch (err) { /* ignore */ }
   selectModel(id);
+  showCat(site, { noScroll: true });
+  window.addEventListener('hashchange', function () {
+    let h = '';
+    try { h = location.hash.replace('#', ''); } catch (err) { return; }
+    const t = SITE_CATS[h] ? h : OLD_HASH[h];
+    if (t) showCat(t, { noScroll: true, noHash: true });
+    else if (modelById(h)) showCat('meubles', { noScroll: true, noHash: true });
+  });
 })();
 </script>
 </body>
