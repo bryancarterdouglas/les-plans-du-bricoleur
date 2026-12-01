@@ -316,7 +316,9 @@ html{scroll-padding-top:118px}
 .wdg-track input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
 .wdg-bands{position:relative;height:30px;margin-top:8px}
 .wdg-bands span{position:absolute;top:0;height:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 3px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font:600 11.5px/1.1 var(--font-cond);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wdg-bands span[data-m="gl"]{background:var(--warn-bg);color:var(--warn-ink);border-color:var(--warn-line)}
 .wdg-bands span.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.wdg-bands span[data-m="gl"].on{background:var(--warn-line);color:#1a1300;border-color:var(--warn-ink)}
 .wdg-sc{display:flex;justify-content:space-between;margin-top:4px;font-size:12px;color:var(--muted)}
 .wdg-z{margin:8px 0 0;padding:7px 10px;border-radius:6px;border-left:5px solid;font-size:13.5px;line-height:1.4}
 .wdg-z.err{background:var(--err-bg);color:var(--err-ink);border-color:#c92a2a}
@@ -4011,12 +4013,12 @@ function updateTubeUI() {
   const VWIN = { tig: [[6, 16], [4, 22]], mag: [[20, 50], [12, 65]], mig: [[20, 50], [12, 65]], mma: [[8, 22], [5, 28]] }; /* vitesse d'avance : [usuelle], [tolérée], cm/min */
   const ST = { key: '', mode: '', I: null, U: null, built: false }; /* réglage choisi aux jauges (null = valeur conseillée) */
   /* jeu de réglage : plage conseillée [Imin, Imax] (vert), marges de 20 % (jaune), bornes dures (rouge) */
-  function gset(Imin, Imax, def, lo, hi, hardLo, hardHi) {
+  function gset(Imin, Imax, def, lo, hi, hardLo, hardHi, gl) {
     const m = 0.2 * (Imin + Imax) / 2;
     return { Imin: Imin, Imax: Imax, def: def, lo: lo, hi: hi, lvl: function (I) {
       if (I < hardLo || I > hardHi) return 'err';
-      if (I >= Imin - 0.5 && I <= Imax + 0.5) return 'ok';
-      return (I >= Imin - m && I <= Imax + m) ? 'warn' : 'err';
+      const l = (I >= Imin - 0.5 && I <= Imax + 0.5) ? 'ok' : (I >= Imin - m && I <= Imax + m) ? 'warn' : 'err';
+      return (l === 'ok' && gl && I > gl[0] && I < gl[1]) ? 'warn' : l; /* zone globulaire : jamais verte */
     } };
   }
   function pick(G) { return ST.I != null ? Math.max(G.lo, Math.min(G.hi, ST.I)) : G.def; }
@@ -4107,17 +4109,38 @@ function updateTubeUI() {
     } else if (proc === 'mag' || proc === 'mig') {
       const alu = fam === 'alu', ref = alu ? 'alu' : 'acier';
       let base = interp(MAGI[ref], e); if (fam === 'inox') base *= 0.9;
-      const dsel = el('wdDia').value;
-      const d = dsel !== 'auto' ? parseFloat(dsel) : alu ? (e <= 3 ? 1.0 : 1.2) : (e <= 2 ? 0.8 : e <= 5 ? 1.0 : 1.2);
-      I = base * pos.f;
+      const dsel = el('wdDia').value, target = base * pos.f;
+      const zoneOf = function (dd, x) { const t = TRANS[ref][dd]; return x <= t[0] ? 'sc' : x < t[1] ? 'gl' : 'sp'; };
+      const defw = alu ? (e <= 3 ? 1.0 : 1.2) : (e <= 2 ? 0.8 : e <= 5 ? 1.0 : 1.2);
+      let d = dsel !== 'auto' ? parseFloat(dsel) : defw;
+      if (dsel === 'auto' && !alu) { /* fil automatique : on prend le premier Ø qui garde l'intensité hors zone globulaire */
+        const okw = [0.8, 1, 1.2].filter(function (dd) { const w = WIRE_RANGE.acier[dd]; return dd >= defw && target >= w[0] && target <= w[1] && zoneOf(dd, target) !== 'gl'; })[0];
+        if (okw && okw !== defw) { d = okw; B.push({ l: 'info', t: "Fil Ø " + fx(d, 1) + " mm choisi automatiquement : à " + r0(target) + " A, un fil Ø " + fx(defw, 1) + " mm tomberait dans la zone globulaire (projections), à éviter." }); }
+      }
+      I = target;
       const wr = WIRE_RANGE[ref][d];
       if (wr && I > wr[1]) { B.push({ l: 'warn', t: "Le fil Ø " + fx(d, 1) + " mm est trop fin pour cette épaisseur : son intensité plafonne vers " + wr[1] + " A. Passe à un fil plus gros, ou soude en plusieurs passes avec préparation des bords." }); I = wr[1]; }
       else if (wr && I < wr[0]) { B.push({ l: 'warn', t: "Le fil Ø " + fx(d, 1) + " mm est trop gros pour cette épaisseur : sous " + wr[0] + " A l'arc devient instable et la tôle se perce. Prends un fil plus fin." }); I = wr[0]; }
-      Idef = I >= 50 ? r5(I) : r0(I);
       Kw = WIRE_AMIN[ref][d]; tr = TRANS[ref][d]; const sc = GSCALE[ref][d], wr2 = WIRE_RANGE[ref][d];
-      Imin = r0(Math.max(wr2[0], I * 0.85)); Imax = r0(Math.min(wr2[1], I * 1.15));
+      let side = I <= tr[0] ? 'sc' : I < tr[1] ? 'gl' : 'sp';
+      const moved = side === 'gl';
+      if (moved) { /* l'intensité d'usage tombe en zone globulaire : on cale la plage sur le court-circuit ou le pulvérisé */
+        const pk = el('wdPos').value, canSp = tr[1] <= wr2[1];
+        side = canSp && (alu || ((pk === 'pa' || pk === 'pc') && e >= 6)) ? 'sp' : 'sc';
+        B.push({ l: 'info', t: "À " + fx(e, 1) + " mm, l'intensité d'usage (≈ " + r0(I) + " A avec un fil Ø " + fx(d, 1) + " mm) tombe dans la zone globulaire (" + tr[0] + " à " + tr[1] + " A) : gouttes grosses, projections, fusion irrégulière. À éviter : la plage conseillée est calée " + (side === 'sp' ? "en pulvérisé (≥ " + tr[1] + " A), à plat." + (alu ? " Sur aluminium mince, un poste pulsé donne un bien meilleur cordon." : "") : "en court-circuit (≤ " + tr[0] + " A)." + (alu ? "" : " Pour plus de dépôt : un poste pulsé, ou le pulvérisé (≥ " + tr[1] + " A) à plat sur pièce épaisse.")) });
+      }
+      if (side === 'sc') {
+        Imax = Math.min(wr2[1], tr[0], moved ? tr[0] : r0(I * 1.15));
+        Imin = Math.max(wr2[0], moved ? r0(tr[0] * 0.8) : r0(I * 0.85));
+        Idef = moved ? r5(tr[0] * 0.93) : (I >= 50 ? r5(I) : r0(I));
+      } else {
+        Imin = Math.max(wr2[0], tr[1], moved ? tr[1] : r0(I * 0.85));
+        Imax = Math.min(wr2[1], moved ? r0(tr[1] * 1.15) : r0(I * 1.15));
+        Idef = moved ? r5(tr[1] * 1.04) : (I >= 50 ? r5(I) : r0(I));
+      }
+      Imax = r0(Imax); Imin = r0(Math.min(Imin, Imax));
       Idef = Math.max(Imin, Math.min(Imax, Idef));
-      G = gset(Imin, Imax, Idef, sc[0], sc[1], wr2[0], wr2[1]);
+      G = gset(Imin, Imax, Idef, sc[0], sc[1], wr2[0], wr2[1], tr);
       I = pick(G);
       mode = I <= tr[0] ? 'sc' : I < tr[1] ? 'gl' : 'sp';
       U = manual ? (ST.U != null ? Math.max(12, Math.min(34, ST.U)) : r05(U0(I))) : U0(I);
@@ -4132,10 +4155,10 @@ function updateTubeUI() {
       rows.push(["Intensité", Imin + " à " + Imax + " A", "Plage conseillée ; réglée à " + r0(I) + " A. " + (manual ? "Elle découle de la vitesse de fil." : "Le poste ajuste la vitesse de fil pour l'atteindre.")]);
       rows.push(["Vitesse de fil", fx(Imin / Kw, 1) + " à " + fx(Imax / Kw, 1) + " m/min", "Fil Ø " + fx(d, 1) + " mm, réglée à " + fx(wfs, 1) + " m/min. " + (manual ? "C'est le vrai réglage d'intensité sur un poste manuel." : "Déduite par le poste.")]);
       rows.push(["Tension d'arc", manual ? fx(Ulo, 1) + " à " + fx(Uhi, 1) + " V" : "≈ " + fx(U, 1) + " V (déduite)", manual ? "Idéale pour " + r0(I) + " A (U = 14 + 0,05 × I, ± 1,5 V) ; réglée à " + fx(U, 1) + " V. Affine à l'oreille : un crépitement régulier, comme du lard qui grésille, signale le bon réglage." : "Corrige avec la « longueur d'arc » du poste (− arc plus court, + plus long) plutôt qu'en forçant la tension."]);
-      rows.push(["Mode d'arc", MODE_N[mode], "Court-circuit jusqu'à ≈ " + tr[0] + " A, globulaire de " + tr[0] + " à " + tr[1] + " A, pulvérisé au-delà (fil Ø " + fx(d, 1) + " mm, " + (alu ? "argon pur" : "Ar + 18 % CO" + MSUB) + " : ordres de grandeur). " + (alu ? "En dessous de 3 mm, un poste pulsé donne un cordon bien plus propre." : "Le globulaire est la zone à éviter : projections et fusion irrégulière.")]);
+      rows.push(["Mode d'arc", MODE_N[mode], "Court-circuit jusqu'à ≈ " + tr[0] + " A, globulaire de " + tr[0] + " à " + tr[1] + " A, pulvérisé au-delà (fil Ø " + fx(d, 1) + " mm, " + (alu ? "argon pur" : "Ar + 18 % CO" + MSUB) + " : ordres de grandeur). " + (alu ? "En dessous de 3 mm, un poste pulsé donne un cordon bien plus propre." : "Le globulaire est une zone à éviter : projections et fusion irrégulière. La plage conseillée ne l'utilise pas.")]);
       { const wl = G.lvl(I) === 'err' && (I < wr2[0] || I > wr2[1]);
         C.push(wl ? { l: 'err', t: "Fil Ø " + fx(d, 1) + " mm : plage d'emploi " + wr2[0] + " à " + wr2[1] + " A, et tu es à " + r0(I) + " A. " + (I > wr2[1] ? "Le fil est trop fin pour ce courant : change de diamètre." : "Sous ce courant l'arc devient instable : prends un fil plus fin.") } : { l: 'ok', t: "Fil Ø " + fx(d, 1) + " mm : l'intensité reste dans sa plage d'emploi (" + wr2[0] + " à " + wr2[1] + " A)." }); }
-      if (mode === 'gl') C.push({ l: 'warn', t: "Arc globulaire à " + r0(I) + " A : grosses gouttes, projections, fusion irrégulière. Passe sous " + tr[0] + " A (court-circuit), au-dessus de " + tr[1] + " A (pulvérisé), ou utilise un poste pulsé." });
+      if (mode === 'gl') C.push({ l: 'warn', t: "Arc globulaire à " + r0(I) + " A : zone à éviter (grosses gouttes, projections, fusion irrégulière). Passe sous " + tr[0] + " A (court-circuit), au-dessus de " + tr[1] + " A (pulvérisé), ou utilise un poste pulsé." });
       else if (mode === 'sc') C.push(e >= 6 ? { l: 'warn', t: "Court-circuit sur " + fx(e, 1) + " mm : sur pièce épaisse, risque de collages (manque de fusion). Soigne le chanfrein et l'angle de torche, ou monte en intensité." } : { l: 'ok', t: "Arc en court-circuit (jusqu'à " + tr[0] + " A) : adapté à la tôle fine et à toutes les positions." });
       else if (el('wdPos').value !== 'pa' && el('wdPos').value !== 'pc') C.push({ l: 'warn', t: "Arc pulvérisé hors position à plat : le bain est trop fluide et coule. Réserve le pulvérisé au PA/PB (PC possible) ; en montant, reste en court-circuit ou en pulsé." });
       else if (e < 3) C.push({ l: 'warn', t: "Arc pulvérisé sur " + fx(e, 1) + " mm : arc très chaud, risque de perçage. Reste en court-circuit sur tôle fine." });
@@ -4292,7 +4315,7 @@ function updateTubeUI() {
     }
     const l = r.G.lvl(r.I), rng = g.id === 'w' ? fx(r.Imin / r.Kw, 1) + " à " + fx(r.Imax / r.Kw, 1) + " m/min (" + r.Imin + " à " + r.Imax + " A)" : r.Imin + " à " + r.Imax + " A";
     let t = l === 'ok' ? "Dans la plage conseillée : " + rng + "." : (l === 'warn' ? "À surveiller : " : "Hors plage : ") + (r.I < r.Imin ? "trop faible" : "trop forte") + ". Plage conseillée : " + rng + ".";
-    if (r.mode) t += " Arc : " + MODE_N[r.mode] + ".";
+    if (r.mode) t += " Arc : " + MODE_N[r.mode] + (r.mode === 'gl' ? " : zone à éviter." : ".");
     return { l: l, t: t };
   }
   function gvh(g, r) {
@@ -4330,7 +4353,7 @@ function updateTubeUI() {
           '<div class="wdg-sc"><span>' + fx(g.lo, g.dec) + '</span><span>' + g.unit + '</span><span>' + fx(g.hi, g.dec) + '</span></div>' +
           '<p class="wdg-z" id="wdgz-' + g.id + '" role="status"></p></div>';
       }).join('') +
-      '<p class="note">Sur chaque jauge : <b>vert</b> = plage conseillée pour ton épaisseur, <b>jaune</b> = à surveiller, <b>rouge</b> = hors plage.' + (r.mg ? " Les bandes sous la jauge donnent le type d'arc (court-circuit, globulaire, pulvérisé) : ordres de grandeur, selon le fil, le gaz et la tension." : "") + ' Déplace le curseur : les contrôles et l\'apport de chaleur se recalculent.</p>';
+      '<p class="note">Sur chaque jauge : <b>vert</b> = plage conseillée pour ton épaisseur, <b>jaune</b> = à surveiller, <b>rouge</b> = hors plage.' + (r.mg ? " Les bandes sous la jauge donnent le type d'arc (court-circuit, globulaire, pulvérisé) : ordres de grandeur, selon le fil, le gaz et la tension. La bande jaune (globulaire) est à éviter : la plage conseillée reste en court-circuit ou en pulvérisé." : "") + ' Déplace le curseur : les contrôles et l\'apport de chaleur se recalculent.</p>';
     GA.forEach(function (g) {
       g.inp = el('wdgi-' + g.id); g.track = el('wdgt-' + g.id);
       g.inp.addEventListener('input', function () {

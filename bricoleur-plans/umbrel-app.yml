@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.28"
+version: "1.0.29"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Soudure : plage d'intensité pour chaque procédé, poste MIG/MAG en mode manuel (2 jauges : vitesse de fil et tension) ou synergique (1 jauge), bandes court-circuit / globulaire / pulvérisé, contrôles et normes en rouge, jaune et vert."
+releaseNotes: "Soudure MIG/MAG : la plage d'intensité conseillée évite la zone globulaire (calée en court-circuit ou en pulvérisé, fil choisi en conséquence), et la bande globulaire est signalée comme zone à éviter."
