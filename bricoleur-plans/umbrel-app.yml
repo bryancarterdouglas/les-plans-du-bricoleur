@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.34"
+version: "1.0.35"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Soudure : nouvel outil Chalumeau (flamme) à côté du poste à souder. Soudage oxyacétylénique : choix de la buse (n° = débit d'acétylène en l/h), pressions en bar d'acétylène et d'oxygène, débits, baguette, vitesse, teinte des lunettes. Oxycoupage : calibre de la buse, pression d'oxygène de coupe et de gaz combustible (acétylène ou propane), débits en l/h, vitesse, saignée, biseau 30° ou 45°, durée de la bouteille. Choix manuel de la buse avec vérification, tableau de tous les débits conseillés, consignes de sécurité, normes et fiche à imprimer. Valeurs indicatives de tableaux de fabricants : la notice de ton chalumeau prime."
+releaseNotes: "Le bouton « Installer l'application » est maintenant dans un grand bandeau tout en haut de la page, visible dès l'ouverture (il n'est plus caché dans « Mes plans »). Sur Android et ordinateur il lance l'installation ; sur iPhone et les autres navigateurs il explique quoi toucher. Le bandeau disparaît une fois l'appli installée, ou avec « Plus tard » pour la visite en cours. Nouveau depuis la 1.0.34 : outil Chalumeau (soudage et oxycoupage) dans l'onglet Soudure."
