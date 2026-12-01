@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.27"
+version: "1.0.28"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: Soudure : le procédé se choisit avec de gros boutons (TIG, MAG, MIG, MMA) et on peut régler les assemblages bi-matière (acier + inox avec du 309L, inox 304 + 316, alu 5xxx + 6xxx). L'aluminium sur acier ou inox est signalé comme non soudable à l'arc.
+releaseNotes: "Soudure : plage d'intensité pour chaque procédé, poste MIG/MAG en mode manuel (2 jauges : vitesse de fil et tension) ou synergique (1 jauge), bandes court-circuit / globulaire / pulvérisé, contrôles et normes en rouge, jaune et vert."
