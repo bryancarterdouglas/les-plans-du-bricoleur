@@ -303,6 +303,13 @@ html{scroll-padding-top:118px}
 .wdprocs button span{font-size:12px;line-height:1.2}
 .wdprocs button:hover{color:var(--ink);border-color:var(--accent);background:var(--card)}
 .wdmodes{grid-template-columns:repeat(2,1fr)}.wdmodes button b{font-size:22px}
+.chmodes{grid-template-columns:repeat(2,1fr)}.chmodes button b{font-size:22px}
+#wdPanel[hidden],#chPanel[hidden]{display:none!important}
+.chref{border-collapse:collapse;font-size:13px;min-width:600px;width:100%}
+.chref th,.chref td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.chref th{font:600 12px var(--font-cond);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.chref td{font-family:var(--font-mono)}
+.chref tr.cur td{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:700}
 .wdprocs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 0 16px var(--glow)}
 @media (max-width:560px){.wdprocs{grid-template-columns:repeat(2,1fr)}}
 .field[hidden]{display:none}
@@ -843,8 +850,14 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
     </div>
   </section>
   <section class="catpanel" id="cat-soudure" data-site="soudure" hidden>
-    <div class="sec-head" id="soudure"><div class="eyebrow">Soudure</div><h2>Règle ton poste à souder</h2></div>
+    <div class="sec-head" id="soudure"><div class="eyebrow">Soudure</div><h2>Règle ton poste à souder ou ton chalumeau</h2></div>
     <div class="beads" aria-hidden="true"></div>
+    <div class="field" style="margin:0 0 14px"><span class="wdlbl" id="wdToolL">Que veux-tu régler ?</span>
+      <div class="wdprocs chmodes" role="group" aria-labelledby="wdToolL">
+        <button type="button" data-tool="arc" aria-pressed="true"><b>Poste</b><span>TIG · MIG · MAG · MMA</span></button>
+        <button type="button" data-tool="flamme" aria-pressed="false"><b>Chalumeau</b><span>soudage et découpage à la flamme</span></button>
+      </div>
+    </div>
     <div class="panel" id="wdPanel" aria-label="Réglage du poste à souder">
       <p class="note" style="margin-top:0;font-size:14px;color:var(--ink)">Choisis le procédé, la ou les matières (assemblage acier + inox possible) et l'épaisseur : le site donne des plages de réglage (intensité, tension, vitesse de fil, gaz, électrode ou tungstène) avec des jauges, en mode manuel ou synergique pour le MIG/MAG, les désignations normalisées des consommables, l'apport de chaleur et les normes à respecter. Ce sont des valeurs indicatives : elles ne remplacent ni la notice de ton poste, ni un descriptif de mode opératoire de soudage (DMOS / WPS) qualifié.</p>
       <div class="field" style="margin-top:14px"><span class="wdlbl" id="wdProcL">Procédé de soudage (EN ISO 4063)</span>
@@ -909,6 +922,38 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
       <p class="hint">Vitesse d'avance : pour la mesurer, chronomètre un cordon de 10 cm (vitesse en cm/min = 600 ÷ temps en secondes). Elle sert au calcul de l'apport de chaleur.</p>
       <div id="wdGauges"></div>
       <div id="wdOut" aria-live="polite"></div>
+    </div>
+    <div class="panel" id="chPanel" aria-label="Réglage du chalumeau" hidden>
+      <p class="note" style="margin-top:0;font-size:14px;color:var(--ink)">Chalumeau oxygaz : choisis soudage ou découpage, la matière et l'épaisseur. Le site propose la buse, les pressions en bar à régler sur les manomètres et les débits en l/h. Tu peux aussi choisir ta buse toi-même : le site vérifie qu'elle convient.</p>
+      <div class="field" style="margin-top:14px"><span class="wdlbl" id="chModeL">Opération</span>
+        <div class="wdprocs chmodes" role="group" aria-labelledby="chModeL">
+          <button type="button" data-ch="soudage" aria-pressed="true"><b>Soudage</b><span>311 · flamme oxyacétylénique</span></button>
+          <button type="button" data-ch="coupe" aria-pressed="false"><b>Découpage</b><span>81 · oxycoupage</span></button>
+        </div>
+        <input type="hidden" id="chMode" value="soudage">
+        <p class="hint" id="chModeHint" style="margin:8px 0 0"></p>
+      </div>
+      <div class="wdform">
+        <div class="field"><label for="chMat">Matière</label><select id="chMat">
+          <option value="acier" selected>Acier non allié (S235, S355)</option>
+          <option value="allie">Acier faiblement allié ou à plus de 0,3 % de carbone</option>
+          <option value="inox">Inox (304, 316)</option>
+          <option value="alu">Aluminium</option>
+          <option value="fonte">Fonte</option>
+        </select></div>
+        <div class="field"><label for="chE">Épaisseur (mm)</label><input id="chE" type="number" inputmode="decimal" value="3" step="0.5" min="0.3" max="300"></div>
+        <div class="field" id="chGazF" hidden><label for="chGaz">Gaz combustible</label><select id="chGaz">
+          <option value="acet" selected>Acétylène</option>
+          <option value="prop">Propane (GPL)</option>
+        </select></div>
+        <div class="field" id="chAngF" hidden><label for="chAng">Angle de coupe</label><select id="chAng">
+          <option value="0" selected>Droite (90°)</option>
+          <option value="30">Biseau 30°</option>
+          <option value="45">Biseau 45°</option>
+        </select></div>
+        <div class="field"><label for="chNoz" id="chNozL">Buse</label><select id="chNoz"></select></div>
+      </div>
+      <div id="chOut" aria-live="polite"></div>
     </div>
   </section>
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
@@ -4597,6 +4642,307 @@ function updateTubeUI() {
   el('wdOut').addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('#wdPrint')) printGo(); });
   render();
 })();
+
+/* ===== Chalumeau oxygaz : soudage (311) et oxycoupage (81) ===== */
+const torchTool = (function () {
+  const r0 = function (v) { return Math.round(v); };
+  const r5 = function (v) { return Math.round(v / 5) * 5; };
+  const r10 = function (v) { return Math.round(v / 10) * 10; };
+  const fx = function (v, n) { const p = Math.pow(10, n); return (Math.round(v * p) / p).toLocaleString('fr-FR'); };
+  const nb = function (v) { return Math.round(v).toLocaleString('fr-FR'); };
+  const lmin = function (lh) { const v = lh / 60; return fx(v, v < 10 ? 1 : 0); };
+  const bar = function (a, b, n) { return a === b ? fx(a, n) + " bar" : fx(a, n) + " à " + fx(b, n) + " bar"; };
+  const interp = function (pts, e, k) {
+    if (e <= pts[0][0]) return pts[0][k];
+    for (let i = 1; i < pts.length; i++) {
+      if (e <= pts[i][0]) { const a = pts[i - 1], b = pts[i]; return a[k] + (b[k] - a[k]) * (e - a[0]) / (b[0] - a[0]); }
+    }
+    return pts[pts.length - 1][k];
+  };
+
+  /* --- soudage : buses classées par débit d'acétylène (l/h) --- */
+  const WNOZ = [40, 63, 100, 160, 250, 315, 400, 500, 630, 800, 1000];
+  const wrec = function (e) { for (let i = 0; i < WNOZ.length; i++) if (WNOZ[i] >= 80 * e) return i; return WNOZ.length - 1; };
+  const wrng = function (q) { return [Math.max(0.3, q / 130), Math.min(12, q / 75)]; };
+  const wpr = function (q) { return q <= 100 ? { o: [0.8, 1.5], f: [0.05, 0.1] } : q <= 400 ? { o: [0.8, 1.5], f: [0.1, 0.3] } : { o: [1, 2], f: [0.1, 0.3] }; };
+  const rodD = function (e) { return e < 1.5 ? 0 : e < 2 ? 1.6 : e <= 4 ? 2 : e <= 6 ? 3 : 4; };
+
+  /* --- coupage : calibre = Ø de l'orifice d'oxygène de coupe, en 1/10 mm --- */
+  const CN = [
+    { c: "7/10", d: 0.7, lo: 1.5, hi: 10, rec: 8 },
+    { c: "10/10", d: 1.0, lo: 5, hi: 25, rec: 25 },
+    { c: "15/10", d: 1.5, lo: 25, hi: 50, rec: 50 },
+    { c: "20/10", d: 2.0, lo: 30, hi: 110, rec: 110 },
+    { c: "25/10", d: 2.5, lo: 110, hi: 200, rec: 200 },
+    { c: "30/10", d: 3.0, lo: 200, hi: 300, rec: 300 }
+  ];
+  /* [épaisseur mm, O2 de coupe bar, gaz bar, débit O2 l/h, débit gaz l/h] */
+  const CUT = {
+    acet: [[6, 2.0, 0.25, 1200, 210], [10, 2.5, 0.25, 1580, 350], [25, 3.0, 0.25, 3550, 500], [50, 3.0, 0.28, 5800, 700], [100, 3.5, 0.30, 10400, 800], [200, 5.0, 0.45, 21400, 1250], [300, 6.0, 0.5, 31600, 1400]],
+    prop: [[6, 2.0, 0.12, 1800, 180], [10, 2.5, 0.12, 2400, 300], [25, 3.0, 0.12, 4600, 400], [50, 3.0, 0.15, 6800, 450], [100, 3.5, 0.18, 11500, 500], [200, 5.0, 0.18, 22400, 600], [300, 6.0, 0.2, 33200, 800]]
+  };
+  /* plage d'oxygène d'un coupeur manuel : [épaisseur maxi de la tranche, bar mini, bar maxi] */
+  const BAND = [[10, 1.0, 2.0], [15, 1.5, 2.5], [25, 2.0, 3.5], [50, 3.0, 4.5], [100, 3.0, 4.5], [175, 3.5, 5.5], [250, 4.5, 5.5], [300, 5.0, 6.5]];
+  const SPD = [[3, 500], [6, 450], [12, 380], [20, 340], [25, 320], [40, 270], [50, 240], [75, 180], [100, 150], [125, 150], [150, 130], [200, 110]];
+  const KERF = [[3, 1.3], [6, 1.3], [12, 1.6], [25, 1.9], [38, 2.2], [65, 2.7], [100, 3.4], [150, 3.4], [200, 4.3]];
+  const CUTE = [3, 6, 10, 12, 20, 25, 40, 50, 75, 100, 150, 200, 300];
+
+  function cutSet(eEff, gaz, ci) {
+    const n = CN[ci], eRef = Math.min(Math.max(eEff, n.lo), n.hi), pts = CUT[gaz];
+    let band = BAND[BAND.length - 1];
+    for (let i = 0; i < BAND.length; i++) if (eRef <= BAND[i][0]) { band = BAND[i]; break; }
+    return { n: n, eRef: eRef, pO: interp(pts, eRef, 1), pF: interp(pts, eRef, 2), qO: r10(interp(pts, eRef, 3)), qF: r10(interp(pts, eRef, 4)), band: band };
+  }
+  const recCal = function (eEff) { for (let k = 0; k < CN.length; k++) if (eEff <= CN[k].rec) return k; return CN.length - 1; };
+
+  const NOWELD = {
+    inox: "L'inox ne se soude pas à la flamme oxyacétylénique : la chaleur lente et le carbone de la flamme lui font perdre sa tenue à la corrosion, et il n'y a pas de protection gazeuse. Utilise le TIG ou le MIG (bouton « Poste »).",
+    alu: "L'aluminium se soude à la flamme seulement avec un flux décapant (à rincer ensuite) et beaucoup d'expérience : il ne change pas de couleur avant de fondre. Utilise le TIG ou le MIG (bouton « Poste »).",
+    fonte: "La fonte se soude à la flamme avec un préchauffage large et un refroidissement très lent, ou se braso-soude : travail de spécialiste, hors de cet outil."
+  };
+  const NOCUT = {
+    inox: "L'inox ne se coupe pas à l'oxycoupage : l'oxyde de chrome qui se forme fond à plus haute température que le métal et bloque la combustion. Utilise le plasma, le laser, la scie ou le disque.",
+    alu: "L'aluminium ne se coupe pas à l'oxycoupage : son oxyde fond bien plus haut que le métal. Utilise la scie, le plasma ou le laser.",
+    fonte: "La fonte ne se coupe pas à l'oxycoupage classique : son carbone et son graphite gênent la combustion et la coupe reste sale. Utilise la scie ou le disque."
+  };
+
+  const KALL = [
+    { l: "warn", t: "<b>Antiretours de flamme</b> (pare-flammes) sur le chalumeau et sur chaque détendeur, avec des clapets : ils arrêtent un retour de flamme avant les bouteilles et les flexibles." },
+    { l: "warn", t: "<b>Acétylène</b> : jamais au-dessus de 1,5 bar, bouteille toujours debout et attachée, soutirage limité à environ 1/7 de son contenu par heure. Ogive marron clair ; l'oxygène a l'ogive blanche." },
+    { l: "info", t: "<b>Flexibles</b> (EN ISO 3821) : bleu pour l'oxygène, rouge pour l'acétylène, orange pour le propane. Raccords : filetage à droite pour l'oxygène, à gauche pour le gaz combustible. Aucune graisse ni huile au contact de l'oxygène." },
+    { l: "info", t: "<b>Allumage</b> : chalumeau fermé, ouvre lentement les bouteilles d'un quart de tour (oxygène en premier), règle les pressions, ouvre un peu l'acétylène au chalumeau, allume avec un allume-gaz à tasse (pas de briquet ordinaire), ouvre l'oxygène et règle la flamme." },
+    { l: "info", t: "<b>Extinction</b> : ferme l'acétylène au chalumeau, puis l'oxygène. Ferme les bouteilles, ouvre les robinets du chalumeau pour purger les flexibles, referme-les et desserre les volants des détendeurs." },
+    { l: "warn", t: "<b>Retour de flamme</b> (claquement, sifflement dans le chalumeau) : ferme tout de suite l'oxygène, puis l'acétylène, et laisse refroidir. Cherche la cause (buse sale, pression trop basse, flexible pincé) avant de rallumer." },
+    { l: "info", t: "<b>Protection</b> : lunettes oxygaz (EN 169), gants et tablier en cuir, vêtements non synthétiques et sans graisse, extincteur à portée, local ventilé. Sur chantier : permis de feu. Retire peinture, rouille épaisse et zingage avant de chauffer." }
+  ];
+
+  const banners = function (list) { return list.length ? '<div class="banners" style="margin-top:12px">' + list.map(function (b) { return '<div class="banner ' + b.l + '">' + b.t + '</div>'; }).join('') + '</div>' : ''; };
+  const tbl = function (rows) {
+    return '<div class="tablewrap"><table class="wdtbl"><tbody>' + rows.map(function (x) { return '<tr><td>' + x[0] + '</td><td class="v">' + x[1] + '</td><td>' + (x[2] || '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  };
+  function chkBlock(items, label, legend, sorted) {
+    const order = { err: 0, warn: 1, ok: 2, info: 3 }, ico = { err: '✖', warn: '⚠', ok: '✔', info: 'ℹ' };
+    const it = items.map(function (x, n) { return { l: x.l, t: x.t, n: n }; });
+    if (sorted) it.sort(function (p, q) { return (order[p.l] - order[q.l]) || (p.n - q.n); });
+    const cnt = { err: 0, warn: 0, ok: 0, info: 0 }; it.forEach(function (x) { cnt[x.l]++; });
+    return (label ? '<div class="chkhead"><b>' + label + '</b> : ' + (cnt.err ? '<span class="chkn err">' + cnt.err + ' en rouge</span> ' : '') + (cnt.warn ? '<span class="chkn warn">' + cnt.warn + ' à vérifier</span> ' : '') + (cnt.ok ? '<span class="chkn ok">' + cnt.ok + ' conforme' + (cnt.ok > 1 ? 's' : '') + '</span> ' : '') + '</div>' : '') +
+      (legend ? '<p class="note" style="margin:4px 0 6px"><b>Rouge</b> : à corriger. <b>Jaune</b> : à surveiller ou à vérifier. <b>Vert</b> : conforme. <b>Bleu</b> : information.</p>' : '') +
+      '<ul class="chk">' + it.map(function (x) { return '<li class="' + x.l + '"><span class="ic">' + ico[x.l] + '</span> ' + x.t + '</li>'; }).join('') + '</ul>';
+  }
+  function refTable(head, rows, cur) {
+    return '<div class="tablewrap"><table class="chref"><thead><tr>' + head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r, k) { return '<tr' + (k === cur ? ' class="cur"' : '') + '>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  }
+  function refPrint(head, rows) {
+    return '<table><tr>' + head.map(function (h) { return '<td><b>' + h + '</b></td>'; }).join('') + '</tr>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+  }
+  const needBottle = function (qf) {
+    const m3 = 7 * qf / 1000;
+    if (qf > 800) return { l: "warn", t: "<b>Bouteille d'acétylène</b> : " + nb(qf) + " l/h, c'est plus qu'une seule bouteille ne peut débiter en continu (≈ 700 à 800 l/h pour une bouteille industrielle de 6 m³, car le soutirage est limité à environ 1/7 du contenu par heure). Relie plusieurs bouteilles par une rampe." };
+    return { l: "info", t: "<b>Bouteille d'acétylène</b> : le soutirage est limité à environ 1/7 du contenu par heure. Pour " + nb(qf) + " l/h, il faut une bouteille d'au moins " + fx(m3, 1) + " m³ (une petite bouteille de 0,8 m³ ne tient qu'à environ 115 l/h). Avec 6 m³ : ≈ " + fx(6000 / qf, 1) + " h de flamme continue." };
+  };
+
+  function calcW(e, mat) {
+    const C = [], B = [], ir = wrec(e), sel = el('chNoz').value;
+    const i = sel === 'auto' ? ir : Math.max(0, WNOZ.indexOf(parseInt(sel, 10)));
+    const Q = WNOZ[i], ratio = Q / (100 * e), pr = wpr(Q), qo = r5(Q * 1.1), left = e <= 5, rd = rodD(e), v = 10 / e;
+    const sh = Q <= 70 ? 4 : Q <= 200 ? 5 : Q <= 800 ? 6 : 7;
+    const rows = [
+      ["Buse de soudage", Q + " l/h", "Le numéro de la buse est son débit d'acétylène en l/h. Règle d'atelier : environ 100 l/h par mm d'épaisseur d'acier (80 à 130 selon les fabricants). Buse conseillée : " + WNOZ[ir] + " l/h."],
+      ["Pression d'acétylène", bar(pr.f[0], pr.f[1], 2), "Au manomètre de sortie du détendeur. Jamais plus de 1,5 bar. Valeurs d'un chalumeau à injecteur : d'autres chalumeaux demandent 0,3 à 0,5 bar. La notice de ton chalumeau prime."],
+      ["Pression d'oxygène", bar(pr.o[0], pr.o[1], 1), "Valeurs d'un chalumeau à injecteur : d'autres chalumeaux demandent 1,2 à 2 bar. La notice de ton chalumeau prime."],
+      ["Débit d'acétylène", Q + " l/h (≈ " + lmin(Q) + " l/min)", "C'est la consommation de la buse. Pour la bouteille : voir les contrôles."],
+      ["Débit d'oxygène", "≈ " + nb(qo) + " l/h (≈ " + lmin(qo) + " l/min)", "Environ 1,1 fois le débit d'acétylène, en flamme neutre."],
+      ["Flamme", "Neutre", "Dard blanc bien net, sans « plumeau » autour. Excès d'acétylène (flamme carburante) : l'acier se carbure et devient cassant. Excès d'oxygène (flamme oxydante) : sifflement, bain qui pétille, acier brûlé."],
+      ["Technique", left ? "À gauche" : "À droite", left ? "Jusqu'à environ 5 mm : la flamme précède la baguette. Lent mais bel aspect ; joints bout à bout, d'angle et à recouvrement." : "Au-delà de 5 mm, à plat ou en corniche : la baguette suit la flamme. Plus rapide, plus économique en gaz, meilleure pénétration."],
+      ["Baguette d'apport", rd ? "≈ Ø " + fx(rd, 1) + " mm" : "Aucune", rd ? "Baguette pour acier non allié (EN 12536, classes O I à O IV). Plus la tôle est épaisse, plus la baguette est grosse." : "Sous 1,5 mm, on soude sans métal d'apport, en relevant les bords de la tôle."],
+      ["Vitesse d'avance", "≈ " + fx(v, 1) + " m/h (≈ " + r0(v * 1000 / 60) + " mm/min)", "Règle d'atelier : vitesse en m/h ≈ 10 ÷ épaisseur en mm. C'est un repère : la fusion du bain commande."],
+      ["Position de la buse", "≈ 45° sur la tôle", "Dard à quelques mm du bain, sans le toucher ni toucher la baguette. Mouvement régulier, sans balancer le chalumeau. La baguette plonge dans le bain."],
+      ["Teinte des verres", "n° " + sh + " au moins", "EN 169, selon le débit d'acétylène : jusqu'à 70 l/h : 4 ; 70 à 200 : 5 ; 200 à 800 : 6 ; au-delà : 7."]
+    ];
+    if (ratio >= 0.75 && ratio <= 1.3) C.push({ l: "ok", t: "Buse de " + Q + " l/h adaptée à " + fx(e, 1) + " mm (≈ " + r0(Q / e) + " l/h par mm)." });
+    else if (ratio < 0.75) C.push({ l: ratio >= 0.55 ? "warn" : "err", t: "Buse de " + Q + " l/h trop petite pour " + fx(e, 1) + " mm (≈ " + r0(Q / e) + " l/h par mm) : flamme trop faible, manque de fusion, collages, soudage très lent. Prends " + WNOZ[ir] + " l/h." });
+    else C.push({ l: ratio <= 1.8 ? "warn" : "err", t: "Buse de " + Q + " l/h trop grosse pour " + fx(e, 1) + " mm (≈ " + r0(Q / e) + " l/h par mm) : bain trop chaud, risque de percer, de brûler l'acier et de déformer la pièce. Prends " + WNOZ[ir] + " l/h." });
+    C.push({ l: "ok", t: "Pression d'acétylène " + bar(pr.f[0], pr.f[1], 2) + " : sous la limite de 1,5 bar." });
+    C.push(needBottle(Q));
+    if (mat === 'allie') C.push({ l: "warn", t: "Acier faiblement allié ou riche en carbone : préchauffe la pièce, refroidis lentement et vérifie le mode opératoire (DMOS) : le bord peut durcir et se fissurer." });
+    if (e > 8) C.push({ l: "warn", t: "Au-delà de 8 mm, la flamme chauffe beaucoup de matière : déformations importantes et soudage lent. L'arc (MMA, MAG) est plus adapté (bouton « Poste »)." });
+    else if (e > 5) C.push({ l: "info", t: "Au-delà de 5 mm : soudage à droite, bords chanfreinés selon l'EN ISO 9692-1." });
+    if (e < 0.8) C.push({ l: "info", t: "Tôle très fine : relève les bords, tiens la flamme à distance et avance vite pour ne pas percer." });
+    const norms = [
+      { l: "info", t: "<b>EN ISO 4063</b> : procédé 311, soudage oxyacétylénique." },
+      { l: "info", t: "<b>EN ISO 9692-1</b> : préparation des bords selon l'épaisseur." },
+      { l: "info", t: "<b>EN ISO 9606-1</b> : qualification du soudeur (311) ; <b>EN ISO 15614-1</b> : qualification du mode opératoire." },
+      { l: "info", t: "<b>EN ISO 5172</b> : chalumeaux ; <b>EN ISO 3821</b> : flexibles ; <b>EN 169</b> : filtres des lunettes." }
+    ];
+    const ref = WNOZ.map(function (q) { const p = wpr(q), g = wrng(q); return [q, fx(g[0], 1) + " à " + fx(g[1], 1), bar(p.f[0], p.f[1], 2), bar(p.o[0], p.o[1], 1), nb(q), nb(r5(q * 1.1))]; });
+    const head = ["Buse (l/h)", "Épaisseur (mm)", "Acétylène (bar)", "Oxygène (bar)", "Acétylène (l/h)", "Oxygène (l/h)"];
+    return {
+      mode: 'soudage', e: e, title: "Soudage oxyacétylénique (EN ISO 4063 : 311) · acier · épaisseur " + fx(e, 1) + " mm", B: B, C: C, rows: rows, norms: norms,
+      tiles: [[Q, "l/h", "Buse de soudage (débit d'acétylène)"], [fx(pr.f[0], 2) + " à " + fx(pr.f[1], 2), "bar", "Pression d'acétylène"], [fx(pr.o[0], 1) + " à " + fx(pr.o[1], 1), "bar", "Pression d'oxygène"], [sh, "", "Teinte des lunettes"]],
+      refHead: head, refRows: ref, refCur: i, flow: Q
+    };
+  }
+
+  function calcC(e, mat, gaz) {
+    const C = [], B = [], ang = parseInt(el('chAng').value, 10) || 0, eEff = e / Math.cos(ang * Math.PI / 180);
+    if (e < 1.5) return { err: "Sous 1,5 mm, l'oxycoupage n'est pas utilisable : la tôle fond et se déforme. Utilise la cisaille, le disque ou le plasma." };
+    if (eEff > 300) return { err: "Au-delà de 300 mm d'épaisseur (épaisseur effective en biseau comprise), il faut un matériel spécialisé d'atelier : cet outil s'arrête à 300 mm." };
+    const ir = recCal(eEff), sel = el('chNoz').value;
+    const ci = sel === 'auto' ? ir : Math.max(0, CN.findIndex(function (n) { return n.c === sel; }));
+    const S = cutSet(eEff, gaz, ci), n = CN[ci], fuel = gaz === 'acet' ? "acétylène" : "propane", dfuel = gaz === 'acet' ? "d'acétylène" : "de propane";
+    const spd = interp(SPD, e, 1) * (ang === 30 ? 0.75 : ang === 45 ? 0.55 : 1), kerf = interp(KERF, eEff, 1);
+    const sh = S.qO < 900 ? 4 : S.qO <= 2000 ? 5 : S.qO <= 4000 ? 6 : 7;
+    const rows = [
+      ["Buse de coupe", "Calibre " + n.c + " (orifice Ø " + fx(n.d, 1) + " mm)", "Le calibre est le Ø de l'orifice central (jet d'oxygène de coupe) en dixièmes de mm. Calibre conseillé : " + CN[ir].c + ". Les numéros varient selon les marques : prends la buse prévue pour l'épaisseur et le gaz (" + fuel + ") dans le tableau du fabricant de ton chalumeau."],
+      ["Pression d'oxygène de coupe", "≈ " + fx(S.pO, 1) + " bar", "Plage d'un coupeur manuel pour cette épaisseur : " + bar(S.band[1], S.band[2], 1) + ". Pression mesurée au chalumeau : avec un long tuyau, monte un peu au détendeur. Maximum 6 bar sur un coupeur manuel."],
+      ["Pression " + dfuel, "≈ " + fx(S.pF, 2) + " bar", (gaz === 'acet' ? "Selon les coupeurs : 0,25 à 0,8 bar. C'est un repère : règle la flamme de chauffe à vue (neutre). Jamais plus de 1,5 bar." : "Repère pour un coupeur propane : règle la flamme de chauffe à vue (neutre) et suis la notice de ton coupeur.")],
+      ["Débit d'oxygène (chauffe + coupe)", "≈ " + nb(S.qO) + " l/h (≈ " + lmin(S.qO) + " l/min)", "Le jet de coupe consomme l'essentiel. Une bouteille de 50 L (≈ 9 m³ à 200 bar) dure environ " + fx(9000 / S.qO, 1) + " h de coupe en continu."],
+      ["Débit " + dfuel, "≈ " + nb(S.qF) + " l/h (≈ " + lmin(S.qF) + " l/min)", "Flamme de chauffe."],
+      ["Vitesse de coupe", "≈ " + nb(r5(spd)) + " mm/min", "Valeur pour l'acétylène sur acier doux à bord propre. " + (ang ? "Déjà réduite de " + (ang === 30 ? "25" : "45") + " % pour le biseau à " + ang + "°. " : "Réduis de 25 % pour un biseau à 30°, de 45 % à 45° et d'environ 10 % pour les petits rayons. ") + "Trop vite : bas de coupe en retard, laitier accroché. Trop lent : bords fondus, saignée large."],
+      ["Largeur de saignée", "≈ " + fx(kerf, 1) + " mm", "À retrancher des cotes de la pièce. Un peu plus large à la main qu'à la machine."],
+      ["Flamme de chauffe", "Neutre", "Ouvre en grand l'oxygène de chauffe, entrouvre le gaz combustible, allume, règle d'abord l'excès de gaz puis réduis jusqu'à la flamme neutre. Ouvre l'oxygène de coupe et ré-ajuste si besoin pour rester neutre."],
+      ["Amorçage", "Chauffer au rouge clair", "Chauffe le bord (ou le point de perçage) jusqu'au rouge clair, puis ouvre progressivement l'oxygène de coupe et avance. Pour percer : incline un peu la buse, laisse partir le laitier, puis redresse."],
+      ["Distance buse-tôle", "dards à ≈ 2 à 5 mm", "Les dards de la flamme de chauffe à quelques mm de la tôle, constante pendant toute la coupe : la valeur exacte est dans la notice de la buse. Trop haut ou trop bas perturbe le jet d'oxygène."],
+      ["Teinte des verres", "n° " + sh + " au moins", "EN 169, selon le débit d'oxygène de coupe : 900 à 2 000 l/h : 5 ; 2 000 à 4 000 : 6 ; au-delà : 7."]
+    ];
+    if (eEff >= n.lo && eEff <= n.hi) C.push({ l: "ok", t: "Calibre " + n.c + " adapté à " + fx(eEff, 1) + " mm" + (ang ? " d'épaisseur effective (biseau " + ang + "°)" : "") + "." });
+    else if (eEff > n.hi) C.push({ l: eEff <= n.hi * 1.2 ? "warn" : "err", t: "Calibre " + n.c + " trop petit pour " + fx(eEff, 1) + " mm : le jet d'oxygène traverse mal, la saignée se resserre vers le bas, la coupe reste incomplète. Prends " + CN[ir].c + "." });
+    else C.push({ l: eEff >= n.lo * 0.8 ? "warn" : "err", t: "Calibre " + n.c + " trop grand pour " + fx(eEff, 1) + " mm : saignée large, bords fondus, gaz gaspillé. Prends " + CN[ir].c + "." });
+    C.push(S.pO <= 6 ? { l: "ok", t: "Pression d'oxygène de coupe ≈ " + fx(S.pO, 1) + " bar : sous la limite de 6 bar d'un coupeur manuel." } : { l: "warn", t: "Pression d'oxygène de coupe supérieure à 6 bar : il faut une buse et un chalumeau prévus pour cette pression." });
+    if (gaz === 'acet') C.push({ l: "ok", t: "Pression d'acétylène ≈ " + fx(S.pF, 2) + " bar : sous la limite de 1,5 bar." });
+    if (gaz === 'acet') C.push(needBottle(S.qF));
+    else C.push({ l: "info", t: "<b>Propane</b> : préchauffage plus long qu'à l'acétylène et plus d'oxygène (≈ 2 400 l/h contre ≈ 1 580 l/h à 10 mm). Vérifie que ta buse est bien une buse propane." });
+    if (mat === 'allie') C.push({ l: "warn", t: "Acier faiblement allié ou à plus de 0,3 % de carbone : le bord de coupe durcit et peut se fissurer. Préchauffe la pièce, coupe lentement, refroidis lentement et contrôle le bord." });
+    if (e < 3) C.push({ l: "warn", t: "Tôle de moins de 3 mm : l'oxycoupage la déforme et fond les bords. La cisaille, le plasma ou le disque donnent une meilleure coupe." });
+    if (e > 200) C.push({ l: "warn", t: "Au-delà de 200 mm : coupeur lourd, oxygène en cadre de bouteilles, vitesse à prendre sur le tableau du fabricant (valeur extrapolée ici)." });
+    if (ang) C.push({ l: "info", t: "Biseau " + ang + "° : épaisseur effective " + fx(eEff, 1) + " mm pour choisir la buse et les gaz ; vitesse réduite de " + (ang === 30 ? "25" : "45") + " %." });
+    C.push({ l: "info", t: "Les pressions du tableau sont mesurées à l'entrée du chalumeau : contrôle-les avec un manomètre près du chalumeau, flexibles étroits ou longs = perte de charge. Oxygène de pureté minimale 99,5 %." });
+    const norms = [
+      { l: "info", t: "<b>EN ISO 4063</b> : procédé 81, oxycoupage." },
+      { l: "info", t: "<b>EN ISO 9013</b> : classification de la qualité des coupes thermiques (perpendicularité, rugosité, tolérances)." },
+      { l: "info", t: "<b>EN ISO 5172</b> : chalumeaux ; <b>EN ISO 3821</b> : flexibles ; <b>EN 169</b> : filtres des lunettes." }
+    ];
+    const ref = CUTE.map(function (te) {
+      const k = recCal(te), s = cutSet(te, gaz, k);
+      return [te, CN[k].c, bar(s.band[1], s.band[2], 1), "≈ " + fx(s.pO, 1) + " bar", "≈ " + fx(s.pF, 2) + " bar", nb(s.qO), nb(s.qF), nb(r5(interp(SPD, te, 1)))];
+    });
+    let cur = CUTE.length - 1; for (let k = 0; k < CUTE.length; k++) if (CUTE[k] >= eEff) { cur = k; break; }
+    const head = ["Épaisseur (mm)", "Calibre", "Oxygène : plage (bar)", "Oxygène : départ", fuel + " (bar)", "Oxygène (l/h)", fuel + " (l/h)", "Vitesse (mm/min)"];
+    return {
+      mode: 'coupe', e: e, title: "Oxycoupage (EN ISO 4063 : 81) · " + fuel + " · acier · épaisseur " + fx(e, 1) + " mm" + (ang ? " · biseau " + ang + "°" : ""), B: B, C: C, rows: rows, norms: norms,
+      tiles: [[n.c, "", "Calibre de la buse de coupe"], [fx(S.pO, 1), "bar", "Pression d'oxygène de coupe"], [fx(S.pF, 2), "bar", "Pression " + dfuel], [nb(r5(spd)), "mm/min", "Vitesse de coupe"]],
+      refHead: head, refRows: ref, refCur: cur, flow: S.qF
+    };
+  }
+
+  function calc() {
+    const mode = el('chMode').value, mat = el('chMat').value, gaz = mode === 'coupe' ? el('chGaz').value : 'acet';
+    const e = parseFloat(String(el('chE').value).replace(',', '.'));
+    if (!(e > 0)) return { err: "Entre une épaisseur en millimètres." };
+    if (mat !== 'acier' && mat !== 'allie') return { err: mode === 'coupe' ? NOCUT[mat] : NOWELD[mat] };
+    if (mode === 'soudage') {
+      if (e > 12) return { err: "Au-delà de 12 mm, la soudure à la flamme n'est plus utilisée : trop lente et trop chaude. Utilise le MMA ou le MAG (bouton « Poste »)." };
+      return calcW(e, mat);
+    }
+    return calcC(e, mat, gaz);
+  }
+
+  let last = null;
+  function dyn(r) {
+    const tiles = '<div class="wdtiles">' + r.tiles.map(function (t) { return '<div class="tile"><div class="v">' + t[0] + (t[1] ? '<small>' + t[1] + '</small>' : '') + '</div><div class="l">' + t[2] + '</div></div>'; }).join('') + '</div>';
+    el('chOut').innerHTML = banners(r.B) + tiles +
+      '<h3>Réglages du chalumeau</h3>' + tbl(r.rows) +
+      '<h3>Contrôles du réglage</h3>' + chkBlock(r.C, 'Contrôles', true, true) +
+      '<h3>Tous les débits conseillés (' + (r.mode === 'soudage' ? 'buses de soudage' : 'buses de coupe') + ')</h3>' +
+      '<p class="note" style="margin:0 0 6px">Ligne en couleur : ta situation. Tableau à faire défiler sur le côté si besoin.</p>' + refTable(r.refHead, r.refRows, r.refCur) +
+      '<h3>Sécurité</h3>' + chkBlock(KALL, '', false, false) +
+      '<h3>Normes à respecter</h3>' + chkBlock(r.norms, '', false, false) +
+      '<p class="note">Valeurs de départ, tirées de tableaux de fabricants et de règles d\'atelier. La notice de ton chalumeau, de tes détendeurs et de tes buses prime toujours. Elles ne remplacent ni un DMOS qualifié ni la qualification du soudeur.</p>' +
+      '<div class="wdbtn"><button type="button" class="primary" id="chPrint">Imprimer la fiche de réglage</button> <span class="note" id="chMsg"></span></div>';
+  }
+  function printDoc(r) {
+    const ico = { err: '✖', warn: '⚠', ok: '✔', info: 'ℹ' }, order = { err: 0, warn: 1, ok: 2, info: 3 };
+    const t = function (rows) { return '<table>' + rows.map(function (x) { return '<tr><td><b>' + x[0] + '</b></td><td>' + x[1] + '</td><td class="s">' + (x[2] || '') + '</td></tr>'; }).join('') + '</table>'; };
+    const ul = function (items, sort) {
+      const it = items.map(function (x, n) { return { l: x.l, t: x.t, n: n }; });
+      if (sort) it.sort(function (p, q) { return (order[p.l] - order[q.l]) || (p.n - q.n); });
+      return '<ul class="chk">' + it.map(function (x) { return '<li class="' + x.l + '">' + ico[x.l] + ' ' + x.t + '</li>'; }).join('') + '</ul>';
+    };
+    return '<h1>Fiche de réglage du chalumeau</h1><p class="s">' + r.title + '</p>' +
+      '<h2>Réglages du chalumeau</h2>' + t(r.rows) +
+      '<h2>Contrôles du réglage</h2>' + ul(r.C, true) +
+      '<h2>Tous les débits conseillés</h2>' + refPrint(r.refHead, r.refRows) +
+      '<h2>Sécurité</h2>' + ul(KALL, false) +
+      '<h2>Normes à respecter</h2>' + ul(r.norms, false) +
+      '<h2>Réglages retenus après essai</h2><table class="fill"><tr><td>Buse : ________</td><td>Oxygène : ______ bar</td><td>Gaz combustible : ______ bar</td></tr><tr><td>Débit O<sub>2</sub> : ______ l/h</td><td>Débit gaz : ______ l/h</td><td>Vitesse : ______ mm/min</td></tr></table>' +
+      '<p class="s">Valeurs indicatives. La notice du chalumeau, des détendeurs et des buses prime. Elles ne remplacent ni un DMOS qualifié (EN ISO 15614-1), ni la qualification du soudeur (EN ISO 9606-1).</p>';
+  }
+  function printGo() {
+    const r = last, msg = el('chMsg');
+    if (!r) return;
+    let doc = el('wdPrintDoc'); if (!doc) { doc = document.createElement('div'); doc.id = 'wdPrintDoc'; document.body.appendChild(doc); }
+    doc.innerHTML = printDoc(r);
+    const t0 = document.title; document.title = 'Chalumeau ' + (r.mode === 'soudage' ? 'soudage' : 'coupe') + ' ' + fx(r.e, 1) + ' mm';
+    document.body.classList.add('wdprint');
+    const done = function () { document.body.classList.remove('wdprint'); doc.innerHTML = ''; document.title = t0; window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    if (msg) msg.textContent = "Dans la fenêtre d'impression, choisis ton imprimante ou « Enregistrer au format PDF ».";
+    setTimeout(function () { try { window.print(); } catch (e) { done(); } }, 80);
+  }
+
+  function fillNoz() {
+    const mode = el('chMode').value, sel = el('chNoz');
+    if (sel.dataset.k === mode) return;
+    let opts;
+    if (mode === 'soudage') {
+      el('chNozL').textContent = "Buse de soudage (n° = débit d'acétylène en l/h)";
+      opts = [['auto', "Automatique (selon l'épaisseur)"]].concat(WNOZ.map(function (q) { const g = wrng(q); return [String(q), q + ' l/h : environ ' + fx(g[0], 1) + ' à ' + fx(g[1], 1) + ' mm']; }));
+    } else {
+      el('chNozL').textContent = "Buse de coupe (calibre = Ø de l'orifice, en 1/10 mm)";
+      opts = [['auto', "Automatique (selon l'épaisseur)"]].concat(CN.map(function (n) { return [n.c, 'Calibre ' + n.c + ' : ' + n.lo + ' à ' + n.hi + ' mm' + (n.c === '30/10' ? ' (≈)' : '')]; }));
+    }
+    sel.innerHTML = opts.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('');
+    sel.dataset.k = mode; sel.value = 'auto';
+  }
+  const SIG = ['chMode', 'chMat', 'chGaz', 'chE', 'chAng', 'chNoz'];
+  const sigOf = function () { return SIG.map(function (id) { return el(id).value; }).join('|'); };
+  let lastSig = '';
+  const HINT = {
+    soudage: "Soudage oxyacétylénique (311) de l'acier doux, jusqu'à environ 10 mm. Le site donne la buse (n° = débit d'acétylène en l/h), les pressions en bar à lire sur les manomètres et les débits. Acétylène seulement : le propane sert au brasage et à la chauffe, pas au soudage de l'acier.",
+    coupe: "Oxycoupage (81) : acier non allié ou peu allié seulement. Le site donne le calibre de la buse de coupe, les pressions d'oxygène et de gaz combustible en bar, les débits en l/h et la vitesse de coupe."
+  };
+  function render() {
+    const mode = el('chMode').value;
+    Array.prototype.forEach.call(document.querySelectorAll('#chPanel button[data-ch]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-ch') === mode ? 'true' : 'false'); });
+    el('chGazF').hidden = mode !== 'coupe'; el('chAngF').hidden = mode !== 'coupe';
+    el('chModeHint').textContent = HINT[mode];
+    fillNoz();
+    const r = calc();
+    lastSig = sigOf();
+    if (r.err) { last = null; el('chOut').innerHTML = banners([{ l: 'err', t: r.err }]); return; }
+    last = r; dyn(r);
+  }
+  ['chMat', 'chGaz', 'chE', 'chAng', 'chNoz'].forEach(function (id) {
+    el(id).addEventListener('input', render);
+    el(id).addEventListener('change', function () { if (sigOf() !== lastSig) render(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#chPanel button[data-ch]'), function (b) {
+    b.addEventListener('click', function () { el('chMode').value = b.getAttribute('data-ch'); render(); });
+  });
+  el('chOut').addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('#chPrint')) printGo(); });
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-tool]'), function (b) {
+    b.addEventListener('click', function () {
+      const t = b.getAttribute('data-tool');
+      el('wdPanel').hidden = t !== 'arc'; el('chPanel').hidden = t !== 'flamme';
+      Array.prototype.forEach.call(document.querySelectorAll('button[data-tool]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      if (t === 'flamme') render();
+    });
+  });
+  render();
+  return { calc: calc };
+})();
+
 
 (function init() {
   let id = 'table-manger', site = 'meubles';
