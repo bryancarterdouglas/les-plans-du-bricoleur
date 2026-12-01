@@ -4066,7 +4066,7 @@ function updateTubeUI() {
     else if (mt.mixed && fam === 'inox') B.push({ l: 'info', t: "Assemblage inox 304 + 316 : soudable, avec un consommable 316L." });
     else if (mt.mixed && fam === 'alu') B.push({ l: 'info', t: "Assemblage aluminium 5xxx + 6xxx : soudable, avec un fil ou une baguette 5356 (AlMg5). Le 4043 est à éviter avec un alliage au magnésium : il donne un cordon fragile. Le 5356 n'est pas conseillé au-delà d'environ 65 °C de service." });
     else if (mt.mixed) B.push({ l: 'info', t: "Assemblage acier + acier de nuances ou de revêtements différents : soudable avec le consommable acier habituel. Les précautions de chaque matière s'ajoutent." });
-    if (pos === POS.pg) B.push({ l: 'warn', t: "La position descendante (PG) est déconseillée sur une pièce porteuse : le bain coule devant l'arc et la fusion à cœur manque facilement. Réserve-la aux tôles minces non structurelles." });
+    if (pos === POS.pg) B.push({ l: 'warn', t: "La position descendante (PG) est déconseillée sur une pièce porteuse : le bain coule devant l'arc et la fusion à cœur manque facilement. Réserve-la aux tôles minces non structurelles, en une seule passe (pas de multipasse en descendant)." });
     if (M.galva) K.push({ l: 'warn', t: "Galvanisé : meule le zinc sur 20 à 25 mm de chaque côté du joint, soude avec une aspiration des fumées ou une protection respiratoire adaptée (fumées de zinc), puis retouche le cordon avec une peinture riche en zinc." });
     if (M.corten) K.push({ l: 'info', t: "Corten : si le cordon reste visible et doit patiner comme la tôle, prends un fil ou une électrode spécifiques « résistant à la corrosion atmosphérique » (alliés cuivre et nickel). Pour un assemblage peint ou caché, le consommable acier courant convient." });
 
@@ -4229,12 +4229,12 @@ function updateTubeUI() {
       C.push({ l: lq, t: lq === 'ok' ? "Apport de chaleur " + fx(Q, 2) + " kJ/mm : sous la limite d'usage" + (fam === 'inox' ? " pour l'inox (≤ " + lim[0] + " kJ/mm)." : " (≈ " + lim[0] + " kJ/mm), à confirmer par ton DMOS.") : "Apport de chaleur " + fx(Q, 2) + " kJ/mm : " + (lq === 'warn' ? "élevé" : "trop élevé") + " (ordre de grandeur " + (fam === 'inox' ? "≤ 1,5 kJ/mm pour l'inox : déformation et perte de tenue à la corrosion" : "≤ 3 kJ/mm pour l'acier : grains grossiers, résilience en baisse") + "). Monte la vitesse d'avance ou baisse l'intensité." });
     }
     const posk = el('wdPos').value;
-    C.push(posk === 'pg' ? { l: 'warn', t: "Position descendante (PG) : déconseillée sur pièce porteuse (manque de fusion)." } : (posk === 'pf' || posk === 'pe') ? { l: 'warn', t: "Position " + (posk === 'pf' ? "montante (PF)" : "plafond (PD, PE)") + " : intensité réduite de 15 %, bain à surveiller. Le soudeur doit être qualifié dans cette position (EN ISO 9606)." } : { l: 'ok', t: "Position " + (posk === 'pa' ? "à plat (PA, PB)" : "en corniche (PC)") + " : réglages nominaux." });
+    C.push(posk === 'pg' ? { l: 'warn', t: "Position descendante (PG) : déconseillée sur pièce porteuse (manque de fusion). Une seule passe, jamais de multipasse en descendant." } : (posk === 'pf' || posk === 'pe') ? { l: 'warn', t: "Position " + (posk === 'pf' ? "montante (PF)" : "plafond (PD, PE)") + " : intensité réduite de 15 %, bain à surveiller. Le soudeur doit être qualifié dans cette position (EN ISO 9606)." } : { l: 'ok', t: "Position " + (posk === 'pa' ? "à plat (PA, PB)" : "en corniche (PC)") + " : réglages nominaux." });
     C.push({ l: 'ok', t: "Gaz et consommables choisis pour " + M.n + " : voir le tableau des désignations normalisées." });
     const prepL = joint === 't' ? 'info' : e > 3 ? 'warn' : 'ok';
 
     /* taille de cordon et nombre de passes : ordres de grandeur d'atelier, à confirmer par le DMOS */
-    const BEAD = [], pk2 = el('wdPos').value, vert = pk2 === 'pf' || pk2 === 'pe';
+    const BEAD = [], pk2 = el('wdPos').value, vert = pk2 === 'pf' || pk2 === 'pe', desc = pk2 === 'pg';
     let A1 = 0, np = 0, aV = 0;
     const pname = P.n.split(' ')[0] + (vert ? " en position verticale ou plafond" : pk2 === 'pg' ? " en descendant" : "");
     if (joint === 't') {
@@ -4242,22 +4242,23 @@ function updateTubeUI() {
       if (pk2 === 'pg') A1 = Math.min(A1, 3);
       A1 = Math.round(A1 * 2) / 2;
       const aIn = nv('wdA'), a0 = Math.max(2, Math.round(0.7 * e * 2) / 2);
-      aV = aIn > 0 ? aIn : a0;
+      aV = aIn > 0 ? aIn : desc ? Math.min(a0, A1) : a0;
       const cap = function (n) { return n <= 3 ? A1 * [1, 1.6, 2][n - 1] : A1 * (2 + 0.4 * (n - 3)); };
-      np = 1; while (aV > cap(np) + 1e-9 && np < 12) np++;
+      np = 1; if (!desc) while (aV > cap(np) + 1e-9 && np < 12) np++;
       const z = function (a) { return fx(a * Math.SQRT2, 1); };
       BEAD.push(["Gorge maximale d'une passe", "a ≤ " + fx(A1, 1) + " mm", "1re passe en " + pname + " : côté z ≈ " + z(A1) + " mm. La gorge a est la hauteur du triangle inscrit dans le cordon ; z = a × 1,41."]);
-      BEAD.push(["Gorge visée", "a = " + fx(aV, 1) + " mm", (aIn > 0 ? "Valeur saisie" : "Valeur par défaut : 0,7 × l'épaisseur") + ", côté z ≈ " + z(aV) + " mm."]);
-      BEAD.push(["Nombre de passes", np + (np > 1 ? " passes" : " passe"), "1 passe : a jusqu'à " + fx(A1, 1) + " mm · 2 passes : jusqu'à " + fx(cap(2), 1) + " · 3 passes : jusqu'à " + fx(cap(3), 1) + " · au-delà, 4 passes ou plus (à fixer dans le DMOS)."]);
+      BEAD.push(["Gorge visée", "a = " + fx(aV, 1) + " mm", (aIn > 0 ? "Valeur saisie" : desc ? "Valeur par défaut : limitée à la gorge maximale en descendant" : "Valeur par défaut : 0,7 × l'épaisseur") + ", côté z ≈ " + z(aV) + " mm."]);
+      BEAD.push(desc ? ["Nombre de passes", "1 passe seulement", "Jamais de multipasse en descendant : la gorge est limitée à a ≤ " + fx(A1, 1) + " mm. Pour plus, soude en montante (PF) ou à plat (PA, PB)."] : ["Nombre de passes", np + (np > 1 ? " passes" : " passe"), "1 passe : a jusqu'à " + fx(A1, 1) + " mm · 2 passes : jusqu'à " + fx(cap(2), 1) + " · 3 passes : jusqu'à " + fx(cap(3), 1) + " · au-delà, 4 passes ou plus (à fixer dans le DMOS)."]);
       if (np > 1) BEAD.push(["Ordre des passes", "Fond d'abord", "1re passe au fond de l'angle (a ≤ " + fx(A1, 1) + " mm), puis passes de remplissage, chacune recouvrant la précédente d'environ la moitié. Nettoie entre les passes (brosse, laitier piqué en MMA) et respecte la température entre passes."]);
       C.push(aV > 0.7 * e + 0.01 ? { l: 'warn', t: "Gorge a = " + fx(aV, 1) + " mm : plus que 0,7 × l'épaisseur (" + fx(0.7 * e, 1) + " mm). Le côté z dépasse l'épaisseur de la tôle : surchauffe, déformation, risque de perçage. Réduis la gorge ou valide par un calcul." } : aV < 3 ? { l: 'info', t: "Gorge a = " + fx(aV, 1) + " mm : cordon léger, acceptable sur tôle fine non structurelle. Pour un cordon porteur, la gorge se calcule (EN 1993-1-8)." } : { l: 'ok', t: "Gorge a = " + fx(aV, 1) + " mm : compatible avec " + fx(e, 1) + " mm d'épaisseur (≤ 0,7 × e)." });
-      C.push(np === 1 ? { l: 'ok', t: "Une seule passe suffit pour a = " + fx(aV, 1) + " mm (maximum " + fx(A1, 1) + " mm par passe en " + pname + ")." } : { l: 'info', t: np + " passes pour a = " + fx(aV, 1) + " mm : la 1re ne dépasse pas a = " + fx(A1, 1) + " mm, puis des passes de remplissage. Nettoie entre les passes." });
+      if (desc && aV > A1 + 1e-9) C.push({ l: 'err', t: "Gorge a = " + fx(aV, 1) + " mm en descendante : on ne fait pas de multipasse en descendant, donc une seule passe, a ≤ " + fx(A1, 1) + " mm. Pour cette gorge, soude en montante (PF) ou à plat (PA, PB), en plusieurs passes." });
+      else C.push(np === 1 ? { l: 'ok', t: "Une seule passe suffit pour a = " + fx(aV, 1) + " mm (maximum " + fx(A1, 1) + " mm par passe en " + pname + ")." } : { l: 'info', t: np + " passes pour a = " + fx(aV, 1) + " mm : la 1re ne dépasse pas a = " + fx(A1, 1) + " mm, puis des passes de remplissage. Nettoie entre les passes." });
     } else {
       const lay = proc === 'tig' ? 2.5 : proc === 'mma' ? (dia || 3.2) : 4;
-      np = e <= 3 ? 1 : Math.ceil(e / lay) + 1;
+      np = desc ? 1 : e <= 3 ? 1 : Math.ceil(e / lay) + 1;
       BEAD.push(["Épaisseur déposée par passe", "≤ " + fx(lay, 1) + " mm", "Ordre de grandeur en " + pname + (proc === 'mma' ? " : environ le Ø de l'électrode." : ".") + " Au-delà, risque de manque de fusion entre passes."]);
-      BEAD.push(["Nombre de passes", e <= 3 ? "1 passe" : "≈ " + np + " passes", e <= 3 ? "Bords droits, une passe (éventuellement un côté puis l'autre)." : "Fond, remplissage, finition, sur chanfrein (EN ISO 9692). Estimation : le nombre réel dépend du chanfrein et du jeu."]);
-      C.push(e <= 3 ? { l: 'ok', t: "Bout à bout de " + fx(e, 1) + " mm : une passe suffit." } : { l: 'info', t: "Bout à bout de " + fx(e, 1) + " mm : environ " + np + " passes de " + fx(lay, 1) + " mm au plus, sur chanfrein préparé." });
+      BEAD.push(["Nombre de passes", desc ? "1 passe seulement" : e <= 3 ? "1 passe" : "≈ " + np + " passes", desc ? "Jamais de multipasse en descendant : réserve la descendante aux tôles minces (≈ 3 mm au plus)." : e <= 3 ? "Bords droits, une passe (éventuellement un côté puis l'autre)." : "Fond, remplissage, finition, sur chanfrein (EN ISO 9692). Estimation : le nombre réel dépend du chanfrein et du jeu."]);
+      C.push(desc && e > 3 ? { l: 'err', t: "Bout à bout de " + fx(e, 1) + " mm en descendante : on ne fait pas de multipasse en descendant, et une seule passe ne suffit plus au-delà de ≈ 3 mm. Soude en montante (PF) ou à plat (PA, PB), en plusieurs passes." } : e <= 3 ? { l: 'ok', t: "Bout à bout de " + fx(e, 1) + " mm : une passe suffit." } : { l: 'info', t: "Bout à bout de " + fx(e, 1) + " mm : environ " + np + " passes de " + fx(lay, 1) + " mm au plus, sur chanfrein préparé." });
     }
 
     /* préparation et passes */
