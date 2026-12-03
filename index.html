@@ -4259,13 +4259,13 @@ function updateTubeUI() {
   /* acier et inox : intensité = a + b × vitesse de fil (m/min), droite passant par les bornes du fil G3Si1 ESAB OK Autrod 12.51 :
      Ø 0,8 : 60 A à 3,2 m/min, 200 A à 10 m/min ; Ø 1,0 : 80 A à 2,7, 300 A à 15 ; Ø 1,2 : 120 A à 2,5, 380 A à 15 */
   const WIRE_AFF = { acier: { 0.8: [-5.9, 20.59], 1: [31.7, 17.89], 1.2: [68, 20.8] } };
-  /* tension d'arc : tableaux de réglage Fronius TransSteel (MAG manuel, G3Si1, M21) [vitesse de fil m/min, tension V], + 20 % (moyenne d'atelier) */
+  /* tension d'arc : tableaux de réglage Fronius TransSteel (MAG manuel, G3Si1, M21) [vitesse de fil m/min, tension V], + 15 % (moyenne d'atelier) */
   const UFR = {
     0.8: [[2.1, 13.7], [2.8, 15.8], [5.9, 17], [6.5, 18], [10.8, 20], [14, 23.4], [16.7, 27], [19, 27.8], [21, 30.4], [23, 32.6], [25, 34]],
     1: [[1.6, 14.3], [2, 14.5], [2.5, 14.6], [3.1, 15.9], [4.5, 16.4], [6.2, 17.5], [7.5, 18.1], [11, 26.6], [12.4, 27.3], [13, 29.5], [16, 32.5], [19.1, 34]],
     1.2: [[1.6, 15.5], [2.4, 16], [3.5, 17.4], [4.7, 18.5], [5.6, 19.8], [7.2, 20.5], [8.1, 24.3], [8.8, 28], [9.3, 29], [10.8, 32], [11.5, 33]]
   };
-  const UFR_K = 1.2;
+  const UFR_K = 1.15;
   const TIG_AMM = { acier: [25, 35], inox: [25, 35], alu: [45, 55] }; /* A par mm d'épaisseur (acier, inox : règle d'atelier 25 à 35 A/mm) */
   const AMM = [25, 35]; /* MAG acier et inox : 25 à 35 A par mm d'épaisseur */
   const TUNG_CUP = { 1.0: "4 à 5", 1.6: "5 à 6", 2.4: "6 à 7", 3.2: "7 à 8", 4.0: "10 à 11" };
@@ -4472,7 +4472,7 @@ function updateTubeUI() {
       rows.push(["Courant", "DC+ (fil au pôle +)", "Polarité normale en MIG/MAG."]);
       rows.push(["Intensité", Imin + " à " + Imax + " A", (alu ? "" : "Règle d'atelier : 25 à 35 A par mm d'épaisseur" + (pos.f < 1 ? ", un peu moins hors position à plat" : "") + (moved || adj || e > 12 ? ", ajustée au fil, au court-circuit et à une passe" : "") + ". ") + "Plage conseillée ; réglée à " + r0(I) + " A. " + (manual ? "Elle découle de la vitesse de fil." : "Le poste ajuste la vitesse de fil pour l'atteindre.")]);
       rows.push(["Vitesse de fil", fx(WI(Imin), 1) + " à " + fx(WI(Imax), 1) + " m/min", "Fil Ø " + fx(d, 1) + " mm, réglée à " + fx(wfs, 1) + " m/min" + (alu ? "" : " (correspondance intensité / vitesse de fil d'après les données du fil ESAB G3Si1)") + ". " + (manual ? "C'est le vrai réglage d'intensité sur un poste manuel." : "Déduite par le poste.")]);
-      rows.push(["Tension d'arc", manual ? fx(Ulo, 1) + " à " + fx(Uhi, 1) + " V" : "≈ " + fx(U, 1) + " V (déduite)", manual ? "Idéale pour " + r0(I) + " A (" + (fro ? "tableaux Fronius TransSteel du fil Ø " + fx(d, 1) + " mm en M21, + 20 %" + (fam === 'inox' ? ", même courbe que l'acier" : "") : "U = 14 + 0,05 × I" + (he.dU ? " + " + fx(he.dU, 1) + " V pour l'hélium" : "")) + ", ± 1,5 V) ; réglée à " + fx(U, 1) + " V. Affine à l'oreille : un crépitement régulier, comme du lard qui grésille, signale le bon réglage." : "Corrige avec la « longueur d'arc » du poste (− arc plus court, + plus long) plutôt qu'en forçant la tension."]);
+      rows.push(["Tension d'arc", manual ? fx(Ulo, 1) + " à " + fx(Uhi, 1) + " V" : "≈ " + fx(U, 1) + " V (déduite)", manual ? "Idéale pour " + r0(I) + " A (" + (fro ? "tableaux Fronius TransSteel du fil Ø " + fx(d, 1) + " mm en M21, + 15 %" + (fam === 'inox' ? ", même courbe que l'acier" : "") : "U = 14 + 0,05 × I" + (he.dU ? " + " + fx(he.dU, 1) + " V pour l'hélium" : "")) + ", ± 1,5 V) ; réglée à " + fx(U, 1) + " V. Affine à l'oreille : un crépitement régulier, comme du lard qui grésille, signale le bon réglage." : "Corrige avec la « longueur d'arc » du poste (− arc plus court, + plus long) plutôt qu'en forçant la tension."]);
       rows.push(["Mode d'arc", MODE_N[mode], "Court-circuit jusqu'à ≈ " + tr[0] + " A, globulaire de " + tr[0] + " à " + tr[1] + " A, pulvérisé au-delà (fil Ø " + fx(d, 1) + " mm, " + (alu ? "argon pur" : "Ar + 18 % CO" + MSUB) + " : ordres de grandeur). " + (alu ? "En dessous de 3 mm, un poste pulsé donne un cordon bien plus propre." : "Le globulaire est une zone à éviter : projections et fusion irrégulière. La plage conseillée ne l'utilise pas.")]);
       { const wl = G.lvl(I) === 'err' && (I < wr2[0] || I > wr2[1]);
         C.push(wl ? { l: 'err', t: "Fil Ø " + fx(d, 1) + " mm : plage d'emploi " + wr2[0] + " à " + wr2[1] + " A, et tu es à " + r0(I) + " A. " + (I > wr2[1] ? "Le fil est trop fin pour ce courant : change de diamètre." : "Sous ce courant l'arc devient instable : prends un fil plus fin.") } : { l: 'ok', t: "Fil Ø " + fx(d, 1) + " mm : l'intensité reste dans sa plage d'emploi (" + wr2[0] + " à " + wr2[1] + " A)." }); }
