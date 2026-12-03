@@ -4255,7 +4255,17 @@ function updateTubeUI() {
     alu: [[1.5, 80], [2, 105], [3, 140], [4, 170], [5, 195], [6, 215], [8, 250], [10, 280], [12, 300]]
   };
   const WIRE_RANGE = { acier: { 0.8: [40, 160], 1.0: [70, 230], 1.2: [100, 320] }, alu: { 1.0: [80, 220], 1.2: [100, 280], 1.6: [150, 350] } };
-  const WIRE_AMIN = { acier: { 0.8: 19, 1.0: 27, 1.2: 34 }, alu: { 1.0: 17, 1.2: 24, 1.6: 43 } }; /* A par m/min de fil */
+  const WIRE_AMIN = { acier: { 0.8: 19, 1.0: 27, 1.2: 34 }, alu: { 1.0: 17, 1.2: 24, 1.6: 43 } }; /* A par m/min de fil (alu) */
+  /* acier et inox : intensité = a + b × vitesse de fil (m/min), droite passant par les bornes du fil G3Si1 ESAB OK Autrod 12.51 :
+     Ø 0,8 : 60 A à 3,2 m/min, 200 A à 10 m/min ; Ø 1,0 : 80 A à 2,7, 300 A à 15 ; Ø 1,2 : 120 A à 2,5, 380 A à 15 */
+  const WIRE_AFF = { acier: { 0.8: [-5.9, 20.59], 1: [31.7, 17.89], 1.2: [68, 20.8] } };
+  /* tension d'arc : tableaux de réglage Fronius TransSteel (MAG manuel, G3Si1, M21) [vitesse de fil m/min, tension V], + 20 % (moyenne d'atelier) */
+  const UFR = {
+    0.8: [[2.1, 13.7], [2.8, 15.8], [5.9, 17], [6.5, 18], [10.8, 20], [14, 23.4], [16.7, 27], [19, 27.8], [21, 30.4], [23, 32.6], [25, 34]],
+    1: [[1.6, 14.3], [2, 14.5], [2.5, 14.6], [3.1, 15.9], [4.5, 16.4], [6.2, 17.5], [7.5, 18.1], [11, 26.6], [12.4, 27.3], [13, 29.5], [16, 32.5], [19.1, 34]],
+    1.2: [[1.6, 15.5], [2.4, 16], [3.5, 17.4], [4.7, 18.5], [5.6, 19.8], [7.2, 20.5], [8.1, 24.3], [8.8, 28], [9.3, 29], [10.8, 32], [11.5, 33]]
+  };
+  const UFR_K = 1.2;
   const TIG_AMM = { acier: [25, 35], inox: [25, 35], alu: [45, 55] }; /* A par mm d'épaisseur (acier, inox : règle d'atelier 25 à 35 A/mm) */
   const AMM = [25, 35]; /* MAG acier et inox : 25 à 35 A par mm d'épaisseur */
   const TUNG_CUP = { 1.0: "4 à 5", 1.6: "5 à 6", 2.4: "6 à 7", 3.2: "7 à 8", 4.0: "10 à 11" };
@@ -4352,7 +4362,7 @@ function updateTubeUI() {
     if (M.galva) K.push({ l: 'warn', t: "Galvanisé : meule le zinc sur 20 à 25 mm de chaque côté du joint, soude avec une aspiration des fumées ou une protection respiratoire adaptée (fumées de zinc), puis retouche le cordon avec une peinture riche en zinc." });
     if (M.corten) K.push({ l: 'info', t: "Corten : si le cordon reste visible et doit patiner comme la tôle, prends un fil ou une électrode spécifiques « résistant à la corrosion atmosphérique » (alliés cuivre et nickel). Pour un assemblage peint ou caché, le consommable acier courant convient." });
 
-    let nozD = 0, nozLbl = '', gasN = '', dia = 0, I = 0, Imin = 0, Imax = 0, U = 0, Idef = 0, G = null, Kw = 0, wfs = 0, tr = null, mode = null, Ulo = 0, Uhi = 0, flow = 0;
+    let nozD = 0, nozLbl = '', gasN = '', dia = 0, I = 0, Imin = 0, Imax = 0, U = 0, Idef = 0, G = null, Kw = 0, wfs = 0, tr = null, mode = null, Ulo = 0, Uhi = 0, flow = 0, Uid = 0, IW = null, WI = null, fro = false;
     const C = [];
     if (e > 20) C.push({ l: 'warn', t: "Épaisseur de " + fx(e, 1) + " mm : un préchauffage est à évaluer (EN 1011-2) selon la nuance, l'épaisseur combinée et l'hydrogène du consommable." });
     const manual = (proc === 'mag' || proc === 'mig') && el('wdMode').value === 'manuel';
@@ -4417,6 +4427,11 @@ function updateTubeUI() {
       if (wr && I > wr[1]) { B.push({ l: 'warn', t: "Le fil Ø " + fx(d, 1) + " mm est trop fin pour cette épaisseur : son intensité plafonne vers " + wr[1] + " A. Passe à un fil plus gros, ou soude en plusieurs passes avec préparation des bords." }); I = wr[1]; adj = true; }
       else if (wr && I < wr[0]) { B.push({ l: 'warn', t: "Le fil Ø " + fx(d, 1) + " mm est trop gros pour cette épaisseur : sous " + wr[0] + " A l'arc devient instable et la tôle se perce. Prends un fil plus fin." }); I = wr[0]; adj = true; }
       dia = d; Kw = WIRE_AMIN[ref][d]; tr = TRANS[ref][d]; const sc = GSCALE[ref][d], wr2 = WIRE_RANGE[ref][d];
+      { const af = !alu && WIRE_AFF.acier[d];
+        IW = af ? function (w) { return af[0] + af[1] * w; } : function (w) { return w * Kw; };
+        WI = af ? function (x) { return (x - af[0]) / af[1]; } : function (x) { return x / Kw; }; }
+      fro = !alu && !!UFR[d];
+      const Uw = fro ? function (x) { return UFR_K * interp(UFR[d], WI(x)); } : Uh;
       const zone0 = I <= tr[0] ? 'sc' : I < tr[1] ? 'gl' : 'sp';
       let side = zone0;
       /* acier et inox : on reste en court-circuit (le pulvérisé demande plus de ≈ 250 A, ce que peu de postes délivrent) ; aluminium : pulvérisé */
@@ -4442,9 +4457,9 @@ function updateTubeUI() {
       G = gset(Imin, Imax, Idef, sc[0], sc[1], wr2[0], wr2[1], tr);
       I = pick(G);
       mode = I <= tr[0] ? 'sc' : I < tr[1] ? 'gl' : 'sp';
-      U = manual ? (ST.U != null ? Math.max(12, Math.min(40, ST.U)) : r05(Uh(I))) : Uh(I);
-      Ulo = Uh(I) - 1.5; Uhi = Uh(I) + 1.5;
-      wfs = I / Kw;
+      U = manual ? (ST.U != null ? Math.max(12, Math.min(42, ST.U)) : r05(Uw(I))) : Uw(I);
+      Uid = Uw(I); Ulo = Uid - 1.5; Uhi = Uid + 1.5;
+      wfs = WI(I);
       { const nsel = el('wdNoz').value;
         nozD = nsel !== 'auto' ? parseFloat(nsel) : (Imax <= 130 ? 12 : Imax <= 200 ? 14 : Imax <= 250 ? 16 : 18);
         nozLbl = "Ø " + fx(nozD, 0) + " mm"; flow = r0(nozD);
@@ -4456,8 +4471,8 @@ function updateTubeUI() {
       rows.push(["Mode du poste", manual ? "Manuel" : "Synergique", manual ? "Deux réglages indépendants : la vitesse de fil (elle fixe l'intensité) et la tension. Sur un poste à plots, la tension se règle avec le commutateur de puissance." : "Un seul réglage (intensité ou vitesse de fil) : le poste en déduit la tension avec sa courbe synergique. Choisis le programme qui correspond au fil, à son Ø et au gaz."]);
       rows.push(["Courant", "DC+ (fil au pôle +)", "Polarité normale en MIG/MAG."]);
       rows.push(["Intensité", Imin + " à " + Imax + " A", (alu ? "" : "Règle d'atelier : 25 à 35 A par mm d'épaisseur" + (pos.f < 1 ? ", un peu moins hors position à plat" : "") + (moved || adj || e > 12 ? ", ajustée au fil, au court-circuit et à une passe" : "") + ". ") + "Plage conseillée ; réglée à " + r0(I) + " A. " + (manual ? "Elle découle de la vitesse de fil." : "Le poste ajuste la vitesse de fil pour l'atteindre.")]);
-      rows.push(["Vitesse de fil", fx(Imin / Kw, 1) + " à " + fx(Imax / Kw, 1) + " m/min", "Fil Ø " + fx(d, 1) + " mm, réglée à " + fx(wfs, 1) + " m/min. " + (manual ? "C'est le vrai réglage d'intensité sur un poste manuel." : "Déduite par le poste.")]);
-      rows.push(["Tension d'arc", manual ? fx(Ulo, 1) + " à " + fx(Uhi, 1) + " V" : "≈ " + fx(U, 1) + " V (déduite)", manual ? "Idéale pour " + r0(I) + " A (U = 14 + 0,05 × I" + (he.dU ? " + " + fx(he.dU, 1) + " V pour l'hélium" : "") + ", ± 1,5 V) ; réglée à " + fx(U, 1) + " V. Affine à l'oreille : un crépitement régulier, comme du lard qui grésille, signale le bon réglage." : "Corrige avec la « longueur d'arc » du poste (− arc plus court, + plus long) plutôt qu'en forçant la tension."]);
+      rows.push(["Vitesse de fil", fx(WI(Imin), 1) + " à " + fx(WI(Imax), 1) + " m/min", "Fil Ø " + fx(d, 1) + " mm, réglée à " + fx(wfs, 1) + " m/min" + (alu ? "" : " (correspondance intensité / vitesse de fil d'après les données du fil ESAB G3Si1)") + ". " + (manual ? "C'est le vrai réglage d'intensité sur un poste manuel." : "Déduite par le poste.")]);
+      rows.push(["Tension d'arc", manual ? fx(Ulo, 1) + " à " + fx(Uhi, 1) + " V" : "≈ " + fx(U, 1) + " V (déduite)", manual ? "Idéale pour " + r0(I) + " A (" + (fro ? "tableaux Fronius TransSteel du fil Ø " + fx(d, 1) + " mm en M21, + 20 %" + (fam === 'inox' ? ", même courbe que l'acier" : "") : "U = 14 + 0,05 × I" + (he.dU ? " + " + fx(he.dU, 1) + " V pour l'hélium" : "")) + ", ± 1,5 V) ; réglée à " + fx(U, 1) + " V. Affine à l'oreille : un crépitement régulier, comme du lard qui grésille, signale le bon réglage." : "Corrige avec la « longueur d'arc » du poste (− arc plus court, + plus long) plutôt qu'en forçant la tension."]);
       rows.push(["Mode d'arc", MODE_N[mode], "Court-circuit jusqu'à ≈ " + tr[0] + " A, globulaire de " + tr[0] + " à " + tr[1] + " A, pulvérisé au-delà (fil Ø " + fx(d, 1) + " mm, " + (alu ? "argon pur" : "Ar + 18 % CO" + MSUB) + " : ordres de grandeur). " + (alu ? "En dessous de 3 mm, un poste pulsé donne un cordon bien plus propre." : "Le globulaire est une zone à éviter : projections et fusion irrégulière. La plage conseillée ne l'utilise pas.")]);
       { const wl = G.lvl(I) === 'err' && (I < wr2[0] || I > wr2[1]);
         C.push(wl ? { l: 'err', t: "Fil Ø " + fx(d, 1) + " mm : plage d'emploi " + wr2[0] + " à " + wr2[1] + " A, et tu es à " + r0(I) + " A. " + (I > wr2[1] ? "Le fil est trop fin pour ce courant : change de diamètre." : "Sous ce courant l'arc devient instable : prends un fil plus fin.") } : { l: 'ok', t: "Fil Ø " + fx(d, 1) + " mm : l'intensité reste dans sa plage d'emploi (" + wr2[0] + " à " + wr2[1] + " A)." }); }
@@ -4468,8 +4483,8 @@ function updateTubeUI() {
       else if (e < 3) C.push({ l: 'warn', t: "Arc pulvérisé sur " + fx(e, 1) + " mm : arc très chaud, risque de perçage. Reste en court-circuit sur tôle fine." });
       else C.push({ l: 'ok', t: "Arc pulvérisé (≥ " + tr[1] + " A) : fort dépôt et cordon lisse, à plat." });
       if (manual) {
-        const dU = U - Uh(I), ad = Math.abs(dU);
-        C.push({ l: ad <= 1.5 ? 'ok' : ad <= 3 ? 'warn' : 'err', t: ad <= 1.5 ? "Tension " + fx(U, 1) + " V : accordée au courant (idéal " + fx(Ulo, 1) + " à " + fx(Uhi, 1) + " V pour " + r0(I) + " A)." : "Tension " + fx(U, 1) + " V " + (dU < 0 ? "trop basse" : "trop haute") + " pour " + r0(I) + " A (idéal " + fx(Uh(I), 1) + " V, à ± 1,5 V). " + (dU < 0 ? "Arc trop court : le fil bute dans le bain, projections, cordon étroit et bombé." : "Arc trop long : il passe en globulaire, projections, porosités, cordon plat et large.") });
+        const dU = U - Uid, ad = Math.abs(dU);
+        C.push({ l: ad <= 1.5 ? 'ok' : ad <= 3 ? 'warn' : 'err', t: ad <= 1.5 ? "Tension " + fx(U, 1) + " V : accordée au courant (idéal " + fx(Ulo, 1) + " à " + fx(Uhi, 1) + " V pour " + r0(I) + " A)." : "Tension " + fx(U, 1) + " V " + (dU < 0 ? "trop basse" : "trop haute") + " pour " + r0(I) + " A (idéal " + fx(Uid, 1) + " V, à ± 1,5 V). " + (dU < 0 ? "Arc trop court : le fil bute dans le bain, projections, cordon étroit et bombé." : "Arc trop long : il passe en globulaire, projections, porosités, cordon plat et large.") });
       } else C.push({ l: 'info', t: "Synergique : le poste règle la tension (≈ " + fx(U, 1) + " V à " + r0(I) + " A). Si l'arc est trop court ou trop long, corrige avec la « longueur d'arc » du poste, pas avec la tension." });
       if (he.p) C.push({ l: 'info', t: "Argon + " + he.p + " % d'hélium : tension plus haute d'environ " + fx(he.dU, 1) + " V à même vitesse de fil (essais Linde), meilleure pénétration, cordon plus large et plus plat, moins de manques de fusion et de porosités, pas besoin de préchauffer les pièces épaisses. Plus il y a d'hélium, moins l'arc est stable. Débit : au moins " + he.min + " l/min réels, soit " + flow + " l/min sur un débitmètre gradué pour l'argon (facteur " + fx(he.f, 2) + ")." });
       else C.push(flow > 20 ? { l: 'warn', t: "Débit de gaz de " + flow + " l/min : au-delà de ~ 20 l/min, turbulences et porosités. Mets plutôt un paravent." } : { l: 'ok', t: "Débit de gaz de " + flow + " l/min : égal au Ø intérieur de la buse (" + nozLbl + "), règle d'atelier." });
@@ -4591,7 +4606,7 @@ function updateTubeUI() {
     if (joint === 't') norms.splice(norms.length - 1, 0, [fam === 'alu' ? "EN 1999-1-1" : "EN 1993-1-8", "Calcul des assemblages soudés (" + (fam === 'alu' ? "aluminium" : "acier") + ") : la gorge a et la longueur des cordons d'angle se calculent selon l'effort à transmettre, elles ne se choisissent pas au jugé.", 'info']);
     if (M.dis) norms.splice(2, 0, ["ISO/TR 15608", "Groupes de matériaux : acier non allié = groupe 1, inox austénitique = groupe 8. Le DMOS (ISO 15614-1) et le certificat de soudeur (ISO 9606-1) doivent couvrir cette combinaison.", 'warn']);
 
-    return { proc: proc, P: P, M: M, fam: fam, e: e, pos: pos, joint: joint, I: I, Imin: Imin, Imax: Imax, U: U, Ulo: Ulo, Uhi: Uhi, rows: rows, cons: cons, B: B, K: K, C: C, norms: norms, shade: SHADE(Math.max(I, Imax)), G: G, manual: manual, mode: mode, Kw: Kw, wfs: wfs, tr: tr, mg: mg, bead: BEAD, dU: (proc === 'mig' || proc === 'mag') ? he.dU : 0, flow: flow, nozLbl: nozLbl, nozD: nozD, gasN: gasN };
+    return { proc: proc, P: P, M: M, fam: fam, e: e, pos: pos, joint: joint, I: I, Imin: Imin, Imax: Imax, U: U, Ulo: Ulo, Uhi: Uhi, rows: rows, cons: cons, B: B, K: K, C: C, norms: norms, shade: SHADE(Math.max(I, Imax)), G: G, manual: manual, mode: mode, Kw: Kw, IW: IW, WI: WI, Uid: Uid, wfs: wfs, tr: tr, mg: mg, bead: BEAD, dU: (proc === 'mig' || proc === 'mag') ? he.dU : 0, flow: flow, nozLbl: nozLbl, nozD: nozD, gasN: gasN };
   }
 
   function tbl(rows) {
@@ -4675,15 +4690,15 @@ function updateTubeUI() {
   let GA = [];
   const gval = function (g, r) { return g.id === 'w' ? r.wfs : g.id === 'u' ? r.U : r.I; };
   function glvl(g, r, x) {
-    if (g.id === 'u') { const d = Math.abs(x - U0(r.I) - (r.dU || 0)); return d <= 1.5 ? 'ok' : d <= 3 ? 'warn' : 'err'; }
-    return r.G.lvl(g.id === 'w' ? x * r.Kw : x);
+    if (g.id === 'u') { const d = Math.abs(x - r.Uid); return d <= 1.5 ? 'ok' : d <= 3 ? 'warn' : 'err'; }
+    return r.G.lvl(g.id === 'w' ? r.IW(x) : x);
   }
   function gz(g, r) {
     if (g.id === 'u') {
-      const dU = r.U - U0(r.I) - (r.dU || 0), l = glvl(g, r, r.U), rg = "idéal pour " + r0(r.I) + " A : " + fx(r.Ulo, 1) + " à " + fx(r.Uhi, 1) + " V";
+      const dU = r.U - r.Uid, l = glvl(g, r, r.U), rg = "idéal pour " + r0(r.I) + " A : " + fx(r.Ulo, 1) + " à " + fx(r.Uhi, 1) + " V";
       return { l: l, t: l === 'ok' ? "Tension accordée au courant (" + rg + ")." : (l === 'warn' ? "À surveiller : " : "Hors plage : ") + (dU < 0 ? "tension trop basse, arc court, le fil bute dans le bain" : "tension trop haute, arc long, globulaire et projections") + " (" + rg + ")." };
     }
-    const l = r.G.lvl(r.I), rng = g.id === 'w' ? fx(r.Imin / r.Kw, 1) + " à " + fx(r.Imax / r.Kw, 1) + " m/min (" + r.Imin + " à " + r.Imax + " A)" : r.Imin + " à " + r.Imax + " A";
+    const l = r.G.lvl(r.I), rng = g.id === 'w' ? fx(r.WI(r.Imin), 1) + " à " + fx(r.WI(r.Imax), 1) + " m/min (" + r.Imin + " à " + r.Imax + " A)" : r.Imin + " à " + r.Imax + " A";
     let t = l === 'ok' ? "Dans la plage conseillée : " + rng + "." : (l === 'warn' ? "À surveiller : " : "Hors plage : ") + (r.I < r.Imin ? "trop faible" : "trop forte") + ". Plage conseillée : " + rng + ".";
     if (r.mode) t += " Arc : " + MODE_N[r.mode] + (r.mode === 'gl' ? " : zone à éviter." : ".");
     return { l: l, t: t };
@@ -4712,8 +4727,8 @@ function updateTubeUI() {
   function buildGauges(r) {
     const G = r.G;
     GA = r.mg && r.manual
-      ? [{ id: 'w', label: 'Vitesse de fil', unit: 'm/min', lo: Math.ceil(G.lo / r.Kw * 10) / 10, hi: Math.floor(G.hi / r.Kw * 10) / 10, step: 0.1, dec: 1, bands: true },
-         { id: 'u', label: "Tension d'arc (ou plot de puissance)", unit: 'V', lo: 12, hi: 34 + (r.dU || 0), step: 0.1, dec: 1 }]
+      ? [{ id: 'w', label: 'Vitesse de fil', unit: 'm/min', lo: Math.max(0.5, Math.ceil(r.WI(G.lo) * 10) / 10), hi: Math.floor(r.WI(G.hi) * 10) / 10, step: 0.1, dec: 1, bands: true },
+         { id: 'u', label: "Tension d'arc (ou plot de puissance)", unit: 'V', lo: 12, hi: Math.max(34, Math.ceil(r.Uid + 6)), step: 0.1, dec: 1 }]
       : [{ id: 'i', label: 'Intensité', unit: 'A', lo: G.lo, hi: G.hi, step: 1, dec: 0, bands: r.mg }];
     el('wdGauges').innerHTML = '<div class="wdlbl" style="margin-top:18px">' + (r.mg ? (r.manual ? 'Poste manuel : 2 jauges de réglage' : 'Poste synergique : 1 jauge de réglage') : 'Jauge de réglage : intensité') + '</div>' +
       GA.map(function (g) {
@@ -4728,7 +4743,7 @@ function updateTubeUI() {
       g.inp = el('wdgi-' + g.id); g.track = el('wdgt-' + g.id);
       g.inp.addEventListener('input', function () {
         const x = parseFloat(g.inp.value); if (!(x === x)) return;
-        if (g.id === 'u') ST.U = x; else ST.I = g.id === 'w' ? x * r.Kw : x;
+        if (g.id === 'u') ST.U = x; else ST.I = g.id === 'w' ? r.IW(x) : x;
         refresh(false);
       });
     });
