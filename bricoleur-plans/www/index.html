@@ -1076,12 +1076,16 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
           <option value="ang" selected>Platine ou semelle pliée par les cordons</option>
           <option value="bow">Pièce longue cintrée (flèche)</option>
           <option value="buckle">Tôle mince bombée (cloque)</option>
+          <option value="post">Poteau de garde-corps penché après soudage de la lisse</option>
         </select></div>
-        <div class="field" data-dfs="post:*"><label for="dfF">Défaut mesuré (mm) : au bord, au milieu ou hauteur de la cloque</label><input id="dfF" type="number" inputmode="decimal" value="3" step="0.5" min="0"></div>
+        <div class="field" data-dfs="post:*"><label for="dfF">Défaut mesuré (mm) : flèche, écart au bord ou hauteur de la cloque</label><input id="dfF" type="number" inputmode="decimal" value="3" step="0.5" min="0"></div>
         <div class="field" data-dfs="post:ang"><label for="dfPW">Largeur de la platine (mm)</label><input id="dfPW" type="number" inputmode="decimal" value="200" step="1" min="1"></div>
         <div class="field" data-dfs="post:bow"><label for="dfPL">Longueur de la pièce ou entre appuis (mm)</label><input id="dfPL" type="number" inputmode="decimal" value="2000" step="10" min="1"></div>
         <div class="field" data-dfs="post:bow"><label for="dfPH">Hauteur de la pièce dans le sens de la flèche (mm)</label><input id="dfPH" type="number" inputmode="decimal" value="100" step="1" min="1"></div>
-        <div class="field" data-dfs="post:*"><label for="dfPT">Épaisseur de la tôle (mm)</label><input id="dfPT" type="number" inputmode="decimal" value="10" step="0.5" min="0.5"></div>
+        <div class="field" data-dfs="post:post"><label for="dfTh">Côté du tube dans le sens de la poussée (mm)</label><input id="dfTh" type="number" inputmode="decimal" value="40" step="5" min="10"></div>
+        <div class="field" data-dfs="post:post"><label for="dfMl">Flèche mesurée sur une longueur de (mm)</label><input id="dfMl" type="number" inputmode="decimal" value="1000" step="50" min="50"></div>
+        <div class="field" data-dfs="post:post"><label for="dfLp">Hauteur de poussée au-dessus de la soudure du pied (mm)</label><input id="dfLp" type="number" inputmode="decimal" value="1000" step="50" min="50"></div>
+        <div class="field" id="dfPTF" data-dfs="post:*"><label for="dfPT">Épaisseur de la tôle (mm)</label><input id="dfPT" type="number" inputmode="decimal" value="10" step="0.5" min="0.5"></div>
       </div>
       <div id="dfOut" aria-live="polite"></div>
     </div>
@@ -5200,6 +5204,7 @@ const torchTool = (function () {
       let on = ks.indexOf(key) >= 0 || ks.indexOf(mode + ':*') >= 0;
       if (f.id === 'dfEF' && el('dfProf').value !== 'tube') on = false;
       if (f.id === 'dfNuF' && mat !== 'acier') on = false;
+      if (f.id === 'dfPTF' && mode === 'post' && el('dfDef').value === 'post' && el('dfHow').value === 'froid') on = false;
       f.hidden = !on;
     });
     Array.prototype.forEach.call(P.querySelectorAll('button[data-df]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-df') === mode ? 'true' : 'false'); });
@@ -5251,24 +5256,42 @@ const torchTool = (function () {
   function post() {
     const inox = mat === 'inox', nu = inox ? 'inox' : el('dfNu').value, D = el('dfDef').value, fl = num('dfF'), t = num('dfPT'), froid = el('dfHow').value === 'froid', T = [], L = [];
     if (!(fl >= 0 && t > 0)) return bad('Indique le défaut mesuré et l\'épaisseur de la tôle.');
-    let span = 0, hh = 0, defTile = null;
+    let span = 0, hh = 0, defTile = null, rec = 0;
     if (D === 'ang') {
       const W = num('dfPW'); if (!(W > 0)) return bad('Indique la largeur de la platine.');
       span = W; hh = t; defTile = tile(f1(Math.atan(fl / (W / 2)) / deg), '°', 'Angle à reprendre');
     } else if (D === 'bow') {
       const Lg = num('dfPL'), h = num('dfPH'); if (!(Lg > 0 && h > 0)) return bad('Indique la longueur de la pièce et sa hauteur dans le sens de la flèche.');
       span = Lg; hh = h; defTile = tile(fl > 0 ? 'L/' + Math.round(Lg / fl) : '—', '', 'Flèche rapportée à la longueur');
+    } else if (D === 'post') {
+      const h = num('dfTh'), Ml = num('dfMl'), Lp = num('dfLp'); if (!(h > 0 && Ml > 0 && Lp > 0)) return bad('Indique le côté du tube, la longueur sur laquelle tu as mesuré la flèche et la hauteur où tu pousses.');
+      const perM = fl / (Ml / 1000); rec = perM * Lp / 1000;
+      span = Lp; hh = h; defTile = tile(f1(perM), 'mm/m', 'Flèche au mètre');
     }
     if (froid) {
       /* retour élastique en flexion 3 points : δ = fy × L² ÷ (6 × E × h) (pièce sur 2 appuis, poussée au milieu) */
-      const fy = { s235: 235, s355: 355, fg: 355, inox: 220 }[nu], E = inox ? 200000 : 210000;
-      if (D !== 'buckle') {
+      /* inox : l'austénitique durcit en se déformant et revient environ 2 fois plus que le S235 (limite « efficace » ≈ 2 × 235 MPa) */
+      const fy = { s235: 235, s355: 355, fg: 355, inox: 470 }[nu], E = 210000;
+      if (D === 'post') {
+        /* poteau encastré au pied, poussé en tête : retour élastique théorique 2 × fy × L² ÷ (3 × E × h),
+           multiplié par KA, étalonné sur la pratique d'atelier : poteau INOX 40 × 40 × 2, 5 mm à reprendre sur 1 m → 45 mm de poussée (40 mm de retour) ;
+           acier : déduit avec un retour environ 2 fois plus faible que l'inox (S235 ≈ 20 mm, proche de la théorie) */
+        const KA = 40 / (2 * 470 * 1e6 / (3 * 210000 * 40)), sb = KA * 2 * fy * span * span / (3 * E * hh), tot = rec + sb;
+        T.push(tile(f1(tot, 0), 'mm', 'Pousse le haut du poteau de (depuis sa position actuelle)', true));
+        T.push(defTile);
+        T.push(tile(f1(rec), 'mm', 'À récupérer à ' + f1(span, 0) + ' mm de haut'));
+        T.push(tile(f1(sb, 0), 'mm', 'Retour élastique, au-delà de la verticale'));
+        L.push(['ok', "À " + f1(span, 0) + " mm au-dessus de la soudure du pied, pousse le poteau du côté opposé à la déformation de <b>" + f1(tot, 0) + " mm</b> : il dépasse la verticale d'environ " + f1(sb, 0) + " mm. Relâche, mesure, et reprends par petites poussées s'il reste un écart."]);
+        L.push(['info', "Calcul étalonné sur ta pratique : poteau inox 40 × 40 × 2, 5 mm à reprendre sur 1 m → poussée de 45 mm (40 mm de retour élastique). Le retour augmente avec le carré de la hauteur de poussée et diminue quand le tube est plus gros (poteau encastré au pied)." + (inox ? "" : " Acier : déduit de l'inox, qui durcit en se déformant et revient environ 2 fois plus" + (nu === 's235' ? " (S235 : environ 20 mm de retour dans ton exemple)" : " ; le S355 revient environ 1,5 fois plus que le S235") + ". À confirmer sur ton premier poteau.")]);
+        L.push(['warn', "C'est la soudure du pied et la fixation qui encaissent l'effort : vérifie qu'elles ne bougent pas. Si la lisse relie déjà plusieurs poteaux, ils travaillent ensemble : redresse poteau par poteau avant de tout souder, ou attends-toi à en entraîner d'autres."]);
+        L.push(['info', "La nuance réelle du tube est souvent plus dure que le minimum de la norme : pousse d'abord un peu moins, relâche, mesure, puis ajuste."]);
+      } else if (D !== 'buckle') {
         const sb = fy * span * span / (6 * E * hh);
         T.push(tile(f1(sb), 'mm', 'Dépasse la position droite d\'environ (retour élastique)', true));
         T.push(defTile);
         T.push(tile(f1(fl + sb), 'mm', 'Course totale depuis la position déformée'));
         L.push(['ok', D === 'ang' ? "Pose la platine sur deux cales près des bords, côté cordon vers le haut, et pousse au droit de la soudure (presse, vérin ou serre-joint sur un fer rigide). <b>Dépasse la position plane d'environ " + f1(sb) + " mm</b>, relâche, mesure." : "Pose la pièce sur deux appuis à " + f1(span, 0) + " mm, côté bombé vers la presse, et pousse au milieu. <b>Dépasse la position droite d'environ " + f1(sb) + " mm</b>, relâche, mesure."]);
-        L.push(['info', "Retour élastique calculé pour " + (inox ? "l'inox (Rp0,2 ≈ 220 MPa)" : "une limite élastique de " + fy + " MPa") + " : c'est un minimum, une tôle plus dure revient davantage. Avance par petites étapes et mesure à chaque fois (TWI : sur-corriger pour que le retour élastique ramène la pièce droite)."]);
+        L.push(['info', "Retour élastique calculé pour " + (inox ? "l'inox, compté 2 fois l'acier S235 car il durcit en se déformant" : "une limite élastique de " + fy + " MPa") + " : c'est un minimum, une tôle plus dure revient davantage. Avance par petites étapes et mesure à chaque fois (TWI : sur-corriger pour que le retour élastique ramène la pièce droite)."]);
         if (D === 'bow') L.push(['info', "Pièce longue : presse en plusieurs petites passes en déplaçant les appuis. Profilé avec une aile : appuie sur l'aile pour ne pas marquer l'âme. Soutiens bien la pièce pour qu'elle ne flambe pas (TWI)."]);
       } else {
         T.push(tile(f1(fl), 'mm', 'Hauteur de la cloque', true));
@@ -5288,6 +5311,10 @@ const torchTool = (function () {
     if (defTile) T.push(defTile);
     if (D === 'ang') {
       L.push(['ok', "<b>Ligne de chauffe</b> sur la face opposée au cordon, juste en face de la soudure, sur toute sa longueur (TWI). Environ un tiers de l'épaisseur doit atteindre la température, soit " + f1(t / 3) + " mm sur " + f1(t) + " mm. Si tu fais plusieurs lignes, elles ne doivent pas se rejoindre (PanGas)."]);
+    } else if (D === 'post') {
+      const wl = 2 * hh / 3, wb = wl / 6;
+      L.push(['ok', "<b>Chaude en triangle</b> au pied du poteau, juste au-dessus de la soudure, sur la face opposée au côté où il penche (la face allongée), pointe vers l'intérieur du tube : longueur ≈ " + f1(wl, 0) + " mm (2/3 du côté du tube), base ≈ " + f1(Math.max(wb, 3), 0) + " mm. Chauffe à cœur, laisse refroidir, mesure. Sur un tube de " + f1(t, 1) + " mm d'épaisseur, la chaude prend très vite : petite buse, chauffe courte."]);
+      L.push(['info', "À récupérer : environ " + f1(rec) + " mm à " + f1(span, 0) + " mm de haut. Commence par une chaude, laisse refroidir complètement, puis recommence si besoin."]);
     } else if (D === 'bow') {
       const wl = 2 * hh / 3, wb = wl / 6;
       L.push(['ok', "<b>Chaude en triangle</b> sur le côté bombé (le plus long), pointe vers l'intérieur : longueur ≈ " + f1(wl, 0) + " mm (2/3 de la hauteur), base ≈ " + f1(wb, 0) + " mm (1/6 de la longueur, TWI ; jamais plus d'un tiers, PanGas). Chauffe tout le triangle à cœur."]);
@@ -5308,6 +5335,7 @@ const torchTool = (function () {
   function render() { show(); el('dfOut').innerHTML = mode === 'pre' ? pre() : post(); }
   Array.prototype.forEach.call(P.querySelectorAll('button[data-df]'), function (b) { b.addEventListener('click', function () { mode = b.getAttribute('data-df'); render(); }); });
   Array.prototype.forEach.call(P.querySelectorAll('button[data-dfmat]'), function (b) { b.addEventListener('click', function () { mat = b.getAttribute('data-dfmat'); render(); }); });
+  el('dfDef').addEventListener('change', function () { if (el('dfDef').value === 'post' && el('dfPT').value === '10') el('dfPT').value = '2'; });
   Array.prototype.forEach.call(P.querySelectorAll('input, select'), function (n) { n.addEventListener('input', render); n.addEventListener('change', render); });
   render();
 })();

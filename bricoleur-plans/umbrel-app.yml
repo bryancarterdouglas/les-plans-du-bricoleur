@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.42"
+version: "1.0.43"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Soudure MAG acier et inox : la tension conseillée est celle des tableaux Fronius TransSteel augmentée de 15 % (au lieu de 20 %)."
+releaseNotes: "Soudure, Déformation : redressage d'un poteau de garde-corps penché après soudage de la lisse. L'appli donne la flèche au mètre, les mm à récupérer à la hauteur de poussée et de combien pousser avant de relâcher. Le calcul est étalonné sur la pratique d'atelier : poteau inox 40 × 40 × 2, 5 mm sur 1 m, poussée de 45 mm. L'acier, qui revient environ 2 fois moins, est déduit de l'inox (S235 : 25 mm). Version au chalumeau : chaude en triangle au pied."
