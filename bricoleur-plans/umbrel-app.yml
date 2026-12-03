@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.38"
+version: "1.0.39"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Soudure : nouveau bouton Déformation. Avant soudure, la pré-contrainte en mm (platine ou semelle en T, cordon le long d'une pièce longue, bout à bout en V : retrait et pré-casse), en acier et en inox. Après soudure, le redressage à froid (presse, vérin, serre-joints, avec le retour élastique en mm) ou au chalumeau (chaudes de retrait : température, buse, forme des chaudes, refroidissement)."
+releaseNotes: "Soudure : en TIG et en MAG sur acier et inox, la plage d'intensité suit la règle d'atelier de 25 à 35 A par mm d'épaisseur (un peu moins hors position à plat). Au-delà de 6 mm en TIG, la plage reste celle de 6 mm. En MAG, elle reste en court-circuit, plafonnée à 200 A par passe en fil Ø 1,2. La vitesse de fil et la tension suivent la nouvelle plage. TIG : tungstène de 2,4 mm pour tout."
