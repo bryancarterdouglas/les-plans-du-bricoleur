@@ -304,7 +304,7 @@ html{scroll-padding-top:118px}
 .wdprocs button:hover{color:var(--ink);border-color:var(--accent);background:var(--card)}
 .wdmodes{grid-template-columns:repeat(2,1fr)}.wdmodes button b{font-size:22px}
 .chmodes{grid-template-columns:repeat(2,1fr)}.chmodes button b{font-size:22px}
-#wdPanel[hidden],#chPanel[hidden]{display:none!important} #tools .tgrp[hidden]{display:none!important} #tools .tone{max-width:640px} #tools .tgrp>.sub:first-child,#tools .tgrp>h3.sub:first-child{border-top:none;padding-top:0;margin-top:2px} #toolCats{margin-bottom:14px} #tapRef .chref{min-width:0;font-size:12.5px} #tapRef .chref th{white-space:normal;padding:6px 5px} #tapRef .chref td{padding:6px 5px} #tapRef .chref .mcol{color:var(--accent);font-weight:700}
+#wdPanel[hidden],#chPanel[hidden]{display:none!important} #tools .tgrp[hidden]{display:none!important} #tools .tone{max-width:640px} #tools .tgrp>.sub:first-child,#tools .tgrp>h3.sub:first-child{border-top:none;padding-top:0;margin-top:2px} #toolCats{margin-bottom:14px} #tapRef .chref,#tubRef .chref{min-width:0;font-size:12.5px} #tapRef .chref th,#tubRef .chref th{white-space:normal;padding:6px 5px} #tapRef .chref td,#tubRef .chref td{padding:6px 5px} #tapRef .chref .mcol,#tubRef .chref .mcol{color:var(--accent);font-weight:700}
 .chref{border-collapse:collapse;font-size:13px;min-width:600px;width:100%}
 .chref th,.chref td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .chref th{font:600 12px var(--font-cond);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -782,9 +782,9 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
     <div class="beads" aria-hidden="true"></div>
     <nav class="cats" id="toolCats" aria-label="Catégories d'outils">
       <button type="button" data-tcat="onglet" aria-pressed="true">Onglet</button>
-      <button type="button" data-tcat="percage" aria-pressed="false">Perçage</button>
+      <button type="button" data-tcat="tubtara" aria-pressed="false">Tubtara</button>
+      <button type="button" data-tcat="percage" aria-pressed="false">Taraudage</button>
       <button type="button" data-tcat="tuyau" aria-pressed="false">Tuyauterie</button>
-      <button type="button" data-tcat="soudures" aria-pressed="false">Soudures</button>
       <button type="button" data-tcat="photo" aria-pressed="false">Photo</button>
       <button type="button" data-tcat="conv" aria-pressed="false">mm / pouces</button>
     </nav>
@@ -799,6 +799,24 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
         <div id="miter3d"></div>
         <div id="miterFig"></div>
         <div id="miterOut" class="note" style="font-size:14px;color:var(--ink)"></div>
+    </div>
+    <div class="tgrp" data-tg="tubtara" hidden>
+      <div class="sub">Écrous à sertir Tubtara® : perçage</div>
+      <div class="field" style="margin-bottom:14px"><span class="wdlbl" id="tubMatL">Matière de l'écrou</span>
+        <div class="wdprocs chmodes" role="group" aria-labelledby="tubMatL">
+          <button type="button" data-tubmat="acier" aria-pressed="true"><b>Acier</b><span>zingué</span></button>
+          <button type="button" data-tubmat="inox" aria-pressed="false"><b>Inox</b><span>A2 (304)</span></button>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="tubM">Vis</label><select id="tubM"></select></div>
+        <div class="field"><label for="tubE">Épaisseur à serrer (mm)</label><input id="tubE" type="number" inputmode="decimal" value="2" step="0.1" min="0.1"></div>
+      </div>
+      <div id="tubOut"></div>
+      <h3 class="sub">Tous les perçages Tubtara</h3>
+      <p class="note" style="margin:0 0 6px">Ligne en couleur : ta vis. Colonne en orange : ta matière. Cotes en mm, tolérance du trou 0 / +0,1.</p>
+      <div id="tubRef"></div>
+      <p class="note">Cotes du catalogue Tubtara® pour la tête plate à fût rond ouvert (UPO, SPO). Fût hexagonal, tête fraisée ou écrou borgne : même cote de trou (en 6 pans pour le fût hexagonal). La fiche de ton fournisseur prime.</p>
     </div>
     <div class="tgrp" data-tg="percage" hidden>
       <div class="sub">Perçage avant taraudage (vis métriques ISO)</div>
@@ -857,11 +875,6 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
         <div id="bOut" class="note" style="font-size:14px;color:var(--ink)"></div>
       </div>
     </div>
-    </div>
-    <div class="tgrp" data-tg="soudures" hidden>
-    <h3 class="sub" style="margin-top:0">Types de soudure à connaître</h3>
-    <div class="weldgrid"><div id="w3a"></div><div id="w3b"></div><div id="w3c"></div><div id="w3d"></div></div>
-    <p class="note">Schémas de principe en 3D, pas à l'échelle, à faire tourner ; le cordon est dessiné en orange. Sur un meuble : cadres hauts en onglet à 45° soudés sur tout le tour puis meulés, pieds et cadres bas en cordon d'angle. La gorge (hauteur utile du cordon) se dimensionne en général par rapport à l'épaisseur de la pièce la plus mince : c'est un ordre de grandeur à valider avec ton procédé, pas une règle de ce site.</p>
     </div>
     <div class="tgrp" data-tg="photo" hidden>
     <div class="sub" id="photoTitle">Photo : mesurer un meuble ou lire les cotes d'un plan</div>
@@ -2489,6 +2502,69 @@ function updateTubeUI() {
   Array.prototype.forEach.call(document.querySelectorAll('button[data-tapmat]'), function (b) {
     b.addEventListener('click', function () { tapMat = b.getAttribute('data-tapmat'); tapSel.dispatchEvent(new Event('change')); });
   });
+  /* écrous à sertir Tubtara (tête plate, fût rond ouvert) : [vis, [référence, serrage mini, serrage maxi, Ø du trou]] — catalogue Tubtara */
+  const TUB = {
+    acier: [
+      ['M3', [['UPO20', 0.5, 2, 5], ['UPO30', 2, 3, 5]]],
+      ['M4', [['UPO30', 0.5, 3, 6], ['UPO45', 3, 4.5, 6]]],
+      ['M5', [['UPO30', 0.5, 3, 7], ['UPO55', 3, 5.5, 7]]],
+      ['M6', [['UPO30', 0.5, 3, 9], ['UPO55', 3, 5.5, 9]]],
+      ['M8', [['UPO30', 0.5, 3, 11], ['UPO55', 3, 5.5, 11], ['UPO80', 5.5, 8, 11]]],
+      ['M10', [['UPO35', 0.8, 3.5, 12.5], ['UPO60', 3.5, 6, 12.5], ['SPO35', 0.8, 3.5, 13], ['SPO60', 3.5, 6, 13]]],
+      ['M12', [['UPO40', 1, 4, 16], ['UPO70', 4, 7, 16]]]
+    ],
+    inox: [
+      ['M4', [['UPO20', 0.5, 2, 6], ['UPO35', 2, 3.5, 6]]],
+      ['M5', [['UPO30', 0.5, 3, 7], ['UPO50', 3, 5, 7]]],
+      ['M6', [['UPO30', 0.5, 3, 9], ['UPO50', 3, 5, 9], ['UPO70', 5, 7, 9]]],
+      ['M8', [['UPO30', 0.5, 3, 11], ['UPO55', 3, 5.5, 11], ['UPO80', 5.5, 8, 11]]],
+      ['M10', [['UPO30', 0.8, 3, 12], ['UPO50', 3, 5, 12], ['SPO35', 0.8, 3.5, 13], ['SPO60', 3.5, 6, 13]]],
+      ['M12', [['UPO40', 1, 4, 16], ['UPO70', 3, 7, 16]]]
+    ]
+  };
+  let tubMat = 'acier';
+  const tubSel = el('tubM');
+  function tubFill() {
+    const cur = tubSel.value || 'M6';
+    tubSel.innerHTML = TUB[tubMat].map(function (t) { return '<option value="' + t[0] + '">' + t[0] + '</option>'; }).join('');
+    tubSel.value = TUB[tubMat].some(function (t) { return t[0] === cur; }) ? cur : 'M4';
+  }
+  function tub() {
+    const list = TUB[tubMat], row = list.filter(function (t) { return t[0] === tubSel.value; })[0]; if (!row) return;
+    const inox = tubMat === 'inox', e = parseFloat(String(el('tubE').value).replace(',', '.'));
+    Array.prototype.forEach.call(document.querySelectorAll('button[data-tubmat]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tubmat') === tubMat ? 'true' : 'false'); });
+    const V = row[1], lo = Math.min.apply(null, V.map(function (v) { return v[1]; })), hi = Math.max.apply(null, V.map(function (v) { return v[2]; }));
+    const ok = e > 0 ? V.filter(function (v) { return e >= v[1] - 1e-9 && e <= v[2] + 1e-9; }) : [];
+    const hole = (ok[0] || V[0])[3], other = ok.filter(function (v) { return v[3] !== hole; });
+    const rpm = Math.round((inox ? 10 : 25) * 1000 / (Math.PI * hole) / 50) * 50;
+    const sp = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); };
+    const ref = ok.filter(function (v) { return v[3] === hole; });
+    const ico = { warn: '⚠', info: 'ℹ', err: '✖' }, tips = [];
+    if (!(e > 0)) tips.push(['warn', "Indique l'épaisseur à serrer (tôle seule, ou tôles empilées) pour choisir la bonne longueur d'écrou."]);
+    else if (!ok.length) tips.push(['err', 'Aucun Tubtara ' + row[0] + ' ' + (inox ? 'inox' : 'acier') + ' standard ne serre ' + fmt(e, 1) + ' mm : sa plage va de ' + fmt(lo, 1) + ' à ' + fmt(hi, 1) + ' mm. Change de diamètre ou demande une autre longueur à ton fournisseur.']);
+    other.forEach(function (v) { tips.push(['info', v[0] + ' (fût renforcé, serrage ' + fmt(v[1], 1) + ' à ' + fmt(v[2], 1) + ' mm) : trou de ' + fmt(v[3], 1) + ' mm.']); });
+    tips.push(['info', "Perce au diamètre exact, avec un foret bien affûté : trou trop grand, l'écrou tourne dans la tôle quand tu serres la vis."]);
+    tips.push(['info', "Ébavure le trou des deux côtés : la tête doit porter à plat et le bourrelet se former contre la tôle."]);
+    if (inox) tips.push(['warn', "Tôle inox : foret HSS-Co, vitesse lente, avance franche (l'inox durcit s'il frotte). Dans l'inox, pose des écrous inox : l'acier zingué rouille."]);
+    else tips.push(['info', "Dans une tôle inox, prends des écrous inox : l'acier zingué y rouille."]);
+    tips.push(['info', "Fût hexagonal : même cote, mais trou 6 pans (poinçon), l'écrou ne peut plus tourner. Tête fraisée : fraisure à 90°, la tête dépasse d'environ 0,1 mm."]);
+    tips.push(['info', "À la pose : visse le mandrin de la pince jusqu'à ce qu'il dépasse d'environ 1 mm de l'écrou, puis serre jusqu'à former le bourrelet."]);
+    el('tubOut').innerHTML = '<div class="wdtiles">' +
+      '<div class="tile wide"><div class="v">' + fmt(hole, 1) + '<small>mm</small></div><div class="l">Ø de perçage Tubtara ' + row[0] + ' · ' + (inox ? 'inox' : 'acier') + ' (tolérance 0 / +0,1)</div></div>' +
+      '<div class="tile"><div class="v" style="font-size:26px">' + (ref.length ? ref.map(function (v) { return v[0]; }).join(' / ') : '—') + '</div><div class="l">' + (ref.length ? 'Référence, serrage ' + ref.map(function (v) { return fmt(v[1], 1) + ' à ' + fmt(v[2], 1); }).join(' / ') + ' mm' : 'Aucune référence pour cette épaisseur') + '</div></div>' +
+      '<div class="tile"><div class="v">≈ ' + sp(rpm) + '<small>tr/min</small></div><div class="l">Vitesse du foret ' + (inox ? 'HSS-Co, inox' : 'HSS, acier') + '</div></div></div>' +
+      '<ul class="chk">' + tips.map(function (x) { return '<li class="' + x[0] + '"><span class="ic">' + ico[x[0]] + '</span> ' + x[1] + '</li>'; }).join('') + '</ul>';
+    const holes = function (m, k) { const r = TUB[m].filter(function (t) { return t[0] === k; })[0]; if (!r) return '—'; const h = []; r[1].forEach(function (v) { if (h.indexOf(v[3]) < 0) h.push(v[3]); }); return h.map(function (x) { return fmt(x, 1); }).join(' · '); };
+    const rng = function (m, k) { const r = TUB[m].filter(function (t) { return t[0] === k; })[0]; if (!r) return '—'; return fmt(Math.min.apply(null, r[1].map(function (v) { return v[1]; })), 1) + ' à ' + fmt(Math.max.apply(null, r[1].map(function (v) { return v[2]; })), 1); };
+    const mc = function (m) { return m === tubMat ? ' class="mcol"' : ''; };
+    el('tubRef').innerHTML = '<div class="tablewrap"><table class="chref"><thead><tr><th>Vis</th><th' + mc('acier') + '>Trou acier</th><th' + mc('inox') + '>Trou inox</th><th>Serrage ' + (inox ? 'inox' : 'acier') + '</th></tr></thead><tbody>' +
+      TUB.acier.map(function (t) { const k = t[0]; return '<tr' + (k === row[0] ? ' class="cur"' : '') + '><td>' + k + '</td><td' + mc('acier') + '>' + holes('acier', k) + '</td><td' + mc('inox') + '>' + holes('inox', k) + '</td><td>' + rng(tubMat, k) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-tubmat]'), function (b) {
+    b.addEventListener('click', function () { tubMat = b.getAttribute('data-tubmat'); tubFill(); tub(); });
+  });
+  tubSel.addEventListener('change', tub); el('tubE').addEventListener('input', tub);
+  tubFill(); tubSel.value = 'M6'; tub();
   /* catégories d'outils : un bouton par outil, le dernier choisi est retenu */
   function setTcat(c) {
     if (!document.querySelector('#tools .tgrp[data-tg="' + c + '"]')) c = 'onglet';
@@ -3010,48 +3086,6 @@ function updateTubeUI() {
     const r = mount('stair3d', st, draw); onInput(['sH', 'sLh', 'sHt'], r);
   })();
 
-  /* 7. Types de soudure en 3D */
-  (function () {
-    const W = 22, WS = 90;
-    const prism = function (sc, poly, y0, y1, hue, sat) { sc.loft([poly.map(function (q) { return [q[0], y0, q[1]]; }), poly.map(function (q) { return [q[0], y1, q[1]]; })], hue, sat); };
-    const cases = {
-      w3a: { az: -35, el: 24, cap: 'Cordon d\'angle : pied sur cadre, tube en T · glisse', build: function (sc) {
-        sc.box([-80, -50, 0], [80, 50, 10], 208, 10); sc.box([-8, -50, 10], [8, 50, 95], 212, 12);
-        prism(sc, [[8, 10], [24, 10], [8, 26]], -50, 50, W, WS); prism(sc, [[-8, 10], [-8, 26], [-24, 10]], -50, 50, W, WS);
-      } },
-      w3b: { az: -30, el: 26, cap: 'Bout à bout, chanfrein en V : tôle ou tube épais · glisse', build: function (sc) {
-        const g = 3, t = 20, rf = 4, tg = Math.tan(30 * D2R), xg = g + (t - rf) * tg;
-        prism(sc, [[-90, 0], [-g, 0], [-g, rf], [-xg, t], [-90, t]], 0, 100, 208, 10);
-        prism(sc, [[g, 0], [90, 0], [90, t], [xg, t], [g, rf]], 0, 100, 208, 10);
-        prism(sc, [[-g, 0], [g, 0], [g, rf], [-g, rf]], 0, 100, W, WS);
-        prism(sc, [[-g, rf], [g, rf], [xg, t], [xg * 0.55, t + 3], [-xg * 0.55, t + 3], [-xg, t]], 0, 100, W, WS);
-      } },
-      w3c: { az: -38, el: 26, cap: 'Onglet à 45° : coin de cadre, soudé sur tout le tour · glisse', build: function (sc) {
-        const s = 30, h = s / 2, Ld = 110, a = [1, 0, 0], b = [0, 1, 0], m = norm(sub(a, b));
-        const leg = function (d) {
-          const n2 = [-d[1], d[0], 0], P0 = mul(d, Ld), c0 = [], c1 = [];
-          [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(function (c) { const off = add(mul(n2, c[0] * h), [0, 0, c[1] * h]), p0 = add(P0, off), t = dot(mul(p0, -1), m) / dot(d, m); c0.push(p0); c1.push(add(p0, mul(d, t))); });
-          const rings = []; for (let i = 0; i <= 6; i++) rings.push(c0.map(function (q, j) { return lerp(q, c1[j], i / 6); }));
-          sc.loft(rings, 212, 14);
-          for (let j = 0; j < 4; j++) sc.line(c1[j], c1[(j + 1) % 4], '#e8590c', 3.4);
-        };
-        leg(a); leg(b);
-      } },
-      w3d: { az: -30, el: 22, cap: 'Piquage : tube sur tube, soudure tout autour · glisse', build: function (sc) {
-        const R = 40, r = 24, N = 36, rings = [], base = [], top = [];
-        for (let i = 0; i <= 8; i++) { const x = -110 + 220 * i / 8, ring = []; for (let j = 0; j < N; j++) { const ph = j / N * 2 * Math.PI; ring.push([x, R * Math.cos(ph), R * Math.sin(ph)]); } rings.push(ring); }
-        sc.loft(rings, 208, 10);
-        for (let j = 0; j < N; j++) { const ph = j / N * 2 * Math.PI, x = r * Math.cos(ph), y = r * Math.sin(ph); base.push([x, y, Math.sqrt(Math.max(0, R * R - y * y))]); top.push([x, y, 130]); }
-        const mid = base.map(function (q, j) { return lerp(q, top[j], 0.5); });
-        sc.loft([base, mid, top], 212, 12);
-        for (let j = 0; j < N; j++) sc.line(base[j], base[(j + 1) % N], '#e8590c', 3.4);
-      } }
-    };
-    Object.keys(cases).forEach(function (id) {
-      const c = cases[id], st = { az: c.az, el: c.el };
-      mount(id, st, function (az, e) { const sc = new Scene(); c.build(sc); return sc.render(az, e, 300, 235, c.cap); });
-    });
-  })();
   /* 8. Garde-corps complet : remplissage, profils libres par pièce, matières, plinthe, fixation */
   (function () {
     if (!el('gcL')) return;
