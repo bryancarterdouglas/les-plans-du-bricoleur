@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.36"
+version: "1.0.37"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Outils d'atelier : un bouton par outil (Onglet, Perçage, Tuyauterie, Soudures, Photo, mm / pouces), le dernier choisi est retenu. Perçage avant taraudage : choix acier ou inox, pas gros et pas fin de M3 à M20, foret, trou de passage, vitesse du foret, conseils et tableau complet. Soudure : la vitesse d'avance et l'apport de chaleur (calculs de WPS) sont retirés du poste à souder et du chalumeau."
+releaseNotes: "Outils d'atelier : nouvel outil Tubtara (écrous à sertir), avec le diamètre de perçage en acier et en inox, la bonne référence selon l'épaisseur à serrer, des conseils de pose et un tableau complet. Le bouton Perçage devient Taraudage. Les types de soudure sont retirés des outils."
