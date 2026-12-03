@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.39"
+version: "1.0.40"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Soudure : en TIG et en MAG sur acier et inox, la plage d'intensité suit la règle d'atelier de 25 à 35 A par mm d'épaisseur (un peu moins hors position à plat). Au-delà de 6 mm en TIG, la plage reste celle de 6 mm. En MAG, elle reste en court-circuit, plafonnée à 200 A par passe en fil Ø 1,2. La vitesse de fil et la tension suivent la nouvelle plage. TIG : tungstène de 2,4 mm pour tout."
+releaseNotes: "Soudure de l'aluminium (MIG et TIG) : choix du gaz, argon pur ou argon avec 30, 50 ou 70 % d'hélium. La tension conseillée en MIG monte avec l'hélium (environ +1,5, +4 et +7 V, essais Linde). Le débit tient compte du débit minimum avec l'hélium et de la lecture d'un débitmètre gradué pour l'argon. Désignation ISO 14175 et conseils pour chaque mélange."
