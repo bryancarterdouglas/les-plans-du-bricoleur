@@ -304,7 +304,7 @@ html{scroll-padding-top:118px}
 .wdprocs button:hover{color:var(--ink);border-color:var(--accent);background:var(--card)}
 .wdmodes{grid-template-columns:repeat(2,1fr)}.wdmodes button b{font-size:22px}
 .chmodes{grid-template-columns:repeat(2,1fr)}.chmodes button b{font-size:22px}
-#wdPanel[hidden],#chPanel[hidden]{display:none!important} #tools .tgrp[hidden]{display:none!important} #tools .tone{max-width:640px} #tools .tgrp>.sub:first-child,#tools .tgrp>h3.sub:first-child{border-top:none;padding-top:0;margin-top:2px} #toolCats{margin-bottom:14px} #tapRef .chref,#tubRef .chref{min-width:0;font-size:12.5px} #tapRef .chref th,#tubRef .chref th{white-space:normal;padding:6px 5px} #tapRef .chref td,#tubRef .chref td{padding:6px 5px} #tapRef .chref .mcol,#tubRef .chref .mcol{color:var(--accent);font-weight:700}
+#wdPanel[hidden],#chPanel[hidden],#dfPanel[hidden]{display:none!important} .wdtools button:nth-child(3){grid-column:1 / -1} #dfPanel .field[hidden]{display:none} #tools .tgrp[hidden]{display:none!important} #tools .tone{max-width:640px} #tools .tgrp>.sub:first-child,#tools .tgrp>h3.sub:first-child{border-top:none;padding-top:0;margin-top:2px} #toolCats{margin-bottom:14px} #tapRef .chref,#tubRef .chref{min-width:0;font-size:12.5px} #tapRef .chref th,#tubRef .chref th{white-space:normal;padding:6px 5px} #tapRef .chref td,#tubRef .chref td{padding:6px 5px} #tapRef .chref .mcol,#tubRef .chref .mcol{color:var(--accent);font-weight:700}
 .chref{border-collapse:collapse;font-size:13px;min-width:600px;width:100%}
 .chref th,.chref td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .chref th{font:600 12px var(--font-cond);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -912,9 +912,10 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
     <div class="sec-head" id="soudure"><div class="eyebrow">Soudure</div><h2>Règle ton poste à souder ou ton chalumeau</h2></div>
     <div class="beads" aria-hidden="true"></div>
     <div class="field" style="margin:0 0 14px"><span class="wdlbl" id="wdToolL">Que veux-tu régler ?</span>
-      <div class="wdprocs chmodes" role="group" aria-labelledby="wdToolL">
+      <div class="wdprocs chmodes wdtools" role="group" aria-labelledby="wdToolL">
         <button type="button" data-tool="arc" aria-pressed="true"><b>Poste</b><span>TIG · MIG · MAG · MMA</span></button>
         <button type="button" data-tool="flamme" aria-pressed="false"><b>Chalumeau</b><span>soudage et découpage à la flamme</span></button>
+        <button type="button" data-tool="df" aria-pressed="false"><b>Déformation</b><span>pré-contrainte avant · redressage après soudure</span></button>
       </div>
     </div>
     <div class="panel" id="wdPanel" aria-label="Réglage du poste à souder">
@@ -1011,6 +1012,72 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
         <div class="field"><label for="chNoz" id="chNozL">Buse</label><select id="chNoz"></select></div>
       </div>
       <div id="chOut" aria-live="polite"></div>
+    </div>
+    <div class="panel" id="dfPanel" aria-label="Déformations de soudage" hidden>
+      <p class="note" style="margin-top:0;font-size:14px;color:var(--ink)">En refroidissant, le cordon se rétracte et tire la pièce. <b>Avant soudure</b>, le site estime la déformation en mm pour que tu pré-contraignes la pièce dans l'autre sens. <b>Après soudure</b>, il t'aide à la redresser à froid (presse, vérin, serre-joints) ou, si tu as un chalumeau, par chaudes de retrait. Valeurs pour l'acier et l'inox, à confirmer sur une première pièce.</p>
+      <div class="field" style="margin-top:14px"><span class="wdlbl" id="dfModeL">Quand ?</span>
+        <div class="wdprocs chmodes" role="group" aria-labelledby="dfModeL">
+          <button type="button" data-df="pre" aria-pressed="true"><b>Avant soudure</b><span>pré-contrainte</span></button>
+          <button type="button" data-df="post" aria-pressed="false"><b>Après soudure</b><span>redressage</span></button>
+        </div>
+      </div>
+      <div class="field" style="margin-top:14px"><span class="wdlbl" id="dfMatL">Matière</span>
+        <div class="wdprocs chmodes" role="group" aria-labelledby="dfMatL">
+          <button type="button" data-dfmat="acier" aria-pressed="true"><b>Acier</b><span>S235, S355</span></button>
+          <button type="button" data-dfmat="inox" aria-pressed="false"><b>Inox</b><span>304, 316</span></button>
+        </div>
+      </div>
+      <div class="wdform">
+        <div class="field" data-dfs="pre:*"><label for="dfJoint">Assemblage</label><select id="dfJoint">
+          <option value="t" selected>Angle en T : platine, semelle + âme, gousset</option>
+          <option value="long">Cordon le long d'une pièce longue (plat, tube)</option>
+          <option value="bb">Bout à bout en V, soudé d'un côté</option>
+        </select></div>
+        <div class="field" data-dfs="pre:t"><label for="dfW">Largeur de la platine (mm)</label><input id="dfW" type="number" inputmode="decimal" value="200" step="1" min="1"></div>
+        <div class="field" data-dfs="pre:t pre:bb"><label for="dfT">Épaisseur de la platine ou des tôles (mm)</label><input id="dfT" type="number" inputmode="decimal" value="10" step="0.5" min="0.5"></div>
+        <div class="field" data-dfs="pre:t pre:long"><label for="dfA">Gorge a du cordon (mm)</label><input id="dfA" type="number" inputmode="decimal" value="4" step="0.5" min="0.5"></div>
+        <div class="field" data-dfs="pre:t"><label for="dfSides">Cordons</label><select id="dfSides">
+          <option value="2" selected>Des deux côtés de l'âme (ou tout autour)</option>
+          <option value="1">D'un seul côté</option>
+        </select></div>
+        <div class="field" data-dfs="pre:long"><label for="dfProf">Pièce</label><select id="dfProf">
+          <option value="tube" selected>Tube carré ou rectangulaire</option>
+          <option value="plat">Plat ou barre pleine</option>
+        </select></div>
+        <div class="field" data-dfs="pre:long"><label for="dfB">Largeur de la face soudée (mm)</label><input id="dfB" type="number" inputmode="decimal" value="100" step="1" min="1"></div>
+        <div class="field" data-dfs="pre:long"><label for="dfH">Hauteur de la pièce, face soudée en haut (mm)</label><input id="dfH" type="number" inputmode="decimal" value="100" step="1" min="1"></div>
+        <div class="field" id="dfEF" data-dfs="pre:long"><label for="dfE">Épaisseur de paroi du tube (mm)</label><input id="dfE" type="number" inputmode="decimal" value="4" step="0.5" min="0.5"></div>
+        <div class="field" data-dfs="pre:long"><label for="dfL">Longueur soudée (mm)</label><input id="dfL" type="number" inputmode="decimal" value="2000" step="10" min="1"></div>
+        <div class="field" data-dfs="pre:long"><label for="dfN">Cordons sur cette face</label><select id="dfN">
+          <option value="1" selected>1 cordon</option>
+          <option value="2">2 cordons (un de chaque côté d'une pièce posée dessus)</option>
+        </select></div>
+        <div class="field" data-dfs="pre:bb"><label for="dfAng">Angle du chanfrein (°)</label><input id="dfAng" type="number" inputmode="decimal" value="60" step="5" min="0" max="120"></div>
+        <div class="field" data-dfs="pre:bb"><label for="dfGap">Jeu à la racine (mm)</label><input id="dfGap" type="number" inputmode="decimal" value="2" step="0.5" min="0"></div>
+        <div class="field" data-dfs="pre:bb"><label for="dfFace">Talon (mm)</label><input id="dfFace" type="number" inputmode="decimal" value="1" step="0.5" min="0"></div>
+        <div class="field" data-dfs="pre:bb"><label for="dfBw">Largeur de chaque tôle (mm)</label><input id="dfBw" type="number" inputmode="decimal" value="300" step="10" min="1"></div>
+        <div class="field" data-dfs="pre:bb"><label for="dfMeas">Angle mesuré sur ton essai (°, facultatif)</label><input id="dfMeas" type="number" inputmode="decimal" value="" placeholder="ex. 2" step="0.5" min="0"></div>
+        <div class="field" data-dfs="post:*"><label for="dfHow">Moyen de redressage</label><select id="dfHow">
+          <option value="froid" selected>À froid : presse, vérin, serre-joints (sans chalumeau)</option>
+          <option value="flamme">Au chalumeau : chaudes de retrait</option>
+        </select></div>
+        <div class="field" id="dfNuF" data-dfs="post:*"><label for="dfNu">Nuance d'acier</label><select id="dfNu">
+          <option value="s235" selected>S235 (JR, J0, J2)</option>
+          <option value="s355">S355 (JR, J0, J2)</option>
+          <option value="fg">Acier à grain fin ou thermomécanique (S355N, S355M, S460M…)</option>
+        </select></div>
+        <div class="field" data-dfs="post:*"><label for="dfDef">Défaut à corriger</label><select id="dfDef">
+          <option value="ang" selected>Platine ou semelle pliée par les cordons</option>
+          <option value="bow">Pièce longue cintrée (flèche)</option>
+          <option value="buckle">Tôle mince bombée (cloque)</option>
+        </select></div>
+        <div class="field" data-dfs="post:*"><label for="dfF">Défaut mesuré (mm) : au bord, au milieu ou hauteur de la cloque</label><input id="dfF" type="number" inputmode="decimal" value="3" step="0.5" min="0"></div>
+        <div class="field" data-dfs="post:ang"><label for="dfPW">Largeur de la platine (mm)</label><input id="dfPW" type="number" inputmode="decimal" value="200" step="1" min="1"></div>
+        <div class="field" data-dfs="post:bow"><label for="dfPL">Longueur de la pièce ou entre appuis (mm)</label><input id="dfPL" type="number" inputmode="decimal" value="2000" step="10" min="1"></div>
+        <div class="field" data-dfs="post:bow"><label for="dfPH">Hauteur de la pièce dans le sens de la flèche (mm)</label><input id="dfPH" type="number" inputmode="decimal" value="100" step="1" min="1"></div>
+        <div class="field" data-dfs="post:*"><label for="dfPT">Épaisseur de la tôle (mm)</label><input id="dfPT" type="number" inputmode="decimal" value="10" step="0.5" min="0.5"></div>
+      </div>
+      <div id="dfOut" aria-live="polite"></div>
     </div>
   </section>
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
@@ -5056,7 +5123,7 @@ const torchTool = (function () {
   Array.prototype.forEach.call(document.querySelectorAll('button[data-tool]'), function (b) {
     b.addEventListener('click', function () {
       const t = b.getAttribute('data-tool');
-      el('wdPanel').hidden = t !== 'arc'; el('chPanel').hidden = t !== 'flamme';
+      el('wdPanel').hidden = t !== 'arc'; el('chPanel').hidden = t !== 'flamme'; el('dfPanel').hidden = t !== 'df';
       Array.prototype.forEach.call(document.querySelectorAll('button[data-tool]'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       if (t === 'flamme') render();
     });
@@ -5065,6 +5132,145 @@ const torchTool = (function () {
   return { calc: calc };
 })();
 
+
+/* ===== Déformations de soudage : pré-contrainte avant soudure, redressage après =====
+   Pré-contrainte (pièce libre, acier) : formules de Blodgett (Lincoln Electric, Design of Welded Structures)
+   - angle en T : flèche au bord = 0,02 × W × z^1,3 ÷ t² en pouces, soit 0,192 × W × z^1,3 ÷ t² en mm (z = jambe = a × √2)
+   - cordon longitudinal : flèche = 0,005 × Aw × d × L² ÷ I (formule homogène, valable en mm)
+   - bout à bout : retrait transversal = 0,2 × Aw ÷ t + 0,05 × jeu (homogène, en mm)
+   Inox : × 1,5 (dilatation 1,5 fois celle de l'acier). Raccourcissement : 0,8 mm par cordon d'angle sur 3 m (TWI).
+   Redressage : TWI (Job Knowledge, corrective techniques) et guide PanGas / Linde « Chaude de retrait ». */
+(function () {
+  const P = el('dfPanel'); if (!P) return;
+  let mode = 'pre', mat = 'acier';
+  const num = function (id) { const v = parseFloat(String(el(id).value).replace(',', '.')); return isFinite(v) ? v : NaN; };
+  const f1 = function (v, d) { return fmt(v, d === undefined ? 1 : d); };
+  const deg = Math.PI / 180, ico = { err: '✖', warn: '⚠', ok: '✔', info: 'ℹ' };
+  const WN = [40, 63, 100, 160, 250, 315, 400, 500, 630, 800, 1000];
+  const wi = function (e) { for (let i = 0; i < WN.length; i++) if (WN[i] >= 80 * e) return i; return WN.length - 1; };
+  const tile = function (v, u, l, wide) { return '<div class="tile' + (wide ? ' wide' : '') + '"><div class="v">' + v + (u ? '<small>' + u + '</small>' : '') + '</div><div class="l">' + l + '</div></div>'; };
+  const out = function (tiles, items) {
+    return '<div class="wdtiles">' + tiles.join('') + '</div><ul class="chk">' + items.map(function (x) { return '<li class="' + x[0] + '"><span class="ic">' + ico[x[0]] + '</span> ' + x[1] + '</li>'; }).join('') + '</ul>';
+  };
+  const bad = function (t) { return '<ul class="chk"><li class="warn"><span class="ic">⚠</span> ' + t + '</li></ul>'; };
+  function show() {
+    const key = mode + ':' + (mode === 'pre' ? el('dfJoint').value : el('dfDef').value);
+    Array.prototype.forEach.call(P.querySelectorAll('[data-dfs]'), function (f) {
+      const ks = f.getAttribute('data-dfs').split(' ');
+      let on = ks.indexOf(key) >= 0 || ks.indexOf(mode + ':*') >= 0;
+      if (f.id === 'dfEF' && el('dfProf').value !== 'tube') on = false;
+      if (f.id === 'dfNuF' && mat !== 'acier') on = false;
+      f.hidden = !on;
+    });
+    Array.prototype.forEach.call(P.querySelectorAll('button[data-df]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-df') === mode ? 'true' : 'false'); });
+    Array.prototype.forEach.call(P.querySelectorAll('button[data-dfmat]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-dfmat') === mat ? 'true' : 'false'); });
+  }
+  function pre() {
+    const k = mat === 'inox' ? 1.5 : 1, J = el('dfJoint').value, T = [], L = [];
+    const kTxt = mat === 'inox' ? " Inox : valeur de l'acier × 1,5, car l'inox se dilate environ 1,5 fois plus." : '';
+    if (J === 't') {
+      const W = num('dfW'), t = num('dfT'), a = num('dfA'), two = el('dfSides').value === '2';
+      if (!(W > 0 && t > 0 && a > 0)) return bad('Indique la largeur, l\'épaisseur de la platine et la gorge du cordon.');
+      const z = a * Math.SQRT2, D = 0.192 * W * Math.pow(z, 1.3) / (t * t) * k, th = Math.atan(D / (W / 2)) / deg, p100 = 100 * Math.tan(th * deg);
+      T.push(tile(f1(D), 'mm', two ? 'Pré-contrainte à chaque bord de la platine' : 'Pré-contrainte au bord de la platine, côté cordon', true));
+      T.push(tile(f1(th), '°', 'Angle pris par la platine'));
+      T.push(tile(f1(p100), 'mm', two ? 'Soit pour 100 mm depuis l\'âme' : 'Soit pour 100 mm de hauteur d\'âme'));
+      if (two) L.push(['ok', "Avant de souder : bride la platine pour que ses bords soient <b>" + f1(D) + " mm plus bas</b> que le centre, du côté opposé à l'âme (cale de " + f1(D) + " mm sous le centre, serre-joints sur les bords). En refroidissant, les cordons la ramènent à plat."]);
+      else L.push(['ok', "Avant de souder : incline l'âme de <b>" + f1(th) + "°</b> vers le côté opposé au cordon, soit " + f1(p100) + " mm pour 100 mm de hauteur. Le cordon la ramène d'équerre en refroidissant."]);
+      if (t < 5) L.push(['warn', "Moins de 5 mm d'épaisseur : la formule est faite pour des semelles plus épaisses. Une tôle mince se voile plutôt qu'elle ne plie : prends la valeur comme un ordre de grandeur et fais un essai."]);
+      if (a > 0.7 * t) L.push(['warn', "Gorge de " + f1(a) + " mm forte pour " + f1(t) + " mm d'épaisseur : un cordon trop gros déforme beaucoup plus. Reste à la gorge demandée."]);
+      L.push(['info', "Calcul : formule de Blodgett (Lincoln Electric) pour une pièce libre, jambe du cordon z = a × 1,41 = " + f1(z) + " mm. La platine se plie surtout quand elle est mince : à gorge égale, une platine 2 fois plus épaisse se plie 4 fois moins." + kTxt]);
+    } else if (J === 'long') {
+      const tube = el('dfProf').value === 'tube', b = num('dfB'), h = num('dfH'), e = num('dfE'), Lg = num('dfL'), a = num('dfA'), n = parseInt(el('dfN').value, 10) || 1;
+      if (!(b > 0 && h > 0 && Lg > 0 && a > 0 && (!tube || (e > 0 && 2 * e < b && 2 * e < h)))) return bad('Indique les dimensions de la pièce, la longueur soudée et la gorge (paroi du tube plus petite que la moitié du tube).');
+      const I = tube ? (b * Math.pow(h, 3) - (b - 2 * e) * Math.pow(h - 2 * e, 3)) / 12 : b * Math.pow(h, 3) / 12, Aw = n * a * a, d = h / 2;
+      const D = 0.005 * Aw * d * Lg * Lg / I * k, dL = 0.8 * n * Lg / 3000 * k;
+      T.push(tile(f1(D), 'mm', 'Pré-cintrage au milieu de la longueur', true));
+      T.push(tile(f1(dL), 'mm', 'Raccourcissement de la pièce'));
+      T.push(tile(D > 0 ? 'L/' + Math.round(Lg / D) : '—', '', 'Flèche rapportée à la longueur'));
+      if (D <= Lg / 100) L.push(['ok', "Avant de souder : cintre la pièce de <b>" + f1(D) + " mm au milieu</b>, face à souder bombée vers l'extérieur (ou bride-la sur une cale de " + f1(D) + " mm au milieu, extrémités serrées). Le cordon la ramène droite en refroidissant."]);
+      if (D > Lg / 100) L.push(['err', "Flèche calculée très forte (plus de L/100) : à ce niveau la pièce plastifie et la formule n'est plus fiable. Ne pré-cintre pas de cette valeur : soude en discontinu, des deux côtés, ou bride la pièce, puis fais un essai."]);
+      else if (D > Lg / 500) L.push(['warn', "Flèche importante : soude en discontinu (cordons alternés, pas de pèlerin), répartis les cordons des deux côtés de la pièce si tu peux, ou soude deux pièces dos à dos."]);
+      L.push(['info', "Calcul : formule de Blodgett (Lincoln Electric), pièce libre. Flèche = 0,005 × section des cordons (" + f1(Aw, 0) + " mm²) × distance à l'axe (" + f1(d) + " mm) × longueur² ÷ inertie (" + f1(I, 0) + " mm⁴). Raccourcissement : environ 0,8 mm par cordon d'angle sur 3 m (TWI)." + kTxt]);
+    } else {
+      const t = num('dfT'), al = num('dfAng'), g = num('dfGap'), f = num('dfFace'), B = num('dfBw'), m = num('dfMeas');
+      if (!(t > 0 && al >= 0 && al <= 120 && g >= 0 && f >= 0 && f < t && B > 0)) return bad('Indique l\'épaisseur, l\'angle du chanfrein, le jeu, le talon (plus petit que l\'épaisseur) et la largeur des tôles.');
+      const Aw = Math.pow(t - f, 2) * Math.tan(al / 2 * deg) + g * t, S = (0.2 * Aw / t + 0.05 * g) * k;
+      T.push(tile(f1(S), 'mm', 'Retrait transversal : les tôles se rapprochent', true));
+      T.push(tile(f1(Aw, 0), 'mm²', 'Section du chanfrein à remplir'));
+      if (m > 0) { const pm = B * Math.tan(m * deg); T.push(tile(f1(pm), 'mm', 'Pré-contrainte au bord de chaque tôle (' + f1(m) + '°)')); L.push(['ok', "Pré-casse : relève chaque tôle de <b>" + f1(m) + "°</b> vers le côté opposé au chanfrein, soit <b>" + f1(pm) + " mm</b> au bord d'une tôle de " + f1(B, 0) + " mm de large."]); }
+      L.push(['ok', "Retrait : prévois <b>" + f1(S) + " mm de plus</b> sur la cote d'ensemble perpendiculaire au cordon, pour retrouver la cote finale après soudure."]);
+      if (!(m > 0)) L.push(['info', "Angle de pré-casse : il ne se calcule pas de façon fiable, il se trouve par un essai (TWI). Soude une éprouvette de même épaisseur, même chanfrein et même nombre de passes, mesure l'angle et entre-le ci-dessus : le site le convertit en mm au bord de la tôle."]);
+      L.push(['info', "Soudé des deux côtés (chanfrein en X, passes alternées), l'angle se compense presque entièrement."]);
+      L.push(['info', "Calcul : formule de Blodgett (Lincoln Electric), pièce libre. Retrait = 0,2 × section du chanfrein ÷ épaisseur + 0,05 × jeu." + kTxt]);
+    }
+    L.push(['info', "Pièce bridée (serre-joints, gabarit) : elle se déforme moins, mais une partie revient au débridage. Laisse refroidir complètement avant de débrider."]);
+    L.push(['info', "Ce sont des ordres de grandeur : fais une première pièce, mesure-la, puis ajuste ta pré-contrainte (TWI conseille des soudures d'essai)."]);
+    return out(T, L);
+  }
+  function post() {
+    const inox = mat === 'inox', nu = inox ? 'inox' : el('dfNu').value, D = el('dfDef').value, fl = num('dfF'), t = num('dfPT'), froid = el('dfHow').value === 'froid', T = [], L = [];
+    if (!(fl >= 0 && t > 0)) return bad('Indique le défaut mesuré et l\'épaisseur de la tôle.');
+    let span = 0, hh = 0, defTile = null;
+    if (D === 'ang') {
+      const W = num('dfPW'); if (!(W > 0)) return bad('Indique la largeur de la platine.');
+      span = W; hh = t; defTile = tile(f1(Math.atan(fl / (W / 2)) / deg), '°', 'Angle à reprendre');
+    } else if (D === 'bow') {
+      const Lg = num('dfPL'), h = num('dfPH'); if (!(Lg > 0 && h > 0)) return bad('Indique la longueur de la pièce et sa hauteur dans le sens de la flèche.');
+      span = Lg; hh = h; defTile = tile(fl > 0 ? 'L/' + Math.round(Lg / fl) : '—', '', 'Flèche rapportée à la longueur');
+    }
+    if (froid) {
+      /* retour élastique en flexion 3 points : δ = fy × L² ÷ (6 × E × h) (pièce sur 2 appuis, poussée au milieu) */
+      const fy = { s235: 235, s355: 355, fg: 355, inox: 220 }[nu], E = inox ? 200000 : 210000;
+      if (D !== 'buckle') {
+        const sb = fy * span * span / (6 * E * hh);
+        T.push(tile(f1(sb), 'mm', 'Dépasse la position droite d\'environ (retour élastique)', true));
+        T.push(defTile);
+        T.push(tile(f1(fl + sb), 'mm', 'Course totale depuis la position déformée'));
+        L.push(['ok', D === 'ang' ? "Pose la platine sur deux cales près des bords, côté cordon vers le haut, et pousse au droit de la soudure (presse, vérin ou serre-joint sur un fer rigide). <b>Dépasse la position plane d'environ " + f1(sb) + " mm</b>, relâche, mesure." : "Pose la pièce sur deux appuis à " + f1(span, 0) + " mm, côté bombé vers la presse, et pousse au milieu. <b>Dépasse la position droite d'environ " + f1(sb) + " mm</b>, relâche, mesure."]);
+        L.push(['info', "Retour élastique calculé pour " + (inox ? "l'inox (Rp0,2 ≈ 220 MPa)" : "une limite élastique de " + fy + " MPa") + " : c'est un minimum, une tôle plus dure revient davantage. Avance par petites étapes et mesure à chaque fois (TWI : sur-corriger pour que le retour élastique ramène la pièce droite)."]);
+        if (D === 'bow') L.push(['info', "Pièce longue : presse en plusieurs petites passes en déplaçant les appuis. Profilé avec une aile : appuie sur l'aile pour ne pas marquer l'âme. Soutiens bien la pièce pour qu'elle ne flambe pas (TWI)."]);
+      } else {
+        T.push(tile(f1(fl), 'mm', 'Hauteur de la cloque', true));
+        L.push(['ok', "<b>Planage au marteau et au tas</b> : frappe autour de la cloque, sur la zone tendue, pas sur la cloque elle-même : tu allonges le métal autour et la bosse se résorbe. Petits coups, en tournant autour."]);
+        L.push(['warn', "Le marteau marque la tôle et l'écrouit : un maillet ou un marteau à planer sur un tas bien lisse limite les marques (TWI préfère la presse quand c'est possible)."]);
+      }
+      if (inox) L.push(['warn', "Inox : utilise des cales et des outils propres, en inox, en alu ou en bois. Un outil en acier y laisse des particules de fer qui rouillent ensuite."]);
+      L.push(['warn', "Sécurité : cales fixées sur le plateau de la presse, tôle de protection contre les pièces qui sautent, personne dans l'axe (TWI)."]);
+      L.push(['info', "Tu as un chalumeau ? Choisis « Au chalumeau : chaudes de retrait » : c'est souvent plus simple sur une platine épaisse ou une grosse pièce."]);
+      return out(T, L);
+    }
+    const TP = { s235: ['600 à 650', 'rouge sombre'], s355: ['600 à 650', 'rouge sombre'], fg: ['550 à 650', 'rouge sombre à peine visible'], inox: ['650 à 800', 'rouge sombre'] }[nu];
+    const i = wi(t), nz = inox ? [WN[Math.max(0, i - 1)], WN[i]] : [WN[Math.min(WN.length - 1, i + 1)], WN[Math.min(WN.length - 1, i + 2)]];
+    const nzs = nz[0] === nz[1] ? String(nz[0]) : nz[0] + ' ou ' + nz[1];
+    T.push(tile(TP[0], '°C', 'Température de chauffe : ' + TP[1], true));
+    T.push(tile(nzs, 'l/h', 'Buse du chalumeau'));
+    if (defTile) T.push(defTile);
+    if (D === 'ang') {
+      L.push(['ok', "<b>Ligne de chauffe</b> sur la face opposée au cordon, juste en face de la soudure, sur toute sa longueur (TWI). Environ un tiers de l'épaisseur doit atteindre la température, soit " + f1(t / 3) + " mm sur " + f1(t) + " mm. Si tu fais plusieurs lignes, elles ne doivent pas se rejoindre (PanGas)."]);
+    } else if (D === 'bow') {
+      const wl = 2 * hh / 3, wb = wl / 6;
+      L.push(['ok', "<b>Chaude en triangle</b> sur le côté bombé (le plus long), pointe vers l'intérieur : longueur ≈ " + f1(wl, 0) + " mm (2/3 de la hauteur), base ≈ " + f1(wb, 0) + " mm (1/6 de la longueur, TWI ; jamais plus d'un tiers, PanGas). Chauffe tout le triangle à cœur."]);
+      L.push(['info', "Commence par une chaude au point de plus grande flèche, puis ajoute-en d'autres, réparties de façon symétrique. Ordre de grandeur : une chaude en triangle redresse environ 5 mm sur une pièce de 3 m (TWI)."]);
+      L.push(['info', "Refroidis du bord de la zone chauffée vers le centre, jamais en commençant par la base du triangle (PanGas)." + (t >= 20 ? " Épaisseur forte : chauffe avec deux chalumeaux, un de chaque côté (TWI)." : '')]);
+    } else {
+      L.push(['ok', "<b>Points de chauffe</b> sur le côté bombé, en commençant au centre de la cloque puis vers l'extérieur (TWI). Petits points chauffés à cœur : plusieurs petits valent mieux qu'un grand, répartis de façon irrégulière (PanGas)."]);
+    }
+    L.push(['info', "Refroidissement : " + (nu === 'inox' ? "<b>à l'eau, en abondance, tout de suite</b> (PanGas)." : nu === 'fg' ? "<b>à l'air seulement</b> : pas de refroidissement brutal sur ces aciers (PanGas)." : "<b>à l'air</b> de préférence ; l'eau est possible sur l'acier non allié, mais on l'évite en général (PanGas).")]);
+    L.push(['info', "Flamme : " + (inox ? "avec excès d'oxygène, dard légèrement décollé de la tôle." : "neutre ou oxydante (jusqu'à 50 % d'oxygène en plus), dard au contact ou tangent.") + " Acétylène seulement : le propane ne convient pas. Buse " + nzs + " l/h : " + (inox ? "la même taille que pour souder " + f1(t) + " mm, ou une en dessous." : "1 à 2 tailles au-dessus de celle du soudage de " + f1(t) + " mm.") + " (PanGas)"]);
+    if (inox) L.push(['warn', "Inox : il se dilate environ 1,5 fois plus que l'acier. Fais des chaudes plus petites, quitte à en ajouter ensuite. Chauffe court et refroidis aussitôt."]);
+    if (nu === 'fg') L.push(['warn', "Acier à grain fin ou thermomécanique : ne dépasse pas la température, il perdrait sa résistance."]);
+    if (!inox) L.push(['warn', "Ne force et ne frappe jamais la pièce entre 150 et 480 °C : l'acier y est fragile (TWI)."]);
+    L.push(['info', "Laisse refroidir jusqu'à la température ambiante, mesure de nouveau, puis recommence si besoin. Si une chauffe est interrompue, laisse refroidir complètement avant de reprendre."]);
+    L.push(['info', "Charpente sous EN 1090-2 : le redressage à la flamme demande un mode opératoire validé."]);
+    return out(T, L);
+  }
+  function render() { show(); el('dfOut').innerHTML = mode === 'pre' ? pre() : post(); }
+  Array.prototype.forEach.call(P.querySelectorAll('button[data-df]'), function (b) { b.addEventListener('click', function () { mode = b.getAttribute('data-df'); render(); }); });
+  Array.prototype.forEach.call(P.querySelectorAll('button[data-dfmat]'), function (b) { b.addEventListener('click', function () { mat = b.getAttribute('data-dfmat'); render(); }); });
+  Array.prototype.forEach.call(P.querySelectorAll('input, select'), function (n) { n.addEventListener('input', render); n.addEventListener('change', render); });
+  render();
+})();
 
 (function init() {
   let id = 'table-manger', site = 'meubles';
