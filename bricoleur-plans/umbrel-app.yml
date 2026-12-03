@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.40"
+version: "1.0.41"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Soudure de l'aluminium (MIG et TIG) : choix du gaz, argon pur ou argon avec 30, 50 ou 70 % d'hélium. La tension conseillée en MIG monte avec l'hélium (environ +1,5, +4 et +7 V, essais Linde). Le débit tient compte du débit minimum avec l'hélium et de la lecture d'un débitmètre gradué pour l'argon. Désignation ISO 14175 et conseils pour chaque mélange."
+releaseNotes: "Soudure MAG acier et inox : la tension conseillée suit maintenant les tableaux de réglage Fronius TransSteel (fil Ø 0,8, 1,0 et 1,2 mm, gaz M21), augmentés de 20 %, au lieu de la formule de la norme EN 60974-1. La correspondance entre intensité et vitesse de fil suit les données du fil ESAB G3Si1. L'aluminium ne change pas."
