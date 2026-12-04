@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.45"
+version: "1.0.46"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Nouvel onglet Dessin : dessin 2D au doigt (lignes, rectangles, cercles, perçages, cotes, cotes exactes au clavier), enregistrement dans l'appli et export DXF. Lecteur 3D : ouvre les DXF (2D et maillages 3D) et les STL de SolidWorks, rotation au doigt, vues, encombrement et mesure entre deux points."
+releaseNotes: "Dessin : nouveau bouton « Voir en 3D ». Donne une épaisseur à ton dessin 2D (platine, gousset…) et vois la pièce en 3D, avec ses perçages et découpes, dans le lecteur."
