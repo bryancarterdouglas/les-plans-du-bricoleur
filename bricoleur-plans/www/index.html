@@ -171,6 +171,33 @@ textarea.fallback{width:100%;min-height:140px;margin-top:8px;font-family:var(--f
 .ptrack{width:140px;background:var(--bg);border:1px solid var(--line);border-radius:2px;padding:1px}
 td.cheap{color:var(--ok-ink);font-weight:600}
 .disclaimer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+/*DW-CSS-START*/
+/* Dessin 2D et lecteur 3D */
+#dw2Panel[hidden],#dv3Panel[hidden],#dvTo2d[hidden]{display:none!important}
+.dwbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.dwtools{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dwtools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;min-height:58px;font:600 11.5px/1.1 var(--font-body);letter-spacing:0;text-transform:none;border:1.5px solid var(--line);border-radius:9px;background:var(--card);color:var(--muted);box-shadow:none;transform:none}
+.dwtools button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.dwtools button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.dwcan{position:relative;height:min(62vh,620px);min-height:300px;border:1px solid var(--line);border-radius:8px;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.dwcan canvas{display:block;width:100%;height:100%;touch-action:none}
+.dwread{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);padding:4px 8px;border-radius:6px;background:var(--card);opacity:.92;border:1px solid var(--line);font:600 13px/1.35 var(--font-mono);color:var(--ink);pointer-events:none;white-space:pre-wrap}
+.dwread:empty{display:none}
+.dwbar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;min-height:24px}
+.dwbar .field{margin:0;flex:1 1 84px;min-width:76px}
+.dwbar .field input{width:100%}
+.dwbar .hint{flex:1 1 100%;font-size:13.5px;color:var(--muted);margin:0;line-height:1.35}
+.dwbar button,.dwacts button{min-height:42px;padding:6px 12px;font-size:14px}
+.dwacts{display:flex;flex-wrap:wrap;gap:6px}
+.dwacts button{flex:1 1 auto}
+.dwacts button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.dwfile .dwacts{margin-bottom:8px}
+.dwbox.dwfull{position:fixed;inset:0;z-index:3000;margin:0;border-radius:0;border:none;padding:8px;padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--bg);overflow:auto}
+.dwbox.dwfull .dwcan{flex:1 1 auto;height:auto;min-height:200px}
+@media (max-width:560px){.dwtools{grid-template-columns:repeat(4,1fr)}.dwtools button{min-height:52px}.dwcan{height:min(58vh,560px)}}
+.cattabs button{white-space:nowrap}
+@media (min-width:641px) and (max-width:1180px){.cattabs{gap:6px}.cattabs button{padding:6px 10px;font-size:17px}}
+/*DW-CSS-END*/
 </style>
 <style id="theme">
 /* Thème atelier de nuit : acier noir, soudure orange, étincelles. Sombre par défaut, clair si le système le demande. */
@@ -271,10 +298,11 @@ header.top .prog i{position:absolute;top:-5px;left:calc(var(--p,0) * (100% - 13p
 .cta .btn{flex:0 1 auto;text-align:center}
 @media (max-width:640px){
 header.top .hbar{flex-wrap:wrap;gap:6px;padding:6px 12px}
-.cattabs{width:100%;margin:0;gap:6px}
-.cattabs button{flex:1;padding:6px 2px;font-size:14px;letter-spacing:.02em;white-space:nowrap;min-height:42px}
+nav.menu.cattabs{width:100%;margin:0;gap:6px;display:grid;grid-template-columns:repeat(6,1fr)}
+.cattabs button{grid-column:span 2;min-width:0;padding:6px 2px;font-size:14px;letter-spacing:.02em;white-space:nowrap;min-height:40px}
+.cattabs button:nth-child(n+4){grid-column:span 3}
 .cta .btn{flex:1 1 100%}
-html{scroll-padding-top:118px}
+html{scroll-padding-top:166px}
 }
 @media (max-width:380px){.cattabs{gap:4px}.cattabs button{font-size:12.5px;letter-spacing:0;padding:6px 1px}}
 
@@ -469,7 +497,7 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
 #gcPrintDoc,#pqPrintDoc,#wdPrintDoc{display:none}
 @media print{
 #cat-meubles[hidden]{display:block!important}
-#cat-garde,#cat-outils,#cat-soudure,.cattabs{display:none!important}
+#cat-garde,#cat-outils,#cat-soudure,#cat-dessin,.cattabs{display:none!important}
 body.wdprint > *{display:none!important}
 body.wdprint > #wdPrintDoc{display:block!important;color:#16202c;font-family:Arial,sans-serif;font-size:11px}
 #wdPrintDoc h1{font-size:19px;margin:0 0 4px;font-family:Arial,sans-serif;letter-spacing:0;text-transform:none}
@@ -517,7 +545,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
 <header class="top">
   <div class="hbar">
     <a class="brand" href="#top"><img src="icon-192.png" width="40" height="40" alt="" decoding="async"><span>Les plans du bricoleur</span></a>
-    <nav class="menu cattabs" aria-label="Catégories du site"><button type="button" data-site="meubles" aria-pressed="true">Meubles</button><button type="button" data-site="garde-corps" aria-pressed="false">Garde-corps</button><button type="button" data-site="outils" aria-pressed="false">Outils</button><button type="button" data-site="soudure" aria-pressed="false">Soudure</button></nav>
+    <nav class="menu cattabs" aria-label="Catégories du site"><button type="button" data-site="meubles" aria-pressed="true">Meubles</button><button type="button" data-site="garde-corps" aria-pressed="false">Garde-corps</button><button type="button" data-site="outils" aria-pressed="false">Outils</button><button type="button" data-site="soudure" aria-pressed="false">Soudure</button><button type="button" data-site="dessin" aria-pressed="false">Dessin</button></nav>
   </div>
   <div class="prog" aria-hidden="true"><i></i></div>
 </header>
@@ -539,7 +567,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
         <h1 class="glitch" data-text="Les plans du bricoleur">Les plans du bricoleur</h1>
         <p class="lede">Choisis ce que tu fabriques : un meuble, un garde-corps, un calcul d'atelier ou le réglage de ton poste à souder. Règle les cotes en millimètres : le site donne le débit, le plan de coupe des barres, l'aperçu en 3D et les soudures à meuler.</p>
         <div class="nope"><span><i class="ring"></i>Cotes en mm</span><span><i class="ring"></i>Onglets à 45°</span><span><i class="ring"></i>Plan de coupe</span></div>
-        <div class="cta"><a class="btn main" href="#meubles" data-site="meubles">Fabriquer un meuble</a><a class="btn main" href="#garde-corps" data-site="garde-corps">Fabriquer un garde-corps</a><a class="btn alt" href="#outils" data-site="outils">Outils d'atelier</a><a class="btn alt" href="#soudure" data-site="soudure">Régler mon poste à souder</a></div>
+        <div class="cta"><a class="btn main" href="#meubles" data-site="meubles">Fabriquer un meuble</a><a class="btn main" href="#garde-corps" data-site="garde-corps">Fabriquer un garde-corps</a><a class="btn alt" href="#outils" data-site="outils">Outils d'atelier</a><a class="btn alt" href="#soudure" data-site="soudure">Régler mon poste à souder</a><a class="btn alt" href="#dessin" data-site="dessin">Dessiner une pièce · lire un DXF / STL</a></div>
       </div>
       <div class="heroart" id="heroArt"><img src="hero-icon.webp" width="768" height="768" alt="Les plans du bricoleur : scie circulaire et cagoule de soudeur" decoding="async"></div>
     </section>
@@ -1090,6 +1118,89 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
       <div id="dfOut" aria-live="polite"></div>
     </div>
   </section>
+<!--DW-HTML-START-->
+  <section class="catpanel" id="cat-dessin" data-site="dessin" hidden>
+    <div class="sec-head" id="dessin"><div class="eyebrow">Dessin</div><h2>Dessine ta pièce ou ouvre un fichier 3D</h2></div>
+    <div class="beads" aria-hidden="true"></div>
+    <div class="field" style="margin:0 0 14px"><span class="wdlbl" id="dwModeL">Que veux-tu faire ?</span>
+      <div class="wdprocs chmodes" id="dwModes" role="group" aria-labelledby="dwModeL">
+        <button type="button" data-dwm="2d" aria-pressed="true"><b>Dessin 2D</b><span>tracer · coter · export DXF</span></button>
+        <button type="button" data-dwm="3d" aria-pressed="false"><b>Lecteur 3D</b><span>DXF · STL de SolidWorks</span></button>
+      </div>
+    </div>
+
+    <div id="dw2Panel">
+      <div class="dwbox" id="dwBox">
+        <div class="dwtools" id="dwTools" role="toolbar" aria-label="Outils de dessin">
+          <button type="button" data-dwt="sel" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l12 8.5-5.2 1.3 3 6-2.6 1.3-3-6L6 18z"/></svg>Choisir</button>
+          <button type="button" data-dwt="line" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/></svg>Ligne</button>
+          <button type="button" data-dwt="rect" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="1"/></svg>Rectangle</button>
+          <button type="button" data-dwt="circle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>Cercle</button>
+          <button type="button" data-dwt="hole" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 3v18M3 12h18"/></svg>Perçage</button>
+          <button type="button" data-dwt="dim" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7v10M20 7v10M5 12h14M8 9.5L5 12l3 2.5M16 9.5l3 2.5-3 2.5"/></svg>Cote</button>
+          <button type="button" data-dwt="erase" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5l8.5-8.5 6 6-6.5 6.5H8z"/><path d="M12 19.5h8"/></svg>Gomme</button>
+        </div>
+        <div class="dwcan" id="dwCan"><canvas id="dwCv" aria-label="Zone de dessin"></canvas><div class="dwread" id="dwRead" aria-live="polite"></div></div>
+        <div class="dwbar" id="dwBar"></div>
+        <div class="dwacts">
+          <button type="button" id="dwUndo">↶ Annuler</button>
+          <button type="button" id="dwRedo">↷ Refaire</button>
+          <button type="button" id="dwFit">Tout voir</button>
+          <button type="button" id="dwSnap" aria-pressed="true">Aimant</button>
+          <button type="button" id="dwFull" aria-pressed="false">Plein écran</button>
+        </div>
+      </div>
+      <div class="panel dwfile">
+        <div class="row2">
+          <div class="field"><label for="dwName">Nom du dessin</label><input id="dwName" type="text" maxlength="60" placeholder="platine 150x150"></div>
+          <div class="field"><label for="dwList">Mes dessins</label><select id="dwList"></select></div>
+        </div>
+        <div class="dwacts">
+          <button type="button" id="dwSave" class="primary">Enregistrer</button>
+          <button type="button" id="dwOpenS">Ouvrir</button>
+          <button type="button" id="dwDelS">Supprimer</button>
+          <button type="button" id="dwNew">Nouveau</button>
+        </div>
+        <div class="dwacts">
+          <button type="button" id="dwExp" class="primary">Exporter en DXF</button>
+          <button type="button" id="dwImp">Ouvrir un DXF</button>
+          <input type="file" id="dwImpF" hidden>
+        </div>
+        <p class="note" id="dwMsg" aria-live="polite">Les dessins restent sur ce téléphone. Le DXF s'ouvre dans LibreCAD, QCAD, SolidWorks ou le logiciel de la découpe laser.</p>
+        <div id="dwBoxTxt"></div>
+      </div>
+    </div>
+
+    <div id="dv3Panel" hidden>
+      <div class="dwbox" id="dvBox">
+        <div class="dwacts">
+          <button type="button" id="dvOpen" class="primary">Ouvrir un fichier (DXF ou STL)</button>
+          <button type="button" id="dvDemo">Voir un exemple</button>
+          <input type="file" id="dvFile" hidden>
+        </div>
+        <div class="dwcan dv3can" id="dvCan"><canvas id="dvCv" aria-label="Vue 3D"></canvas><div class="dwread" id="dvRead" aria-live="polite"></div></div>
+        <div class="dwacts" id="dvViews">
+          <button type="button" data-view="iso">3D</button>
+          <button type="button" data-view="top">Dessus</button>
+          <button type="button" data-view="front">Face</button>
+          <button type="button" data-view="side">Côté</button>
+          <button type="button" id="dvFit">Ajuster</button>
+        </div>
+        <div class="dwacts">
+          <button type="button" id="dvWire" aria-pressed="false">Fil de fer</button>
+          <button type="button" id="dvMeas" aria-pressed="false">Mesurer</button>
+          <button type="button" id="dvTo2d" hidden>Reprendre en 2D</button>
+          <button type="button" id="dvFull" aria-pressed="false">Plein écran</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div id="dvInfo" aria-live="polite"><p class="note">Un doigt fait tourner la pièce, deux doigts la déplacent et zooment. Double touche pour recentrer.</p></div>
+        <h3 class="sub">Depuis SolidWorks</h3>
+        <p class="note"><b>Pièce en 3D :</b> Fichier &gt; Enregistrer sous &gt; <b>STL</b>. Dans Options, choisis l'unité <b>millimètres</b>.<br><b>Développé ou platine :</b> clic droit sur le développé (ou sur une face plane) &gt; Exporter en DXF / DWG. Tu peux ensuite le reprendre dans le Dessin 2D.<br>Un DXF 3D fait de solides (ACIS) ne peut pas s'ouvrir ici : exporte la pièce en STL.</p>
+      </div>
+    </div>
+  </section>
+<!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
   <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a></p>
 </div>
@@ -1758,8 +1869,8 @@ function modelById(id) {
 }
 
 /* --- Catégories du site : meubles, garde-corps, outils d'atelier, soudure --- */
-const SITE_CATS = { 'meubles': 'cat-meubles', 'garde-corps': 'cat-garde', 'outils': 'cat-outils', 'soudure': 'cat-soudure' };
-const OLD_HASH = { tools: 'outils', generateur: 'meubles', mine: 'meubles', prices: 'meubles', gardecorps: 'garde-corps', atelier: 'outils', soudage: 'soudure', poste: 'soudure', wps: 'soudure' };
+const SITE_CATS = { 'meubles': 'cat-meubles', 'garde-corps': 'cat-garde', 'outils': 'cat-outils', 'soudure': 'cat-soudure', 'dessin': 'cat-dessin' };
+const OLD_HASH = { tools: 'outils', generateur: 'meubles', mine: 'meubles', prices: 'meubles', gardecorps: 'garde-corps', atelier: 'outils', soudage: 'soudure', poste: 'soudure', wps: 'soudure', dxf: 'dessin', stl: 'dessin', cao: 'dessin' };
 function showCat(id, opt) {
   opt = opt || {};
   if (!SITE_CATS[id]) id = 'meubles';
@@ -5359,5 +5470,1241 @@ const torchTool = (function () {
   });
 })();
 </script>
+<script>/*DW-JS-START*/
+/* ===================== Dessin 2D · lecteur DXF / STL ===================== */
+(function () {
+  'use strict';
+  const $ = function (id) { return document.getElementById(id); };
+  if (!$('cat-dessin')) return;
+  const PI = Math.PI, D2R = PI / 180;
+
+  /* ---------- petits outils ---------- */
+  function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function cssv(n, d) { try { const v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; } catch (e) { return d; } }
+  function nf(v, d) { if (!isFinite(v)) return '—'; d = d === undefined ? 1 : d; const p = Math.pow(10, d); let r = Math.round(v * p) / p; if (r === 0) r = 0; return r.toString().replace('.', ','); }
+  function rnd(v) { return Math.round(v * 1000) / 1000; }
+  function rd(id) { const e = $(id); if (!e) return NaN; const s = String(e.value).trim().replace(',', '.'); return s === '' ? NaN : parseFloat(s); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+  function mul(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function len(a) { return Math.sqrt(dot(a, a)); }
+  function norm(a) { const l = len(a); return l > 1e-12 ? [a[0] / l, a[1] / l, a[2] / l] : null; }
+  function download(name, txt, msgEl, boxEl) {
+    if (boxEl) boxEl.innerHTML = '';
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([txt], { type: 'application/dxf' })); a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      if (msgEl) msgEl.textContent = 'Fichier ' + name + ' prêt (dossier Téléchargements).';
+    } catch (err) {
+      if (msgEl) msgEl.textContent = 'Téléchargement impossible ici : copie ce texte dans un fichier ' + name + '.';
+      if (boxEl) { boxEl.innerHTML = '<textarea class="fallback" readonly></textarea>'; boxEl.firstChild.value = txt; }
+    }
+  }
+  function readFile(f, asText, cb) {
+    const r = new FileReader();
+    r.onload = function () { cb(null, r.result); };
+    r.onerror = function () { cb(r.error || new Error('lecture')); };
+    if (asText) r.readAsText(f); else r.readAsArrayBuffer(f);
+  }
+
+  /* ---------- matrices 3×4 ---------- */
+  const MI = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
+  function mmul(A, B) {
+    const R = new Array(12);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+      let s = A[r * 4] * B[c] + A[r * 4 + 1] * B[4 + c] + A[r * 4 + 2] * B[8 + c];
+      if (c === 3) s += A[r * 4 + 3];
+      R[r * 4 + c] = s;
+    }
+    return R;
+  }
+  function mapp(M, p) { return [M[0] * p[0] + M[1] * p[1] + M[2] * p[2] + M[3], M[4] * p[0] + M[5] * p[1] + M[6] * p[2] + M[7], M[8] * p[0] + M[9] * p[1] + M[10] * p[2] + M[11]]; }
+  function mdir(M, p) { return [M[0] * p[0] + M[1] * p[1] + M[2] * p[2], M[4] * p[0] + M[5] * p[1] + M[6] * p[2], M[8] * p[0] + M[9] * p[1] + M[10] * p[2]]; }
+  function mtr(x, y, z) { return [1, 0, 0, x, 0, 1, 0, y, 0, 0, 1, z]; }
+  function mrz(a) { const c = Math.cos(a), s = Math.sin(a); return [c, -s, 0, 0, s, c, 0, 0, 0, 0, 1, 0]; }
+  function msc(x, y, z) { return [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0]; }
+  // repère objet (OCS) du DXF : algorithme de l'axe arbitraire
+  function mocs(n) {
+    const az = norm(n) || [0, 0, 1];
+    const ax = norm((Math.abs(az[0]) < 1 / 64 && Math.abs(az[1]) < 1 / 64) ? cross([0, 1, 0], az) : cross([0, 0, 1], az));
+    const ay = cross(az, ax);
+    return [ax[0], ay[0], az[0], 0, ax[1], ay[1], az[1], 0, ax[2], ay[2], az[2], 0];
+  }
+  function isZ(n) { return Math.abs(n[0]) < 1e-9 && Math.abs(n[1]) < 1e-9 && n[2] > 0; }
+
+  /* ===================== lecture DXF ===================== */
+  function dxfParse(txt) {
+    if (/^AutoCAD Binary DXF/.test(txt)) { const e = new Error('Ce DXF est en binaire : réenregistre-le en DXF « ASCII ».'); e.user = true; throw e; }
+    const L = txt.split(/\r\n|\r|\n/), P = [];
+    for (let i = 0; i + 1 < L.length; i += 2) {
+      const c = parseInt(L[i], 10);
+      if (isNaN(c)) { i -= 1; continue; }
+      P.push([c, L[i + 1].trim()]);
+    }
+    const R = { units: 0, blocks: {}, ents: [] };
+    let i = 0;
+    const SKIP = { ATTRIB: 1, SEQEND: 1, VERTEX: 1, ATTDEF: 1 };
+    function readEnts(stop) {
+      const list = [];
+      while (i < P.length) {
+        if (P[i][0] !== 0) { i++; continue; }
+        if (stop[P[i][1]]) return list;
+        const e = { type: P[i][1], g: [] }; i++;
+        while (i < P.length && P[i][0] !== 0) { e.g.push(P[i]); i++; }
+        if (e.type === 'POLYLINE') {
+          e.v = [];
+          while (i < P.length && P[i][0] === 0 && P[i][1] === 'VERTEX') {
+            const v = { g: [] }; i++;
+            while (i < P.length && P[i][0] !== 0) { v.g.push(P[i]); i++; }
+            e.v.push(v);
+          }
+        }
+        if (!SKIP[e.type]) list.push(e);
+      }
+      return list;
+    }
+    while (i < P.length) {
+      if (!(P[i][0] === 0 && P[i][1] === 'SECTION')) { i++; continue; }
+      const nm = (P[i + 1] && P[i + 1][0] === 2) ? P[i + 1][1] : ''; i += 2;
+      if (nm === 'HEADER') {
+        while (i < P.length && !(P[i][0] === 0 && P[i][1] === 'ENDSEC')) { if (P[i][0] === 9 && P[i][1] === '$INSUNITS' && P[i + 1]) R.units = parseInt(P[i + 1][1], 10) || 0; i++; }
+      } else if (nm === 'BLOCKS') {
+        while (i < P.length && !(P[i][0] === 0 && P[i][1] === 'ENDSEC')) {
+          if (P[i][0] === 0 && P[i][1] === 'BLOCK') {
+            i++; const b = { name: '', base: [0, 0, 0], ents: [] };
+            while (i < P.length && P[i][0] !== 0) { const c = P[i][0], v = P[i][1]; if (c === 2) b.name = v; else if (c === 10) b.base[0] = +v; else if (c === 20) b.base[1] = +v; else if (c === 30) b.base[2] = +v; i++; }
+            b.ents = readEnts({ ENDBLK: 1, ENDSEC: 1 });
+            if (P[i] && P[i][1] === 'ENDBLK') i++;
+            R.blocks[b.name.toUpperCase()] = b;
+          } else i++;
+        }
+      } else if (nm === 'ENTITIES') {
+        R.ents = R.ents.concat(readEnts({ ENDSEC: 1 }));
+      } else {
+        while (i < P.length && !(P[i][0] === 0 && P[i][1] === 'ENDSEC')) i++;
+      }
+    }
+    return R;
+  }
+  function gv(e, c, d) { const G = e.g; for (let k = 0; k < G.length; k++) if (G[k][0] === c) { const v = parseFloat(G[k][1]); return isFinite(v) ? v : d; } return d; }
+  function gs(e, c) { const G = e.g; for (let k = 0; k < G.length; k++) if (G[k][0] === c) return G[k][1]; return ''; }
+  function gp(e, c, z) { return [gv(e, c, 0), gv(e, c + 10, 0), gv(e, c + 20, z || 0)]; }
+  function gall(e, c) { const o = []; e.g.forEach(function (q) { if (q[0] === c) o.push(parseFloat(q[1]) || 0); }); return o; }
+  function gext(e) { return [gv(e, 210, 0), gv(e, 220, 0), gv(e, 230, 1)]; }
+  function segN(sweep) { return Math.max(4, Math.ceil(Math.abs(sweep) / (PI / 24))); }
+  function arcPts(c, r, a0, sw, z) { const n = segN(sw), o = []; for (let k = 0; k <= n; k++) { const a = a0 + sw * k / n; o.push([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a), z]); } return o; }
+  // segment avec renflement (bulge) d'une polyligne
+  function bulgeArc(p1, p2, b) {
+    const dx = p2[0] - p1[0], dy = p2[1] - p1[1], d = Math.hypot(dx, dy);
+    if (d < 1e-12 || Math.abs(b) < 1e-9) return null;
+    const k = (1 - b * b) / (4 * b), c = [(p1[0] + p2[0]) / 2 - k * dy, (p1[1] + p2[1]) / 2 + k * dx];
+    const r = d * (1 + b * b) / (4 * Math.abs(b)), a0 = Math.atan2(p1[1] - c[1], p1[0] - c[0]), sw = 4 * Math.atan(b);
+    return { c: c, r: r, a0: a0, sw: sw };
+  }
+  function polyPts(V, closed, z) { // V : [[x, y, bulge]]
+    const o = [], n = V.length;
+    for (let k = 0; k < n; k++) {
+      const p = V[k];
+      o.push([p[0], p[1], z]);
+      if (k === n - 1 && !closed) break;
+      const q = V[(k + 1) % n], a = bulgeArc(p, q, p[2]);
+      if (a) { const A = arcPts(a.c, a.r, a.a0, a.sw, z); for (let j = 1; j < A.length - 1; j++) o.push(A[j]); }
+    }
+    return o;
+  }
+  function lwVerts(e) {
+    const V = []; let cur = null;
+    e.g.forEach(function (q) {
+      const c = q[0], v = parseFloat(q[1]) || 0;
+      if (c === 10) { cur = [v, 0, 0]; V.push(cur); } else if (cur && c === 20) cur[1] = v; else if (cur && c === 42) cur[2] = v;
+    });
+    return V;
+  }
+  function bspline(P, W, U, p, t) {
+    const n = P.length - 1; let k = p;
+    while (k < n && t >= U[k + 1]) k++;
+    const d = [];
+    for (let j = 0; j <= p; j++) { const ix = k - p + j, w = W[ix] || 1, q = P[ix]; d.push([q[0] * w, q[1] * w, q[2] * w, w]); }
+    for (let r = 1; r <= p; r++) for (let j = p; j >= r; j--) {
+      const ix = k - p + j, den = U[ix + p - r + 1] - U[ix], a = den ? (t - U[ix]) / den : 0;
+      for (let c = 0; c < 4; c++) d[j][c] = (1 - a) * d[j - 1][c] + a * d[j][c];
+    }
+    const h = d[p]; return [h[0] / h[3], h[1] / h[3], h[2] / h[3]];
+  }
+  const ACIS = { '3DSOLID': 1, BODY: 1, REGION: 1, SURFACE: 1, PLANESURFACE: 1, EXTRUDEDSURFACE: 1, REVOLVEDSURFACE: 1, LOFTEDSURFACE: 1, SWEPTSURFACE: 1, NURBSURFACE: 1 };
+  const QUIET = { TEXT: 1, MTEXT: 1, HATCH: 1, POINT: 1, VIEWPORT: 1, ATTDEF: 1, LEADER: 1, MLEADER: 1, MULTILEADER: 1, TOLERANCE: 1, IMAGE: 1, WIPEOUT: 1, XLINE: 1, RAY: 1, OLE2FRAME: 1, ACAD_TABLE: 1 };
+
+  // Transforme une entité en segments et en faces (repère général), M = transformation des blocs
+  function emit(R, e, M, out, depth) {
+    const T = e.type, ext = gext(e), th = gv(e, 39, 0);
+    function wire(pts, closed, thv, curve) {
+      const P = pts.map(function (p) { return mapp(M, p); }), n = P.length;
+      for (let k = 0; k + 1 < n; k++) out.seg(P[k], P[k + 1]);
+      if (closed && n > 2) out.seg(P[n - 1], P[0]);
+      if (!thv) return;
+      const Q = pts.map(function (p) { return mapp(M, add(p, thv)); });
+      for (let k = 0; k + 1 < n; k++) { out.seg(Q[k], Q[k + 1]); out.face([P[k], P[k + 1], Q[k + 1], Q[k]], 15); }
+      if (closed && n > 2) { out.seg(Q[n - 1], Q[0]); out.face([P[n - 1], P[0], Q[0], Q[n - 1]], 15); }
+      if (!curve) for (let k = 0; k < n; k++) out.seg(P[k], Q[k]);
+      else if (!closed && n > 1) { out.seg(P[0], Q[0]); out.seg(P[n - 1], Q[n - 1]); }
+    }
+    function toW(O, pts) { return pts.map(function (p) { return mapp(O, p); }); }
+    const O = mocs(ext), thv = th ? mul(norm(ext) || [0, 0, 1], th) : null;
+    switch (T) {
+      case 'LINE': wire([gp(e, 10), gp(e, 11)], false, thv, false); break;
+      case 'CIRCLE': { const c = gp(e, 10), r = gv(e, 40, 0); if (r > 0) wire(toW(O, arcPts(c, r, 0, 2 * PI, c[2]).slice(0, -1)), true, thv, true); break; }
+      case 'ARC': {
+        const c = gp(e, 10), r = gv(e, 40, 0); let a0 = gv(e, 50, 0), a1 = gv(e, 51, 360);
+        while (a1 <= a0) a1 += 360;
+        if (r > 0) wire(toW(O, arcPts(c, r, a0 * D2R, (a1 - a0) * D2R, c[2])), false, thv, true);
+        break;
+      }
+      case 'ELLIPSE': {
+        const c = gp(e, 10), mj = gp(e, 11), n = norm(ext) || [0, 0, 1], ra = gv(e, 40, 1), mn = mul(cross(n, mj), ra);
+        let t0 = gv(e, 41, 0), t1 = gv(e, 42, 2 * PI); while (t1 <= t0) t1 += 2 * PI;
+        const full = Math.abs(t1 - t0 - 2 * PI) < 1e-6, k = segN(t1 - t0), pts = [];
+        for (let j = 0; j <= k; j++) { const t = t0 + (t1 - t0) * j / k; pts.push(add(c, add(mul(mj, Math.cos(t)), mul(mn, Math.sin(t))))); }
+        if (full) pts.pop();
+        wire(pts, full, null, true); break;
+      }
+      case 'SPLINE': {
+        const p = Math.round(gv(e, 71, 3)), U = gall(e, 40), Wt = gall(e, 41), CP = [], FP = [];
+        let cx = null, fx = null;
+        e.g.forEach(function (q) {
+          const c = q[0], v = parseFloat(q[1]) || 0;
+          if (c === 10) { cx = [v, 0, 0]; CP.push(cx); } else if (cx && c === 20) cx[1] = v; else if (cx && c === 30) cx[2] = v;
+          else if (c === 11) { fx = [v, 0, 0]; FP.push(fx); } else if (fx && c === 21) fx[1] = v; else if (fx && c === 31) fx[2] = v;
+        });
+        let pts = [];
+        if (CP.length > p && U.length === CP.length + p + 1) {
+          const u0 = U[p], u1 = U[CP.length], N = Math.min(400, Math.max(24, CP.length * 12));
+          for (let j = 0; j <= N; j++) pts.push(bspline(CP, Wt, U, p, u0 + (u1 - u0) * Math.min(j / N, 1 - 1e-9)));
+        } else pts = FP.length > 1 ? FP : CP;
+        if (pts.length > 1) wire(pts, false, null, true);
+        break;
+      }
+      case 'LWPOLYLINE': {
+        const V = lwVerts(e), closed = (gv(e, 70, 0) & 1) === 1;
+        if (V.length > 1) wire(toW(O, polyPts(V, closed, gv(e, 38, 0))), closed, thv, V.some(function (v) { return v[2]; }));
+        break;
+      }
+      case 'POLYLINE': {
+        const f = gv(e, 70, 0), VV = e.v || [];
+        if (f & 64) { // maillage à faces (polyface)
+          const pts = [], fc = [];
+          VV.forEach(function (v) { const vf = gv(v, 70, 0); if (vf & 64) pts.push(mapp(M, gp(v, 10))); else if (vf & 128) fc.push([gv(v, 71, 0), gv(v, 72, 0), gv(v, 73, 0), gv(v, 74, 0)]); });
+          fc.forEach(function (ix) {
+            const q = [];
+            ix.forEach(function (j) { if (j && pts[Math.abs(j) - 1]) q.push(pts[Math.abs(j) - 1]); });
+            if (q.length >= 3) out.face(q, -1);
+          });
+        } else if (f & 16) { // maillage M × N
+          const m = Math.round(gv(e, 71, 0)), n = Math.round(gv(e, 72, 0));
+          const pts = VV.filter(function (v) { return !(gv(v, 70, 0) & 16); }).map(function (v) { return mapp(M, gp(v, 10)); });
+          if (m * n > 0 && pts.length >= m * n) {
+            const cm = f & 1, cn = f & 32;
+            for (let a = 0; a < (cm ? m : m - 1); a++) for (let b = 0; b < (cn ? n : n - 1); b++) {
+              const a2 = (a + 1) % m, b2 = (b + 1) % n;
+              out.face([pts[a * n + b], pts[a2 * n + b], pts[a2 * n + b2], pts[a * n + b2]], -1);
+            }
+          }
+        } else if (f & 8) { // polyligne 3D
+          const pts = VV.filter(function (v) { return !(gv(v, 70, 0) & 16); }).map(function (v) { return gp(v, 10); });
+          if (pts.length > 1) wire(pts, (f & 1) === 1, null, false);
+        } else { // polyligne 2D
+          const V = VV.map(function (v) { return [gv(v, 10, 0), gv(v, 20, 0), gv(v, 42, 0)]; });
+          if (V.length > 1) wire(toW(O, polyPts(V, (f & 1) === 1, gv(e, 30, 0))), (f & 1) === 1, thv, V.some(function (v) { return v[2]; }));
+        }
+        break;
+      }
+      case '3DFACE': {
+        const p = [gp(e, 10), gp(e, 11), gp(e, 12), gp(e, 13)].map(function (q) { return mapp(M, q); });
+        let fl = gv(e, 70, 0);
+        if (len(sub(p[3], p[2])) < 1e-12) { p.pop(); fl = (fl & 3) | ((fl & 8) ? 4 : 0); }
+        out.face(p, fl);
+        break;
+      }
+      case 'SOLID': case 'TRACE': {
+        let p = [gp(e, 10), gp(e, 11), gp(e, 13), gp(e, 12)];
+        if (len(sub(p[2], p[3])) < 1e-12) p = [p[0], p[1], p[3]];
+        const W = toW(O, p).map(function (q) { return mapp(M, q); });
+        out.face(W, 0);
+        if (thv) {
+          const Q = toW(O, p.map(function (q) { return add(q, [0, 0, th]); })).map(function (q) { return mapp(M, q); });
+          out.face(Q, 0);
+          for (let k = 0; k < W.length; k++) out.face([W[k], W[(k + 1) % W.length], Q[(k + 1) % W.length], Q[k]], 0);
+        }
+        break;
+      }
+      case 'MESH': {
+        const pts = [], fl = []; let st = 0, cnt = 0, cur = null;
+        for (let k = 0; k < e.g.length; k++) {
+          const c = e.g[k][0], v = parseFloat(e.g[k][1]) || 0;
+          if (st === 0 && c === 92) { st = 1; cnt = v; }
+          else if (st === 1 && c === 10) { cur = [v, 0, 0]; pts.push(cur); }
+          else if (st === 1 && c === 20 && cur) cur[1] = v;
+          else if (st === 1 && c === 30 && cur) { cur[2] = v; if (pts.length >= cnt) st = 2; }
+          else if (st === 2 && c === 93) { st = 3; cnt = v; }
+          else if (st === 3 && c === 90) { fl.push(v); if (fl.length >= cnt) st = 4; }
+        }
+        const P = pts.map(function (q) { return mapp(M, q); });
+        for (let k = 0; k < fl.length;) { const n = fl[k], q = []; for (let j = 1; j <= n; j++) if (P[fl[k + j]]) q.push(P[fl[k + j]]); if (q.length >= 3) out.face(q, -1); k += n + 1; if (!n) break; }
+        break;
+      }
+      case 'INSERT': case 'DIMENSION': {
+        const b = R.blocks[gs(e, 2).toUpperCase()];
+        if (!b || depth > 12) break;
+        if (T === 'DIMENSION') { b.ents.forEach(function (be) { emit(R, be, M, out, depth + 1); }); break; }
+        const ins = gp(e, 10), sx = gv(e, 41, 1), sy = gv(e, 42, 1), sz = gv(e, 43, 1), rot = gv(e, 50, 0) * D2R;
+        const nc = Math.max(1, Math.round(gv(e, 70, 1))), nr = Math.max(1, Math.round(gv(e, 71, 1))), cs = gv(e, 44, 0), rs = gv(e, 45, 0);
+        const B = mmul(msc(sx, sy, sz), mtr(-b.base[0], -b.base[1], -b.base[2]));
+        for (let ci = 0; ci < Math.min(nc, 100); ci++) for (let ri = 0; ri < Math.min(nr, 100); ri++) {
+          const Mi = mmul(M, mmul(O, mmul(mtr(ins[0], ins[1], ins[2]), mmul(mrz(rot), mmul(mtr(ci * cs, ri * rs, 0), B)))));
+          b.ents.forEach(function (be) { emit(R, be, Mi, out, depth + 1); });
+        }
+        break;
+      }
+      default:
+        if (ACIS[T]) out.acis++;
+        else if (!QUIET[T]) out.skip[T] = (out.skip[T] || 0) + 1;
+    }
+  }
+
+  /* ===================== lecture STL ===================== */
+  function stlParse(buf) {
+    const dv = new DataView(buf), faces = [];
+    if (buf.byteLength >= 84) {
+      const n = dv.getUint32(80, true);
+      if (84 + n * 50 === buf.byteLength) {
+        for (let k = 0, o = 84; k < n; k++, o += 50) {
+          const p = [];
+          for (let j = 0; j < 3; j++) p.push([dv.getFloat32(o + 12 + j * 12, true), dv.getFloat32(o + 16 + j * 12, true), dv.getFloat32(o + 20 + j * 12, true)]);
+          faces.push(p);
+        }
+        return faces;
+      }
+    }
+    const txt = new TextDecoder().decode(buf), re = /vertex\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)\s+([-+0-9.eE]+)/g;
+    let m, cur = [];
+    while ((m = re.exec(txt))) { cur.push([+m[1], +m[2], +m[3]]); if (cur.length === 3) { faces.push(cur); cur = []; } }
+    return faces;
+  }
+
+  /* ===================== export DXF du dessin 2D ===================== */
+  function dimGeo(e) {
+    const a = e.a, b = e.b, p = e.p;
+    if (e.k === 'h') return { p1: [a[0], p[1]], p2: [b[0], p[1]], val: Math.abs(b[0] - a[0]) };
+    if (e.k === 'v') return { p1: [p[0], a[1]], p2: [p[0], b[1]], val: Math.abs(b[1] - a[1]) };
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, d = (p[0] - a[0]) * nx + (p[1] - a[1]) * ny;
+    return { p1: [a[0] + nx * d, a[1] + ny * d], p2: [b[0] + nx * d, b[1] + ny * d], val: Math.hypot(dx, dy) };
+  }
+  function dimKind(a, b, p) {
+    const dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]);
+    if (dx < 1e-9) return 'v'; if (dy < 1e-9) return 'h';
+    const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]);
+    const ox = p[0] < x0 || p[0] > x1, oy = p[1] < y0 || p[1] > y1;
+    if (ox && !oy) return 'v'; if (oy && !ox) return 'h'; return 'al';
+  }
+  function dimTxt(v) { return nf(v, Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1); }
+  function sweepDeg(e) { const s = ((e.a1 - e.a0) % 360 + 360) % 360; return s < 1e-9 ? 360 : s; }
+  function bbox2(ents) {
+    let b = null;
+    function ad(x, y) { if (!b) b = [x, y, x, y]; else { if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y; } }
+    ents.forEach(function (e) {
+      if (e.t === 'line' || e.t === 'rect') { ad(e.a[0], e.a[1]); ad(e.b[0], e.b[1]); }
+      else if (e.t === 'circle' || e.t === 'hole' || e.t === 'arc') { ad(e.c[0] - e.r, e.c[1] - e.r); ad(e.c[0] + e.r, e.c[1] + e.r); }
+      else if (e.t === 'dim') { const G = dimGeo(e); ad(e.a[0], e.a[1]); ad(e.b[0], e.b[1]); ad(G.p1[0], G.p1[1]); ad(G.p2[0], G.p2[1]); }
+    });
+    return b;
+  }
+  function dxf2(ents) {
+    const o = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];
+    const N = function (v) { return (Math.round(v * 1e6) / 1e6).toString(); };
+    function L(lay, a, b) { o.push('0', 'LINE', '8', lay, '10', N(a[0]), '20', N(a[1]), '30', '0', '11', N(b[0]), '21', N(b[1]), '31', '0'); }
+    const bb = bbox2(ents) || [0, 0, 100, 100], diag = Math.hypot(bb[2] - bb[0], bb[3] - bb[1]);
+    const th = clamp(Math.round(diag / 70 * 2) / 2, 2.5, 60), ar = th * 0.9;
+    ents.forEach(function (e) {
+      if (e.t === 'line') L('CONTOUR', e.a, e.b);
+      else if (e.t === 'rect') {
+        const x0 = Math.min(e.a[0], e.b[0]), x1 = Math.max(e.a[0], e.b[0]), y0 = Math.min(e.a[1], e.b[1]), y1 = Math.max(e.a[1], e.b[1]);
+        o.push('0', 'POLYLINE', '8', 'CONTOUR', '66', '1', '70', '1');
+        [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].forEach(function (p) { o.push('0', 'VERTEX', '8', 'CONTOUR', '10', N(p[0]), '20', N(p[1]), '30', '0'); });
+        o.push('0', 'SEQEND', '8', 'CONTOUR');
+      } else if (e.t === 'circle' || e.t === 'hole') o.push('0', 'CIRCLE', '8', e.t === 'hole' ? 'PERCAGE' : 'CONTOUR', '10', N(e.c[0]), '20', N(e.c[1]), '30', '0', '40', N(e.r));
+      else if (e.t === 'arc') o.push('0', 'ARC', '8', 'CONTOUR', '10', N(e.c[0]), '20', N(e.c[1]), '30', '0', '40', N(e.r), '50', N(e.a0), '51', N(e.a1));
+      else if (e.t === 'dim') {
+        const G = dimGeo(e), u = norm([G.p2[0] - G.p1[0], G.p2[1] - G.p1[1], 0]);
+        [[e.a, G.p1], [e.b, G.p2]].forEach(function (q) { const v = norm([q[1][0] - q[0][0], q[1][1] - q[0][1], 0]); if (v) L('COTES', [q[0][0] + v[0] * ar * 0.4, q[0][1] + v[1] * ar * 0.4], [q[1][0] + v[0] * ar * 0.8, q[1][1] + v[1] * ar * 0.8]); });
+        L('COTES', G.p1, G.p2);
+        if (u) {
+          const n = [-u[1], u[0]];
+          [[G.p1, 1], [G.p2, -1]].forEach(function (q) {
+            const t = q[0], s = q[1];
+            L('COTES', t, [t[0] + s * u[0] * ar + n[0] * ar * 0.35, t[1] + s * u[1] * ar + n[1] * ar * 0.35]);
+            L('COTES', t, [t[0] + s * u[0] * ar - n[0] * ar * 0.35, t[1] + s * u[1] * ar - n[1] * ar * 0.35]);
+          });
+          let ang = Math.atan2(u[1], u[0]); if (ang > PI / 2 + 1e-6) ang -= PI; if (ang <= -PI / 2 + 1e-6) ang += PI;
+          const m = [(G.p1[0] + G.p2[0]) / 2 - Math.sin(ang) * th * 0.6, (G.p1[1] + G.p2[1]) / 2 + Math.cos(ang) * th * 0.6];
+          o.push('0', 'TEXT', '8', 'COTES', '10', N(m[0]), '20', N(m[1]), '30', '0', '40', N(th), '1', dimTxt(G.val), '50', N(ang / D2R), '72', '1', '11', N(m[0]), '21', N(m[1]), '31', '0');
+        }
+      }
+    });
+    o.push('0', 'ENDSEC', '0', 'EOF');
+    return o.join('\n') + '\n';
+  }
+
+  /* ===================== import DXF vers le dessin 2D ===================== */
+  function dxfTo2D(R) {
+    const out = [];
+    function P2(M, p) { const q = mapp(M, p); return [rnd(q[0]), rnd(q[1])]; }
+    function sim(M) {
+      if (Math.abs(M[2]) > 1e-9 || Math.abs(M[6]) > 1e-9 || Math.abs(M[8]) > 1e-9 || Math.abs(M[9]) > 1e-9) return 0;
+      const sx = Math.hypot(M[0], M[4]), sy = Math.hypot(M[1], M[5]), det = M[0] * M[5] - M[1] * M[4];
+      return (det > 0 && Math.abs(sx - sy) < 1e-7 * Math.max(sx, 1)) ? sx : 0;
+    }
+    const col = {
+      seg: function (a, b) { const p = [rnd(a[0]), rnd(a[1])], q = [rnd(b[0]), rnd(b[1])]; if (Math.hypot(q[0] - p[0], q[1] - p[1]) > 1e-6) out.push({ t: 'line', a: p, b: q }); },
+      face: function (P, fl) { for (let k = 0; k < P.length; k++) if (fl < 0 || !(fl & (1 << k))) col.seg(P[k], P[(k + 1) % P.length]); },
+      acis: 0, skip: {}
+    };
+    function polyAdd(M, k, V, closed, z) {
+      const n = V.length, rot = Math.atan2(M[4], M[0]) / D2R;
+      for (let j = 0; j < n; j++) {
+        if (j === n - 1 && !closed) break;
+        const p = V[j], q = V[(j + 1) % n], a = bulgeArc(p, q, p[2]);
+        if (a) {
+          let s0 = a.a0 / D2R, s1 = (a.a0 + a.sw) / D2R; if (a.sw < 0) { const t = s0; s0 = s1; s1 = t; }
+          out.push({ t: 'arc', c: P2(M, [a.c[0], a.c[1], z]), r: rnd(a.r * k), a0: rnd(s0 + rot), a1: rnd(s1 + rot) });
+        } else col.seg(mapp(M, [p[0], p[1], z]), mapp(M, [q[0], q[1], z]));
+      }
+    }
+    function rec(list, M, depth) {
+      list.forEach(function (e) {
+        if (out.length > 30000) return;
+        const T = e.type, k = sim(M), flat = isZ(gext(e));
+        if ((T === 'INSERT' || T === 'DIMENSION') && depth < 12) {
+          const b = R.blocks[gs(e, 2).toUpperCase()]; if (!b) return;
+          if (T === 'DIMENSION') { rec(b.ents, M, depth + 1); return; }
+          const ins = gp(e, 10), B = mmul(msc(gv(e, 41, 1), gv(e, 42, 1), gv(e, 43, 1)), mtr(-b.base[0], -b.base[1], -b.base[2]));
+          const nc = Math.max(1, Math.round(gv(e, 70, 1))), nr = Math.max(1, Math.round(gv(e, 71, 1)));
+          for (let ci = 0; ci < Math.min(nc, 100); ci++) for (let ri = 0; ri < Math.min(nr, 100); ri++)
+            rec(b.ents, mmul(M, mmul(mocs(gext(e)), mmul(mtr(ins[0], ins[1], ins[2]), mmul(mrz(gv(e, 50, 0) * D2R), mmul(mtr(ci * gv(e, 44, 0), ri * gv(e, 45, 0), 0), B))))), depth + 1);
+          return;
+        }
+        if (k && flat) {
+          const rot = Math.atan2(M[4], M[0]) / D2R;
+          if (T === 'LINE') { col.seg(mapp(M, gp(e, 10)), mapp(M, gp(e, 11))); return; }
+          if (T === 'CIRCLE') { out.push({ t: 'circle', c: P2(M, gp(e, 10)), r: rnd(gv(e, 40, 0) * k) }); return; }
+          if (T === 'ARC') { out.push({ t: 'arc', c: P2(M, gp(e, 10)), r: rnd(gv(e, 40, 0) * k), a0: rnd(gv(e, 50, 0) + rot), a1: rnd(gv(e, 51, 360) + rot) }); return; }
+          if (T === 'LWPOLYLINE') { const V = lwVerts(e); if (V.length > 1) polyAdd(M, k, V, (gv(e, 70, 0) & 1) === 1, gv(e, 38, 0)); return; }
+          if (T === 'POLYLINE' && !(gv(e, 70, 0) & (8 | 16 | 64))) { const V = (e.v || []).map(function (v) { return [gv(v, 10, 0), gv(v, 20, 0), gv(v, 42, 0)]; }); if (V.length > 1) polyAdd(M, k, V, (gv(e, 70, 0) & 1) === 1, gv(e, 30, 0)); return; }
+        }
+        const e2 = { type: e.type, g: e.g.filter(function (q) { return q[0] !== 39; }), v: e.v };
+        emit(R, e2, M, col, depth);
+      });
+    }
+    const uf = { 1: 25.4, 2: 304.8, 5: 10, 6: 1000 }[R.units] || 1;
+    rec(R.ents.filter(function (e) { return gv(e, 67, 0) !== 1; }), msc(uf, uf, uf), 0);
+    return { ents: out.slice(0, 30000), acis: col.acis };
+  }
+
+  /* ===================== DESSIN 2D ===================== */
+  const S2 = { ents: [], sel: -1, tool: 'line', s: 2, ox: 30, oy: 300, snap: true, undo: [], redo: [], chain: null, chainStart: null, pend: [], cur: null, inp: { LL: '', LA: '0', RW: '', RH: '', CD: '', HD: '9' } };
+  const cv2 = $('dwCv'), g2 = cv2.getContext('2d');
+  let W2 = 0, H2 = 0, DPR2 = 1, viewSet = false;
+  function size2() {
+    const r = cv2.getBoundingClientRect(); DPR2 = Math.min(window.devicePixelRatio || 1, 3);
+    W2 = Math.max(1, Math.round(r.width)); H2 = Math.max(1, Math.round(r.height));
+    const w = Math.round(W2 * DPR2), h = Math.round(H2 * DPR2);
+    if (cv2.width !== w || cv2.height !== h) { cv2.width = w; cv2.height = h; }
+  }
+  function w2s(p) { return [S2.ox + p[0] * S2.s, S2.oy - p[1] * S2.s]; }
+  function s2w(x, y) { return [(x - S2.ox) / S2.s, (S2.oy - y) / S2.s]; }
+  const STEPS = [0.1, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 50000];
+  function gridStep() { for (let k = 0; k < STEPS.length; k++) if (STEPS[k] * S2.s >= 14) return STEPS[k]; return 50000; }
+  function rectN(e) { return [Math.min(e.a[0], e.b[0]), Math.min(e.a[1], e.b[1]), Math.max(e.a[0], e.b[0]), Math.max(e.a[1], e.b[1])]; }
+  function entPts(e) {
+    switch (e.t) {
+      case 'line': return [[e.a[0], e.a[1], 0], [e.b[0], e.b[1], 0], [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2, 1]];
+      case 'rect': { const r = rectN(e), mx = (r[0] + r[2]) / 2, my = (r[1] + r[3]) / 2; return [[r[0], r[1], 0], [r[2], r[1], 0], [r[2], r[3], 0], [r[0], r[3], 0], [mx, r[1], 1], [r[2], my, 1], [mx, r[3], 1], [r[0], my, 1], [mx, my, 2]]; }
+      case 'circle': case 'hole': return [[e.c[0], e.c[1], 2], [e.c[0] + e.r, e.c[1], 0], [e.c[0] - e.r, e.c[1], 0], [e.c[0], e.c[1] + e.r, 0], [e.c[0], e.c[1] - e.r, 0]];
+      case 'arc': { const a0 = e.a0 * D2R, a1 = e.a1 * D2R, am = a0 + sweepDeg(e) * D2R / 2; return [[e.c[0], e.c[1], 2], [e.c[0] + e.r * Math.cos(a0), e.c[1] + e.r * Math.sin(a0), 0], [e.c[0] + e.r * Math.cos(a1), e.c[1] + e.r * Math.sin(a1), 0], [e.c[0] + e.r * Math.cos(am), e.c[1] + e.r * Math.sin(am), 1]]; }
+      default: return [];
+    }
+  }
+  function snapPt(x, y, from, skipI) {
+    const tol = 18; let best = null, bd = tol * tol;
+    for (let i = 0; i < S2.ents.length; i++) {
+      if (i === skipI) continue;
+      const en = S2.ents[i], P = entPts(en).filter(function (q) { return !((en.t === 'circle' || en.t === 'hole') && q[2] === 0 && S2.tool !== 'line' && S2.tool !== 'dim'); });
+      for (let k = 0; k < P.length; k++) {
+        const s = w2s(P[k]), d = (s[0] - x) * (s[0] - x) + (s[1] - y) * (s[1] - y);
+        if (d < bd - 1e-9 || (best && Math.abs(d - bd) < 1e-9 && P[k][2] < best.k)) { bd = d; best = { p: [P[k][0], P[k][1]], k: P[k][2] }; }
+      }
+    }
+    if (best) return best;
+    let w = s2w(x, y);
+    if (!S2.snap) return { p: [rnd(w[0]), rnd(w[1])], k: null };
+    const st = gridStep();
+    if (from) {
+      const dx = w[0] - from[0], dy = w[1] - from[1], L = Math.hypot(dx, dy), an = Math.atan2(dy, dx), a = Math.round(an / (15 * D2R)) * 15 * D2R;
+      if (L > 0 && Math.abs(an - a) < 4 * D2R) { const Ls = Math.round(L / st) * st; return { p: [rnd(from[0] + Ls * Math.cos(a)), rnd(from[1] + Ls * Math.sin(a))], k: 'ang' }; }
+    }
+    return { p: [rnd(Math.round(w[0] / st) * st), rnd(Math.round(w[1] / st) * st)], k: null };
+  }
+  function dSeg(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy; let t = L2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2 : 0; t = clamp(t, 0, 1); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
+  function entDist(e, p) {
+    switch (e.t) {
+      case 'line': return dSeg(p, e.a, e.b);
+      case 'rect': { const r = rectN(e), c = [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]]; let m = Infinity; for (let k = 0; k < 4; k++) m = Math.min(m, dSeg(p, c[k], c[(k + 1) % 4])); return m; }
+      case 'circle': case 'hole': { const d = Math.hypot(p[0] - e.c[0], p[1] - e.c[1]); return e.t === 'hole' ? Math.min(Math.abs(d - e.r), d) : Math.abs(d - e.r); }
+      case 'arc': {
+        const d = Math.hypot(p[0] - e.c[0], p[1] - e.c[1]); let a = Math.atan2(p[1] - e.c[1], p[0] - e.c[0]) / D2R - e.a0; a = ((a % 360) + 360) % 360;
+        if (a <= sweepDeg(e)) return Math.abs(d - e.r);
+        const P = entPts(e); return Math.min(Math.hypot(p[0] - P[1][0], p[1] - P[1][1]), Math.hypot(p[0] - P[2][0], p[1] - P[2][1]));
+      }
+      case 'dim': { const G = dimGeo(e); return dSeg(p, G.p1, G.p2); }
+    }
+    return Infinity;
+  }
+  function hit(x, y) { const p = s2w(x, y), tol = 16 / S2.s; let bi = -1, bd = tol; S2.ents.forEach(function (e, i) { const d = entDist(e, p); if (d < bd) { bd = d; bi = i; } }); return bi; }
+
+  /* ---------- historique et sauvegarde ---------- */
+  function mod() { S2.undo.push(JSON.stringify(S2.ents)); if (S2.undo.length > 200) S2.undo.shift(); S2.redo = []; }
+  function changed() { lsSet('lpb-dw-cur', { name: $('dwName').value, ents: S2.ents }); draw2(); }
+  function undo() { if (!S2.undo.length) return; S2.redo.push(JSON.stringify(S2.ents)); S2.ents = JSON.parse(S2.undo.pop()); S2.sel = -1; endChain(); bar2(); changed(); }
+  function redo() { if (!S2.redo.length) return; S2.undo.push(JSON.stringify(S2.ents)); S2.ents = JSON.parse(S2.redo.pop()); S2.sel = -1; bar2(); changed(); }
+  function endChain() { S2.chain = null; S2.chainStart = null; S2.pend = []; }
+
+  /* ---------- dessin à l'écran ---------- */
+  function COL() { return { bg: cssv('--card', '#fff'), ink: cssv('--ink', '#16202c'), line: cssv('--line', '#d3d9e0'), mut: cssv('--muted', '#5d6877'), acc: cssv('--accent', '#0b5cad'), weld: cssv('--weld', '#d9480f'), dim: cssv('--info-ink', '#1a4a7a') }; }
+  function arrow(g, x, y, ux, uy, sz) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + ux * sz - uy * sz * 0.36, y + uy * sz + ux * sz * 0.36); g.lineTo(x + ux * sz + uy * sz * 0.36, y + uy * sz - ux * sz * 0.36); g.closePath(); g.fill(); }
+  function drawDim(e, col, C) {
+    const g = g2, G = dimGeo(e), a = w2s(e.a), b = w2s(e.b), p1 = w2s(G.p1), p2 = w2s(G.p2);
+    g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1.3; g.setLineDash([]);
+    [[a, p1], [b, p2]].forEach(function (q) {
+      const dx = q[1][0] - q[0][0], dy = q[1][1] - q[0][1], L = Math.hypot(dx, dy);
+      if (L < 4) return; const ux = dx / L, uy = dy / L;
+      g.beginPath(); g.moveTo(q[0][0] + ux * 3, q[0][1] + uy * 3); g.lineTo(q[1][0] + ux * 7, q[1][1] + uy * 7); g.stroke();
+    });
+    g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.stroke();
+    const dx = p2[0] - p1[0], dy = p2[1] - p1[1], L = Math.hypot(dx, dy);
+    if (L > 1) { const ux = dx / L, uy = dy / L; arrow(g, p1[0], p1[1], ux, uy, 10); arrow(g, p2[0], p2[1], -ux, -uy, 10); }
+    let an = Math.atan2(dy, dx); if (an > PI / 2 + 1e-6) an -= PI; if (an <= -PI / 2 + 1e-6) an += PI;
+    const t = dimTxt(G.val);
+    g.save(); g.translate((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2); g.rotate(an);
+    g.font = '700 14px ' + cssv('--font-mono', 'monospace'); g.textAlign = 'center'; g.textBaseline = 'bottom';
+    g.lineWidth = 4; g.strokeStyle = C.bg; g.strokeText(t, 0, -3); g.fillText(t, 0, -3); g.restore();
+  }
+  function pathEnt(e) {
+    const g = g2; g.beginPath();
+    switch (e.t) {
+      case 'line': { const a = w2s(e.a), b = w2s(e.b); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); break; }
+      case 'rect': { const r = rectN(e), a = w2s([r[0], r[1]]), b = w2s([r[2], r[3]]); g.rect(a[0], b[1], b[0] - a[0], a[1] - b[1]); break; }
+      case 'circle': case 'hole': { const c = w2s(e.c); g.arc(c[0], c[1], Math.max(e.r * S2.s, 0.5), 0, 2 * PI); break; }
+      case 'arc': { const c = w2s(e.c), a0 = e.a0 * D2R; g.arc(c[0], c[1], Math.max(e.r * S2.s, 0.5), -a0, -(a0 + sweepDeg(e) * D2R), true); break; }
+    }
+  }
+  function drawEnt(e, col, lw, dash, C) {
+    if (e.t === 'dim') { drawDim(e, col, C); return; }
+    g2.strokeStyle = col; g2.lineWidth = lw; g2.setLineDash(dash || []);
+    pathEnt(e); g2.stroke(); g2.setLineDash([]);
+    if (e.t === 'hole') {
+      const c = w2s(e.c), k = clamp(e.r * S2.s * 1.35, 5, 14);
+      g2.lineWidth = 1; g2.beginPath(); g2.moveTo(c[0] - k, c[1]); g2.lineTo(c[0] + k, c[1]); g2.moveTo(c[0], c[1] - k); g2.lineTo(c[0], c[1] + k); g2.stroke();
+      if (e.r * S2.s > 5) { const t = 'Ø' + dimTxt(e.r * 2); g2.font = '600 12px ' + cssv('--font-mono', 'monospace'); g2.textAlign = 'left'; g2.textBaseline = 'bottom'; g2.fillStyle = col; g2.lineWidth = 3; g2.strokeStyle = C.bg; const x = c[0] + e.r * S2.s * 0.72 + 3, y = c[1] - e.r * S2.s * 0.72 - 2; g2.strokeText(t, x, y); g2.fillText(t, x, y); }
+    }
+  }
+  function draw2() {
+    if (!cv2.offsetParent && !$('dwBox').classList.contains('dwfull')) return;
+    size2(); if (!viewSet) { fit2(); viewSet = true; }
+    const g = g2, C = COL();
+    g.setTransform(DPR2, 0, 0, DPR2, 0, 0); g.fillStyle = C.bg; g.fillRect(0, 0, W2, H2);
+    // grille
+    const st = gridStep(), maj = st * (/^2/.test(String(st)) ? 5 : 10);
+    const w0 = s2w(0, H2), w1 = s2w(W2, 0);
+    function grid(step, a) {
+      if (step * S2.s < 6) return; g.globalAlpha = a; g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath();
+      for (let x = Math.ceil(w0[0] / step) * step; x <= w1[0]; x += step) { const s = Math.round(S2.ox + x * S2.s) + 0.5; g.moveTo(s, 0); g.lineTo(s, H2); }
+      for (let y = Math.ceil(w0[1] / step) * step; y <= w1[1]; y += step) { const s = Math.round(S2.oy - y * S2.s) + 0.5; g.moveTo(0, s); g.lineTo(W2, s); }
+      g.stroke(); g.globalAlpha = 1;
+    }
+    grid(st, 0.55); grid(maj, 1);
+    g.strokeStyle = C.acc; g.globalAlpha = 0.45; g.lineWidth = 1.4; g.beginPath(); g.moveTo(S2.ox, 0); g.lineTo(S2.ox, H2); g.moveTo(0, S2.oy); g.lineTo(W2, S2.oy); g.stroke(); g.globalAlpha = 1;
+    // entités
+    S2.ents.forEach(function (e, i) { if (i !== S2.sel) drawEnt(e, e.t === 'hole' ? C.weld : e.t === 'dim' ? C.dim : C.ink, 2, null, C); });
+    if (S2.sel >= 0 && S2.ents[S2.sel]) {
+      const e = S2.ents[S2.sel]; drawEnt(e, C.acc, 3.2, null, C);
+      g.fillStyle = C.acc; entPts(e).forEach(function (q) { const s = w2s(q); g.fillRect(s[0] - 4, s[1] - 4, 8, 8); });
+    }
+    // aperçu en cours
+    const cur = S2.cur, t = S2.tool;
+    if (S2.tmp) drawEnt(S2.tmp, C.acc, 2, [7, 5], C);
+    if (S2.chainStart && t === 'line') { const s = w2s(S2.chainStart); g.strokeStyle = C.acc; g.lineWidth = 2; g.strokeRect(s[0] - 6, s[1] - 6, 12, 12); }
+    S2.pend.forEach(function (p) { const s = w2s(p); g.fillStyle = C.acc; g.beginPath(); g.arc(s[0], s[1], 5, 0, 2 * PI); g.fill(); });
+    if (cur && t !== 'sel' && t !== 'erase') {
+      const s = w2s(cur.p);
+      g.strokeStyle = C.acc; g.globalAlpha = 0.5; g.lineWidth = 1; g.setLineDash([4, 4]);
+      g.beginPath(); g.moveTo(s[0], 0); g.lineTo(s[0], H2); g.moveTo(0, s[1]); g.lineTo(W2, s[1]); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+      g.strokeStyle = C.acc; g.lineWidth = 2.2;
+      if (cur.k === 0) g.strokeRect(s[0] - 7, s[1] - 7, 14, 14);
+      else if (cur.k === 1) { g.beginPath(); g.moveTo(s[0], s[1] - 8); g.lineTo(s[0] + 8, s[1] + 6); g.lineTo(s[0] - 8, s[1] + 6); g.closePath(); g.stroke(); }
+      else if (cur.k === 2) { g.beginPath(); g.arc(s[0], s[1], 8, 0, 2 * PI); g.stroke(); }
+      else { g.beginPath(); g.arc(s[0], s[1], 3.5, 0, 2 * PI); g.fillStyle = C.acc; g.fill(); }
+    }
+    read2();
+  }
+  function read2() {
+    const r = $('dwRead'), cur = S2.cur, tmp = S2.tmp; let s = '';
+    if (tmp && tmp.t === 'line') { const dx = tmp.b[0] - tmp.a[0], dy = tmp.b[1] - tmp.a[1]; s = 'L ' + nf(Math.hypot(dx, dy)) + ' mm · ' + nf(((Math.atan2(dy, dx) / D2R) + 360) % 360) + '°'; }
+    else if (tmp && tmp.t === 'rect') { const q = rectN(tmp); s = nf(q[2] - q[0]) + ' × ' + nf(q[3] - q[1]) + ' mm'; }
+    else if (tmp && (tmp.t === 'circle' || tmp.t === 'hole')) s = 'Ø ' + nf(tmp.r * 2) + ' mm';
+    else if (tmp && tmp.t === 'dim') s = 'Cote ' + dimTxt(dimGeo(tmp).val) + ' mm';
+    else if (S2.sel >= 0 && S2.ents[S2.sel] && S2.tool === 'sel') s = descEnt(S2.ents[S2.sel]);
+    if (cur && S2.tool !== 'sel' && S2.tool !== 'erase') s += (s ? '\n' : '') + 'X ' + nf(cur.p[0]) + ' · Y ' + nf(cur.p[1]);
+    r.textContent = s;
+  }
+  function descEnt(e) {
+    if (e.t === 'line') { const dx = e.b[0] - e.a[0], dy = e.b[1] - e.a[1]; return 'Ligne ' + nf(Math.hypot(dx, dy)) + ' mm · ' + nf(((Math.atan2(dy, dx) / D2R) + 360) % 360) + '°'; }
+    if (e.t === 'rect') { const q = rectN(e); return 'Rectangle ' + nf(q[2] - q[0]) + ' × ' + nf(q[3] - q[1]) + ' mm'; }
+    if (e.t === 'circle') return 'Cercle Ø ' + nf(e.r * 2) + ' mm';
+    if (e.t === 'hole') return 'Perçage Ø ' + nf(e.r * 2) + ' mm';
+    if (e.t === 'arc') return 'Arc R ' + nf(e.r) + ' mm';
+    if (e.t === 'dim') return 'Cote ' + dimTxt(dimGeo(e).val) + ' mm';
+    return '';
+  }
+  function fit2() {
+    size2(); const b = bbox2(S2.ents);
+    if (!b) { S2.s = Math.min(W2, H2) / 340; S2.ox = 28; S2.oy = H2 - 28; return; }
+    const w = Math.max(b[2] - b[0], 1), h = Math.max(b[3] - b[1], 1);
+    S2.s = clamp(Math.min((W2 - 70) / w, (H2 - 70) / h), 0.0005, 2000);
+    S2.ox = W2 / 2 - (b[0] + b[2]) / 2 * S2.s; S2.oy = H2 / 2 + (b[1] + b[3]) / 2 * S2.s;
+  }
+  function zoomAt(x, y, f) { const w = s2w(x, y); S2.s = clamp(S2.s * f, 0.0005, 2000); S2.ox = x - w[0] * S2.s; S2.oy = y + w[1] * S2.s; }
+
+  /* ---------- barre du bas selon l'outil ---------- */
+  const HINT = {
+    sel: 'Touche un trait pour le choisir, puis glisse pour le déplacer. Glisse dans le vide pour bouger la vue. Deux doigts : zoom.',
+    line: 'Touche le point de départ, puis chaque point suivant (ou glisse le doigt). Ou tape la longueur et l\'angle (0° = vers la droite, 90° = vers le haut).',
+    rect: 'Glisse d\'un coin à l\'autre. Ou tape largeur et hauteur, puis touche le coin en bas à gauche.',
+    circle: 'Glisse du centre vers le bord. Ou tape le Ø, puis touche le centre.',
+    hole: 'Touche chaque centre de perçage. Pour une position exacte : choisis le perçage avec « Choisir » et tape X et Y.',
+    dim: 'Touche le 1er point, le 2e point, puis l\'endroit où mettre la cote.',
+    erase: 'Touche un trait pour l\'effacer. « Annuler » le remet.'
+  };
+  function fld(id, label, val, ph) { return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" type="number" inputmode="decimal" step="any" value="' + esc(val) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></div>'; }
+  function bar2() {
+    const t = S2.tool, I = S2.inp; let h = '';
+    if (t === 'sel') {
+      const e = S2.ents[S2.sel];
+      if (!e) h = '<p class="hint">' + HINT.sel + '</p>';
+      else {
+        if (e.t === 'line') { const dx = e.b[0] - e.a[0], dy = e.b[1] - e.a[1]; h = fld('dwPX', 'X départ', rnd(e.a[0])) + fld('dwPY', 'Y départ', rnd(e.a[1])) + fld('dwPL', 'Longueur', rnd(Math.hypot(dx, dy))) + fld('dwPA', 'Angle (°)', rnd(((Math.atan2(dy, dx) / D2R) + 360) % 360)); }
+        else if (e.t === 'rect') { const q = rectN(e); h = fld('dwPX', 'X coin bas-gauche', rnd(q[0])) + fld('dwPY', 'Y coin bas-gauche', rnd(q[1])) + fld('dwPW', 'Largeur', rnd(q[2] - q[0])) + fld('dwPH', 'Hauteur', rnd(q[3] - q[1])); }
+        else if (e.t === 'circle' || e.t === 'hole') h = fld('dwPX', 'X centre', rnd(e.c[0])) + fld('dwPY', 'Y centre', rnd(e.c[1])) + fld('dwPD', 'Ø', rnd(e.r * 2));
+        else if (e.t === 'arc') h = fld('dwPX', 'X centre', rnd(e.c[0])) + fld('dwPY', 'Y centre', rnd(e.c[1])) + fld('dwPR', 'Rayon', rnd(e.r));
+        else if (e.t === 'dim') h = '<p class="hint">' + esc(descEnt(e)) + '. Glisse-la pour l\'éloigner ou la rapprocher.</p>';
+        h += '<button type="button" id="dwDel">Supprimer</button><button type="button" id="dwDup">Dupliquer</button>';
+      }
+    } else if (t === 'line') h = fld('dwLL', 'Longueur (mm)', I.LL) + fld('dwLA', 'Angle (°)', I.LA) + '<button type="button" id="dwLGo" class="primary">Tracer</button><button type="button" id="dwLClose">Fermer</button><button type="button" id="dwLEnd">Terminer</button><p class="hint">' + HINT.line + '</p>';
+    else if (t === 'rect') h = fld('dwRW', 'Largeur (mm)', I.RW, 'au doigt') + fld('dwRH', 'Hauteur (mm)', I.RH, 'au doigt') + '<p class="hint">' + HINT.rect + '</p>';
+    else if (t === 'circle') h = fld('dwCD', 'Ø (mm)', I.CD, 'au doigt') + '<p class="hint">' + HINT.circle + '</p>';
+    else if (t === 'hole') h = fld('dwHD', 'Ø de perçage (mm)', I.HD) + '<p class="hint">' + HINT.hole + '</p>';
+    else h = '<p class="hint">' + HINT[t] + '</p>';
+    $('dwBar').innerHTML = h;
+    const map = { dwLL: 'LL', dwLA: 'LA', dwRW: 'RW', dwRH: 'RH', dwCD: 'CD', dwHD: 'HD' };
+    Object.keys(map).forEach(function (id) { const n = $(id); if (n) n.addEventListener('input', function () { I[map[id]] = n.value; }); });
+    ['dwPX', 'dwPY', 'dwPL', 'dwPA', 'dwPW', 'dwPH', 'dwPD', 'dwPR'].forEach(function (id) { const n = $(id); if (n) n.addEventListener('change', applyProps); });
+    if ($('dwDel')) $('dwDel').addEventListener('click', function () { if (S2.sel < 0) return; mod(); S2.ents.splice(S2.sel, 1); S2.sel = -1; bar2(); changed(); });
+    if ($('dwDup')) $('dwDup').addEventListener('click', function () {
+      const e = S2.ents[S2.sel]; if (!e) return; mod();
+      const c = JSON.parse(JSON.stringify(e)), d = gridStep() * 4;
+      ['a', 'b', 'c', 'p'].forEach(function (k) { if (c[k]) { c[k][0] = rnd(c[k][0] + d); c[k][1] = rnd(c[k][1] - d); } });
+      S2.ents.push(c); S2.sel = S2.ents.length - 1; bar2(); changed();
+    });
+    if ($('dwLGo')) $('dwLGo').addEventListener('click', lineExact);
+    if ($('dwLClose')) $('dwLClose').addEventListener('click', function () { if (S2.chain && S2.chainStart && (S2.chain[0] !== S2.chainStart[0] || S2.chain[1] !== S2.chainStart[1])) { mod(); S2.ents.push({ t: 'line', a: S2.chain.slice(), b: S2.chainStart.slice() }); } endChain(); changed(); });
+    if ($('dwLEnd')) $('dwLEnd').addEventListener('click', function () { endChain(); S2.tmp = null; draw2(); });
+    read2();
+  }
+  function lineExact() {
+    const L = rd('dwLL'), A = rd('dwLA') || 0;
+    if (!(L > 0)) { $('dwLL').focus(); return; }
+    const a = S2.chain || [0, 0], b = [rnd(a[0] + L * Math.cos(A * D2R)), rnd(a[1] + L * Math.sin(A * D2R))];
+    mod(); S2.ents.push({ t: 'line', a: a.slice(), b: b });
+    if (!S2.chainStart) S2.chainStart = a.slice();
+    S2.chain = b; S2.cur = { p: b, k: 0 };
+    const s = w2s(b); if (s[0] < 20 || s[0] > W2 - 20 || s[1] < 20 || s[1] > H2 - 20) fit2();
+    changed();
+  }
+  function applyProps() {
+    const e = S2.ents[S2.sel]; if (!e) return;
+    const X = rd('dwPX'), Y = rd('dwPY'); mod();
+    if (e.t === 'line') { const Lg = rd('dwPL'), A = rd('dwPA'); if (isFinite(X) && isFinite(Y)) e.a = [X, Y]; if (Lg > 0 && isFinite(A)) e.b = [rnd(e.a[0] + Lg * Math.cos(A * D2R)), rnd(e.a[1] + Lg * Math.sin(A * D2R))]; }
+    else if (e.t === 'rect') { const w = rd('dwPW'), h = rd('dwPH'), q = rectN(e); const x = isFinite(X) ? X : q[0], y = isFinite(Y) ? Y : q[1]; e.a = [x, y]; e.b = [rnd(x + (w > 0 ? w : q[2] - q[0])), rnd(y + (h > 0 ? h : q[3] - q[1]))]; }
+    else if (e.t === 'circle' || e.t === 'hole') { if (isFinite(X) && isFinite(Y)) e.c = [X, Y]; const d = rd('dwPD'); if (d > 0) e.r = d / 2; }
+    else if (e.t === 'arc') { if (isFinite(X) && isFinite(Y)) e.c = [X, Y]; const r = rd('dwPR'); if (r > 0) e.r = r; }
+    changed(); read2();
+  }
+
+  /* ---------- gestes ---------- */
+  const ptr2 = new Map(); let op = null, gest = null, block2 = false;
+  function pos(ev, c) { const r = c.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
+  function fromPt() {
+    const t = S2.tool;
+    if (t === 'line') return S2.chain;
+    if (t === 'dim' && S2.pend.length === 1) return S2.pend[0];
+    return null;
+  }
+  function preview(sp) {
+    const t = S2.tool, I = S2.inp; S2.tmp = null;
+    if (t === 'line' && S2.chain) S2.tmp = { t: 'line', a: S2.chain, b: sp };
+    else if (t === 'rect') {
+      const w = parseFloat(String(I.RW).replace(',', '.')), h = parseFloat(String(I.RH).replace(',', '.'));
+      if (w > 0 && h > 0) S2.tmp = { t: 'rect', a: sp, b: [sp[0] + w, sp[1] + h] };
+      else if (op && op.a && op.moved) S2.tmp = { t: 'rect', a: op.a, b: sp };
+      else if (S2.pend.length) S2.tmp = { t: 'rect', a: S2.pend[0], b: sp };
+    } else if (t === 'circle') {
+      const d = parseFloat(String(I.CD).replace(',', '.'));
+      if (d > 0) S2.tmp = { t: 'circle', c: sp, r: d / 2 };
+      else { const c = (op && op.a && op.moved) ? op.a : S2.pend[0]; if (c) S2.tmp = { t: 'circle', c: c, r: Math.hypot(sp[0] - c[0], sp[1] - c[1]) }; }
+    } else if (t === 'hole') { const d = parseFloat(String(I.HD).replace(',', '.')); if (d > 0) S2.tmp = { t: 'hole', c: sp, r: d / 2 }; }
+    else if (t === 'dim') {
+      if (S2.pend.length === 1) S2.tmp = { t: 'line', a: S2.pend[0], b: sp };
+      else if (S2.pend.length === 2) S2.tmp = { t: 'dim', a: S2.pend[0], b: S2.pend[1], p: sp, k: dimKind(S2.pend[0], S2.pend[1], sp) };
+    }
+  }
+  function same(a, b) { return a && b && Math.abs(a[0] - b[0]) < 1e-9 && Math.abs(a[1] - b[1]) < 1e-9; }
+  function commit(sp, moved) {
+    const t = S2.tool, I = S2.inp;
+    if (t === 'line') {
+      if (!S2.chain) {
+        if (moved && op && op.a && !same(op.a, sp)) { mod(); S2.ents.push({ t: 'line', a: op.a, b: sp }); S2.chainStart = op.a; S2.chain = sp; }
+        else { S2.chain = sp; S2.chainStart = sp; }
+      } else if (!same(S2.chain, sp)) {
+        mod(); S2.ents.push({ t: 'line', a: S2.chain, b: sp });
+        if (same(sp, S2.chainStart)) endChain(); else S2.chain = sp;
+      }
+    } else if (t === 'rect') {
+      const w = parseFloat(String(I.RW).replace(',', '.')), h = parseFloat(String(I.RH).replace(',', '.'));
+      if (w > 0 && h > 0) { mod(); S2.ents.push({ t: 'rect', a: sp, b: [rnd(sp[0] + w), rnd(sp[1] + h)] }); }
+      else {
+        const a = moved && op && op.a ? op.a : S2.pend[0];
+        if (a && !same(a, sp) && Math.abs(a[0] - sp[0]) > 1e-9 && Math.abs(a[1] - sp[1]) > 1e-9) { mod(); S2.ents.push({ t: 'rect', a: a, b: sp }); S2.pend = []; }
+        else if (!moved) S2.pend = [sp];
+      }
+    } else if (t === 'circle') {
+      const d = parseFloat(String(I.CD).replace(',', '.'));
+      if (d > 0) { mod(); S2.ents.push({ t: 'circle', c: sp, r: d / 2 }); }
+      else {
+        const c = moved && op && op.a ? op.a : S2.pend[0];
+        if (c && !same(c, sp)) { mod(); S2.ents.push({ t: 'circle', c: c, r: rnd(Math.hypot(sp[0] - c[0], sp[1] - c[1])) }); S2.pend = []; }
+        else if (!moved) S2.pend = [sp];
+      }
+    } else if (t === 'hole') {
+      const d = parseFloat(String(I.HD).replace(',', '.'));
+      if (d > 0) { mod(); S2.ents.push({ t: 'hole', c: sp, r: d / 2 }); }
+    } else if (t === 'dim') {
+      if (S2.pend.length < 2) { if (!S2.pend.length || !same(S2.pend[0], sp)) S2.pend.push(sp); }
+      else { mod(); S2.ents.push({ t: 'dim', a: S2.pend[0], b: S2.pend[1], p: sp, k: dimKind(S2.pend[0], S2.pend[1], sp) }); S2.pend = []; }
+    }
+    S2.tmp = null; preview(sp); changed();
+  }
+  cv2.addEventListener('pointerdown', function (ev) {
+    try { cv2.setPointerCapture(ev.pointerId); } catch (e) { }
+    ptr2.set(ev.pointerId, pos(ev, cv2));
+    if (ptr2.size === 2) {
+      if (op && op.drag && op.snap0) { S2.ents = JSON.parse(op.snap0); }
+      op = null; S2.tmp = null; block2 = true;
+      const P = Array.from(ptr2.values()), m = [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2];
+      gest = { d: Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]) || 1, s: S2.s, w: s2w(m[0], m[1]) };
+      draw2(); return;
+    }
+    if (ptr2.size > 2 || block2) return;
+    const p = pos(ev, cv2);
+    if (ev.pointerType === 'mouse' && ev.button !== 0) { op = { pan: true, x: p[0], y: p[1], ox: S2.ox, oy: S2.oy }; return; }
+    const t = S2.tool;
+    if (t === 'sel') {
+      const i = hit(p[0], p[1]);
+      if (i >= 0) { if (S2.sel !== i) { S2.sel = i; bar2(); } op = { drag: true, i: i, x: p[0], y: p[1], w: s2w(p[0], p[1]), snap0: JSON.stringify(S2.ents), orig: JSON.stringify(S2.ents[i]), moved: false }; }
+      else { if (S2.sel >= 0) { S2.sel = -1; bar2(); } op = { pan: true, x: p[0], y: p[1], ox: S2.ox, oy: S2.oy }; }
+      draw2(); return;
+    }
+    if (t === 'erase') { op = { erase: true, x: p[0], y: p[1] }; return; }
+    const sp = snapPt(p[0], p[1], fromPt());
+    op = { x: p[0], y: p[1], a: sp.p, moved: false };
+    S2.cur = sp; preview(sp.p); draw2();
+  });
+  cv2.addEventListener('pointermove', function (ev) {
+    if (ptr2.has(ev.pointerId)) ptr2.set(ev.pointerId, pos(ev, cv2));
+    if (gest && ptr2.size >= 2) {
+      const P = Array.from(ptr2.values()), m = [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2], d = Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]) || 1;
+      S2.s = clamp(gest.s * d / gest.d, 0.0005, 2000); S2.ox = m[0] - gest.w[0] * S2.s; S2.oy = m[1] + gest.w[1] * S2.s; draw2(); return;
+    }
+    const p = pos(ev, cv2);
+    if (!op) {
+      if (ev.pointerType === 'mouse' && S2.tool !== 'sel' && S2.tool !== 'erase') { const sp = snapPt(p[0], p[1], fromPt()); S2.cur = sp; preview(sp.p); draw2(); }
+      return;
+    }
+    if (op.pan) { S2.ox = op.ox + p[0] - op.x; S2.oy = op.oy + p[1] - op.y; draw2(); return; }
+    if (Math.hypot(p[0] - op.x, p[1] - op.y) > 7) op.moved = true;
+    if (op.erase) return;
+    if (op.drag) {
+      if (!op.moved) return;
+      const e0 = JSON.parse(op.orig), w = s2w(p[0], p[1]), st = S2.snap ? gridStep() : 0;
+      let dx = w[0] - op.w[0], dy = w[1] - op.w[1];
+      if (st) { dx = Math.round(dx / st) * st; dy = Math.round(dy / st) * st; }
+      if (e0.t === 'dim') { e0.p = [rnd(e0.p[0] + dx), rnd(e0.p[1] + dy)]; e0.k = dimKind(e0.a, e0.b, e0.p); }
+      else ['a', 'b', 'c'].forEach(function (k) { if (e0[k]) e0[k] = [rnd(e0[k][0] + dx), rnd(e0[k][1] + dy)]; });
+      S2.ents[op.i] = e0; draw2(); return;
+    }
+    const sp = snapPt(p[0], p[1], fromPt());
+    S2.cur = sp; preview(sp.p); draw2();
+  });
+  function up(ev) {
+    ptr2.delete(ev.pointerId);
+    if (gest) { if (ptr2.size < 2) gest = null; if (!ptr2.size) block2 = false; return; }
+    if (!ptr2.size) block2 = false;
+    if (!op) return;
+    const o = op; op = null;
+    if (ev.type === 'pointercancel') { if (o.drag && o.snap0) S2.ents = JSON.parse(o.snap0); S2.tmp = null; draw2(); return; }
+    const p = pos(ev, cv2);
+    if (o.pan) return;
+    if (o.erase) { if (!o.moved) { const i = hit(p[0], p[1]); if (i >= 0) { mod(); S2.ents.splice(i, 1); S2.sel = -1; changed(); } } return; }
+    if (o.drag) { if (o.moved) { S2.undo.push(o.snap0); S2.redo = []; changed(); bar2(); } return; }
+    const sp = o.moved ? snapPt(p[0], p[1], fromPt()).p : o.a;
+    op = o; commit(sp, o.moved); op = null;
+    if (ev.pointerType !== 'mouse') { S2.cur = null; }
+    draw2();
+  }
+  cv2.addEventListener('pointerup', up);
+  cv2.addEventListener('pointercancel', up);
+  cv2.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse' && !op) { S2.cur = null; S2.tmp = null; draw2(); } });
+  cv2.addEventListener('wheel', function (ev) { ev.preventDefault(); const p = pos(ev, cv2); zoomAt(p[0], p[1], Math.exp(-ev.deltaY * 0.0015)); draw2(); }, { passive: false });
+  cv2.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+  document.addEventListener('keydown', function (ev) {
+    if ($('dw2Panel').hidden || !$('cat-dessin').offsetParent || /INPUT|SELECT|TEXTAREA/.test((ev.target && ev.target.tagName) || '')) return;
+    if (ev.key === 'Escape') { endChain(); S2.tmp = null; if ($('dwBox').classList.contains('dwfull')) full(false, $('dwBox'), $('dwFull')); draw2(); }
+    else if ((ev.key === 'Delete' || ev.key === 'Backspace') && S2.sel >= 0) { mod(); S2.ents.splice(S2.sel, 1); S2.sel = -1; bar2(); changed(); ev.preventDefault(); }
+    else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { if (ev.shiftKey) redo(); else undo(); ev.preventDefault(); }
+  });
+
+  /* ---------- boutons ---------- */
+  function setTool(t) {
+    S2.tool = t; endChain(); S2.tmp = null; S2.cur = null; if (t !== 'sel') S2.sel = -1;
+    Array.prototype.forEach.call(document.querySelectorAll('#dwTools button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-dwt') === t ? 'true' : 'false'); });
+    lsSet('lpb-dw-tool', t); bar2(); draw2();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#dwTools button'), function (b) { b.addEventListener('click', function () { setTool(b.getAttribute('data-dwt')); }); });
+  $('dwUndo').addEventListener('click', undo);
+  $('dwRedo').addEventListener('click', redo);
+  $('dwFit').addEventListener('click', function () { fit2(); draw2(); });
+  $('dwSnap').addEventListener('click', function () { S2.snap = !S2.snap; this.setAttribute('aria-pressed', S2.snap ? 'true' : 'false'); });
+  const homes = {};
+  function full(on, box, btn) {
+    if (on && !homes[box.id]) { const ph = document.createElement('div'); ph.hidden = true; box.parentNode.insertBefore(ph, box); homes[box.id] = ph; document.body.appendChild(box); }
+    else if (!on && homes[box.id]) { const ph = homes[box.id]; ph.parentNode.insertBefore(box, ph); ph.remove(); delete homes[box.id]; }
+    box.classList.toggle('dwfull', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.textContent = on ? 'Quitter le plein écran' : 'Plein écran';
+    document.documentElement.style.overflow = on ? 'hidden' : '';
+    setTimeout(function () { if (box.id === 'dwBox') draw2(); else draw3(); }, 30);
+  }
+  $('dwFull').addEventListener('click', function () { full(!$('dwBox').classList.contains('dwfull'), $('dwBox'), $('dwFull')); });
+
+  // fichiers
+  function listS() { return lsGet('lpb-dw-list', []); }
+  function fillList(selId) {
+    const L = listS(), s = $('dwList');
+    s.innerHTML = L.length ? L.map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.id === selId ? ' selected' : '') + '>' + esc(d.name || 'sans nom') + ' (' + esc(d.date || '') + ')</option>'; }).join('') : '<option value="">aucun dessin enregistré</option>';
+  }
+  function msg(t) { $('dwMsg').textContent = t; }
+  $('dwSave').addEventListener('click', function () {
+    const nm = $('dwName').value.trim() || 'dessin', L = listS(), d = new Date();
+    const date = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
+    let it = L.filter(function (x) { return x.name === nm; })[0];
+    if (!it) { it = { id: 'd' + Date.now().toString(36), name: nm }; L.unshift(it); }
+    it.date = date; it.ents = S2.ents;
+    if (lsSet('lpb-dw-list', L)) { fillList(it.id); msg('« ' + nm + ' » est enregistré sur ce téléphone.'); } else msg('Enregistrement impossible : mémoire du navigateur pleine ou bloquée.');
+    $('dwName').value = nm; changed();
+  });
+  $('dwOpenS').addEventListener('click', function () {
+    const id = $('dwList').value, it = listS().filter(function (x) { return x.id === id; })[0];
+    if (!it) { msg('Aucun dessin choisi.'); return; }
+    mod(); S2.ents = JSON.parse(JSON.stringify(it.ents || [])); S2.sel = -1; endChain(); $('dwName').value = it.name; fit2(); bar2(); changed(); msg('« ' + it.name + ' » ouvert.');
+  });
+  let delArm = 0;
+  $('dwDelS').addEventListener('click', function () {
+    const id = $('dwList').value, b = this; if (!id) return;
+    if (Date.now() - delArm > 4000) { delArm = Date.now(); b.textContent = 'Sûr ? Supprimer'; setTimeout(function () { b.textContent = 'Supprimer'; }, 4000); return; }
+    delArm = 0; b.textContent = 'Supprimer';
+    lsSet('lpb-dw-list', listS().filter(function (x) { return x.id !== id; })); fillList(); msg('Dessin supprimé.');
+  });
+  $('dwNew').addEventListener('click', function () { if (S2.ents.length) mod(); S2.ents = []; S2.sel = -1; endChain(); $('dwName').value = ''; fit2(); bar2(); changed(); msg('Nouveau dessin. « Annuler » ramène l\'ancien.'); });
+  $('dwExp').addEventListener('click', function () {
+    if (!S2.ents.length) { msg('Le dessin est vide.'); return; }
+    const nm = ($('dwName').value.trim() || 'dessin').replace(/[^0-9A-Za-zÀ-ÿ _.-]/g, '').trim() || 'dessin';
+    download(nm + '.dxf', dxf2(S2.ents), $('dwMsg'), $('dwBoxTxt'));
+  });
+  $('dwImp').addEventListener('click', function () { $('dwImpF').value = ''; $('dwImpF').click(); });
+  $('dwImpF').addEventListener('change', function () {
+    const f = this.files && this.files[0]; if (!f) return;
+    readFile(f, true, function (err, txt) {
+      if (err) { msg('Lecture du fichier impossible.'); return; }
+      try { const r = dxfTo2D(dxfParse(txt)); load2D(r, f.name); } catch (e) { msg(e.user ? e.message : 'Ce fichier n\'est pas un DXF lisible.'); }
+    });
+  });
+  function load2D(r, fname) {
+    if (!r.ents.length) { msg(r.acis ? 'Ce DXF ne contient que des solides 3D (ACIS) : rien à reprendre en 2D.' : 'Aucun trait trouvé dans ce DXF.'); return false; }
+    mod(); S2.ents = r.ents; S2.sel = -1; endChain(); $('dwName').value = String(fname || '').replace(/\.dxf$/i, '');
+    setMode('2d'); fit2(); bar2(); changed();
+    msg(r.ents.length + ' traits repris de ' + fname + '. Pense à vérifier les cotes.');
+    return true;
+  }
+
+  /* ===================== LECTEUR 3D ===================== */
+  const S3 = { M: null, yaw: -PI / 4, pitch: Math.atan(1 / Math.SQRT2), s: 1, T: [0, 0, 0], wire: false, meas: false, mp: [], R: null, name: '' };
+  const cv3 = $('dvCv'), g3 = cv3.getContext('2d');
+  let W3 = 0, H3 = 0, DPR3 = 1, busy = false, raf = 0;
+  function size3() {
+    const r = cv3.getBoundingClientRect(); DPR3 = Math.min(window.devicePixelRatio || 1, 2.5);
+    W3 = Math.max(1, Math.round(r.width)); H3 = Math.max(1, Math.round(r.height));
+    const w = Math.round(W3 * DPR3), h = Math.round(H3 * DPR3);
+    if (cv3.width !== w || cv3.height !== h) { cv3.width = w; cv3.height = h; }
+  }
+  function basis() {
+    const cy = Math.cos(S3.yaw), sy = Math.sin(S3.yaw), cp = Math.cos(S3.pitch), sp = Math.sin(S3.pitch);
+    const zc = [cp * cy, cp * sy, sp], xc = [-sy, cy, 0], yc = cross(zc, xc);
+    return [xc, yc, zc];
+  }
+  function buildModel(segs, faces, info) {
+    const map = new Map(), pos = [];
+    function vid(p) {
+      const k = Math.round(p[0] * 1e4) + ',' + Math.round(p[1] * 1e4) + ',' + Math.round(p[2] * 1e4);
+      let i = map.get(k); if (i === undefined) { i = pos.length / 3; pos.push(p[0], p[1], p[2]); map.set(k, i); } return i;
+    }
+    const F = [], E = new Map(), auto = new Map();
+    function addE(i, j) { if (i === j) return; const k = i < j ? i + '_' + j : j + '_' + i; if (!E.has(k)) E.set(k, i < j ? [i, j] : [j, i]); }
+    let allAuto = true;
+    faces.forEach(function (f) {
+      const ix = [];
+      f.p.forEach(function (p) { const i = vid(p); if (ix[ix.length - 1] !== i) ix.push(i); });
+      if (ix.length > 2 && ix[0] === ix[ix.length - 1]) ix.pop();
+      if (ix.length < 3) return;
+      let nx = 0, ny = 0, nz = 0;
+      for (let k = 0; k < ix.length; k++) {
+        const a = ix[k] * 3, b = ix[(k + 1) % ix.length] * 3;
+        nx += (pos[a + 1] - pos[b + 1]) * (pos[a + 2] + pos[b + 2]); ny += (pos[a + 2] - pos[b + 2]) * (pos[a] + pos[b]); nz += (pos[a] - pos[b]) * (pos[a + 1] + pos[b + 1]);
+      }
+      const n = norm([nx, ny, nz]); if (!n) return;
+      const fi = F.length; F.push({ v: ix, n: n });
+      if (f.e < 0) for (let k = 0; k < ix.length; k++) {
+        const i = ix[k], j = ix[(k + 1) % ix.length], key = i < j ? i + '_' + j : j + '_' + i;
+        let L = auto.get(key); if (!L) { L = { a: i < j ? i : j, b: i < j ? j : i, f: [], d: [] }; auto.set(key, L); } L.f.push(fi); L.d.push(i < j ? 1 : 0);
+      } else { allAuto = false; for (let k = 0; k < ix.length; k++) if (!(f.e & (1 << k))) addE(ix[k], ix[(k + 1) % ix.length]); }
+    });
+    // maillage fermé : on remet toutes les faces dans le même sens, normales vers l'extérieur
+    let cull = 0, oriented = false;
+    let manifold = allAuto && segs.length === 0 && auto.size > 0 && F.length > 3;
+    if (manifold) auto.forEach(function (L) { if (L.f.length !== 2) manifold = false; });
+    if (manifold) {
+      const nb = F.map(function () { return []; });
+      auto.forEach(function (L) { const sm = L.d[0] === L.d[1]; nb[L.f[0]].push(L.f[1], sm ? 1 : 0); nb[L.f[1]].push(L.f[0], sm ? 1 : 0); });
+      const fl = new Int8Array(F.length).fill(-1), comp = new Int32Array(F.length); let ok = true, nc = 0;
+      for (let s0 = 0; s0 < F.length && ok; s0++) {
+        if (fl[s0] >= 0) continue; fl[s0] = 0; comp[s0] = nc; const st = [s0];
+        while (st.length && ok) { const f = st.pop(), A = nb[f]; for (let k = 0; k < A.length; k += 2) { const g = A[k], w = A[k + 1] ? 1 - fl[f] : fl[f]; if (fl[g] < 0) { fl[g] = w; comp[g] = nc; st.push(g); } else if (fl[g] !== w) { ok = false; break; } } }
+        nc++;
+      }
+      if (ok) {
+        F.forEach(function (f, k) { if (fl[k]) { f.v.reverse(); f.n = [-f.n[0], -f.n[1], -f.n[2]]; } });
+        const vol = new Float64Array(nc);
+        F.forEach(function (f, k) { const v = f.v, a = v[0] * 3; for (let q = 1; q + 1 < v.length; q++) { const b = v[q] * 3, c = v[q + 1] * 3; vol[comp[k]] += pos[a] * (pos[b + 1] * pos[c + 2] - pos[b + 2] * pos[c + 1]) - pos[a + 1] * (pos[b] * pos[c + 2] - pos[b + 2] * pos[c]) + pos[a + 2] * (pos[b] * pos[c + 1] - pos[b + 1] * pos[c]); } });
+        F.forEach(function (f, k) { if (vol[comp[k]] < 0) { f.v.reverse(); f.n = [-f.n[0], -f.n[1], -f.n[2]]; } });
+        cull = 1; oriented = true;
+      }
+    }
+    const cosA = Math.cos(28 * D2R);
+    auto.forEach(function (L) {
+      if (L.f.length === 1) { addE(L.a, L.b); return; }
+      let feat = false;
+      for (let a = 0; a < L.f.length && !feat; a++) for (let b = a + 1; b < L.f.length; b++) { const d = dot(F[L.f[a]].n, F[L.f[b]].n); if ((oriented ? d : Math.abs(d)) < cosA) { feat = true; break; } }
+      if (feat) addE(L.a, L.b);
+    });
+    segs.forEach(function (s) { addE(vid(s[0]), vid(s[1])); });
+    const nv = pos.length / 3;
+    if (!nv) return null;
+    const P = new Float64Array(pos), bb = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    for (let k = 0; k < nv; k++) for (let c = 0; c < 3; c++) { const v = P[k * 3 + c]; if (v < bb[c]) bb[c] = v; if (v > bb[c + 3]) bb[c + 3] = v; }
+    return { cull: cull, P: P, nv: nv, F: F, E: Array.from(E.values()), bb: bb, px: new Float32Array(nv), py: new Float32Array(nv), pz: new Float32Array(nv), info: info, diag: Math.hypot(bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2]) || 1 };
+  }
+  function project() {
+    const Mo = S3.M, B = basis(), xc = B[0], yc = B[1], zc = B[2], P = Mo.P, T = S3.T, s = S3.s, cx = W3 / 2, cy = H3 / 2;
+    for (let i = 0; i < Mo.nv; i++) {
+      const x = P[i * 3] - T[0], y = P[i * 3 + 1] - T[1], z = P[i * 3 + 2] - T[2];
+      Mo.px[i] = cx + (x * xc[0] + y * xc[1] + z * xc[2]) * s;
+      Mo.py[i] = cy - (x * yc[0] + y * yc[1] + z * yc[2]) * s;
+      Mo.pz[i] = x * zc[0] + y * zc[1] + z * zc[2];
+    }
+    return B;
+  }
+  function draw3() {
+    raf = 0;
+    if (!cv3.offsetParent && !$('dvBox').classList.contains('dwfull')) return;
+    size3();
+    const g = g3, C = COL();
+    g.setTransform(DPR3, 0, 0, DPR3, 0, 0); g.fillStyle = C.bg; g.fillRect(0, 0, W3, H3);
+    const Mo = S3.M;
+    if (!Mo) {
+      g.fillStyle = C.mut; g.font = '500 15px ' + cssv('--font-body', 'sans-serif'); g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('Ouvre un fichier DXF ou STL,', W3 / 2, H3 / 2 - 12); g.fillText('ou touche « Voir un exemple ».', W3 / 2, H3 / 2 + 12);
+      $('dvRead').textContent = ''; return;
+    }
+    const B = project(), px = Mo.px, py = Mo.py, pz = Mo.pz, F = Mo.F, E = Mo.E;
+    const ink = C.ink, light = norm([-0.35, 0.55, 0.76]);
+    const wire = S3.wire;
+    if (!wire) {
+      const zc = B[2], cull = Mo.cull, nE = E.length;
+      let vis = F.length; if (cull) { vis = 0; for (let k = 0; k < F.length; k++) if ((F[k].n[0] * zc[0] + F[k].n[1] * zc[1] + F[k].n[2] * zc[2]) * cull > -1e-9) vis++; }
+      const stride = (busy && vis > 30000) ? Math.ceil(vis / 30000) : 1;
+      const dep = new Float64Array(F.length + nE), ord = new Uint32Array(F.length + nE), bias = Mo.diag * 0.004;
+      let nF = 0, cnt = 0;
+      for (let k = 0; k < F.length; k++) {
+        const f = F[k];
+        if (cull && (f.n[0] * zc[0] + f.n[1] * zc[1] + f.n[2] * zc[2]) * cull <= -1e-9) continue;
+        if (stride > 1 && (cnt++ % stride)) continue;
+        const v = f.v; let z = 0; for (let j = 0; j < v.length; j++) z += pz[v[j]]; dep[k] = z / v.length; ord[nF++] = k;
+      }
+      const N = nF + (stride > 1 ? 0 : nE);
+      if (stride === 1) for (let k = 0; k < nE; k++) { const e = E[k]; dep[F.length + k] = (pz[e[0]] + pz[e[1]]) / 2 + bias; ord[nF + k] = F.length + k; }
+      const O = ord.subarray(0, N); O.sort(function (a, b) { return dep[a] - dep[b]; });
+      const nFt = F.length, shades = [];
+      for (let k = 0; k <= 32; k++) { const sh = 0.42 + 0.58 * k / 32; shades.push('rgb(' + Math.round(170 * sh) + ',' + Math.round(184 * sh) + ',' + Math.round(202 * sh) + ')'); }
+      g.lineJoin = 'round';
+      const lx = B[0][0] * light[0] + B[1][0] * light[1] + B[2][0] * light[2], ly = B[0][1] * light[0] + B[1][1] * light[1] + B[2][1] * light[2], lz = B[0][2] * light[0] + B[1][2] * light[1] + B[2][2] * light[2];
+      g.lineWidth = stride > 1 ? 2 : 0.9;
+      for (let q = 0; q < N; q++) {
+        const k = O[q];
+        if (k < nFt) {
+          const f = F[k], v = f.v, n = f.n, col = shades[Math.round(Math.abs(n[0] * lx + n[1] * ly + n[2] * lz) * 32)];
+          g.beginPath(); g.moveTo(px[v[0]], py[v[0]]); for (let j = 1; j < v.length; j++) g.lineTo(px[v[j]], py[v[j]]); g.closePath();
+          g.fillStyle = col; g.fill(); g.strokeStyle = col; g.stroke();
+        } else {
+          const e = E[k - nFt]; g.strokeStyle = ink; g.globalAlpha = 0.7; g.lineWidth = 1.3;
+          g.beginPath(); g.moveTo(px[e[0]], py[e[0]]); g.lineTo(px[e[1]], py[e[1]]); g.stroke(); g.globalAlpha = 1; g.lineWidth = stride > 1 ? 2 : 0.9;
+        }
+      }
+    } else {
+      g.strokeStyle = ink; g.globalAlpha = 0.85; g.lineWidth = 1.1; g.beginPath();
+      for (let k = 0; k < E.length; k++) { const e = E[k]; g.moveTo(px[e[0]], py[e[0]]); g.lineTo(px[e[1]], py[e[1]]); }
+      g.stroke(); g.globalAlpha = 1;
+    }
+    // trièdre
+    const ox = 34, oy = H3 - 34;
+    [['X', [1, 0, 0], '#d9480f'], ['Y', [0, 1, 0], '#2f9e44'], ['Z', [0, 0, 1], '#1c7ed6']].forEach(function (a) {
+      const v = a[1], x = dot(v, B[0]) * 22, y = -dot(v, B[1]) * 22;
+      g.strokeStyle = a[2]; g.fillStyle = a[2]; g.lineWidth = 2.4; g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + x, oy + y); g.stroke();
+      g.font = '700 12px ' + cssv('--font-mono', 'monospace'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(a[0], ox + x * 1.3, oy + y * 1.3);
+    });
+    // mesure
+    const mp = S3.mp; let rt = '';
+    if (S3.meas) {
+      g.fillStyle = C.acc; g.strokeStyle = C.acc;
+      mp.forEach(function (i) { g.beginPath(); g.arc(px[i], py[i], 6, 0, 2 * PI); g.fill(); });
+      if (mp.length === 2) {
+        const a = mp[0] * 3, b = mp[1] * 3, P = Mo.P, d = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], u = unit3();
+        g.lineWidth = 2.5; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(px[mp[0]], py[mp[0]]); g.lineTo(px[mp[1]], py[mp[1]]); g.stroke(); g.setLineDash([]);
+        rt = 'Distance ' + nf(len(d), 2) + u + '\nΔX ' + nf(Math.abs(d[0]), 2) + ' · ΔY ' + nf(Math.abs(d[1]), 2) + ' · ΔZ ' + nf(Math.abs(d[2]), 2);
+      } else rt = mp.length ? 'Touche le 2e point' : 'Touche un 1er point (un coin)';
+    }
+    $('dvRead').textContent = rt;
+  }
+  function req3() { if (!raf) raf = requestAnimationFrame(draw3); }
+  function unit3() { const u = S3.M && S3.M.info.units; return u ? ' ' + u : ''; }
+  const UNITS = { 1: 'in', 2: 'pieds', 4: 'mm', 5: 'cm', 6: 'm' };
+  function fit3() {
+    const Mo = S3.M; if (!Mo) return; size3();
+    const bb = Mo.bb, B = basis(); S3.T = [(bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2, (bb[2] + bb[5]) / 2];
+    let wx = 0, wy = 0;
+    for (let k = 0; k < 8; k++) { const p = [k & 1 ? bb[3] : bb[0], k & 2 ? bb[4] : bb[1], k & 4 ? bb[5] : bb[2]], d = sub(p, S3.T); wx = Math.max(wx, Math.abs(dot(d, B[0]))); wy = Math.max(wy, Math.abs(dot(d, B[1]))); }
+    S3.s = Math.min((W3 - 40) / (2 * Math.max(wx, 1e-9)), (H3 - 40) / (2 * Math.max(wy, 1e-9)));
+    if (!isFinite(S3.s) || S3.s <= 0) S3.s = 1;
+  }
+  const VIEWS = { iso: [-PI / 4, Math.atan(1 / Math.SQRT2)], top: [-PI / 2, PI / 2], front: [-PI / 2, 0], side: [0, 0] };
+  function setView(v) { const a = VIEWS[v]; if (!a) return; S3.yaw = a[0]; S3.pitch = a[1]; fit3(); req3(); }
+  function showModel(segs, faces, info, R) {
+    const Mo = buildModel(segs, faces, info);
+    if (!Mo) { $('dvInfo').innerHTML = '<p class="note">' + esc(info.empty || 'Rien à afficher dans ce fichier.') + '</p>'; S3.M = null; req3(); return; }
+    S3.M = Mo; S3.R = R || null; S3.mp = []; $('dvTo2d').hidden = !R;
+    const bb = Mo.bb, u = unit3();
+    let h = '<p><b>' + esc(info.name) + '</b> · ' + Mo.F.length + ' faces · ' + Mo.E.length + ' arêtes</p>';
+    h += '<p>Encombrement : <b>X ' + nf(bb[3] - bb[0], 1) + ' × Y ' + nf(bb[4] - bb[1], 1) + ' × Z ' + nf(bb[5] - bb[2], 1) + '</b>' + (u || ' (unité du fichier)') + '</p>';
+    if (info.warn) h += '<p class="note">' + info.warn + '</p>';
+    h += '<p class="note">Un doigt fait tourner la pièce, deux doigts la déplacent et zooment. Double touche pour recentrer.</p>';
+    $('dvInfo').innerHTML = h;
+    setView('iso');
+  }
+  function openFile3(f) {
+    const nm = f.name || 'fichier', isStl = /\.stl$/i.test(nm);
+    $('dvInfo').innerHTML = '<p class="note">Lecture de ' + esc(nm) + '…</p>';
+    readFile(f, false, function (err, buf) {
+      if (err) { $('dvInfo').innerHTML = '<p class="note">Lecture du fichier impossible.</p>'; return; }
+      setTimeout(function () { try { load3(buf, nm, isStl); } catch (e) { $('dvInfo').innerHTML = '<p class="note">' + esc(e.user ? e.message : 'Ce fichier n\'est pas un DXF ou un STL lisible.') + '</p>'; S3.M = null; req3(); } }, 20);
+    });
+  }
+  function load3(buf, nm, isStl) {
+    const head = new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(buf.byteLength, 400)));
+    const looksDxf = /^\s*0\s*[\r\n]+\s*SECTION/.test(head) || /^\s*999/.test(head) || /^AutoCAD Binary DXF/.test(head);
+    if (isStl || !(looksDxf || /\.dxf$/i.test(nm))) {
+      const T = stlParse(buf);
+      if (!T.length) { const e = new Error('Aucune face trouvée : ce fichier n\'est pas un STL ou un DXF lisible.'); e.user = true; throw e; }
+      showModel([], T.map(function (p) { return { p: p, e: -1 }; }), { name: nm, units: '', warn: 'STL : l\'unité n\'est pas écrite dans le fichier (en général des mm).' + (T.length > 150000 ? ' Fichier lourd : la vue peut ralentir.' : '') }, null);
+      return;
+    }
+    const txt = new TextDecoder('windows-1252').decode(buf), R = dxfParse(txt);
+    const segs = [], faces = [], out = { seg: function (a, b) { segs.push([a, b]); }, face: function (p, fl) { faces.push({ p: p, e: fl }); }, acis: 0, skip: {} };
+    R.ents.forEach(function (e) { if (gv(e, 67, 0) !== 1) emit(R, e, MI, out, 0); });
+    let warn = '';
+    if (out.acis) warn += out.acis + ' solide(s) 3D (ACIS) non lisible(s) : exporte la pièce en STL depuis le logiciel de CAO. ';
+    const sk = Object.keys(out.skip); if (sk.length) warn += 'Ignoré : ' + sk.map(function (k) { return k + ' × ' + out.skip[k]; }).join(', ') + '.';
+    showModel(segs, faces, { name: nm, units: UNITS[R.units] || '', warn: warn, empty: out.acis ? 'Ce DXF ne contient que des solides 3D (ACIS), illisibles ici. Exporte la pièce en STL depuis SolidWorks (Fichier > Enregistrer sous > STL).' : 'Aucun trait ni face trouvé dans ce DXF.' }, R);
+  }
+  function demoDxf() {
+    const o = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];
+    function F(a, b, c, d) { o.push('0', '3DFACE', '8', '0'); [a, b, c, d || c].forEach(function (p, k) { o.push(String(10 + k), String(p[0]), String(20 + k), String(p[1]), String(30 + k), String(p[2])); }); }
+    function box(x0, y0, z0, x1, y1, z1) {
+      const p = function (i) { return [i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0]; };
+      F(p(0), p(1), p(3), p(2)); F(p(4), p(5), p(7), p(6)); F(p(0), p(1), p(5), p(4)); F(p(2), p(3), p(7), p(6)); F(p(0), p(2), p(6), p(4)); F(p(1), p(3), p(7), p(5));
+    }
+    box(-75, -75, 0, 75, 75, 10);
+    const z0 = 10, z1 = 610, a = 20, b = 18;
+    [[a, b]].forEach(function () {
+      const ring = function (r) { return [[-r, -r], [r, -r], [r, r], [-r, r]]; }, O = ring(a), I = ring(b);
+      for (let k = 0; k < 4; k++) {
+        const p = O[k], q = O[(k + 1) % 4], m = I[k], n = I[(k + 1) % 4];
+        F([p[0], p[1], z0], [q[0], q[1], z0], [q[0], q[1], z1], [p[0], p[1], z1]);
+        F([m[0], m[1], z0], [n[0], n[1], z0], [n[0], n[1], z1], [m[0], m[1], z1]);
+        F([p[0], p[1], z1], [q[0], q[1], z1], [n[0], n[1], z1], [m[0], m[1], z1]);
+      }
+    });
+    [[1, 0], [-1, 0]].forEach(function (d) {
+      const x = d[0] * a, x2 = d[0] * 70, t = 4;
+      F([x, -t, 10], [x2, -t, 10], [x, -t, 90]); F([x, t, 10], [x2, t, 10], [x, t, 90]);
+      F([x2, -t, 10], [x2, t, 10], [x, t, 90], [x, -t, 90]);
+    });
+    [[-55, -55], [55, -55], [55, 55], [-55, 55]].forEach(function (c) { o.push('0', 'CIRCLE', '8', 'PERCAGE', '10', String(c[0]), '20', String(c[1]), '30', '10', '40', '6.5', '39', '-10'); });
+    o.push('0', 'ENDSEC', '0', 'EOF');
+    return o.join('\n');
+  }
+  // gestes 3D
+  const ptr3 = new Map(); let op3 = null, gest3 = null, lastTap = 0;
+  function pick(x, y) {
+    const Mo = S3.M; let bd = 30;
+    for (let i = 0; i < Mo.nv; i++) { const d = Math.hypot(Mo.px[i] - x, Mo.py[i] - y); if (d < bd) bd = d; }
+    if (bd >= 30) return -1;
+    let bi = -1, bz = -Infinity;
+    for (let i = 0; i < Mo.nv; i++) { const d = Math.hypot(Mo.px[i] - x, Mo.py[i] - y); if (d <= bd + 4 && Mo.pz[i] > bz) { bz = Mo.pz[i]; bi = i; } }
+    return bi;
+  }
+  cv3.addEventListener('pointerdown', function (ev) {
+    try { cv3.setPointerCapture(ev.pointerId); } catch (e) { }
+    ptr3.set(ev.pointerId, pos(ev, cv3));
+    if (!S3.M) return;
+    if (ptr3.size === 2) {
+      op3 = null; const P = Array.from(ptr3.values());
+      gest3 = { d: Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]) || 1, m: [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2], s: S3.s, T: S3.T.slice() };
+      busy = true; return;
+    }
+    if (ptr3.size > 2 || gest3) return;
+    const p = pos(ev, cv3);
+    op3 = { x: p[0], y: p[1], yaw: S3.yaw, pitch: S3.pitch, T: S3.T.slice(), moved: false, pan: ev.pointerType === 'mouse' && (ev.button !== 0 || ev.shiftKey) };
+  });
+  cv3.addEventListener('pointermove', function (ev) {
+    if (!ptr3.has(ev.pointerId) || !S3.M) return;
+    ptr3.set(ev.pointerId, pos(ev, cv3));
+    const B = basis();
+    if (gest3 && ptr3.size >= 2) {
+      const P = Array.from(ptr3.values()), m = [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2], d = Math.hypot(P[0][0] - P[1][0], P[0][1] - P[1][1]) || 1;
+      const s1 = clamp(gest3.s * d / gest3.d, 1e-6, 1e7), u0 = (gest3.m[0] - W3 / 2) / gest3.s, v0 = -(gest3.m[1] - H3 / 2) / gest3.s, u1 = (m[0] - W3 / 2) / s1, v1 = -(m[1] - H3 / 2) / s1;
+      S3.s = s1; S3.T = add(gest3.T, add(mul(B[0], u0 - u1), mul(B[1], v0 - v1))); req3(); return;
+    }
+    if (!op3) return;
+    const p = pos(ev, cv3), dx = p[0] - op3.x, dy = p[1] - op3.y;
+    if (Math.hypot(dx, dy) > 6) { op3.moved = true; busy = true; }
+    if (!op3.moved) return;
+    if (op3.pan) S3.T = sub(op3.T, add(mul(B[0], dx / S3.s), mul(B[1], -dy / S3.s)));
+    else { S3.yaw = op3.yaw - dx * 0.009; S3.pitch = clamp(op3.pitch + dy * 0.009, -PI / 2, PI / 2); }
+    req3();
+  });
+  function up3(ev) {
+    ptr3.delete(ev.pointerId);
+    if (gest3) { if (ptr3.size < 2) { gest3 = null; } if (!ptr3.size) { busy = false; req3(); } return; }
+    const o = op3; op3 = null; busy = false;
+    if (!o || !S3.M) return;
+    if (!o.moved && ev.type === 'pointerup') {
+      const now = Date.now();
+      if (S3.meas) { const p = pos(ev, cv3), i = pick(p[0], p[1]); if (i >= 0) { if (S3.mp.length >= 2) S3.mp = []; S3.mp.push(i); } }
+      else if (now - lastTap < 350) { fit3(); }
+      lastTap = now;
+    }
+    req3();
+  }
+  cv3.addEventListener('pointerup', up3);
+  cv3.addEventListener('pointercancel', up3);
+  cv3.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+  cv3.addEventListener('wheel', function (ev) {
+    if (!S3.M) return; ev.preventDefault();
+    const p = pos(ev, cv3), B = basis(), s0 = S3.s, s1 = clamp(s0 * Math.exp(-ev.deltaY * 0.0015), 1e-6, 1e7);
+    const u = (p[0] - W3 / 2), v = -(p[1] - H3 / 2);
+    S3.T = add(S3.T, add(mul(B[0], u / s0 - u / s1), mul(B[1], v / s0 - v / s1))); S3.s = s1; req3();
+  }, { passive: false });
+  ['dragover', 'drop'].forEach(function (t) { $('dvCan').addEventListener(t, function (ev) { ev.preventDefault(); if (t === 'drop' && ev.dataTransfer.files[0]) openFile3(ev.dataTransfer.files[0]); }); });
+  $('dvOpen').addEventListener('click', function () { $('dvFile').value = ''; $('dvFile').click(); });
+  $('dvFile').addEventListener('change', function () { const f = this.files && this.files[0]; if (f) openFile3(f); });
+  $('dvDemo').addEventListener('click', function () {
+    const txt = demoDxf(), R = dxfParse(txt), segs = [], faces = [], out = { seg: function (a, b) { segs.push([a, b]); }, face: function (p, fl) { faces.push({ p: p, e: fl }); }, acis: 0, skip: {} };
+    R.ents.forEach(function (e) { emit(R, e, MI, out, 0); });
+    showModel(segs, faces, { name: 'Exemple : pied de garde-corps 40 × 40 sur platine 150 × 150', units: 'mm', warn: '' }, R);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#dvViews button[data-view]'), function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view')); }); });
+  $('dvFit').addEventListener('click', function () { fit3(); req3(); });
+  $('dvWire').addEventListener('click', function () { S3.wire = !S3.wire; this.setAttribute('aria-pressed', S3.wire ? 'true' : 'false'); req3(); });
+  $('dvMeas').addEventListener('click', function () { S3.meas = !S3.meas; S3.mp = []; this.setAttribute('aria-pressed', S3.meas ? 'true' : 'false'); req3(); });
+  $('dvFull').addEventListener('click', function () { full(!$('dvBox').classList.contains('dwfull'), $('dvBox'), $('dvFull')); });
+  $('dvTo2d').addEventListener('click', function () { if (S3.R) { const r = dxfTo2D(S3.R); if (!load2D(r, S3.M ? S3.M.info.name : 'fichier.dxf')) setMode('2d'); } });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && $('dvBox').classList.contains('dwfull')) full(false, $('dvBox'), $('dvFull')); });
+
+  /* ===================== choix 2D / 3D ===================== */
+  function setMode(m) {
+    m = m === '3d' ? '3d' : '2d';
+    $('dw2Panel').hidden = m !== '2d'; $('dv3Panel').hidden = m !== '3d';
+    Array.prototype.forEach.call(document.querySelectorAll('#dwModes button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-dwm') === m ? 'true' : 'false'); });
+    lsSet('lpb-dwm', m);
+    requestAnimationFrame(function () { if (m === '2d') draw2(); else draw3(); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#dwModes button'), function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-dwm')); }); });
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () { if (cv2.offsetParent || $('dwBox').classList.contains('dwfull')) draw2(); }).observe(cv2);
+    new ResizeObserver(function () { if (cv3.offsetParent || $('dvBox').classList.contains('dwfull')) draw3(); }).observe(cv3);
+  } else window.addEventListener('resize', function () { draw2(); draw3(); });
+  try { new MutationObserver(function () { draw2(); draw3(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] }); } catch (e) { }
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { draw2(); draw3(); }); } catch (e) { }
+
+  // démarrage
+  const cur0 = lsGet('lpb-dw-cur', null);
+  if (cur0 && Array.isArray(cur0.ents)) { S2.ents = cur0.ents; $('dwName').value = cur0.name || ''; }
+  fillList();
+  const t0 = lsGet('lpb-dw-tool', 'line');
+  setTool(HINT[t0] ? t0 : 'line');
+  setMode(lsGet('lpb-dwm', '2d'));
+  // pour les tests
+  window.LPB_DW = { S2: S2, S3: S3, dxfParse: dxfParse, dxfTo2D: dxfTo2D, dxf2: dxf2, stlParse: stlParse, demoDxf: demoDxf, load3: load3, fit2: fit2, draw2: draw2 };
+})();
+/*DW-JS-END*/</script>
 </body>
 </html>
