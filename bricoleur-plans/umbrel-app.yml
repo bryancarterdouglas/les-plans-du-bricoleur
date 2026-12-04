@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.51"
+version: "1.0.52"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Assemblage : la zone 3D vide invite à ajouter une première barre ; en plein écran, la pièce est recentrée et les boutons de fichier sont masqués. Sur téléphone, les boutons Dessin 2D / Assemblage / Lecteur 3D sont plus lisibles."
+releaseNotes: "Assemblage : nouveau « Renfort entre 2 barres » (jambe de force, traverse, table de presse : longueur et coupes calculées contre les faces) et « Profilé doublé » (2 profilés côte à côte, UPN dos à dos). Menu « Modèles prêts » : support en U, potence avec jambe de force, bâti de presse en H."
