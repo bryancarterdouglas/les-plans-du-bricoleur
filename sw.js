@@ -1,6 +1,6 @@
 /* Les plans du bricoleur : mise en cache pour l'utilisation hors ligne.
    Changer VERSION à chaque mise à jour du site pour forcer le rafraîchissement. */
-const VERSION = 'lpb-v52';
+const VERSION = 'lpb-v53';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'hero-icon.webp', 'confidentialite.html'];
 
 self.addEventListener('install', function (e) {
