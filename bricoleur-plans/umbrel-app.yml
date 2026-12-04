@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.47"
+version: "1.0.49"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Lecteur 3D plus net : les pièces cachées ne passent plus devant, les arêtes sont propres et le rendu est bien plus rapide. Dessin 2D : la zone de dessin est plus grande en plein écran, le trait s'affiche pendant que tu glisses le doigt, et « Voir en 3D » marche aussi depuis le plein écran."
+releaseNotes: "Dessin 2D : export en PDF (plan A4 à l'échelle avec cartouche) et nombre de pièces. La quantité s'affiche dans le cartouche, avec le total des perçages, et dans le nom des fichiers PDF et DXF."
