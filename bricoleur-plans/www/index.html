@@ -198,6 +198,15 @@ td.cheap{color:var(--ok-ink);font-weight:600}
 .cattabs button{white-space:nowrap}
 @media (min-width:641px) and (max-width:1180px){.cattabs{gap:6px}.cattabs button{padding:6px 10px;font-size:17px}}
 .dwext{align-items:flex-end}.dwext .field{margin:0;flex:0 1 140px}.dwext .field input{width:100%}.dwext button{flex:1 1 auto}
+.dwbox.dwfull{gap:6px}
+.dwbox.dwfull .dwbar .hint{display:none}
+.dwbox.dwfull .dwtools{grid-template-columns:repeat(7,1fr);gap:4px}
+.dwbox.dwfull .dwtools button{min-height:46px;padding:4px 1px;font-size:9.5px;gap:2px}
+.dwbox.dwfull .dwtools button svg{width:21px;height:21px}
+.dwbox.dwfull .dwacts{gap:4px}
+.dwbox.dwfull .dwacts button,.dwbox.dwfull .dwbar button{min-height:36px;padding:4px 8px;font-size:12.5px}
+.dwbox.dwfull .dwbar .field label,.dwbox.dwfull .dwext .field label{font-size:11px}
+.dwbox.dwfull .dwbar .field input,.dwbox.dwfull .dwext .field input{min-height:34px;padding:4px 8px}
 /*DW-CSS-END*/
 </style>
 <style id="theme">
@@ -6170,7 +6179,7 @@ const torchTool = (function () {
   }
   function preview(sp) {
     const t = S2.tool, I = S2.inp; S2.tmp = null;
-    if (t === 'line' && S2.chain) S2.tmp = { t: 'line', a: S2.chain, b: sp };
+    if (t === 'line') { const a = S2.chain || (op && op.moved ? op.a : null); if (a) S2.tmp = { t: 'line', a: a, b: sp }; }
     else if (t === 'rect') {
       const w = parseFloat(String(I.RW).replace(',', '.')), h = parseFloat(String(I.RH).replace(',', '.'));
       if (w > 0 && h > 0) S2.tmp = { t: 'rect', a: sp, b: [sp[0] + w, sp[1] + h] };
@@ -6286,7 +6295,7 @@ const torchTool = (function () {
     if (o.drag) { if (o.moved) { S2.undo.push(o.snap0); S2.redo = []; changed(); bar2(); } return; }
     const sp = o.moved ? snapPt(p[0], p[1], fromPt()).p : o.a;
     op = o; commit(sp, o.moved); op = null;
-    if (ev.pointerType !== 'mouse') { S2.cur = null; }
+    if (ev.pointerType !== 'mouse') { S2.cur = null; S2.tmp = null; }
     draw2();
   }
   cv2.addEventListener('pointerup', up);
@@ -6316,7 +6325,7 @@ const torchTool = (function () {
   function full(on, box, btn) {
     if (on && !homes[box.id]) { const ph = document.createElement('div'); ph.hidden = true; box.parentNode.insertBefore(ph, box); homes[box.id] = ph; document.body.appendChild(box); }
     else if (!on && homes[box.id]) { const ph = homes[box.id]; ph.parentNode.insertBefore(box, ph); ph.remove(); delete homes[box.id]; }
-    box.classList.toggle('dwfull', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.textContent = on ? 'Quitter le plein écran' : 'Plein écran';
+    box.classList.toggle('dwfull', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.textContent = on ? 'Quitter' : 'Plein écran';
     document.documentElement.style.overflow = on ? 'hidden' : '';
     setTimeout(function () { if (box.id === 'dwBox') draw2(); else draw3(); }, 30);
   }
@@ -6442,11 +6451,13 @@ const torchTool = (function () {
       if (feat) addE(L.a, L.b);
     });
     segs.forEach(function (s) { addE(vid(s[0]), vid(s[1])); });
-    const nv = pos.length / 3;
-    if (!nv) return null;
-    const P = new Float64Array(pos), bb = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
-    for (let k = 0; k < nv; k++) for (let c = 0; c < 3; c++) { const v = P[k * 3 + c]; if (v < bb[c]) bb[c] = v; if (v > bb[c + 3]) bb[c + 3] = v; }
-    return { cull: cull, P: P, nv: nv, F: F, E: Array.from(E.values()), bb: bb, px: new Float32Array(nv), py: new Float32Array(nv), pz: new Float32Array(nv), info: info, diag: Math.hypot(bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2]) || 1 };
+    const nr = pos.length / 3;
+    if (!nr) return null;
+    const bb = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    for (let k = 0; k < nr; k++) for (let c = 0; c < 3; c++) { const v = pos[k * 3 + c]; if (v < bb[c]) bb[c] = v; if (v > bb[c + 3]) bb[c + 3] = v; }
+    const diag = Math.hypot(bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2]) || 1, Ed = Array.from(E.values());
+    const nv = pos.length / 3, P = new Float64Array(pos);
+    return { cull: cull, P: P, nv: nv, nr: nr, F: F, E: Ed, bb: bb, px: new Float32Array(nv), py: new Float32Array(nv), pz: new Float32Array(nv), info: info, diag: diag };
   }
   function project() {
     const Mo = S3.M, B = basis(), xc = B[0], yc = B[1], zc = B[2], P = Mo.P, T = S3.T, s = S3.s, cx = W3 / 2, cy = H3 / 2;
@@ -6474,38 +6485,8 @@ const torchTool = (function () {
     const ink = C.ink, light = norm([-0.35, 0.55, 0.76]);
     const wire = S3.wire;
     if (Mo.extr && !wire) drawExtr(g, Mo, B, ink, light);
-    else if (!wire) {
-      const zc = B[2], cull = Mo.cull, nE = E.length;
-      let vis = F.length; if (cull) { vis = 0; for (let k = 0; k < F.length; k++) if ((F[k].n[0] * zc[0] + F[k].n[1] * zc[1] + F[k].n[2] * zc[2]) * cull > -1e-9) vis++; }
-      const stride = (busy && vis > 30000) ? Math.ceil(vis / 30000) : 1;
-      const dep = new Float64Array(F.length + nE), ord = new Uint32Array(F.length + nE), bias = Mo.diag * 0.004;
-      let nF = 0, cnt = 0;
-      for (let k = 0; k < F.length; k++) {
-        const f = F[k];
-        if (cull && (f.n[0] * zc[0] + f.n[1] * zc[1] + f.n[2] * zc[2]) * cull <= -1e-9) continue;
-        if (stride > 1 && (cnt++ % stride)) continue;
-        const v = f.v; let z = 0; for (let j = 0; j < v.length; j++) z += pz[v[j]]; dep[k] = z / v.length; ord[nF++] = k;
-      }
-      const N = nF + (stride > 1 ? 0 : nE);
-      if (stride === 1) for (let k = 0; k < nE; k++) { const e = E[k]; dep[F.length + k] = (pz[e[0]] + pz[e[1]]) / 2 + bias; ord[nF + k] = F.length + k; }
-      const O = ord.subarray(0, N); O.sort(function (a, b) { return dep[a] - dep[b]; });
-      const nFt = F.length, shades = [];
-      for (let k = 0; k <= 32; k++) { const sh = 0.42 + 0.58 * k / 32; shades.push('rgb(' + Math.round(170 * sh) + ',' + Math.round(184 * sh) + ',' + Math.round(202 * sh) + ')'); }
-      g.lineJoin = 'round';
-      const lx = B[0][0] * light[0] + B[1][0] * light[1] + B[2][0] * light[2], ly = B[0][1] * light[0] + B[1][1] * light[1] + B[2][1] * light[2], lz = B[0][2] * light[0] + B[1][2] * light[1] + B[2][2] * light[2];
-      g.lineWidth = stride > 1 ? 2 : 0.9;
-      for (let q = 0; q < N; q++) {
-        const k = O[q];
-        if (k < nFt) {
-          const f = F[k], v = f.v, n = f.n, col = shades[Math.round(Math.abs(n[0] * lx + n[1] * ly + n[2] * lz) * 32)];
-          g.beginPath(); g.moveTo(px[v[0]], py[v[0]]); for (let j = 1; j < v.length; j++) g.lineTo(px[v[j]], py[v[j]]); g.closePath();
-          g.fillStyle = col; g.fill(); g.strokeStyle = col; g.stroke();
-        } else {
-          const e = E[k - nFt]; g.strokeStyle = ink; g.globalAlpha = 0.7; g.lineWidth = 1.3;
-          g.beginPath(); g.moveTo(px[e[0]], py[e[0]]); g.lineTo(px[e[1]], py[e[1]]); g.stroke(); g.globalAlpha = 1; g.lineWidth = stride > 1 ? 2 : 0.9;
-        }
-      }
-    } else {
+    else if (!wire) zrender(g, Mo, B, ink, light, (busy && F.length > 60000) ? 0.5 : 1);
+    else {
       g.strokeStyle = ink; g.globalAlpha = 0.85; g.lineWidth = 1.1; g.beginPath();
       for (let k = 0; k < E.length; k++) { const e = E[k]; g.moveTo(px[e[0]], py[e[0]]); g.lineTo(px[e[1]], py[e[1]]); }
       g.stroke(); g.globalAlpha = 1;
@@ -6579,6 +6560,64 @@ const torchTool = (function () {
     if (out.acis) warn += out.acis + ' solide(s) 3D (ACIS) non lisible(s) : exporte la pièce en STL depuis le logiciel de CAO. ';
     const sk = Object.keys(out.skip); if (sk.length) warn += 'Ignoré : ' + sk.map(function (k) { return k + ' × ' + out.skip[k]; }).join(', ') + '.';
     showModel(segs, faces, { name: nm, units: UNITS[R.units] || '', warn: warn, empty: out.acis ? 'Ce DXF ne contient que des solides 3D (ACIS), illisibles ici. Exporte la pièce en STL depuis SolidWorks (Fichier > Enregistrer sous > STL).' : 'Aucun trait ni face trouvé dans ce DXF.' }, R);
+  }
+  /* ---------- rendu avec tampon de profondeur : chaque pixel garde la face la plus proche ---------- */
+  let off = null, offg = null, idat = null, zb = null;
+  function zrender(g, Mo, B, ink, light, scale) {
+    const k = DPR3 * scale, w = Math.max(1, Math.round(W3 * k)), h = Math.max(1, Math.round(H3 * k));
+    if (!off) { off = document.createElement('canvas'); offg = off.getContext('2d'); }
+    if (off.width !== w || off.height !== h || !idat) { off.width = w; off.height = h; idat = offg.createImageData(w, h); zb = new Float32Array(w * h); }
+    const buf = new Uint32Array(idat.data.buffer); buf.fill(0); zb.fill(-Infinity);
+    const px = Mo.px, py = Mo.py, pz = Mo.pz, F = Mo.F, zc = B[2], cull = Mo.cull;
+    const lx = B[0][0] * light[0] + B[1][0] * light[1] + B[2][0] * light[2], ly = B[0][1] * light[0] + B[1][1] * light[1] + B[2][1] * light[2], lz = B[0][2] * light[0] + B[1][2] * light[1] + B[2][2] * light[2];
+    const pal = new Uint32Array(65);
+    for (let q = 0; q <= 64; q++) { const sh = 0.42 + 0.58 * q / 64; pal[q] = ((255 << 24) | (Math.round(202 * sh) << 16) | (Math.round(184 * sh) << 8) | Math.round(170 * sh)) >>> 0; }
+    function tri(a, b, c, col) {
+      const x0 = px[a] * k, y0 = py[a] * k, z0 = pz[a], x1 = px[b] * k, y1 = py[b] * k, z1 = pz[b], x2 = px[c] * k, y2 = py[c] * k, z2 = pz[c];
+      const A = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0); if (Math.abs(A) < 1e-9) return;
+      let mnx = Math.max(0, Math.floor(Math.min(x0, x1, x2))), mxx = Math.min(w - 1, Math.ceil(Math.max(x0, x1, x2)));
+      const mny = Math.max(0, Math.floor(Math.min(y0, y1, y2))), mxy = Math.min(h - 1, Math.ceil(Math.max(y0, y1, y2)));
+      if (mnx > mxx || mny > mxy) return;
+      const inv = 1 / A, d0x = -(y2 - y1) * inv, d1x = -(y0 - y2) * inv, d2x = -(y1 - y0) * inv;
+      for (let y = mny; y <= mxy; y++) {
+        const cy = y + 0.5, cx = mnx + 0.5;
+        let w0 = ((x2 - x1) * (cy - y1) - (y2 - y1) * (cx - x1)) * inv, w1 = ((x0 - x2) * (cy - y2) - (y0 - y2) * (cx - x2)) * inv, w2 = ((x1 - x0) * (cy - y0) - (y1 - y0) * (cx - x0)) * inv;
+        let i = y * w + mnx;
+        for (let x = mnx; x <= mxx; x++, i++, w0 += d0x, w1 += d1x, w2 += d2x) {
+          if (w0 < -1e-6 || w1 < -1e-6 || w2 < -1e-6) continue;
+          const z = w0 * z0 + w1 * z1 + w2 * z2;
+          if (z > zb[i]) { zb[i] = z; buf[i] = col; }
+        }
+      }
+    }
+    for (let q = 0; q < F.length; q++) {
+      const f = F[q], n = f.n;
+      if (cull && n[0] * zc[0] + n[1] * zc[1] + n[2] * zc[2] <= -1e-9) continue;
+      const col = pal[Math.round(Math.abs(n[0] * lx + n[1] * ly + n[2] * lz) * 64)], v = f.v;
+      for (let j = 1; j + 1 < v.length; j++) tri(v[0], v[j], v[j + 1], col);
+    }
+    offg.putImageData(idat, 0, 0);
+    g.imageSmoothingEnabled = true; g.drawImage(off, 0, 0, W3, H3);
+    // arêtes : on ne garde que les morceaux qui ne sont pas cachés par une face plus proche
+    const E = Mo.E; if (busy && E.length > 20000) return;
+    const eps = Mo.diag * 0.004;
+    function visible(X, Y, Z) {
+      const ix = X | 0, iy = Y | 0; let mn = Infinity;
+      for (let yy = iy - 1; yy <= iy + 1; yy++) { if (yy < 0 || yy >= h) return true; for (let xx = ix - 1; xx <= ix + 1; xx++) { if (xx < 0 || xx >= w) return true; const zz = zb[yy * w + xx]; if (zz < mn) mn = zz; } }
+      return Z >= mn - eps;
+    }
+    g.strokeStyle = ink; g.globalAlpha = 0.78; g.lineWidth = 1.3; g.lineCap = 'round'; g.beginPath();
+    for (let q = 0; q < E.length; q++) {
+      const a = E[q][0], b = E[q][1], X0 = px[a] * k, Y0 = py[a] * k, Z0 = pz[a], X1 = px[b] * k, Y1 = py[b] * k, Z1 = pz[b];
+      const n = Math.max(1, Math.ceil(Math.hypot(X1 - X0, Y1 - Y0) / 2));
+      let on = false;
+      for (let st = 0; st <= n; st++) {
+        const t = st / n, X = X0 + (X1 - X0) * t, Y = Y0 + (Y1 - Y0) * t, vis = visible(X, Y, Z0 + (Z1 - Z0) * t);
+        if (vis) { if (!on) { g.moveTo(X / k, Y / k); on = true; } else g.lineTo(X / k, Y / k); }
+        else on = false;
+      }
+    }
+    g.stroke(); g.globalAlpha = 1; g.lineCap = 'butt';
   }
   /* ---------- pièce 3D à partir du dessin 2D (épaisseur) ---------- */
   function drawExtr(g, Mo, B, ink, light) {
@@ -6694,10 +6733,11 @@ const torchTool = (function () {
   const ptr3 = new Map(); let op3 = null, gest3 = null, lastTap = 0;
   function pick(x, y) {
     const Mo = S3.M; let bd = 30;
-    for (let i = 0; i < Mo.nv; i++) { const d = Math.hypot(Mo.px[i] - x, Mo.py[i] - y); if (d < bd) bd = d; }
+    const nv = Mo.nr || Mo.nv;
+    for (let i = 0; i < nv; i++) { const d = Math.hypot(Mo.px[i] - x, Mo.py[i] - y); if (d < bd) bd = d; }
     if (bd >= 30) return -1;
     let bi = -1, bz = -Infinity;
-    for (let i = 0; i < Mo.nv; i++) { const d = Math.hypot(Mo.px[i] - x, Mo.py[i] - y); if (d <= bd + 4 && Mo.pz[i] > bz) { bz = Mo.pz[i]; bi = i; } }
+    for (let i = 0; i < nv; i++) { const d = Math.hypot(Mo.px[i] - x, Mo.py[i] - y); if (d <= bd + 4 && Mo.pz[i] > bz) { bz = Mo.pz[i]; bi = i; } }
     return bi;
   }
   cv3.addEventListener('pointerdown', function (ev) {
@@ -6787,6 +6827,8 @@ const torchTool = (function () {
   /* ===================== choix 2D / 3D ===================== */
   function setMode(m) {
     m = m === '3d' ? '3d' : '2d';
+    if (m === '3d' && $('dwBox').classList.contains('dwfull')) full(false, $('dwBox'), $('dwFull'));
+    if (m === '2d' && $('dvBox').classList.contains('dwfull')) full(false, $('dvBox'), $('dvFull'));
     $('dw2Panel').hidden = m !== '2d'; $('dv3Panel').hidden = m !== '3d';
     Array.prototype.forEach.call(document.querySelectorAll('#dwModes button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-dwm') === m ? 'true' : 'false'); });
     lsSet('lpb-dwm', m);
@@ -6808,7 +6850,7 @@ const torchTool = (function () {
   setTool(HINT[t0] ? t0 : 'line');
   setMode(lsGet('lpb-dwm', '2d'));
   // pour les tests
-  window.LPB_DW = { extrude2D: extrude2D, S2: S2, S3: S3, dxfParse: dxfParse, dxfTo2D: dxfTo2D, dxf2: dxf2, stlParse: stlParse, demoDxf: demoDxf, load3: load3, fit2: fit2, draw2: draw2 };
+  window.LPB_DW = { draw3: draw3, extrude2D: extrude2D, S2: S2, S3: S3, dxfParse: dxfParse, dxfTo2D: dxfTo2D, dxf2: dxf2, stlParse: stlParse, demoDxf: demoDxf, load3: load3, fit2: fit2, draw2: draw2 };
 })();
 /*DW-JS-END*/</script>
 </body>
