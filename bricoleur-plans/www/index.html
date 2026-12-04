@@ -213,7 +213,7 @@ td.cheap{color:var(--ok-ink);font-weight:600}
 .dwbar .field.dwsel{flex:1 1 120px}
 #dwModes{grid-template-columns:repeat(3,1fr)}
 #dwModes button b{font-size:20px}
-#asmPanel #dvFileRow,#asmPanel #dvTo2d{display:none!important}
+#asmPanel #dvFileRow,#asmPanel #dvTo2d,#dvBox.dvasm #dvFileRow,#dvBox.dvasm #dvTo2d{display:none!important}
 .asmlist{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px}
 .asmlist li{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
 .asmlist li[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
@@ -229,6 +229,7 @@ td.cheap{color:var(--ok-ink);font-weight:600}
 .asmdirs .field{margin:0;flex:0 1 110px}
 .chk{display:flex;align-items:center;gap:8px;font-weight:600;margin:4px 0 8px}
 .chk input{width:22px;height:22px}
+@media (max-width:560px){#dwModes{gap:6px}#dwModes button{padding:8px 3px;min-height:64px}#dwModes button b{font-size:16px;letter-spacing:.02em}#dwModes button span{font-size:9px;letter-spacing:.03em;line-height:1.25}}
 /*DW-CSS-END*/
 </style>
 <style id="theme">
@@ -6839,7 +6840,7 @@ const torchTool = (function () {
     else if (!on && homes[box.id]) { const ph = homes[box.id]; ph.parentNode.insertBefore(box, ph); ph.remove(); delete homes[box.id]; }
     box.classList.toggle('dwfull', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.textContent = on ? 'Quitter' : 'Plein écran';
     document.documentElement.style.overflow = on ? 'hidden' : '';
-    setTimeout(function () { if (box.id === 'dwBox') draw2(); else draw3(); }, 30);
+    setTimeout(function () { if (box.id === 'dwBox') draw2(); else { if (S3.M) fit3(); draw3(); } }, 30);
   }
   $('dwFull').addEventListener('click', function () { full(!$('dwBox').classList.contains('dwfull'), $('dwBox'), $('dwFull')); });
 
@@ -7010,7 +7011,8 @@ const torchTool = (function () {
     const Mo = S3.M;
     if (!Mo) {
       g.fillStyle = C.mut; g.font = '500 15px ' + cssv('--font-body', 'sans-serif'); g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('Ouvre un fichier DXF ou STL,', W3 / 2, H3 / 2 - 12); g.fillText('ou touche « Voir un exemple ».', W3 / 2, H3 / 2 + 12);
+      if (modeNow === 'asm') { g.fillText('Ajoute une première barre :', W3 / 2, H3 / 2 - 12); g.fillText('elle s\'affiche ici en 3D.', W3 / 2, H3 / 2 + 12); }
+      else { g.fillText('Ouvre un fichier DXF ou STL,', W3 / 2, H3 / 2 - 12); g.fillText('ou touche « Voir un exemple ».', W3 / 2, H3 / 2 + 12); }
       $('dvRead').textContent = ''; return;
     }
     const B = project(), px = Mo.px, py = Mo.py, pz = Mo.pz, F = Mo.F, E = Mo.E;
@@ -7845,7 +7847,7 @@ const torchTool = (function () {
     if ($('dvBox').classList.contains('dwfull')) full(false, $('dvBox'), $('dvFull'));
     if (m === 'asm') $('asmView').appendChild($('dvBox'));
     else if ($('dvBox').parentNode !== $('dv3Panel')) $('dv3Panel').insertBefore($('dvBox'), $('dv3Panel').firstChild);
-    const prev = modeNow; modeNow = m;
+    const prev = modeNow; modeNow = m; $('dvBox').classList.toggle('dvasm', m === 'asm');
     $('dw2Panel').hidden = m !== '2d'; $('dv3Panel').hidden = m !== '3d'; $('asmPanel').hidden = m !== 'asm';
     if (m === 'asm' && prev !== 'asm') setTimeout(function () { asmUpdate(true); }, 0);
     if (m === '3d' && prev === 'asm') { S3.M = null; $('dvInfo').innerHTML = '<p class="note">Un doigt fait tourner la pièce, deux doigts la déplacent et zooment. Double touche pour recentrer.</p>'; }
