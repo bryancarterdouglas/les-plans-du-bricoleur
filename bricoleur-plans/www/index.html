@@ -173,9 +173,9 @@ td.cheap{color:var(--ok-ink);font-weight:600}
 .disclaimer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
 /*DW-CSS-START*/
 /* Dessin 2D et lecteur 3D */
-#dw2Panel[hidden],#dv3Panel[hidden],#dvTo2d[hidden]{display:none!important}
+#dw2Panel[hidden],#dv3Panel[hidden],#asmPanel[hidden],#dvTo2d[hidden]{display:none!important}
 .dwbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
-.dwtools{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dwtools{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 .dwtools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;min-height:58px;font:600 11.5px/1.1 var(--font-body);letter-spacing:0;text-transform:none;border:1.5px solid var(--line);border-radius:9px;background:var(--card);color:var(--muted);box-shadow:none;transform:none}
 .dwtools button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .dwtools button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -200,15 +200,35 @@ td.cheap{color:var(--ok-ink);font-weight:600}
 .dwext{align-items:flex-end}.dwext .field{margin:0;flex:0 1 140px}.dwext .field input{width:100%}.dwext button{flex:1 1 auto}
 .dwbox.dwfull{gap:6px}
 .dwbox.dwfull .dwbar .hint{display:none}
-.dwbox.dwfull .dwtools{grid-template-columns:repeat(7,1fr);gap:4px}
-.dwbox.dwfull .dwtools button{min-height:46px;padding:4px 1px;font-size:9.5px;gap:2px}
+.dwbox.dwfull .dwtools{grid-template-columns:repeat(8,1fr);gap:3px}
+.dwbox.dwfull .dwtools button{min-height:46px;padding:4px 0;font-size:8.8px;gap:2px}
 .dwbox.dwfull .dwtools button svg{width:21px;height:21px}
 .dwbox.dwfull .dwacts{gap:4px}
 .dwbox.dwfull .dwacts button,.dwbox.dwfull .dwbar button{min-height:36px;padding:4px 8px;font-size:12.5px}
 .dwbox.dwfull .dwbar .field label,.dwbox.dwfull .dwext .field label{font-size:11px}
 .dwbox.dwfull .dwbar .field input,.dwbox.dwfull .dwext .field input{min-height:34px;padding:4px 8px}
-#dwName{width:100%;box-sizing:border-box;font:inherit;font-family:var(--font-body);font-size:15px;color:var(--ink);background:var(--surface-2,var(--bg));border:1px solid var(--line);border-radius:8px;padding:8px 9px;min-height:42px}
-#dwName:focus{border-color:var(--accent);outline:none}
+#dwName,#dwMat,.dwtxt{width:100%;box-sizing:border-box;font:inherit;font-family:var(--font-body);font-size:15px;color:var(--ink);background:var(--surface-2,var(--bg));border:1px solid var(--line);border-radius:8px;padding:8px 9px;min-height:42px}
+#dwName:focus,#dwMat:focus,.dwtxt:focus{border-color:var(--accent);outline:none}
+.dwbar select{min-height:42px}
+.dwbar .field.dwsel{flex:1 1 120px}
+#dwModes{grid-template-columns:repeat(3,1fr)}
+#dwModes button b{font-size:20px}
+#asmPanel #dvFileRow,#asmPanel #dvTo2d{display:none!important}
+.asmlist{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:8px}
+.asmlist li{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
+.asmlist li[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.asmlist .t{font-weight:700}
+.asmlist .s{font-size:13px;color:var(--muted);margin-top:2px}
+.asmlist .b{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.asmlist .b button{min-height:36px;padding:4px 10px;font-size:12.5px}
+.asmedit{border:1.5px dashed var(--accent);border-radius:10px;padding:10px;margin-bottom:6px}
+.asmedit .dwbar{margin-bottom:8px}
+.asmdirs{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
+.asmdirs button{min-width:48px;min-height:44px;font-size:20px;padding:4px 8px}
+.asmdirs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.asmdirs .field{margin:0;flex:0 1 110px}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;margin:4px 0 8px}
+.chk input{width:22px;height:22px}
 /*DW-CSS-END*/
 </style>
 <style id="theme">
@@ -1137,6 +1157,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
     <div class="field" style="margin:0 0 14px"><span class="wdlbl" id="dwModeL">Que veux-tu faire ?</span>
       <div class="wdprocs chmodes" id="dwModes" role="group" aria-labelledby="dwModeL">
         <button type="button" data-dwm="2d" aria-pressed="true"><b>Dessin 2D</b><span>tracer · coter · export DXF</span></button>
+        <button type="button" data-dwm="asm" aria-pressed="false"><b>Assemblage</b><span>profilés · onglets · platines</span></button>
         <button type="button" data-dwm="3d" aria-pressed="false"><b>Lecteur 3D</b><span>DXF · STL de SolidWorks</span></button>
       </div>
     </div>
@@ -1150,6 +1171,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
           <button type="button" data-dwt="circle" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>Cercle</button>
           <button type="button" data-dwt="hole" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 3v18M3 12h18"/></svg>Perçage</button>
           <button type="button" data-dwt="dim" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7v10M20 7v10M5 12h14M8 9.5L5 12l3 2.5M16 9.5l3 2.5-3 2.5"/></svg>Cote</button>
+          <button type="button" data-dwt="prof" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4H7v16h10v-3.2h-6.6V7.2H17z"/></svg>Profilé</button>
           <button type="button" data-dwt="erase" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5l8.5-8.5 6 6-6.5 6.5H8z"/><path d="M12 19.5h8"/></svg>Gomme</button>
         </div>
         <div class="dwcan" id="dwCan"><canvas id="dwCv" aria-label="Zone de dessin"></canvas><div class="dwread" id="dwRead" aria-live="polite"></div></div>
@@ -1184,14 +1206,48 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
           <button type="button" id="dwImp">Ouvrir un DXF</button>
           <input type="file" id="dwImpF" hidden>
         </div>
+        <h3 class="sub">Plan avec les vues</h3>
+        <p class="note">Vue de face, vue de dessus et vue de gauche, cotées, en projection européenne. La platine a l'épaisseur du champ « Épaisseur » sous le dessin ; les profilés sont soudés debout dessus.</p>
+        <div class="row2">
+          <div class="field"><label for="dwVF">Format</label><select id="dwVF"><option value="A3">A3 : une feuille</option><option value="A4">A4 : une vue par feuille</option></select></div>
+          <div class="field"><label for="dwMat">Matière</label><input id="dwMat" type="text" maxlength="30" placeholder="S235"></div>
+        </div>
+        <div class="dwacts"><button type="button" id="dwVw" class="primary">Exporter le plan en PDF</button></div>
         <p class="note" id="dwMsg" aria-live="polite">Les dessins restent sur ce téléphone. Le DXF s'ouvre dans LibreCAD, QCAD, SolidWorks ou le logiciel de la découpe laser.</p>
         <div id="dwBoxTxt"></div>
       </div>
     </div>
 
+    <div id="asmPanel" hidden>
+      <div id="asmView"></div>
+      <div class="panel asmform">
+        <h3 class="sub">Départ</h3>
+        <div id="asmP0"></div>
+        <h3 class="sub">Barres</h3>
+        <ol class="asmlist" id="asmList"></ol>
+        <div class="asmedit" id="asmEdit"></div>
+        <h3 class="sub">Fin</h3>
+        <div id="asmP1"></div>
+        <p class="note" id="asmInfo" aria-live="polite"></p>
+        <div class="dwacts"><button type="button" id="asmEx">Exemple : support en U</button><button type="button" id="asmClr">Tout effacer</button></div>
+        <h3 class="sub">Plan et débit</h3>
+        <div class="row2">
+          <div class="field"><label for="asmName">Nom</label><input id="asmName" class="dwtxt" type="text" maxlength="60" placeholder="support en U"></div>
+          <div class="field"><label for="asmQty">Nb d'assemblages</label><input id="asmQty" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="asmVF">Format</label><select id="asmVF"><option value="A3">A3 : une feuille</option><option value="A4">A4 : une vue par feuille</option></select></div>
+          <div class="field"><label for="asmMat">Matière</label><input id="asmMat" class="dwtxt" type="text" maxlength="30" placeholder="S235"></div>
+        </div>
+        <div class="dwacts"><button type="button" id="asmPdf" class="primary">Exporter le plan en PDF</button></div>
+        <p class="note" id="asmMsg" aria-live="polite">Les longueurs se tapent à l'axe du profilé (d'un nœud au suivant). Le plan donne les longueurs hors-tout de débit et les angles de coupe.</p>
+        <div id="asmBoxTxt"></div>
+      </div>
+    </div>
+
     <div id="dv3Panel" hidden>
       <div class="dwbox" id="dvBox">
-        <div class="dwacts">
+        <div class="dwacts" id="dvFileRow">
           <button type="button" id="dvOpen" class="primary">Ouvrir un fichier (DXF ou STL)</button>
           <button type="button" id="dvDemo">Voir un exemple</button>
           <input type="file" id="dvFile" hidden>
@@ -5832,6 +5888,44 @@ const torchTool = (function () {
   }
   function dimTxt(v) { return nf(v, Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1); }
   function sweepDeg(e) { const s = ((e.a1 - e.a0) % 360 + 360) % 360; return s < 1e-9 ? 360 : s; }
+  /* ---------- profilés debout (section vue de dessus) ---------- */
+  const PROF = {
+    UPN: { lab: 'UPN', d: { '80': [80, 45, 6, 8, 8], '100': [100, 50, 6, 8.5, 8.5], '120': [120, 55, 7, 9, 9], '140': [140, 60, 7, 10, 10], '160': [160, 65, 7.5, 10.5, 10.5], '180': [180, 70, 8, 11, 11], '200': [200, 75, 8.5, 11.5, 11.5], '220': [220, 80, 9, 12.5, 12.5], '240': [240, 85, 9.5, 13, 13], '260': [260, 90, 10, 14, 14], '280': [280, 95, 10, 15, 15], '300': [300, 100, 10, 16, 16] } },
+    IPE: { lab: 'IPE', d: { '80': [80, 46, 3.8, 5.2, 5], '100': [100, 55, 4.1, 5.7, 7], '120': [120, 64, 4.4, 6.3, 7], '140': [140, 73, 4.7, 6.9, 7], '160': [160, 82, 5, 7.4, 9], '180': [180, 91, 5.3, 8, 9], '200': [200, 100, 5.6, 8.5, 12], '220': [220, 110, 5.9, 9.2, 12], '240': [240, 120, 6.2, 9.8, 15], '270': [270, 135, 6.6, 10.2, 15], '300': [300, 150, 7.1, 10.7, 15], '330': [330, 160, 7.5, 11.5, 18], '360': [360, 170, 8, 12.7, 18], '400': [400, 180, 8.6, 13.5, 21] } },
+    HEA: { lab: 'HEA', d: { '100': [96, 100, 5, 8, 12], '120': [114, 120, 5, 8, 12], '140': [133, 140, 5.5, 8.5, 12], '160': [152, 160, 6, 9, 15], '180': [171, 180, 6, 9.5, 15], '200': [190, 200, 6.5, 10, 18], '220': [210, 220, 7, 11, 18], '240': [230, 240, 7.5, 12, 21], '260': [250, 260, 7.5, 12.5, 24], '280': [270, 280, 8, 13, 24], '300': [290, 300, 8.5, 14, 27] } },
+    L: { lab: 'Cornière', d: { '20×3': [20, 3, 3.5], '25×3': [25, 3, 3.5], '30×3': [30, 3, 5], '40×4': [40, 4, 6], '50×5': [50, 5, 7], '60×6': [60, 6, 8], '70×7': [70, 7, 9], '80×8': [80, 8, 10], '90×9': [90, 9, 11], '100×10': [100, 10, 12], '120×12': [120, 12, 13], '150×15': [150, 15, 16] } },
+    TC: { lab: 'Tube carré', d: { '20×2': [20, 20, 2], '25×2': [25, 25, 2], '30×2': [30, 30, 2], '40×2': [40, 40, 2], '40×3': [40, 40, 3], '50×3': [50, 50, 3], '60×3': [60, 60, 3], '70×4': [70, 70, 4], '80×4': [80, 80, 4], '100×4': [100, 100, 4], '100×5': [100, 100, 5], '120×5': [120, 120, 5], '150×6': [150, 150, 6], '200×8': [200, 200, 8] } },
+    TR: { lab: 'Tube rect.', d: { '40×20×2': [40, 20, 2], '50×30×2': [50, 30, 2], '60×40×3': [60, 40, 3], '80×40×3': [80, 40, 3], '100×50×4': [100, 50, 4], '120×60×4': [120, 60, 4], '120×80×5': [120, 80, 5], '150×100×5': [150, 100, 5], '200×100×6': [200, 100, 6] } }
+  };
+  function profName(e) { const P = PROF[e.k]; if (!P) return ''; return (e.k === 'TC' || e.k === 'TR' ? 'Tube ' + (e.k === 'TC' ? e.s.split('×')[0] + '×' : '') + e.s : e.k === 'L' ? 'L ' + e.s : P.lab + ' ' + e.s); }
+  // contours de la section : [extérieur, intérieurs…], points [x, y, angle vif 1/0], repère général
+  function profLoops(e) {
+    const P = PROF[e.k], d = P && P.d[e.s]; if (!d) return [];
+    const loops = []; let L = [];
+    const Pt = function (x, y) { L.push([x, y, 1]); }, Tg = function (x, y) { L.push([x, y, 0]); };
+    const arc = function (cx, cy, r, a0, a1) { for (let k = 1; k <= 6; k++) { const a = (a0 + (a1 - a0) * k / 6) * D2R; L.push([cx + r * Math.cos(a), cy + r * Math.sin(a), 0]); } };
+    function rrect(w, h, r) { const x = w / 2, y = h / 2; L = []; if (r <= 0) { Pt(-x, -y); Pt(x, -y); Pt(x, y); Pt(-x, y); return L; }
+      Tg(-x + r, -y); Tg(x - r, -y); arc(x - r, -y + r, r, -90, 0); Tg(x, y - r); arc(x - r, y - r, r, 0, 90); Tg(-x + r, y); arc(-x + r, y - r, r, 90, 180); Tg(-x, -y + r); arc(-x + r, -y + r, r, 180, 270); L.pop(); return L; }
+    if (e.k === 'UPN') {
+      const h = d[0], b = d[1], tw = d[2], tf = d[3], r = d[4], x0 = -b / 2, x1 = b / 2, y0 = -h / 2, y1 = h / 2;
+      Pt(x0, y0); Pt(x1, y0); Pt(x1, y0 + tf); Tg(x0 + tw + r, y0 + tf); arc(x0 + tw + r, y0 + tf + r, r, -90, -180); Tg(x0 + tw, y1 - tf - r); arc(x0 + tw + r, y1 - tf - r, r, 180, 90); Pt(x1, y1 - tf); Pt(x1, y1); Pt(x0, y1);
+      loops.push(L);
+    } else if (e.k === 'IPE' || e.k === 'HEA') {
+      const h = d[0], b = d[1], tw = d[2] / 2, tf = d[3], r = d[4], x0 = -b / 2, x1 = b / 2, y0 = -h / 2, y1 = h / 2;
+      Pt(x0, y0); Pt(x1, y0); Pt(x1, y0 + tf); Tg(tw + r, y0 + tf); arc(tw + r, y0 + tf + r, r, -90, -180); Tg(tw, y1 - tf - r); arc(tw + r, y1 - tf - r, r, 180, 90); Pt(x1, y1 - tf); Pt(x1, y1);
+      Pt(x0, y1); Pt(x0, y1 - tf); Tg(-tw - r, y1 - tf); arc(-tw - r, y1 - tf - r, r, 90, 0); Tg(-tw, y0 + tf + r); arc(-tw - r, y0 + tf + r, r, 0, -90); Pt(x0, y0 + tf);
+      loops.push(L);
+    } else if (e.k === 'L') {
+      const a = d[0], t = d[1], r = d[2], o = -a / 2;
+      Pt(o, o); Pt(o + a, o); Pt(o + a, o + t); Tg(o + t + r, o + t); arc(o + t + r, o + t + r, r, -90, -180); Pt(o + t, o + a); Pt(o, o + a);
+      loops.push(L);
+    } else {
+      const b = d[0], h = d[1], t = d[2], ro = Math.min(2 * t, Math.min(b, h) / 4), ri = Math.max(ro - t, 0);
+      loops.push(rrect(b, h, ro).slice()); loops.push(rrect(b - 2 * t, h - 2 * t, ri).slice());
+    }
+    const c = Math.cos((e.rot || 0) * D2R), sn = Math.sin((e.rot || 0) * D2R);
+    return loops.map(function (Lp) { return Lp.map(function (p) { return [rnd(e.c[0] + p[0] * c - p[1] * sn), rnd(e.c[1] + p[0] * sn + p[1] * c), p[2]]; }); });
+  }
   function bbox2(ents) {
     let b = null;
     function ad(x, y) { if (!b) b = [x, y, x, y]; else { if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y; } }
@@ -5839,6 +5933,7 @@ const torchTool = (function () {
       if (e.t === 'line' || e.t === 'rect') { ad(e.a[0], e.a[1]); ad(e.b[0], e.b[1]); }
       else if (e.t === 'circle' || e.t === 'hole' || e.t === 'arc') { ad(e.c[0] - e.r, e.c[1] - e.r); ad(e.c[0] + e.r, e.c[1] + e.r); }
       else if (e.t === 'dim') { const G = dimGeo(e); ad(e.a[0], e.a[1]); ad(e.b[0], e.b[1]); ad(G.p1[0], G.p1[1]); ad(G.p2[0], G.p2[1]); }
+      else if (e.t === 'prof') profLoops(e).forEach(function (L) { L.forEach(function (p) { ad(p[0], p[1]); }); });
     });
     return b;
   }
@@ -5857,6 +5952,11 @@ const torchTool = (function () {
         o.push('0', 'SEQEND', '8', 'CONTOUR');
       } else if (e.t === 'circle' || e.t === 'hole') o.push('0', 'CIRCLE', '8', e.t === 'hole' ? 'PERCAGE' : 'CONTOUR', '10', N(e.c[0]), '20', N(e.c[1]), '30', '0', '40', N(e.r));
       else if (e.t === 'arc') o.push('0', 'ARC', '8', 'CONTOUR', '10', N(e.c[0]), '20', N(e.c[1]), '30', '0', '40', N(e.r), '50', N(e.a0), '51', N(e.a1));
+      else if (e.t === 'prof') {
+        profLoops(e).forEach(function (Lp) { o.push('0', 'POLYLINE', '8', 'PROFILE_SOUDE', '66', '1', '70', '1'); Lp.forEach(function (p) { o.push('0', 'VERTEX', '8', 'PROFILE_SOUDE', '10', N(p[0]), '20', N(p[1]), '30', '0'); }); o.push('0', 'SEQEND', '8', 'PROFILE_SOUDE'); });
+        const pb = bbox2([e]);
+        o.push('0', 'TEXT', '8', 'TEXTE', '10', N(pb[0]), '20', N(pb[3] + th * 0.6), '30', '0', '40', N(th * 0.8), '1', profName(e) + ' H' + dimTxt(e.L || 0));
+      }
       else if (e.t === 'dim') {
         const G = dimGeo(e), u = norm([G.p2[0] - G.p1[0], G.p2[1] - G.p1[1], 0]);
         [[e.a, G.p1], [e.b, G.p2]].forEach(function (q) { const v = norm([q[1][0] - q[0][0], q[1][1] - q[0][1], 0]); if (v) L('COTES', [q[0][0] + v[0] * ar * 0.4, q[0][1] + v[1] * ar * 0.4], [q[1][0] + v[0] * ar * 0.8, q[1][1] + v[1] * ar * 0.8]); });
@@ -5884,15 +5984,15 @@ const torchTool = (function () {
     const MM = 72 / 25.4, bb = bbox2(ents) || [0, 0, 100, 100];
     const bw = Math.max(bb[2] - bb[0], 1), bh = Math.max(bb[3] - bb[1], 1);
     const SC = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000];
-    function fit(W, H) { const aw = W - 2 * 12 * MM - 16 * MM, ah = H - 2 * 12 * MM - 26 * MM - 16 * MM; for (let i = 0; i < SC.length; i++) if (bw * MM / SC[i] <= aw && bh * MM / SC[i] <= ah) return SC[i]; return SC[SC.length - 1]; }
+    function fit(W, H) { const aw = W - 2 * 12 * MM - 16 * MM, ah = H - 2 * 12 * MM - 30 * MM - 16 * MM; for (let i = 0; i < SC.length; i++) if (bw * MM / SC[i] <= aw && bh * MM / SC[i] <= ah) return SC[i]; return SC[SC.length - 1]; }
     const nP = fit(595.28, 841.89), nL = fit(841.89, 595.28), land = nL < nP || (nL === nP && bw > bh);
     const PW = land ? 841.89 : 595.28, PH = land ? 595.28 : 841.89, N = land ? nL : nP, k = MM / N;
-    const m = 12 * MM, cart = 26 * MM, ax0 = m, ay0 = m + cart, aw = PW - 2 * m, ah = PH - 2 * m - cart;
+    const m = 12 * MM, cart = 30 * MM, ax0 = m, ay0 = m + cart, aw = PW - 2 * m, ah = PH - 2 * m - cart;
     const ox = ax0 + aw / 2 - (bb[0] + bb[2]) / 2 * k, oy = ay0 + ah / 2 - (bb[1] + bb[3]) / 2 * k;
     const X = function (x) { return ox + x * k; }, Y = function (y) { return oy + y * k; };
     const f = function (v) { return (Math.round(v * 100) / 100).toString(); };
     const o = [];
-    function pstr(t) { let r = ''; for (const ch of String(t)) { let c = ch.charCodeAt(0); if (ch === '’') c = 39; if (c > 255) c = 63; const q = String.fromCharCode(c); r += (q === '(' || q === ')' || q === '\\') ? '\\' + q : q; } return '(' + r + ')'; }
+    function pstr(t) { let r = ''; for (const ch of String(t)) { let c = ch.charCodeAt(0); const W1252 = { '’': 39, '‘': 39, '—': 151, '–': 150, '…': 133, '€': 128, 'œ': 156, 'Œ': 140, '“': 147, '”': 148 }; if (W1252[ch]) c = W1252[ch]; else if (c > 255) c = 63; const q = String.fromCharCode(c); r += (q === '(' || q === ')' || q === '\\') ? '\\' + q : q; } return '(' + r + ')'; }
     function tw(t, size) { let w = 0; for (const ch of String(t)) w += /[0-9]/.test(ch) ? 556 : /[,.: ]/.test(ch) ? 278 : ch === 'Ø' ? 778 : /[A-ZÉ]/.test(ch) ? 667 : 556; return w / 1000 * size; }
     function text(t, x, y, size, bold, ang, align) {
       const c = Math.cos(ang || 0), sn = Math.sin(ang || 0), dx = align === 'c' ? -tw(t, size) / 2 : align === 'r' ? -tw(t, size) : 0;
@@ -5918,6 +6018,18 @@ const torchTool = (function () {
       else if (e.t === 'rect') { const r = rectN(e); o.push([X(r[0]), Y(r[1]), (r[2] - r[0]) * k, (r[3] - r[1]) * k].map(f).join(' ') + ' re S'); }
       else if (e.t === 'circle' || e.t === 'hole') arcPath(X(e.c[0]), Y(e.c[1]), e.r * k, 0, 2 * PI);
       else if (e.t === 'arc') arcPath(X(e.c[0]), Y(e.c[1]), e.r * k, e.a0 * D2R, (e.a0 + sweepDeg(e)) * D2R);
+    });
+    // profilés soudés (section vue de dessus, grisée)
+    const profs = {};
+    ents.forEach(function (e) {
+      if (e.t !== 'prof') return;
+      const LL = profLoops(e); if (!LL.length) return;
+      o.push('0.82 g 0 0 0 RG 0.7 w');
+      LL.forEach(function (Lp) { o.push(Lp.map(function (p, i) { return f(X(p[0])) + ' ' + f(Y(p[1])) + (i ? ' l' : ' m'); }).join(' ') + ' h'); });
+      o.push('B*');
+      const pb = bbox2([e]), nm = profName(e) + ' · H ' + dimTxt(e.L || 0);
+      o.push('0 g'); text(nm, X(pb[0]), Y(pb[3]) + 1.5 * MM, 7.5, true, 0, 'l');
+      profs[nm] = (profs[nm] || 0) + 1;
     });
     // axes des perçages
     const holes = {};
@@ -5950,7 +6062,10 @@ const torchTool = (function () {
     text(qty + (qty > 1 ? ' pièces' : ' pièce'), c1 - 3 * MM, m + cart - 8 * MM, 14, true, 0, 'r');
     text('Encombrement : ' + dimTxt(pb[2] - pb[0]) + ' × ' + dimTxt(pb[3] - pb[1]) + ' mm · cotes en mm', m + 3 * MM, m + cart - 14.5 * MM, 9, false, 0, 'l');
     let nh = 0; const hl = Object.keys(holes).map(function (q) { nh += holes[q]; return holes[q] + ' × Ø' + q; }).join(' · ');
-    if (hl) text('Perçages ' + (qty > 1 ? 'par pièce' : '') + ' : ' + hl + (qty > 1 ? ' (' + nh * qty + ' au total)' : ''), m + 3 * MM, m + cart - 20.5 * MM, 9, false, 0, 'l');
+    let ln = 20.5;
+    if (hl) { text('Perçages' + (qty > 1 ? ' par pièce' : '') + ' : ' + hl + (qty > 1 ? ' (' + nh * qty + ' au total)' : ''), m + 3 * MM, m + cart - ln * MM, 9, false, 0, 'l'); ln += 6; }
+    const pl = Object.keys(profs).map(function (q) { return profs[q] + ' × ' + q; }).join(' · ');
+    if (pl) text('Profilés soudés : ' + pl, m + 3 * MM, m + cart - ln * MM, 9, false, 0, 'l');
     text('Échelle 1:' + N, c1 + 3 * MM, m + cart - 8 * MM, 13, true, 0, 'l');
     text('Format A4 ' + (land ? 'paysage' : 'portrait'), c1 + 3 * MM, m + cart - 14.5 * MM, 8.5, false, 0, 'l');
     text('Imprimer en taille réelle (100 %)', c1 + 3 * MM, m + cart - 20.5 * MM, 8.5, false, 0, 'l');
@@ -5969,6 +6084,265 @@ const torchTool = (function () {
     pdf += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + off.map(function (v) { return ('000000000' + v).slice(-10) + ' 00000 n \n'; }).join('') + 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF\n';
     const u = new Uint8Array(pdf.length); for (let i = 0; i < pdf.length; i++) u[i] = pdf.charCodeAt(i) & 255;
     return { bytes: u, scale: N, land: land };
+  }
+
+  /* ===================== plan à vues cotées (projection européenne) ===================== */
+  function viewsPdf(ents, opt) {
+    const MM = 72 / 25.4, th = opt.th > 0 ? opt.th : 10, qty = Math.max(1, Math.round(opt.qty || 1));
+    // pièces : platine(s) et profilés debout
+    const cl = chainLoops(ents), LS = classifyLoops(cl.loops), parts = [], holes = [];
+    LS.forEach(function (q, i) {
+      if (q.d % 2) { if (q.L.ent) holes.push(q.L.ent); return; }
+      parts.push({ kind: 'plate', loops: [q.L].concat(LS.filter(function (h) { return h.par === i && h.d === q.d + 1; }).map(function (h) { return h.L; })), z0: 0, z1: th });
+    });
+    ents.forEach(function (e) {
+      if (e.t !== 'prof') return;
+      const P = classifyLoops(profLoops(e).map(function (L) { return L.map(function (p) { return p.slice(); }); }));
+      const O = P.filter(function (q) { return q.d % 2 === 0; })[0]; if (!O) return;
+      parts.push({ kind: 'prof', e: e, loops: [O.L].concat(P.filter(function (q) { return q.d % 2; }).map(function (q) { return q.L; })), z0: th, z1: th + (e.L > 0 ? e.L : 300) });
+    });
+    if (!parts.length) return null;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z1 = 0;
+    parts.forEach(function (P) { P.loops.forEach(function (L) { L.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }); }); z1 = Math.max(z1, P.z1); });
+    const LX = x1 - x0, WY = y1 - y0, HZ = z1;
+    // échelle normalisée et mise en page
+    const SC = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
+    const A3 = opt.fmt !== 'A4';
+    const PW = A3 ? 420 : 297, PH = A3 ? 297 : 210, FX0 = 20, FX1 = PW - 10, FY0 = 10, FY1 = PH - 10, TBW = 180, TBH = 32;
+    let N = SC[SC.length - 1];
+    for (let i = 0; i < SC.length; i++) {
+      const n = SC[i], L = LX / n, W = WY / n, H = HZ / n;
+      const ok = A3 ? (26 + L + 34 + W + 10 <= FX1 - FX0 && 8 + H + 22 + W + 30 <= FY1 - FY0 - TBH - 4)
+        : (L + 50 <= FX1 - FX0 && W + 40 <= FX1 - FX0 && Math.max(H + 22, W + 42) <= FY1 - FY0 - TBH - 4);
+      if (ok) { N = n; break; }
+    }
+    const pages = [];
+    let o = null;
+    const f = function (v) { return (Math.round(v * 100) / 100).toString(); };
+    function pstr(t) { let r = ''; for (const ch of String(t)) { let c = ch.charCodeAt(0); const W1252 = { '’': 39, '‘': 39, '—': 151, '–': 150, '…': 133, '€': 128, 'œ': 156, 'Œ': 140, '“': 147, '”': 148 }; if (W1252[ch]) c = W1252[ch]; else if (c > 255) c = 63; const q = String.fromCharCode(c); r += (q === '(' || q === ')' || q === '\\') ? '\\' + q : q; } return '(' + r + ')'; }
+    function tw(t, size) { let w = 0; for (const ch of String(t)) w += /[0-9]/.test(ch) ? 556 : /[,.: ]/.test(ch) ? 278 : ch === 'Ø' ? 778 : ch === '×' ? 584 : /[A-ZÉÈ]/.test(ch) ? 667 : 556; return w / 1000 * size; }
+    function text(t, x, y, size, bold, ang, align) { // x, y en mm
+      const c = Math.cos(ang || 0), sn = Math.sin(ang || 0), dx = align === 'c' ? -tw(t, size) / 2 : align === 'r' ? -tw(t, size) : 0, X = x * MM, Y = y * MM;
+      o.push('BT /' + (bold ? 'F2' : 'F1') + ' ' + f(size) + ' Tf ' + [c, sn, -sn, c, X + dx * c, Y + dx * sn].map(f).join(' ') + ' Tm ' + pstr(t) + ' Tj ET');
+    }
+    function pen(w, dash) { o.push(f(w * MM) + ' w [' + (dash || []).map(function (d) { return f(d * MM); }).join(' ') + '] 0 d'); }
+    const THICK = 0.5, THIN = 0.25, HID = [3, 1], AXE = [8, 1, 0.5, 1];
+    function seg(a, b) { o.push(f(a[0] * MM) + ' ' + f(a[1] * MM) + ' m ' + f(b[0] * MM) + ' ' + f(b[1] * MM) + ' l S'); }
+    function arrow(x, y, ux, uy) { const l = 3, w = 0.55; o.push(f(x * MM) + ' ' + f(y * MM) + ' m ' + f((x + ux * l - uy * w) * MM) + ' ' + f((y + uy * l + ux * w) * MM) + ' l ' + f((x + ux * l + uy * w) * MM) + ' ' + f((y + uy * l - ux * w) * MM) + ' l h f'); }
+    function dimX(xa, xb, yF, yL, val, side) { // cote horizontale : points xa, xb pris à la hauteur yF, ligne de cote à yL ; side : texte à gauche (-1) ou à droite (1) si la cote est étroite
+      if (Math.abs(xb - xa) < 0.05) return;
+      if (xb < xa) { const t = xa; xa = xb; xb = t; }
+      const s = yL < yF ? -1 : 1; pen(THIN);
+      seg([xa, yF + s * 1], [xa, yL + s * 2]); seg([xb, yF + s * 1], [xb, yL + s * 2]);
+      const txt = dimTxt(val), narrow = xb - xa < 8;
+      if (narrow) { seg([xa - 5, yL], [xb + 5, yL]); arrow(xa, yL, -1, 0); arrow(xb, yL, 1, 0); }
+      else { seg([xa, yL], [xb, yL]); arrow(xa, yL, 1, 0); arrow(xb, yL, -1, 0); }
+      const wt = tw(txt, 9.5) / MM, out = narrow && wt + 2 > xb - xa;
+      text(txt, out && side < 0 ? xa - 5 - wt / 2 - 1 : out && side > 0 ? xb + 5 + wt / 2 + 1 : (xa + xb) / 2, yL + 1, 9.5, false, 0, 'c');
+    }
+    function dimY(ya, yb, xF, xL, val, side) {
+      if (Math.abs(yb - ya) < 0.05) return;
+      if (yb < ya) { const t = ya; ya = yb; yb = t; }
+      const s = xL < xF ? -1 : 1; pen(THIN);
+      seg([xF + s * 1, ya], [xL + s * 2, ya]); seg([xF + s * 1, yb], [xL + s * 2, yb]);
+      const txt = dimTxt(val), narrow = yb - ya < 8;
+      if (narrow) { seg([xL, ya - 5], [xL, yb + 5]); arrow(xL, ya, 0, -1); arrow(xL, yb, 0, 1); }
+      else { seg([xL, ya], [xL, yb]); arrow(xL, ya, 0, 1); arrow(xL, yb, 0, -1); }
+      const wt = tw(txt, 9.5) / MM, out = narrow && wt + 2 > yb - ya;
+      if (out) text(txt, xL < xF ? xL - 3 : xL + 3, (ya + yb) / 2 - 1.2, 9.5, false, 0, xL < xF ? 'r' : 'l');
+      else text(txt, xL - 1, (ya + yb) / 2, 9.5, false, PI / 2, 'c');
+    }
+    function leader(px, py, txt) { pen(THIN); const qx = px + 6, qy = py + 6; seg([px, py], [qx, qy]); seg([qx, qy], [qx + 3, qy]); text(txt, qx + 4, qy - 1.2, 9.5, false, 0, 'l'); o.push('0 0 0 rg'); const d = norm([px - qx, py - qy, 0]); arrow(px, py, -d[0], -d[1]); }
+    // ---------- traits d'une vue de face ou de gauche (prismes verticaux) ----------
+    function envOf(loop, A, D) {
+      return function (a) {
+        let m = Infinity; const n = loop.length;
+        for (let i = 0; i < n; i++) {
+          const p = loop[i], q = loop[(i + 1) % n], a1 = A(p), a2 = A(q);
+          if ((a1 - a) * (a2 - a) > 0) continue;
+          const d = Math.abs(a2 - a1) < 1e-9 ? Math.min(D(p), D(q)) : D(p) + (D(q) - D(p)) * (a - a1) / (a2 - a1);
+          if (d < m) m = d;
+        }
+        return m;
+      };
+    }
+    function elev(A, D, U, Vz) { // U : abscisse papier, Vz : ordonnée papier
+      const eps = 1e-6, tol = 0.02 * N;
+      parts.forEach(function (P) {
+        const O = P.loops[0]; let lo = Infinity, hi = -Infinity;
+        O.forEach(function (p) { const a = A(p); lo = Math.min(lo, a); hi = Math.max(hi, a); });
+        P.lo = lo; P.hi = hi; P.env = envOf(O, A, D);
+      });
+      const vis = [], hid = [];
+      function occluded(pi, a, z, d) {
+        for (let q = 0; q < parts.length; q++) {
+          if (q === pi) continue; const Q = parts[q];
+          if (a > Q.lo + tol && a < Q.hi - tol && z > Q.z0 + tol && z < Q.z1 - tol && Q.env(a) < d - tol) return true;
+        }
+        return false;
+      }
+      function addV(pi, a, za, zb, d, visible) { // ligne verticale découpée en morceaux
+        const n = Math.max(1, Math.ceil((zb - za) / N / 0.5));
+        let run = null, runVis = null;
+        for (let k = 0; k < n; k++) {
+          const z0 = za + (zb - za) * k / n, z1 = za + (zb - za) * (k + 1) / n, v = visible && !occluded(pi, a, (z0 + z1) / 2, d);
+          if (run && runVis === v) run[1] = [U(a), Vz(z1)]; else { if (run) (runVis ? vis : hid).push(run); run = [[U(a), Vz(z0)], [U(a), Vz(z1)]]; runVis = v; }
+        }
+        if (run) (runVis ? vis : hid).push(run);
+      }
+      function addH(pi, z, P) {
+        const n = Math.max(1, Math.ceil((P.hi - P.lo) / N / 0.5));
+        let run = null, runVis = null;
+        for (let k = 0; k < n; k++) {
+          const a0 = P.lo + (P.hi - P.lo) * k / n, a1 = P.lo + (P.hi - P.lo) * (k + 1) / n, am = (a0 + a1) / 2, v = !occluded(pi, am, z, P.env(am));
+          if (run && runVis === v) run[1] = [U(a1), Vz(z)]; else { if (run) (runVis ? vis : hid).push(run); run = [[U(a0), Vz(z)], [U(a1), Vz(z)]]; runVis = v; }
+        }
+        if (run) (runVis ? vis : hid).push(run);
+      }
+      parts.forEach(function (P, pi) {
+        addH(pi, P.z0, P); addH(pi, P.z1, P);
+        const lines = [[P.lo, P.env(P.lo + eps * 10), true], [P.hi, P.env(P.hi - eps * 10), true]];
+        P.loops[0].forEach(function (p) { if (!p[2]) return; const a = A(p); if (a <= P.lo + tol || a >= P.hi - tol) return; lines.push([a, D(p), D(p) <= P.env(a) + tol]); });
+        P.loops.slice(1).forEach(function (L) { let l = Infinity, h = -Infinity; L.forEach(function (p) { const a = A(p); l = Math.min(l, a); h = Math.max(h, a); if (p[2]) lines.push([a, D(p), false]); }); lines.push([l, Infinity, false], [h, Infinity, false]); });
+        const done = [];
+        lines.sort(function (u, w) { return (w[2] ? 1 : 0) - (u[2] ? 1 : 0); });
+        lines.forEach(function (Ln) { if (done.some(function (q) { return Math.abs(q - Ln[0]) < tol; })) return; done.push(Ln[0]); addV(pi, Ln[0], P.z0, P.z1, Ln[1], Ln[2]); });
+      });
+      // axes des trous et des profilés
+      const ax = [];
+      holes.forEach(function (e) { const a = A(e.c); ax.push([[U(a), Vz(0) - 2], [U(a), Vz(th) + 2]]); });
+      parts.forEach(function (P) { if (P.kind === 'prof') { const a = A(P.e.c); ax.push([[U(a), Vz(P.z0) - 2], [U(a), Vz(P.z1) + 3]]); } });
+      return { vis: vis, hid: hid, ax: ax };
+    }
+    // ---------- vue de dessus ----------
+    function top(U, V) {
+      const vis = [], hid = [], ax = [], profs = parts.filter(function (P) { return P.kind === 'prof'; });
+      function covered(x, y) { return profs.some(function (P) { return pipL([x, y], P.loops[0]) && !P.loops.slice(1).some(function (L) { return pipL([x, y], L); }); }); }
+      parts.forEach(function (P) {
+        P.loops.forEach(function (L) {
+          for (let i = 0; i < L.length; i++) {
+            const p = L[i], q = L[(i + 1) % L.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]) / N, n = Math.max(1, Math.ceil(len / 0.5));
+            let run = null, rv = null;
+            for (let k = 0; k < n; k++) {
+              const t0 = k / n, t1 = (k + 1) / n, tm = (t0 + t1) / 2, mx = p[0] + (q[0] - p[0]) * tm, my = p[1] + (q[1] - p[1]) * tm;
+              const v = P.kind === 'prof' || !covered(mx, my);
+              const A0 = [U(p[0] + (q[0] - p[0]) * t0), V(p[1] + (q[1] - p[1]) * t0)], A1 = [U(p[0] + (q[0] - p[0]) * t1), V(p[1] + (q[1] - p[1]) * t1)];
+              if (run && rv === v) run[1] = A1; else { if (run) (rv ? vis : hid).push(run); run = [A0, A1]; rv = v; }
+            }
+            if (run) (rv ? vis : hid).push(run);
+          }
+        });
+      });
+      holes.forEach(function (e) { const r = e.r / N + 2, c = [U(e.c[0]), V(e.c[1])]; ax.push([[c[0] - r, c[1]], [c[0] + r, c[1]]], [[c[0], c[1] - r], [c[0], c[1] + r]]); });
+      profs.forEach(function (P) {
+        let a = Infinity, b = -Infinity, c = Infinity, d = -Infinity;
+        P.loops[0].forEach(function (p) { a = Math.min(a, U(p[0])); b = Math.max(b, U(p[0])); c = Math.min(c, V(p[1])); d = Math.max(d, V(p[1])); });
+        const cx = U(P.e.c[0]), cy = V(P.e.c[1]); ax.push([[a - 3, cy], [b + 3, cy]], [[cx, c - 3], [cx, d + 3]]);
+        P.tb = [a, b, c, d];
+      });
+      return { vis: vis, hid: hid, ax: ax };
+    }
+    function drawSet(S) {
+      o.push('0 0 0 RG 0 0 0 rg 1 J 1 j');
+      pen(THICK); S.vis.forEach(function (s) { seg(s[0], s[1]); });
+      pen(THIN, HID); S.hid.forEach(function (s) { seg(s[0], s[1]); });
+      o.push('0 J'); pen(THIN, AXE); o.push('0.15 0.15 0.15 RG'); S.ax.forEach(function (s) { seg(s[0], s[1]); }); o.push('0 0 0 RG 1 J'); pen(THIN);
+    }
+    // ---------- cotation ----------
+    const plates = parts.filter(function (P) { return P.kind === 'plate'; }), profs = parts.filter(function (P) { return P.kind === 'prof'; });
+    function uniq(arr) { const r = []; arr.sort(function (a, b) { return a - b; }).forEach(function (v) { if (!r.length || Math.abs(v - r[r.length - 1]) > 0.05) r.push(v); }); return r; }
+    function dimsTop(U, V) {
+      const L0 = U(x0), L1 = U(x1), B0 = V(y0), B1 = V(y1);
+      const xs = uniq([x0, x1].concat(holes.map(function (e) { return e.c[0]; }), profs.map(function (P) { return P.e.c[0]; })));
+      const ys = uniq([y0, y1].concat(holes.map(function (e) { return e.c[1]; }), profs.map(function (P) { return P.e.c[1]; })));
+      if (xs.length > 2) { for (let i = 0; i + 1 < xs.length; i++) dimX(U(xs[i]), U(xs[i + 1]), B0, B0 - 9, xs[i + 1] - xs[i], i === 0 ? -1 : i + 2 === xs.length ? 1 : 0); dimX(L0, L1, B0, B0 - 18, LX); }
+      else dimX(L0, L1, B0, B0 - 9, LX);
+      if (ys.length > 2) { for (let i = 0; i + 1 < ys.length; i++) dimY(V(ys[i]), V(ys[i + 1]), L0, L0 - 9, ys[i + 1] - ys[i], i === 0 ? -1 : i + 2 === ys.length ? 1 : 0); dimY(B0, B1, L0, L0 - 18, WY); }
+      else dimY(B0, B1, L0, L0 - 9, WY);
+      // repères des perçages (par diamètre) et des profilés
+      const g = {};
+      holes.forEach(function (e) { const k = dimTxt(e.r * 2); (g[k] = g[k] || []).push(e); });
+      Object.keys(g).forEach(function (k) {
+        const H = g[k].slice().sort(function (a, b) { return (b.c[0] + b.c[1]) - (a.c[0] + a.c[1]); })[0], r = H.r / N;
+        leader(U(H.c[0]) + r * 0.707, V(H.c[1]) + r * 0.707, (g[k].length > 1 ? g[k].length + ' × ' : '') + 'Ø' + k);
+      });
+      profs.forEach(function (P) { leader(P.tb[1] - 1, P.tb[3] - 1, profName(P.e)); });
+      return xs.length > 2 ? 18 : 9;
+    }
+    function dimsFront(U, Vz, R) {
+      const zs = uniq([0, th].concat(profs.map(function (P) { return P.z1; })));
+      const xr = U(R), xl = U(x0);
+      for (let i = 0; i + 1 < zs.length; i++) dimY(Vz(zs[i]), Vz(zs[i + 1]), xr, xr + 9, zs[i + 1] - zs[i], i === 0 ? -1 : i + 2 === zs.length ? 1 : 0);
+      if (zs.length > 2) dimY(Vz(0), Vz(HZ), xl, xl - 9, HZ);
+    }
+    // ---------- cartouche (en bas à droite) ----------
+    function cartouche(sheet, nsheet) {
+      const X0 = FX1 - TBW, Y0 = FY0, r = TBH / 4;
+      o.push('0 0 0 RG 0 0 0 rg [] 0 d'); pen(0.7);
+      o.push([X0, Y0, TBW, TBH].map(function (v) { return f(v * MM); }).join(' ') + ' re S');
+      pen(0.35);
+      seg([X0 + 30, Y0], [X0 + 30, Y0 + TBH]); seg([X0 + 120, Y0], [X0 + 120, Y0 + TBH]);
+      seg([X0 + 30, Y0 + 2 * r], [X0 + TBW, Y0 + 2 * r]); seg([X0 + 30, Y0 + r], [X0 + 120, Y0 + r]); seg([X0 + 120, Y0 + r], [X0 + TBW, Y0 + r]); seg([X0 + 120, Y0 + 3 * r], [X0 + TBW, Y0 + 3 * r]);
+      // symbole de projection européenne : cône tronqué (petit bout à gauche) puis ses cercles à droite
+      const cx = X0 + 10, cy = Y0 + 19; pen(0.35);
+      o.push([[cx - 7, cy - 2], [cx + 1, cy - 4], [cx + 1, cy + 4], [cx - 7, cy + 2]].map(function (p, i) { return f(p[0] * MM) + ' ' + f(p[1] * MM) + (i ? ' l' : ' m'); }).join(' ') + ' h S');
+      const cc = [cx + 12, cy];
+      [4, 2].forEach(function (rr) { o.push(f((cc[0] + rr) * MM) + ' ' + f(cc[1] * MM) + ' m'); for (let k = 1; k <= 32; k++) { const a = 2 * PI * k / 32; o.push(f((cc[0] + rr * Math.cos(a)) * MM) + ' ' + f((cc[1] + rr * Math.sin(a)) * MM) + ' l'); } o.push('S'); });
+      pen(0.18, [2, 0.6, 0.4, 0.6]); seg([cx - 9, cy], [cx + 3, cy]); seg([cc[0] - 6, cy], [cc[0] + 6, cy]); seg([cc[0], cy - 6], [cc[0], cy + 6]); pen(0.35);
+      text('Projection', X0 + 15, Y0 + 7.2, 7, false, 0, 'c'); text('européenne', X0 + 15, Y0 + 3.6, 7, false, 0, 'c');
+      text(String(opt.title || 'Dessin').slice(0, 36), X0 + 33, Y0 + 2 * r + 5, 14, true, 0, 'l');
+      text('Matière : ' + (opt.mat || '—'), X0 + 33, Y0 + r + 2.6, 9, false, 0, 'l');
+      text('Quantité : ' + qty + (qty > 1 ? ' pièces' : ' pièce') + ' · cotes en mm', X0 + 33, Y0 + 2.6, 9, false, 0, 'l');
+      text('Échelle 1:' + N, X0 + 123, Y0 + 3 * r + 2.4, 11, true, 0, 'l');
+      text('Format ' + (A3 ? 'A3' : 'A4') + ' · feuille ' + sheet + '/' + nsheet, X0 + 123, Y0 + 2 * r + 2.6, 8.5, false, 0, 'l');
+      const d = new Date(); text('Date : ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(), X0 + 123, Y0 + r + 2.6, 8.5, false, 0, 'l');
+      text('Les plans du bricoleur', X0 + 123, Y0 + 2.6, 8.5, false, 0, 'l');
+      pen(0.7); o.push([FX0, FY0, FX1 - FX0, FY1 - FY0].map(function (v) { return f(v * MM); }).join(' ') + ' re S');
+      text('Imprimer en taille réelle (100 %) pour garder l\'échelle.', FX0 + 2, FY0 + 2, 7, false, 0, 'l');
+    }
+    function label(t, x, y) { o.push('0 0 0 rg'); text(t, x, y, 10, true, 0, 'c'); }
+    // ---------- mise en page ----------
+    const Lp = LX / N, Wp = WY / N, Hp = HZ / N;
+    if (A3) {
+      o = []; pages.push({ o: o });
+      const wTot = 26 + Lp + 34 + Wp + 10, hTot = 8 + Hp + 22 + Wp + 30;
+      const left = FX0 + ((FX1 - FX0) - wTot) / 2 + 26, topY = FY1 - 4 - (((FY1 - FY0 - TBH - 4) - hTot) / 2) - 8;
+      const fy0 = topY - Hp, ty1 = fy0 - 22, ty0 = ty1 - Wp, sx0 = left + Lp + 34;
+      const Uf = function (x) { return left + (x - x0) / N; }, Vz = function (z) { return fy0 + z / N; }, Vt = function (y) { return ty0 + (y - y0) / N; }, Us = function (y) { return sx0 + (y1 - y) / N; };
+      drawSet(elev(function (p) { return p[0]; }, function (p) { return p[1]; }, Uf, Vz)); dimsFront(Uf, Vz, x1);
+      drawSet(top(Uf, Vt)); const dd = dimsTop(Uf, Vt);
+      drawSet(elev(function (p) { return -p[1]; }, function (p) { return p[0]; }, function (a) { return Us(-a); }, Vz));
+      label('VUE DE FACE', left + Lp / 2, fy0 - 7); label('VUE DE DESSUS', left + Lp / 2, ty0 - dd - 8); label('VUE DE GAUCHE', sx0 + Wp / 2, fy0 - 7);
+      cartouche(1, 1);
+    } else {
+      const areaW = FX1 - FX0, areaH = FY1 - FY0 - TBH - 4;
+      [['VUE DE FACE', 'f'], ['VUE DE DESSUS', 't'], ['VUE DE GAUCHE', 's']].forEach(function (V, i) {
+        o = []; pages.push({ o: o });
+        const w = V[1] === 's' ? Wp : Lp, h = V[1] === 't' ? Wp : Hp;
+        const bot = V[1] === 't' ? 32 : 10, bx = FX0 + 26 + (areaW - 26 - 24 - w) / 2, by = FY0 + TBH + 4 + bot + (areaH - bot - 12 - h) / 2;
+        if (V[1] === 'f') { const U = function (x) { return bx + (x - x0) / N; }, Vz = function (z) { return by + z / N; }; drawSet(elev(function (p) { return p[0]; }, function (p) { return p[1]; }, U, Vz)); dimsFront(U, Vz, x1); }
+        else if (V[1] === 't') { const U = function (x) { return bx + (x - x0) / N; }, Vt = function (y) { return by + (y - y0) / N; }; drawSet(top(U, Vt)); dimsTop(U, Vt); }
+        else { const Us = function (y) { return bx + (y1 - y) / N; }, Vz = function (z) { return by + z / N; }; drawSet(elev(function (p) { return -p[1]; }, function (p) { return p[0]; }, function (a) { return Us(-a); }, Vz)); }
+        label(V[0], FX0 + (FX1 - FX0) / 2, FY1 - 9);
+        cartouche(i + 1, 3);
+      });
+    }
+    // ---------- fichier PDF ----------
+    const objs = ['<< /Type /Catalog /Pages 2 0 R >>', null, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+    const kids = [];
+    pages.forEach(function (pg) {
+      const c = pg.o.join('\n'), pi = objs.length + 1;
+      objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + f(PW * MM) + ' ' + f(PH * MM) + '] /Contents ' + (pi + 1) + ' 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>');
+      objs.push('<< /Length ' + c.length + ' >>\nstream\n' + c + '\nendstream');
+      kids.push(pi + ' 0 R');
+    });
+    objs[1] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + kids.length + ' >>';
+    let pdf = '%PDF-1.4\n%âãÏÓ\n'; const off = [];
+    objs.forEach(function (ob, i) { off.push(pdf.length); pdf += (i + 1) + ' 0 obj\n' + ob + '\nendobj\n'; });
+    const xr = pdf.length;
+    pdf += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + off.map(function (v) { return ('000000000' + v).slice(-10) + ' 00000 n \n'; }).join('') + 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF\n';
+    const u = new Uint8Array(pdf.length); for (let i = 0; i < pdf.length; i++) u[i] = pdf.charCodeAt(i) & 255;
+    return { bytes: u, scale: N, pages: pages.length, a3: A3 };
   }
 
   /* ===================== import DXF vers le dessin 2D ===================== */
@@ -6027,7 +6401,7 @@ const torchTool = (function () {
   }
 
   /* ===================== DESSIN 2D ===================== */
-  const S2 = { ents: [], sel: -1, tool: 'line', s: 2, ox: 30, oy: 300, snap: true, undo: [], redo: [], chain: null, chainStart: null, pend: [], cur: null, inp: { LL: '', LA: '0', RW: '', RH: '', CD: '', HD: '9' } };
+  const S2 = { ents: [], sel: -1, tool: 'line', s: 2, ox: 30, oy: 300, snap: true, undo: [], redo: [], chain: null, chainStart: null, pend: [], cur: null, inp: { LL: '', LA: '0', RW: '', RH: '', CD: '', HD: '9', PK: 'UPN', PS: '100', PR: '0', PH: '300' } };
   const cv2 = $('dwCv'), g2 = cv2.getContext('2d');
   let W2 = 0, H2 = 0, DPR2 = 1, viewSet = false;
   function size2() {
@@ -6047,6 +6421,7 @@ const torchTool = (function () {
       case 'rect': { const r = rectN(e), mx = (r[0] + r[2]) / 2, my = (r[1] + r[3]) / 2; return [[r[0], r[1], 0], [r[2], r[1], 0], [r[2], r[3], 0], [r[0], r[3], 0], [mx, r[1], 1], [r[2], my, 1], [mx, r[3], 1], [r[0], my, 1], [mx, my, 2]]; }
       case 'circle': case 'hole': return [[e.c[0], e.c[1], 2], [e.c[0] + e.r, e.c[1], 0], [e.c[0] - e.r, e.c[1], 0], [e.c[0], e.c[1] + e.r, 0], [e.c[0], e.c[1] - e.r, 0]];
       case 'arc': { const a0 = e.a0 * D2R, a1 = e.a1 * D2R, am = a0 + sweepDeg(e) * D2R / 2; return [[e.c[0], e.c[1], 2], [e.c[0] + e.r * Math.cos(a0), e.c[1] + e.r * Math.sin(a0), 0], [e.c[0] + e.r * Math.cos(a1), e.c[1] + e.r * Math.sin(a1), 0], [e.c[0] + e.r * Math.cos(am), e.c[1] + e.r * Math.sin(am), 1]]; }
+      case 'prof': { const o = [[e.c[0], e.c[1], 2]], LL = profLoops(e); if (LL[0]) LL[0].forEach(function (p) { if (p[2]) o.push([p[0], p[1], 0]); }); return o; }
       default: return [];
     }
   }
@@ -6082,6 +6457,13 @@ const torchTool = (function () {
         const P = entPts(e); return Math.min(Math.hypot(p[0] - P[1][0], p[1] - P[1][1]), Math.hypot(p[0] - P[2][0], p[1] - P[2][1]));
       }
       case 'dim': { const G = dimGeo(e); return dSeg(p, G.p1, G.p2); }
+      case 'prof': {
+        const LL = profLoops(e), d = PROF[e.k] && PROF[e.k].d[e.s]; if (!LL.length || !d) return Infinity;
+        const wh = (e.k === 'UPN' || e.k === 'IPE' || e.k === 'HEA') ? [d[1], d[0]] : e.k === 'L' ? [d[0], d[0]] : [d[0], d[1]];
+        const c = Math.cos(-(e.rot || 0) * D2R), sn = Math.sin(-(e.rot || 0) * D2R), dx = p[0] - e.c[0], dy = p[1] - e.c[1];
+        if (Math.abs(dx * c - dy * sn) <= wh[0] / 2 && Math.abs(dx * sn + dy * c) <= wh[1] / 2) return 0;
+        let m = Infinity; LL.forEach(function (Lp) { for (let k = 0; k < Lp.length; k++) m = Math.min(m, dSeg(p, Lp[k], Lp[(k + 1) % Lp.length])); }); return m;
+      }
     }
     return Infinity;
   }
@@ -6089,7 +6471,7 @@ const torchTool = (function () {
 
   /* ---------- historique et sauvegarde ---------- */
   function mod() { S2.undo.push(JSON.stringify(S2.ents)); if (S2.undo.length > 200) S2.undo.shift(); S2.redo = []; }
-  function changed() { lsSet('lpb-dw-cur', { name: $('dwName').value, qty: $('dwQty') ? $('dwQty').value : 1, ents: S2.ents }); draw2(); }
+  function changed() { lsSet('lpb-dw-cur', { name: $('dwName').value, qty: $('dwQty') ? $('dwQty').value : 1, mat: $('dwMat') ? $('dwMat').value : '', ents: S2.ents }); draw2(); }
   function undo() { if (!S2.undo.length) return; S2.redo.push(JSON.stringify(S2.ents)); S2.ents = JSON.parse(S2.undo.pop()); S2.sel = -1; endChain(); bar2(); changed(); }
   function redo() { if (!S2.redo.length) return; S2.undo.push(JSON.stringify(S2.ents)); S2.ents = JSON.parse(S2.redo.pop()); S2.sel = -1; bar2(); changed(); }
   function endChain() { S2.chain = null; S2.chainStart = null; S2.pend = []; }
@@ -6121,12 +6503,19 @@ const torchTool = (function () {
       case 'rect': { const r = rectN(e), a = w2s([r[0], r[1]]), b = w2s([r[2], r[3]]); g.rect(a[0], b[1], b[0] - a[0], a[1] - b[1]); break; }
       case 'circle': case 'hole': { const c = w2s(e.c); g.arc(c[0], c[1], Math.max(e.r * S2.s, 0.5), 0, 2 * PI); break; }
       case 'arc': { const c = w2s(e.c), a0 = e.a0 * D2R; g.arc(c[0], c[1], Math.max(e.r * S2.s, 0.5), -a0, -(a0 + sweepDeg(e) * D2R), true); break; }
+      case 'prof': profLoops(e).forEach(function (Lp) { Lp.forEach(function (p, i) { const q = w2s(p); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.closePath(); }); break;
     }
   }
   function drawEnt(e, col, lw, dash, C) {
     if (e.t === 'dim') { drawDim(e, col, C); return; }
     g2.strokeStyle = col; g2.lineWidth = lw; g2.setLineDash(dash || []);
-    pathEnt(e); g2.stroke(); g2.setLineDash([]);
+    pathEnt(e);
+    if (e.t === 'prof') { g2.save(); g2.globalAlpha = 0.18; g2.fillStyle = col; g2.fill('evenodd'); g2.restore(); }
+    g2.stroke(); g2.setLineDash([]);
+    if (e.t === 'prof') {
+      const pb = bbox2([e]), q = w2s([pb[0], pb[3]]);
+      if ((pb[2] - pb[0]) * S2.s > 26) { const t = profName(e); g2.font = '700 12px ' + cssv('--font-mono', 'monospace'); g2.textAlign = 'left'; g2.textBaseline = 'bottom'; g2.lineWidth = 3; g2.strokeStyle = C.bg; g2.fillStyle = col; g2.strokeText(t, q[0], q[1] - 3); g2.fillText(t, q[0], q[1] - 3); }
+    }
     if (e.t === 'hole') {
       const c = w2s(e.c), k = clamp(e.r * S2.s * 1.35, 5, 14);
       g2.lineWidth = 1; g2.beginPath(); g2.moveTo(c[0] - k, c[1]); g2.lineTo(c[0] + k, c[1]); g2.moveTo(c[0], c[1] - k); g2.lineTo(c[0], c[1] + k); g2.stroke();
@@ -6189,6 +6578,7 @@ const torchTool = (function () {
     if (e.t === 'hole') return 'Perçage Ø ' + nf(e.r * 2) + ' mm';
     if (e.t === 'arc') return 'Arc R ' + nf(e.r) + ' mm';
     if (e.t === 'dim') return 'Cote ' + dimTxt(dimGeo(e).val) + ' mm';
+    if (e.t === 'prof') return profName(e) + ' · hauteur ' + dimTxt(e.L || 0) + ' mm';
     return '';
   }
   function fit2() {
@@ -6208,8 +6598,16 @@ const torchTool = (function () {
     circle: 'Glisse du centre vers le bord. Ou tape le Ø, puis touche le centre.',
     hole: 'Touche chaque centre de perçage. Pour une position exacte : choisis le perçage avec « Choisir » et tape X et Y.',
     dim: 'Touche le 1er point, le 2e point, puis l\'endroit où mettre la cote.',
-    erase: 'Touche un trait pour l\'effacer. « Annuler » le remet.'
+    erase: 'Touche un trait pour l\'effacer. « Annuler » le remet.',
+    prof: 'Choisis le profilé, puis touche l\'endroit où poser son centre. Il est soudé debout sur la platine : la hauteur sert à la vue 3D et au plan. Pour une position exacte : « Choisir », puis X et Y.'
   };
+  function firstSize(k, s) { const D = PROF[k].d; if (D[s]) return s; const n = parseFloat(s) || 0, K = Object.keys(D); let best = K[0]; K.forEach(function (q) { if (Math.abs(parseFloat(q) - n) < Math.abs(parseFloat(best) - n)) best = q; }); return best; }
+  function profFields(p, k, sz, rot) {
+    const ks = Object.keys(PROF).map(function (q) { return '<option value="' + q + '"' + (q === k ? ' selected' : '') + '>' + PROF[q].lab + '</option>'; }).join('');
+    const ss = Object.keys(PROF[k].d).map(function (q) { return '<option value="' + esc(q) + '"' + (q === sz ? ' selected' : '') + '>' + esc(q) + '</option>'; }).join('');
+    const rs = ['0', '90', '180', '270'].map(function (q) { return '<option value="' + q + '"' + (String(rot) === q ? ' selected' : '') + '>' + q + '°</option>'; }).join('');
+    return '<div class="field dwsel"><label for="' + p + 'K">Profilé</label><select id="' + p + 'K">' + ks + '</select></div><div class="field dwsel"><label for="' + p + 'S">Taille</label><select id="' + p + 'S">' + ss + '</select></div><div class="field dwsel"><label for="' + p + 'R">Rotation</label><select id="' + p + 'R">' + rs + '</select></div>';
+  }
   function fld(id, label, val, ph) { return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" type="number" inputmode="decimal" step="any" value="' + esc(val) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></div>'; }
   function bar2() {
     const t = S2.tool, I = S2.inp; let h = '';
@@ -6222,17 +6620,29 @@ const torchTool = (function () {
         else if (e.t === 'circle' || e.t === 'hole') h = fld('dwPX', 'X centre', rnd(e.c[0])) + fld('dwPY', 'Y centre', rnd(e.c[1])) + fld('dwPD', 'Ø', rnd(e.r * 2));
         else if (e.t === 'arc') h = fld('dwPX', 'X centre', rnd(e.c[0])) + fld('dwPY', 'Y centre', rnd(e.c[1])) + fld('dwPR', 'Rayon', rnd(e.r));
         else if (e.t === 'dim') h = '<p class="hint">' + esc(descEnt(e)) + '. Glisse-la pour l\'éloigner ou la rapprocher.</p>';
+        else if (e.t === 'prof') h = profFields('dwP', e.k, e.s, String(e.rot || 0)) + fld('dwPX', 'X centre', rnd(e.c[0])) + fld('dwPY', 'Y centre', rnd(e.c[1])) + fld('dwPQ', 'Hauteur', rnd(e.L || 0));
         h += '<button type="button" id="dwDel">Supprimer</button><button type="button" id="dwDup">Dupliquer</button>';
       }
     } else if (t === 'line') h = fld('dwLL', 'Longueur (mm)', I.LL) + fld('dwLA', 'Angle (°)', I.LA) + '<button type="button" id="dwLGo" class="primary">Tracer</button><button type="button" id="dwLClose">Fermer</button><button type="button" id="dwLEnd">Terminer</button><p class="hint">' + HINT.line + '</p>';
     else if (t === 'rect') h = fld('dwRW', 'Largeur (mm)', I.RW, 'au doigt') + fld('dwRH', 'Hauteur (mm)', I.RH, 'au doigt') + '<p class="hint">' + HINT.rect + '</p>';
     else if (t === 'circle') h = fld('dwCD', 'Ø (mm)', I.CD, 'au doigt') + '<p class="hint">' + HINT.circle + '</p>';
     else if (t === 'hole') h = fld('dwHD', 'Ø de perçage (mm)', I.HD) + '<p class="hint">' + HINT.hole + '</p>';
+    else if (t === 'prof') h = profFields('dwQ', I.PK, I.PS, I.PR) + fld('dwQH', 'Hauteur (mm)', I.PH) + '<p class="hint">' + HINT.prof + '</p>';
     else h = '<p class="hint">' + HINT[t] + '</p>';
     $('dwBar').innerHTML = h;
-    const map = { dwLL: 'LL', dwLA: 'LA', dwRW: 'RW', dwRH: 'RH', dwCD: 'CD', dwHD: 'HD' };
+    const map = { dwLL: 'LL', dwLA: 'LA', dwRW: 'RW', dwRH: 'RH', dwCD: 'CD', dwHD: 'HD', dwQH: 'PH' };
+    if ($('dwQK')) {
+      $('dwQK').addEventListener('change', function () { I.PK = this.value; I.PS = firstSize(I.PK, I.PS); bar2(); });
+      $('dwQS').addEventListener('change', function () { I.PS = this.value; });
+      $('dwQR').addEventListener('change', function () { I.PR = this.value; });
+    }
+    if ($('dwPK')) {
+      $('dwPK').addEventListener('change', function () { const e = S2.ents[S2.sel]; if (!e) return; mod(); e.k = this.value; e.s = firstSize(e.k, e.s); bar2(); changed(); });
+      ['dwPS', 'dwPR'].forEach(function (id) { $(id).addEventListener('change', function () { const e = S2.ents[S2.sel]; if (!e) return; mod(); if (id === 'dwPS') e.s = this.value; else e.rot = parseFloat(this.value) || 0; changed(); read2(); }); });
+    }
     Object.keys(map).forEach(function (id) { const n = $(id); if (n) n.addEventListener('input', function () { I[map[id]] = n.value; }); });
-    ['dwPX', 'dwPY', 'dwPL', 'dwPA', 'dwPW', 'dwPH', 'dwPD', 'dwPR'].forEach(function (id) { const n = $(id); if (n) n.addEventListener('change', applyProps); });
+    ['dwPX', 'dwPY', 'dwPL', 'dwPA', 'dwPW', 'dwPH', 'dwPD', 'dwPQ'].forEach(function (id) { const n = $(id); if (n) n.addEventListener('change', applyProps); });
+    if ($('dwPR') && !$('dwPK')) $('dwPR').addEventListener('change', applyProps);
     if ($('dwDel')) $('dwDel').addEventListener('click', function () { if (S2.sel < 0) return; mod(); S2.ents.splice(S2.sel, 1); S2.sel = -1; bar2(); changed(); });
     if ($('dwDup')) $('dwDup').addEventListener('click', function () {
       const e = S2.ents[S2.sel]; if (!e) return; mod();
@@ -6262,6 +6672,7 @@ const torchTool = (function () {
     else if (e.t === 'rect') { const w = rd('dwPW'), h = rd('dwPH'), q = rectN(e); const x = isFinite(X) ? X : q[0], y = isFinite(Y) ? Y : q[1]; e.a = [x, y]; e.b = [rnd(x + (w > 0 ? w : q[2] - q[0])), rnd(y + (h > 0 ? h : q[3] - q[1]))]; }
     else if (e.t === 'circle' || e.t === 'hole') { if (isFinite(X) && isFinite(Y)) e.c = [X, Y]; const d = rd('dwPD'); if (d > 0) e.r = d / 2; }
     else if (e.t === 'arc') { if (isFinite(X) && isFinite(Y)) e.c = [X, Y]; const r = rd('dwPR'); if (r > 0) e.r = r; }
+    else if (e.t === 'prof') { if (isFinite(X) && isFinite(Y)) e.c = [X, Y]; const q = rd('dwPQ'); if (q > 0) e.L = q; }
     changed(); read2();
   }
 
@@ -6287,6 +6698,7 @@ const torchTool = (function () {
       if (d > 0) S2.tmp = { t: 'circle', c: sp, r: d / 2 };
       else { const c = (op && op.a && op.moved) ? op.a : S2.pend[0]; if (c) S2.tmp = { t: 'circle', c: c, r: Math.hypot(sp[0] - c[0], sp[1] - c[1]) }; }
     } else if (t === 'hole') { const d = parseFloat(String(I.HD).replace(',', '.')); if (d > 0) S2.tmp = { t: 'hole', c: sp, r: d / 2 }; }
+    else if (t === 'prof') S2.tmp = { t: 'prof', k: I.PK, s: I.PS, rot: parseFloat(I.PR) || 0, c: sp, L: parseFloat(String(I.PH).replace(',', '.')) || 0 };
     else if (t === 'dim') {
       if (S2.pend.length === 1) S2.tmp = { t: 'line', a: S2.pend[0], b: sp };
       else if (S2.pend.length === 2) S2.tmp = { t: 'dim', a: S2.pend[0], b: S2.pend[1], p: sp, k: dimKind(S2.pend[0], S2.pend[1], sp) };
@@ -6322,6 +6734,9 @@ const torchTool = (function () {
     } else if (t === 'hole') {
       const d = parseFloat(String(I.HD).replace(',', '.'));
       if (d > 0) { mod(); S2.ents.push({ t: 'hole', c: sp, r: d / 2 }); }
+    } else if (t === 'prof') {
+      const L = parseFloat(String(I.PH).replace(',', '.'));
+      mod(); S2.ents.push({ t: 'prof', k: I.PK, s: I.PS, rot: parseFloat(I.PR) || 0, c: sp, L: L > 0 ? L : 300 });
     } else if (t === 'dim') {
       if (S2.pend.length < 2) { if (!S2.pend.length || !same(S2.pend[0], sp)) S2.pend.push(sp); }
       else { mod(); S2.ents.push({ t: 'dim', a: S2.pend[0], b: S2.pend[1], p: sp, k: dimKind(S2.pend[0], S2.pend[1], sp) }); S2.pend = []; }
@@ -6439,19 +6854,20 @@ const torchTool = (function () {
   function fileBase() { const nm = ($('dwName').value.trim() || 'dessin').replace(/[^0-9A-Za-zÀ-ÿ _.-]/g, '').trim() || 'dessin', q = qtyV(); return q > 1 ? nm + ' (' + q + ' pcs)' : nm; }
   $('dwQty').addEventListener('change', function () { $('dwQty').value = qtyV(); changed(); });
   $('dwName').addEventListener('change', changed);
+  $('dwMat').addEventListener('change', changed);
   $('dwSave').addEventListener('click', function () {
     const nm = $('dwName').value.trim() || 'dessin', L = listS(), d = new Date();
     const date = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
     let it = L.filter(function (x) { return x.name === nm; })[0];
     if (!it) { it = { id: 'd' + Date.now().toString(36), name: nm }; L.unshift(it); }
-    it.date = date; it.ents = S2.ents; it.qty = qtyV();
+    it.date = date; it.ents = S2.ents; it.qty = qtyV(); it.mat = $('dwMat').value;
     if (lsSet('lpb-dw-list', L)) { fillList(it.id); msg('« ' + nm + ' » est enregistré sur ce téléphone.'); } else msg('Enregistrement impossible : mémoire du navigateur pleine ou bloquée.');
     $('dwName').value = nm; changed();
   });
   $('dwOpenS').addEventListener('click', function () {
     const id = $('dwList').value, it = listS().filter(function (x) { return x.id === id; })[0];
     if (!it) { msg('Aucun dessin choisi.'); return; }
-    mod(); S2.ents = JSON.parse(JSON.stringify(it.ents || [])); S2.sel = -1; endChain(); $('dwName').value = it.name; $('dwQty').value = it.qty || 1; fit2(); bar2(); changed(); msg('« ' + it.name + ' » ouvert.');
+    mod(); S2.ents = JSON.parse(JSON.stringify(it.ents || [])); S2.sel = -1; endChain(); $('dwName').value = it.name; $('dwQty').value = it.qty || 1; $('dwMat').value = it.mat || ''; fit2(); bar2(); changed(); msg('« ' + it.name + ' » ouvert.');
   });
   let delArm = 0;
   $('dwDelS').addEventListener('click', function () {
@@ -6471,6 +6887,16 @@ const torchTool = (function () {
     download(fileBase() + '.pdf', r.bytes, $('dwMsg'), $('dwBoxTxt'));
     $('dwMsg').textContent += ' ' + q + (q > 1 ? ' pièces.' : ' pièce.') + ' Échelle 1:' + r.scale + ' sur A4 ' + (r.land ? 'paysage' : 'portrait') + ' : imprime en taille réelle (100 %) pour garder l\'échelle.';
   });
+  $('dwVw').addEventListener('click', function () {
+    if (!S2.ents.length) { msg('Le dessin est vide.'); return; }
+    const th = rd('dwTh'), nm0 = $('dwName').value.trim(), fmt = $('dwVF').value;
+    const r = viewsPdf(S2.ents, { th: th > 0 ? th : 10, title: nm0 || 'Dessin', qty: qtyV(), mat: $('dwMat').value.trim(), fmt: fmt });
+    if (!r) { msg('Il faut au moins un contour fermé (la platine) ou un profilé pour faire les vues.'); return; }
+    lsSet('lpb-dw-vf', fmt);
+    download(fileBase() + ' - plan ' + fmt + '.pdf', r.bytes, $('dwMsg'), $('dwBoxTxt'));
+    $('dwMsg').textContent += ' ' + (r.a3 ? 'Une feuille A3' : r.pages + ' feuilles A4') + ' à l\'échelle 1:' + r.scale + '. Imprime en taille réelle (100 %).';
+  });
+  try { const vf = lsGet('lpb-dw-vf', 'A3'); if (vf) $('dwVF').value = vf; } catch (e) { }
   $('dwImp').addEventListener('click', function () { $('dwImpF').value = ''; $('dwImpF').click(); });
   $('dwImpF').addEventListener('change', function () {
     const f = this.files && this.files[0]; if (!f) return;
@@ -6590,8 +7016,7 @@ const torchTool = (function () {
     const B = project(), px = Mo.px, py = Mo.py, pz = Mo.pz, F = Mo.F, E = Mo.E;
     const ink = C.ink, light = norm([-0.35, 0.55, 0.76]);
     const wire = S3.wire;
-    if (Mo.extr && !wire) drawExtr(g, Mo, B, ink, light);
-    else if (!wire) zrender(g, Mo, B, ink, light, (busy && F.length > 60000) ? 0.5 : 1);
+    if (!wire) zrender(g, Mo, B, ink, light, (busy && F.length > 60000) ? 0.5 : 1);
     else {
       g.strokeStyle = ink; g.globalAlpha = 0.85; g.lineWidth = 1.1; g.beginPath();
       for (let k = 0; k < E.length; k++) { const e = E[k]; g.moveTo(px[e[0]], py[e[0]]); g.lineTo(px[e[1]], py[e[1]]); }
@@ -6696,10 +7121,30 @@ const torchTool = (function () {
         }
       }
     }
+    function poly(R, col) { // face plane avec trous : remplissage pair-impair ligne par ligne
+      let nx = 0, ny = 0, nz = 0, cx = 0, cy = 0, cz = 0; const O = R[0], m = O.length;
+      for (let i = 0; i < m; i++) { const a = O[i], b = O[(i + 1) % m], xa = px[a] * k, ya = py[a] * k, za = pz[a], xb = px[b] * k, yb = py[b] * k, zb2 = pz[b]; nx += (ya - yb) * (za + zb2); ny += (za - zb2) * (xa + xb); nz += (xa - xb) * (ya + yb); cx += xa; cy += ya; cz += za; }
+      if (Math.abs(nz) < 1e-9) return; cx /= m; cy /= m; cz /= m;
+      const dzx = -nx / nz, dzy = -ny / nz, ed = [];
+      let y0 = Infinity, y1 = -Infinity;
+      R.forEach(function (Rg) { for (let i = 0; i < Rg.length; i++) { const a = Rg[i], b = Rg[(i + 1) % Rg.length], ya = py[a] * k, yb = py[b] * k; ed.push(px[a] * k, ya, px[b] * k, yb); if (ya < y0) y0 = ya; if (ya > y1) y1 = ya; } });
+      const mny = Math.max(0, Math.floor(y0)), mxy = Math.min(h - 1, Math.ceil(y1)), xs = [];
+      for (let y = mny; y <= mxy; y++) {
+        const yc = y + 0.5; xs.length = 0;
+        for (let i = 0; i < ed.length; i += 4) { const ya = ed[i + 1], yb = ed[i + 3]; if ((ya <= yc) !== (yb <= yc)) xs.push(ed[i] + (yc - ya) * (ed[i + 2] - ed[i]) / (yb - ya)); }
+        if (xs.length < 2) continue; xs.sort(function (a, b) { return a - b; });
+        for (let i = 0; i + 1 < xs.length; i += 2) {
+          const xa = Math.max(0, Math.ceil(xs[i] - 0.5)), xb = Math.min(w - 1, Math.floor(xs[i + 1] - 0.5));
+          let z = cz + dzx * (xa + 0.5 - cx) + dzy * (yc - cy), id = y * w + xa;
+          for (let x = xa; x <= xb; x++, id++, z += dzx) if (z > zb[id]) { zb[id] = z; buf[id] = col; }
+        }
+      }
+    }
     for (let q = 0; q < F.length; q++) {
       const f = F[q], n = f.n;
       if (cull && n[0] * zc[0] + n[1] * zc[1] + n[2] * zc[2] <= -1e-9) continue;
       const col = pal[Math.round(Math.abs(n[0] * lx + n[1] * ly + n[2] * lz) * 64)], v = f.v;
+      if (f.r) { poly(f.r, col); continue; }
       for (let j = 1; j + 1 < v.length; j++) tri(v[0], v[j], v[j + 1], col);
     }
     offg.putImageData(idat, 0, 0);
@@ -6750,11 +7195,11 @@ const torchTool = (function () {
     });
     edges(function (e) { return e.t === nearT; });
   }
-  function extrude2D(ents, th) {
+  function chainLoops(ents) {
     const TOL = 0.05, paths = [], loops = [];
     ents.forEach(function (e) {
       if (e.t === 'rect') { const r = rectN(e); if (r[2] - r[0] > 1e-9 && r[3] - r[1] > 1e-9) loops.push([[r[0], r[1], 1], [r[2], r[1], 1], [r[2], r[3], 1], [r[0], r[3], 1]]); }
-      else if (e.t === 'circle' || e.t === 'hole') { if (e.r > 0) { const L = []; for (let k = 0; k < 48; k++) { const a = 2 * PI * k / 48; L.push([e.c[0] + e.r * Math.cos(a), e.c[1] + e.r * Math.sin(a), 0]); } loops.push(L); } }
+      else if (e.t === 'circle' || e.t === 'hole') { if (e.r > 0) { const L = []; for (let k = 0; k < 48; k++) { const a = 2 * PI * k / 48; L.push([e.c[0] + e.r * Math.cos(a), e.c[1] + e.r * Math.sin(a), 0]); } L.ent = e; loops.push(L); } }
       else if (e.t === 'line') { if (Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]) > 1e-9) paths.push([[e.a[0], e.a[1], 1], [e.b[0], e.b[1], 1]]); }
       else if (e.t === 'arc') { const sw = sweepDeg(e) * D2R, a0 = e.a0 * D2R, n = segN(sw), P = []; for (let k = 0; k <= n; k++) { const a = a0 + sw * k / n; P.push([e.c[0] + e.r * Math.cos(a), e.c[1] + e.r * Math.sin(a), (k === 0 || k === n) ? 1 : 0]); } paths.push(P); }
     });
@@ -6774,39 +7219,52 @@ const torchTool = (function () {
       }
       if (ch) open++;
     }
-    function area(L) { let s = 0; for (let k = 0; k < L.length; k++) { const p = L[k], q = L[(k + 1) % L.length]; s += p[0] * q[1] - q[0] * p[1]; } return s / 2; }
-    function pip(t, L) { let c = false; for (let k = 0, j = L.length - 1; k < L.length; j = k++) { const a = L[k], b = L[j]; if (((a[1] > t[1]) !== (b[1] > t[1])) && (t[0] < (b[0] - a[0]) * (t[1] - a[1]) / (b[1] - a[1]) + a[0])) c = !c; } return c; }
-    const LS = loops.map(function (L) { return { L: L, A: area(L) }; }).filter(function (o) { return Math.abs(o.A) > 1e-6; });
+    return { loops: loops, open: open };
+  }
+  function areaL(L) { let s = 0; for (let k = 0; k < L.length; k++) { const p = L[k], q = L[(k + 1) % L.length]; s += p[0] * q[1] - q[0] * p[1]; } return s / 2; }
+  function pipL(t, L) { let c = false; for (let k = 0, j = L.length - 1; k < L.length; j = k++) { const a = L[k], b = L[j]; if (((a[1] > t[1]) !== (b[1] > t[1])) && (t[0] < (b[0] - a[0]) * (t[1] - a[1]) / (b[1] - a[1]) + a[0])) c = !c; } return c; }
+  function classifyLoops(loops) {
+    const LS = loops.map(function (L) { return { L: L, A: areaL(L) }; }).filter(function (o) { return Math.abs(o.A) > 1e-6; });
     LS.forEach(function (o, i) {
       const t = [(o.L[0][0] + o.L[1][0]) / 2, (o.L[0][1] + o.L[1][1]) / 2]; let d = 0, par = -1, pa = Infinity;
-      LS.forEach(function (q, j) { if (j === i || Math.abs(q.A) <= Math.abs(o.A)) return; if (pip(t, q.L)) { d++; if (Math.abs(q.A) < pa) { pa = Math.abs(q.A); par = j; } } });
+      LS.forEach(function (q, j) { if (j === i || Math.abs(q.A) <= Math.abs(o.A)) return; if (pipL(t, q.L)) { d++; if (Math.abs(q.A) < pa) { pa = Math.abs(q.A); par = j; } } });
       o.d = d; o.par = par;
       if ((o.A > 0) !== (d % 2 === 0)) o.L.reverse();
     });
-    if (!LS.length) return { Mo: null, open: open };
+    return LS;
+  }
+  function extrude2D(ents, th) {
+    const cl = chainLoops(ents), loops = cl.loops, open = cl.open, classify = classifyLoops;
     const pos = [], F = [], E = [];
     function V(x, y, z) { pos.push(x, y, z); return pos.length / 3 - 1; }
-    const RI = LS.map(function (o) {
-      const bot = [], top = [], n = o.L.length, wf = [];
-      o.L.forEach(function (p) { bot.push(V(p[0], p[1], 0)); top.push(V(p[0], p[1], th)); });
-      for (let k = 0; k < n; k++) { const k2 = (k + 1) % n, p = o.L[k], q = o.L[k2]; wf.push(F.length); F.push({ v: [bot[k], bot[k2], top[k2], top[k]], n: norm([q[1] - p[1], -(q[0] - p[0]), 0]) || [1, 0, 0], k: 0 }); }
-      for (let k = 0; k < n; k++) {
-        const k2 = (k + 1) % n, w = wf[k];
-        const et = [top[k], top[k2]]; et.t = 'top'; et.w = [w]; E.push(et);
-        const eb = [bot[k], bot[k2]]; eb.t = 'bot'; eb.w = [w]; E.push(eb);
-        if (o.L[k][2]) { const ev = [bot[k], top[k]]; ev.t = 'vert'; ev.w = [w, wf[(k - 1 + n) % n]]; E.push(ev); }
-      }
-      return { bot: bot, top: top };
-    });
-    LS.forEach(function (o, i) {
-      if (o.d % 2) return;
-      const rt = [RI[i].top], rb = [RI[i].bot];
-      LS.forEach(function (q, j) { if (q.par === i && q.d === o.d + 1) { rt.push(RI[j].top); rb.push(RI[j].bot); } });
-      F.push({ r: rt, v: rt[0], n: [0, 0, 1], k: 1 }); F.push({ r: rb, v: rb[0], n: [0, 0, -1], k: 2 });
-    });
+    function solid(LS, z0, z1) {
+      const RI = LS.map(function (o) {
+        const bot = [], top = [], n = o.L.length, wf = [];
+        o.L.forEach(function (p) { bot.push(V(p[0], p[1], z0)); top.push(V(p[0], p[1], z1)); });
+        for (let k = 0; k < n; k++) { const k2 = (k + 1) % n, p = o.L[k], q = o.L[k2]; wf.push(F.length); F.push({ v: [bot[k], bot[k2], top[k2], top[k]], n: norm([q[1] - p[1], -(q[0] - p[0]), 0]) || [1, 0, 0], k: 0 }); }
+        for (let k = 0; k < n; k++) {
+          const k2 = (k + 1) % n, w = wf[k];
+          const et = [top[k], top[k2]]; et.t = 'top'; et.w = [w]; E.push(et);
+          const eb = [bot[k], bot[k2]]; eb.t = 'bot'; eb.w = [w]; E.push(eb);
+          if (o.L[k][2]) { const ev = [bot[k], top[k]]; ev.t = 'vert'; ev.w = [w, wf[(k - 1 + n) % n]]; E.push(ev); }
+        }
+        return { bot: bot, top: top };
+      });
+      LS.forEach(function (o, i) {
+        if (o.d % 2) return;
+        const rt = [RI[i].top], rb = [RI[i].bot.slice().reverse()];
+        LS.forEach(function (q, j) { if (q.par === i && q.d === o.d + 1) { rt.push(RI[j].top); rb.push(RI[j].bot.slice().reverse()); } });
+        F.push({ r: rt, v: rt[0], n: [0, 0, 1], k: 1 }); F.push({ r: rb, v: rb[0], n: [0, 0, -1], k: 2 });
+      });
+    }
+    const LSp = classify(loops);
+    solid(LSp, 0, th);
+    let nprof = 0;
+    ents.forEach(function (e) { if (e.t !== 'prof') return; const LL = profLoops(e).map(function (L) { return L.map(function (p) { return p.slice(); }); }); if (!LL.length) return; solid(classify(LL), th, th + (e.L > 0 ? e.L : 300)); nprof++; });
+    if (!pos.length) return { Mo: null, open: open };
     const nv = pos.length / 3, P = new Float64Array(pos), bb = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
     for (let k = 0; k < nv; k++) for (let c = 0; c < 3; c++) { const v = P[k * 3 + c]; if (v < bb[c]) bb[c] = v; if (v > bb[c + 3]) bb[c + 3] = v; }
-    return { open: open, holes: LS.filter(function (o) { return o.d % 2; }).length, Mo: { extr: true, cull: 0, P: P, nv: nv, F: F, E: E, bb: bb, px: new Float32Array(nv), py: new Float32Array(nv), pz: new Float32Array(nv), diag: Math.hypot(bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2]) || 1 } };
+    return { open: open, holes: LSp.filter(function (o) { return o.d % 2; }).length, prof: nprof, Mo: { extr: true, cull: 1, P: P, nv: nv, F: F, E: E, bb: bb, px: new Float32Array(nv), py: new Float32Array(nv), pz: new Float32Array(nv), diag: Math.hypot(bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2]) || 1 } };
   }
   function demoDxf() {
     const o = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];
@@ -6923,6 +7381,7 @@ const torchTool = (function () {
     if (!r.Mo) { msg(r.open ? 'Aucun contour fermé : le contour doit revenir à son point de départ (bouton « Fermer » de l\'outil Ligne).' : 'Dessine d\'abord un contour (rectangle, cercle ou lignes fermées).'); return; }
     const nm = $('dwName').value.trim() || 'Ton dessin';
     let warn = r.holes ? r.holes + ' trou(s) ou découpe(s) reconnu(s). ' : '';
+    if (r.prof) warn += r.prof + ' profilé(s) soudé(s) debout. ';
     if (r.open) warn += r.open + ' trait(s) ne forment pas un contour fermé : ils ne sont pas en 3D.';
     r.Mo.info = { name: nm + ' · épaisseur ' + nf(th) + ' mm', units: 'mm', warn: warn };
     setMode('3d');
@@ -6930,12 +7389,466 @@ const torchTool = (function () {
     try { $('dvBox').scrollIntoView({ block: 'start' }); } catch (e) { }
   });
 
+  /* ===================== ASSEMBLAGE DE PROFILÉS (cadres, portiques) ===================== */
+  function plateDef() { return { on: true, a: 200, b: 200, t: 10, n: 4, d: 14, m: 25 }; }
+  function asmExample() {
+    return { p0: plateDef(), p1: plateDef(), bars: [{ k: 'UPN', s: '120', rot: 0, L: 1000, dir: 90, j: 'o' }, { k: 'UPN', s: '120', rot: 0, L: 800, dir: 0, j: 'o' }, { k: 'UPN', s: '120', rot: 0, L: 1000, dir: 270, j: 'o' }], name: 'Support en U UPN 120', qty: 1, mat: 'S235' };
+  }
+  let ASM = lsGet('lpb-asm', null);
+  if (!ASM || !Array.isArray(ASM.bars)) ASM = { p0: plateDef(), p1: Object.assign(plateDef(), { on: false }), bars: [], name: '', qty: 1, mat: '' };
+  const AU = { edit: -1, f: { k: 'UPN', s: '120', rot: 0, L: 1000, dir: 90, j: 'o' } };
+  const YV = [0, 1, 0];
+  function dirV(a) { const r = a * D2R; return [Math.cos(r), 0, Math.sin(r)]; }
+  function frameOf(d) { return { d: d, u: norm(cross(YV, d)) || [1, 0, 0], v: YV }; }
+  function secOf(b) { return profLoops({ k: b.k, s: b.s, rot: b.rot || 0, c: [0, 0] }); }
+  function extOf(b, F, dir) { let m = -Infinity; secOf(b).forEach(function (L) { L.forEach(function (p) { m = Math.max(m, dot(add(mul(F.u, p[0]), mul(F.v, p[1])), dir)); }); }); return m; }
+  function asmGeom(A) {
+    const bars = A.bars.filter(function (b) { return PROF[b.k] && PROF[b.k].d[b.s] && b.L > 0; });
+    const res = { bars: [], plates: [], err: '', nodes: [] };
+    if (!bars.length) return res;
+    const Fr = bars.map(function (b) { return frameOf(dirV(b.dir || 0)); });
+    const t0 = A.p0 && A.p0.on ? A.p0.t : 0, nodes = [mul(Fr[0].d, t0)];
+    bars.forEach(function (b, i) { nodes.push(add(nodes[i], mul(Fr[i].d, b.L))); });
+    res.nodes = nodes;
+    const S = [], Ep = [];
+    for (let i = 0; i < bars.length; i++) { S[i] = { p: nodes[i], n: Fr[i].d }; Ep[i] = { p: nodes[i + 1], n: Fr[i].d }; }
+    for (let i = 1; i < bars.length; i++) {
+      const d1 = Fr[i - 1].d, d2 = Fr[i].d, P = nodes[i], s = add(d1, d2);
+      if (len(s) < 1e-6) { res.err = 'La barre ' + (i + 1) + ' repart en arrière sur la barre ' + i + ' : change sa direction.'; continue; }
+      if (dot(d1, d2) > 1 - 1e-6) continue;
+      const j = bars[i].j || 'o';
+      if (j === 'o') { const m = norm(s); Ep[i - 1] = { p: P, n: m }; S[i] = { p: P, n: m }; }
+      else {
+        const sn = Math.max(0.2, len(cross(d1, d2))), wid = function (k) { return Math.max(extOf(bars[k], Fr[k], Fr[k].u), extOf(bars[k], Fr[k], mul(Fr[k].u, -1))); };
+        if (j === 'p') { // la barre d'avant passe : celle-ci vient se couper contre sa face
+          Ep[i - 1] = { p: add(P, mul(d1, wid(i) / sn)), n: d1 };
+          const sg = dot(d2, Fr[i - 1].u) >= 0 ? 1 : -1, nu = mul(Fr[i - 1].u, sg);
+          S[i] = { p: add(P, mul(nu, extOf(bars[i - 1], Fr[i - 1], nu))), n: nu };
+        } else { // cette barre passe : celle d'avant vient se couper contre sa face
+          S[i] = { p: add(P, mul(d2, -wid(i - 1) / sn)), n: d2 };
+          const sg = dot(mul(d1, -1), Fr[i].u) >= 0 ? 1 : -1, nu = mul(Fr[i].u, sg);
+          Ep[i - 1] = { p: add(P, mul(nu, extOf(bars[i], Fr[i], nu))), n: nu };
+        }
+      }
+    }
+    const cutA = function (pl, d) { return Math.round(Math.acos(Math.min(1, Math.abs(dot(pl.n, d)))) / D2R * 10) / 10; };
+    bars.forEach(function (b, i) {
+      const F = Fr[i], P = nodes[i];
+      const L3 = secOf(b).map(function (L) { return L.map(function (p) {
+        const o = add(add(P, mul(F.u, p[0])), mul(F.v, p[1]));
+        const ts = dot(S[i].n, sub(S[i].p, o)) / dot(S[i].n, F.d), te = dot(Ep[i].n, sub(Ep[i].p, o)) / dot(Ep[i].n, F.d);
+        return { a: add(o, mul(F.d, ts)), b: add(o, mul(F.d, te)), f: p[2], l: te - ts };
+      }); });
+      let lmax = 0, lmin = Infinity; L3.forEach(function (L) { L.forEach(function (q) { lmax = Math.max(lmax, q.l); lmin = Math.min(lmin, q.l); }); });
+      res.bars.push({ b: b, i: i, F: F, loops: L3, lmax: lmax, lmin: lmin, cs: cutA(S[i], F.d), ce: cutA(Ep[i], F.d), P0: P, P1: nodes[i + 1] });
+    });
+    const n = bars.length;
+    if (A.p0 && A.p0.on) res.plates.push({ pd: A.p0, c: nodes[0], d: mul(Fr[0].d, -1), u: Fr[0].u, v: Fr[0].v, w: 0 });
+    if (A.p1 && A.p1.on) res.plates.push({ pd: A.p1, c: nodes[n], d: Fr[n - 1].d, u: Fr[n - 1].u, v: Fr[n - 1].v, w: 1 });
+    return res;
+  }
+  function plateHoles(pd) {
+    const a = pd.a / 2, b = pd.b / 2, sg = pd.n === 4 ? [[-1, -1], [1, -1], [1, 1], [-1, 1]] : pd.n === 2 ? [[-1, 0], [1, 0]] : [];
+    return sg.map(function (s) { return [s[0] * (a - pd.m), s[1] * (b - pd.m)]; });
+  }
+  function asmMesh(G) {
+    const pos = [], F = [], E = [], sil = [];
+    const V = function (p) { pos.push(p[0], p[1], p[2]); return pos.length / 3 - 1; };
+    const fN = function (ix) { let nx = 0, ny = 0, nz = 0; for (let k = 0; k < ix.length; k++) { const a = ix[k] * 3, b = ix[(k + 1) % ix.length] * 3; nx += (pos[a + 1] - pos[b + 1]) * (pos[a + 2] + pos[b + 2]); ny += (pos[a + 2] - pos[b + 2]) * (pos[a] + pos[b]); nz += (pos[a] - pos[b]) * (pos[a + 1] + pos[b + 1]); } return norm([nx, ny, nz]) || [0, 0, 1]; };
+    function prism(loops) { // loops : [[{a, b, f}]] → faces, arêtes, silhouettes
+      const idx = loops.map(function (L) { return L.map(function (q) { return [V(q.a), V(q.b)]; }); });
+      loops.forEach(function (L, li) {
+        const n = L.length, nr = [];
+        for (let k = 0; k < n; k++) { const k2 = (k + 1) % n, f = [idx[li][k][0], idx[li][k2][0], idx[li][k2][1], idx[li][k][1]], nn = fN(f); nr.push(nn); F.push({ v: f, n: nn }); }
+        for (let k = 0; k < n; k++) {
+          const e = [idx[li][k][0], idx[li][k][1]];
+          if (L[k].f) E.push(e); else sil.push({ e: e, n1: nr[(k - 1 + n) % n], n2: nr[k] });
+          E.push([idx[li][k][0], idx[li][(k + 1) % n][0]], [idx[li][k][1], idx[li][(k + 1) % n][1]]);
+        }
+      });
+      const ra = idx.map(function (L) { return L.map(function (x) { return x[0]; }); }), rb = idx.map(function (L) { return L.map(function (x) { return x[1]; }); });
+      F.push({ r: ra, v: ra[0], n: fN(ra[0]) }); F.push({ r: rb, v: rb[0], n: fN(rb[0]) });
+    }
+    G.bars.forEach(function (B) { prism(B.loops); });
+    G.plates.forEach(function (Pl) {
+      const pd = Pl.pd, a = pd.a / 2, b = pd.b / 2, loops = [[[-a, -b, 1], [a, -b, 1], [a, b, 1], [-a, b, 1]]];
+      plateHoles(pd).forEach(function (h) { const L = [], r = pd.d / 2; for (let k = 0; k < 32; k++) { const t = 2 * PI * k / 32; L.push([h[0] + r * Math.cos(t), h[1] + r * Math.sin(t), 0]); } loops.push(L); });
+      const P3 = function (p, z) { return add(add(add(Pl.c, mul(Pl.u, p[0])), mul(Pl.v, p[1])), mul(Pl.d, z)); };
+      prism(loops.map(function (L) { return L.map(function (p) { return { a: P3(p, 0), b: P3(p, pd.t), f: p[2] }; }); }));
+    });
+    const nv = pos.length / 3; if (!nv) return null;
+    const P = new Float64Array(pos), bb = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    for (let k = 0; k < nv; k++) for (let c = 0; c < 3; c++) { const v = P[k * 3 + c]; if (v < bb[c]) bb[c] = v; if (v > bb[c + 3]) bb[c + 3] = v; }
+    return { cull: 0, P: P, nv: nv, F: F, E: E, sil: sil, bb: bb, px: new Float32Array(nv), py: new Float32Array(nv), pz: new Float32Array(nv), diag: Math.hypot(bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2]) || 1 };
+  }
+  function cutTxt(a) { return a < 0.5 ? 'droite' : nf(a, 1) + '°'; }
+  function dirTxt(a) { a = ((a % 360) + 360) % 360; return a === 90 ? '↑' : a === 0 ? '→' : a === 270 ? '↓' : a === 180 ? '←' : nf(a, 1) + '°'; }
+  const ROTL = { 0: 'âme à gauche', 90: 'âme devant', 180: 'âme à droite', 270: 'âme derrière' };
+  const JL = { o: 'onglet', p: 'droite, la barre d\'avant passe', c: 'droite, cette barre passe' };
+
+  /* ---------- interface ---------- */
+  function asmSave() { ASM.name = $('asmName').value; ASM.qty = Math.max(1, Math.round(rd('asmQty')) || 1); ASM.mat = $('asmMat').value; lsSet('lpb-asm', ASM); }
+  let asmFitted = false;
+  function asmUpdate(fit) {
+    asmSave();
+    const G = asmGeom(ASM), Mo = G.bars.length ? asmMesh(G) : null;
+    asmList(G);
+    if (!Mo) { S3.M = null; $('asmInfo').textContent = 'Ajoute une première barre.'; req3(); return; }
+    const bb = Mo.bb;
+    Mo.info = { name: (ASM.name || 'Assemblage') + ' · ' + G.bars.length + ' barre(s)', units: 'mm', warn: G.err };
+    $('asmInfo').textContent = (G.err ? G.err + ' ' : '') + 'Encombrement hors-tout : ' + nf(bb[3] - bb[0], 1) + ' (largeur) × ' + nf(bb[4] - bb[1], 1) + ' (profondeur) × ' + nf(bb[5] - bb[2], 1) + ' mm (hauteur).';
+    S3.M = Mo; S3.R = null; S3.mp = [];
+    if (fit || !asmFitted) { asmFitted = true; setView('iso'); } else req3();
+  }
+  function plateUI(id, key) {
+    const pd = ASM[key], box = $(id);
+    let h = '<label class="chk"><input type="checkbox" id="' + id + 'on"' + (pd.on ? ' checked' : '') + '> Platine ' + (key === 'p0' ? 'au départ' : 'à la fin') + '</label>';
+    if (pd.on) h += '<div class="dwbar">' + fld(id + 'a', 'Largeur (mm)', pd.a) + fld(id + 'b', 'Profondeur (mm)', pd.b) + fld(id + 't', 'Épaisseur', pd.t) +
+      '<div class="field dwsel"><label for="' + id + 'n">Trous</label><select id="' + id + 'n">' + [0, 2, 4].map(function (q) { return '<option value="' + q + '"' + (pd.n === q ? ' selected' : '') + '>' + q + '</option>'; }).join('') + '</select></div>' +
+      fld(id + 'd', 'Ø trous', pd.d) + fld(id + 'm', 'Axe trou / bord', pd.m) + '</div>';
+    box.innerHTML = h;
+    $(id + 'on').addEventListener('change', function () { pd.on = this.checked; plateUI(id, key); asmUpdate(); });
+    ['a', 'b', 't', 'd', 'm'].forEach(function (k) { const n = $(id + k); if (n) n.addEventListener('change', function () { const v = rd(id + k); if (v > 0) pd[k] = v; asmUpdate(); }); });
+    const s = $(id + 'n'); if (s) s.addEventListener('change', function () { pd.n = parseInt(this.value, 10) || 0; asmUpdate(); });
+  }
+  function asmList(G) {
+    const ul = $('asmList');
+    if (!ASM.bars.length) { ul.innerHTML = '<li><div class="s">Aucune barre pour l\'instant.</div></li>'; return; }
+    const info = {}; (G ? G.bars : []).forEach(function (B) { info[B.i] = B; });
+    ul.innerHTML = ASM.bars.map(function (b, i) {
+      const B = info[i];
+      return '<li' + (AU.edit === i ? ' aria-current="true"' : '') + '><div class="t">' + (i + 1) + '. ' + esc(profName({ k: b.k, s: b.s })) + ' · ' + nf(b.L, 1) + ' mm · ' + dirTxt(b.dir) + '</div>' +
+        '<div class="s">' + ROTL[b.rot || 0] + (i ? ' · jonction : ' + JL[b.j || 'o'] : '') + (B ? ' · débit ' + nf(B.lmax, 1) + ' mm · coupes ' + cutTxt(B.cs) + ' / ' + cutTxt(B.ce) : '') + '</div>' +
+        '<div class="b"><button type="button" data-ae="' + i + '">Modifier</button><button type="button" data-ad="' + i + '">Supprimer</button></div></li>';
+    }).join('');
+    Array.prototype.forEach.call(ul.querySelectorAll('button[data-ae]'), function (bt) { bt.addEventListener('click', function () { const i = +bt.getAttribute('data-ae'); AU.edit = i; AU.f = JSON.parse(JSON.stringify(ASM.bars[i])); asmEditUI(); asmList(asmGeom(ASM)); $('asmEdit').scrollIntoView({ block: 'nearest' }); }); });
+    Array.prototype.forEach.call(ul.querySelectorAll('button[data-ad]'), function (bt) { bt.addEventListener('click', function () { const i = +bt.getAttribute('data-ad'); ASM.bars.splice(i, 1); if (AU.edit === i) AU.edit = -1; asmEditUI(); asmUpdate(); }); });
+  }
+  function asmEditUI() {
+    const f = AU.f, ed = AU.edit >= 0, first = ed ? AU.edit === 0 : ASM.bars.length === 0;
+    const ks = Object.keys(PROF).map(function (q) { return '<option value="' + q + '"' + (q === f.k ? ' selected' : '') + '>' + PROF[q].lab + '</option>'; }).join('');
+    const ss = Object.keys(PROF[f.k].d).map(function (q) { return '<option value="' + esc(q) + '"' + (q === f.s ? ' selected' : '') + '>' + esc(q) + '</option>'; }).join('');
+    const rs = [0, 90, 180, 270].map(function (q) { return '<option value="' + q + '"' + ((f.rot || 0) === q ? ' selected' : '') + '>' + q + '° (' + ROTL[q] + ')</option>'; }).join('');
+    let h = '<div class="t" style="font-weight:700;margin-bottom:6px">' + (ed ? 'Modifier la barre ' + (AU.edit + 1) : 'Ajouter la barre ' + (ASM.bars.length + 1)) + '</div>';
+    h += '<div class="dwbar"><div class="field dwsel"><label for="asK">Profilé</label><select id="asK">' + ks + '</select></div><div class="field dwsel"><label for="asS">Taille</label><select id="asS">' + ss + '</select></div><div class="field dwsel"><label for="asR">Sens</label><select id="asR">' + rs + '</select></div>' + fld('asL', 'Longueur à l\'axe (mm)', f.L) + '</div>';
+    h += '<div class="asmdirs" role="group" aria-label="Direction">' + [[90, '↑'], [0, '→'], [270, '↓'], [180, '←']].map(function (q) { return '<button type="button" data-dir="' + q[0] + '" aria-pressed="' + ((((f.dir % 360) + 360) % 360) === q[0]) + '" aria-label="' + ['vers le haut', 'vers la droite', 'vers le bas', 'vers la gauche'][[90, 0, 270, 180].indexOf(q[0])] + '">' + q[1] + '</button>'; }).join('') + fld('asA', 'ou angle (°)', f.dir) + '</div>';
+    if (!first) h += '<div class="dwbar"><div class="field dwsel" style="flex:1 1 100%"><label for="asJ">Jonction avec la barre d\'avant</label><select id="asJ">' + ['o', 'p', 'c'].map(function (q) { return '<option value="' + q + '"' + ((f.j || 'o') === q ? ' selected' : '') + '>' + (q === 'o' ? 'Onglet (coupe d\'angle, 45° pour un angle droit)' : q === 'p' ? 'Coupe droite : la barre d\'avant passe' : 'Coupe droite : cette barre passe') + '</option>'; }).join('') + '</select></div></div>';
+    h += '<div class="dwacts"><button type="button" id="asGo" class="primary">' + (ed ? 'Enregistrer la barre' : 'Ajouter la barre') + '</button>' + (ed ? '<button type="button" id="asNo">Annuler</button>' : '') + '</div>';
+    $('asmEdit').innerHTML = h;
+    $('asK').addEventListener('change', function () { f.k = this.value; f.s = firstSize(f.k, f.s); asmEditUI(); });
+    $('asS').addEventListener('change', function () { f.s = this.value; });
+    $('asR').addEventListener('change', function () { f.rot = parseInt(this.value, 10) || 0; });
+    $('asL').addEventListener('input', function () { const v = rd('asL'); if (v > 0) f.L = v; });
+    $('asA').addEventListener('input', function () { const v = rd('asA'); if (isFinite(v)) { f.dir = v; Array.prototype.forEach.call(document.querySelectorAll('.asmdirs button'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-dir') === (((v % 360) + 360) % 360))); }); } });
+    Array.prototype.forEach.call(document.querySelectorAll('.asmdirs button'), function (b) { b.addEventListener('click', function () { f.dir = +b.getAttribute('data-dir'); $('asA').value = f.dir; Array.prototype.forEach.call(document.querySelectorAll('.asmdirs button'), function (q) { q.setAttribute('aria-pressed', String(q === b)); }); }); });
+    if ($('asJ')) $('asJ').addEventListener('change', function () { f.j = this.value; });
+    $('asGo').addEventListener('click', function () {
+      const v = rd('asL'); if (!(v > 0)) { $('asL').focus(); return; } f.L = v;
+      const a = rd('asA'); if (isFinite(a)) f.dir = a;
+      const bar = { k: f.k, s: f.s, rot: f.rot || 0, L: f.L, dir: f.dir, j: f.j || 'o' };
+      if (AU.edit >= 0) ASM.bars[AU.edit] = bar; else ASM.bars.push(bar);
+      const was = AU.edit; AU.edit = -1;
+      AU.f = JSON.parse(JSON.stringify(bar)); AU.f.j = 'o';
+      asmEditUI(); asmUpdate(was < 0 && ASM.bars.length === 1);
+    });
+    if ($('asNo')) $('asNo').addEventListener('click', function () { AU.edit = -1; asmEditUI(); asmList(asmGeom(ASM)); });
+  }
+  $('asmName').value = ASM.name || ''; $('asmQty').value = ASM.qty || 1; $('asmMat').value = ASM.mat || '';
+  ['asmName', 'asmQty', 'asmMat'].forEach(function (id) { $(id).addEventListener('change', asmSave); });
+  try { const vf = lsGet('lpb-asm-vf', 'A3'); if (vf) $('asmVF').value = vf; } catch (e) { }
+  $('asmEx').addEventListener('click', function () { ASM = asmExample(); $('asmName').value = ASM.name; $('asmQty').value = 1; $('asmMat').value = ASM.mat; AU.edit = -1; AU.f = { k: 'UPN', s: '120', rot: 0, L: 1000, dir: 90, j: 'o' }; plateUI('asmP0', 'p0'); plateUI('asmP1', 'p1'); asmEditUI(); asmUpdate(true); });
+  let clrArm = 0;
+  $('asmClr').addEventListener('click', function () {
+    const b = this;
+    if (Date.now() - clrArm > 4000) { clrArm = Date.now(); b.textContent = 'Sûr ? Tout effacer'; setTimeout(function () { b.textContent = 'Tout effacer'; }, 4000); return; }
+    clrArm = 0; b.textContent = 'Tout effacer';
+    ASM.bars = []; AU.edit = -1; asmEditUI(); asmUpdate(true);
+  });
+  $('asmPdf').addEventListener('click', function () {
+    asmSave();
+    const G = asmGeom(ASM), Mo = G.bars.length ? asmMesh(G) : null;
+    if (!Mo) { $('asmMsg').textContent = 'Ajoute d\'abord au moins une barre.'; return; }
+    const fmt = $('asmVF').value; lsSet('lpb-asm-vf', fmt);
+    const r = asmPdf(G, Mo, { title: ASM.name || 'Assemblage', qty: ASM.qty || 1, mat: ASM.mat, fmt: fmt });
+    const nm = ((ASM.name || 'assemblage').replace(/[^0-9A-Za-zÀ-ÿ _.-]/g, '').trim() || 'assemblage') + ((ASM.qty || 1) > 1 ? ' (' + ASM.qty + ' pcs)' : '') + ' - plan ' + fmt + '.pdf';
+    download(nm, r.bytes, $('asmMsg'), $('asmBoxTxt'));
+    $('asmMsg').textContent += ' ' + (r.a3 ? 'Une feuille A3' : r.pages + ' feuilles A4') + ' à l\'échelle 1:' + r.scale + '. Imprime en taille réelle (100 %).';
+  });
+  plateUI('asmP0', 'p0'); plateUI('asmP1', 'p1'); asmEditUI(); asmList(asmGeom(ASM));
+
+  /* ---------- plan PDF de l'assemblage : vues avec traits cachés, cotes, repères, débit ---------- */
+  function asmPdf(G, Mo, opt) {
+    const MM = 72 / 25.4, qty = Math.max(1, Math.round(opt.qty || 1)), A3 = opt.fmt !== 'A4';
+    const PW = A3 ? 420 : 297, PH = A3 ? 297 : 210, FX0 = 20, FX1 = PW - 10, FY0 = 10, FY1 = PH - 10, TBW = 180, TBH = 32;
+    const bb = Mo.bb, LX = bb[3] - bb[0], WY = bb[4] - bb[1], HZ = bb[5] - bb[2];
+    // ---- nomenclature et repères ----
+    const rows = [];
+    G.bars.forEach(function (B) {
+      const cs = [B.cs, B.ce].sort(function (a, b) { return a - b; }), key = B.b.k + '|' + B.b.s + '|' + Math.round(B.lmax * 10) + '|' + cs.join('/');
+      let r = rows.filter(function (x) { return x.key === key; })[0];
+      if (!r) { r = { key: key, rep: rows.length + 1, n: 0, des: profName(B.b), len: nf(B.lmax, 1), cut: cutTxt(B.cs) + ' / ' + cutTxt(B.ce) }; rows.push(r); }
+      r.n++; B.rep = r.rep;
+    });
+    G.plates.forEach(function (Pl) {
+      const pd = Pl.pd, des = 'Platine ' + dimTxt(pd.a) + '×' + dimTxt(pd.b) + '×' + dimTxt(pd.t), hol = pd.n ? pd.n + ' trous Ø' + dimTxt(pd.d) : 'sans trou', key = 'P|' + des + '|' + hol + '|' + pd.m;
+      let r = rows.filter(function (x) { return x.key === key; })[0];
+      if (!r) { r = { key: key, rep: rows.length + 1, n: 0, des: des, len: '—', cut: hol, plate: pd }; rows.push(r); }
+      r.n++; Pl.rep = r.rep;
+    });
+    const NOMH = 7 + 6 * rows.length, BAND = Math.max(TBH, NOMH);
+    // ---- échelle ----
+    const SC = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
+    let N = SC[SC.length - 1];
+    for (let i = 0; i < SC.length; i++) {
+      const n = SC[i], L = LX / n, W = WY / n, H = HZ / n;
+      const ok = A3 ? (28 + L + 34 + W + 12 <= FX1 - FX0 && 12 + H + 36 + W + 30 <= FY1 - FY0 - BAND - 4)
+        : (L + 54 <= FX1 - FX0 && W + 54 <= FX1 - FX0 && Math.max(H + 50, W + 42) <= FY1 - FY0 - TBH - 4);
+      if (ok) { N = n; break; }
+    }
+    // ---- dessin PDF ----
+    const pages = []; let o = null;
+    const f = function (v) { return (Math.round(v * 100) / 100).toString(); };
+    function pstr(t) { let r = ''; for (const ch of String(t)) { let c = ch.charCodeAt(0); const W1252 = { '’': 39, '‘': 39, '—': 151, '–': 150, '…': 133, '€': 128, 'œ': 156, 'Œ': 140, '“': 147, '”': 148 }; if (W1252[ch]) c = W1252[ch]; else if (c > 255) c = 63; const q = String.fromCharCode(c); r += (q === '(' || q === ')' || q === '\\') ? '\\' + q : q; } return '(' + r + ')'; }
+    function tw(t, size) { let w = 0; for (const ch of String(t)) w += /[0-9]/.test(ch) ? 556 : /[,.: ]/.test(ch) ? 278 : ch === 'Ø' ? 778 : ch === '×' ? 584 : /[A-ZÉÈ]/.test(ch) ? 667 : 556; return w / 1000 * size; }
+    function text(t, x, y, size, bold, ang, align) { const c = Math.cos(ang || 0), sn = Math.sin(ang || 0), dx = align === 'c' ? -tw(t, size) / 2 : align === 'r' ? -tw(t, size) : 0, X = x * MM, Y = y * MM; o.push('BT /' + (bold ? 'F2' : 'F1') + ' ' + f(size) + ' Tf ' + [c, sn, -sn, c, X + dx * c, Y + dx * sn].map(f).join(' ') + ' Tm ' + pstr(t) + ' Tj ET'); }
+    function pen(w, dash) { o.push(f(w * MM) + ' w [' + (dash || []).map(function (d) { return f(d * MM); }).join(' ') + '] 0 d'); }
+    const THICK = 0.5, THIN = 0.25, HID = [3, 1], AXE = [8, 1, 0.5, 1];
+    function seg(a, b) { o.push(f(a[0] * MM) + ' ' + f(a[1] * MM) + ' m ' + f(b[0] * MM) + ' ' + f(b[1] * MM) + ' l S'); }
+    function circ(cx, cy, r, fill) { o.push(f((cx + r) * MM) + ' ' + f(cy * MM) + ' m'); for (let k = 1; k <= 24; k++) { const a = 2 * PI * k / 24; o.push(f((cx + r * Math.cos(a)) * MM) + ' ' + f((cy + r * Math.sin(a)) * MM) + ' l'); } o.push(fill ? 'h B' : 'h S'); }
+    function arrow(x, y, ux, uy) { const l = 3, w = 0.55; o.push(f(x * MM) + ' ' + f(y * MM) + ' m ' + f((x + ux * l - uy * w) * MM) + ' ' + f((y + uy * l + ux * w) * MM) + ' l ' + f((x + ux * l + uy * w) * MM) + ' ' + f((y + uy * l - ux * w) * MM) + ' l h f'); }
+    function dimX(xa, xb, yF, yL, val, side) {
+      if (Math.abs(xb - xa) < 0.05) return; if (xb < xa) { const t = xa; xa = xb; xb = t; }
+      const s = yL < yF ? -1 : 1; pen(THIN); o.push('0 0 0 RG 0 0 0 rg');
+      seg([xa, yF + s * 1], [xa, yL + s * 2]); seg([xb, yF + s * 1], [xb, yL + s * 2]);
+      const txt = dimTxt(val), narrow = xb - xa < 8;
+      if (narrow) { seg([xa - 5, yL], [xb + 5, yL]); arrow(xa, yL, -1, 0); arrow(xb, yL, 1, 0); } else { seg([xa, yL], [xb, yL]); arrow(xa, yL, 1, 0); arrow(xb, yL, -1, 0); }
+      const wt = tw(txt, 9.5) / MM, out = narrow && wt + 2 > xb - xa;
+      text(txt, out && side < 0 ? xa - 5 - wt / 2 - 1 : out && side > 0 ? xb + 5 + wt / 2 + 1 : (xa + xb) / 2, yL + 1, 9.5, false, 0, 'c');
+    }
+    function dimY(ya, yb, xF, xL, val) {
+      if (Math.abs(yb - ya) < 0.05) return; if (yb < ya) { const t = ya; ya = yb; yb = t; }
+      const s = xL < xF ? -1 : 1; pen(THIN); o.push('0 0 0 RG 0 0 0 rg');
+      seg([xF + s * 1, ya], [xL + s * 2, ya]); seg([xF + s * 1, yb], [xL + s * 2, yb]);
+      const txt = dimTxt(val), narrow = yb - ya < 8;
+      if (narrow) { seg([xL, ya - 5], [xL, yb + 5]); arrow(xL, ya, 0, -1); arrow(xL, yb, 0, 1); } else { seg([xL, ya], [xL, yb]); arrow(xL, ya, 0, 1); arrow(xL, yb, 0, -1); }
+      const wt = tw(txt, 9.5) / MM, out = narrow && wt + 2 > yb - ya;
+      if (out) text(txt, xL < xF ? xL - 3 : xL + 3, (ya + yb) / 2 - 1.2, 9.5, false, 0, xL < xF ? 'r' : 'l');
+      else text(txt, xL - 1, (ya + yb) / 2, 9.5, false, PI / 2, 'c');
+    }
+    function uniq(arr) { const r = []; arr.slice().sort(function (a, b) { return a - b; }).forEach(function (v) { if (!r.length || Math.abs(v - r[r.length - 1]) > 0.05) r.push(v); }); return r; }
+    // ---- vues : élimination des traits cachés par tampon de profondeur ----
+    const VW = {
+      f: { U: function (p) { return p[0]; }, W: function (p) { return p[2]; }, D: function (p) { return -p[1]; }, dir: [0, 1, 0] },
+      t: { U: function (p) { return p[0]; }, W: function (p) { return p[1]; }, D: function (p) { return p[2]; }, dir: [0, 0, -1] },
+      s: { U: function (p) { return -p[1]; }, W: function (p) { return p[2]; }, D: function (p) { return -p[0]; }, dir: [1, 0, 0] }
+    };
+    function hlr(vk) {
+      const v = VW[vk], P = Mo.P, nv = Mo.nv, pt = function (i) { return [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]; };
+      let u0 = Infinity, u1 = -Infinity, w0 = Infinity, w1 = -Infinity;
+      for (let i = 0; i < nv; i++) { const p = pt(i), u = v.U(p), w = v.W(p); u0 = Math.min(u0, u); u1 = Math.max(u1, u); w0 = Math.min(w0, w); w1 = Math.max(w1, w); }
+      const r = 5, k = r / N, W = Math.ceil((u1 - u0) * k) + 8, H = Math.ceil((w1 - w0) * k) + 8;
+      const X = new Float64Array(nv), Y = new Float64Array(nv), Z = new Float64Array(nv);
+      for (let i = 0; i < nv; i++) { const p = pt(i); X[i] = (v.U(p) - u0) * k + 4; Y[i] = (w1 - v.W(p)) * k + 4; Z[i] = v.D(p); }
+      const zb = new Float32Array(W * H).fill(-Infinity);
+      function tri(a, b, c) {
+        const x0 = X[a], y0 = Y[a], z0 = Z[a], x1 = X[b], y1 = Y[b], z1 = Z[b], x2 = X[c], y2 = Y[c], z2 = Z[c];
+        const A = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0); if (Math.abs(A) < 1e-9) return;
+        const mnx = Math.max(0, Math.floor(Math.min(x0, x1, x2))), mxx = Math.min(W - 1, Math.ceil(Math.max(x0, x1, x2))), mny = Math.max(0, Math.floor(Math.min(y0, y1, y2))), mxy = Math.min(H - 1, Math.ceil(Math.max(y0, y1, y2)));
+        const inv = 1 / A;
+        for (let y = mny; y <= mxy; y++) for (let x = mnx; x <= mxx; x++) {
+          const cx = x + 0.5, cy = y + 0.5, a0 = ((x2 - x1) * (cy - y1) - (y2 - y1) * (cx - x1)) * inv, a1 = ((x0 - x2) * (cy - y2) - (y0 - y2) * (cx - x2)) * inv, a2 = 1 - a0 - a1;
+          if (a0 < -1e-6 || a1 < -1e-6 || a2 < -1e-6) continue;
+          const z = a0 * z0 + a1 * z1 + a2 * z2, id = y * W + x; if (z > zb[id]) zb[id] = z;
+        }
+      }
+      function poly(R) {
+        let nx = 0, ny = 0, nz = 0, cx = 0, cy = 0, cz = 0; const O = R[0], m = O.length;
+        for (let i = 0; i < m; i++) { const a = O[i], b = O[(i + 1) % m]; nx += (Y[a] - Y[b]) * (Z[a] + Z[b]); ny += (Z[a] - Z[b]) * (X[a] + X[b]); nz += (X[a] - X[b]) * (Y[a] + Y[b]); cx += X[a]; cy += Y[a]; cz += Z[a]; }
+        if (Math.abs(nz) < 1e-9) return; cx /= m; cy /= m; cz /= m;
+        const dzx = -nx / nz, dzy = -ny / nz, ed = []; let y0 = Infinity, y1 = -Infinity;
+        R.forEach(function (Rg) { for (let i = 0; i < Rg.length; i++) { const a = Rg[i], b = Rg[(i + 1) % Rg.length]; ed.push(X[a], Y[a], X[b], Y[b]); y0 = Math.min(y0, Y[a]); y1 = Math.max(y1, Y[a]); } });
+        const xs = [];
+        for (let y = Math.max(0, Math.floor(y0)); y <= Math.min(H - 1, Math.ceil(y1)); y++) {
+          const yc = y + 0.5; xs.length = 0;
+          for (let i = 0; i < ed.length; i += 4) { const ya = ed[i + 1], yb = ed[i + 3]; if ((ya <= yc) !== (yb <= yc)) xs.push(ed[i] + (yc - ya) * (ed[i + 2] - ed[i]) / (yb - ya)); }
+          xs.sort(function (a, b) { return a - b; });
+          for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.max(0, Math.ceil(xs[i] - 0.5)); x <= Math.min(W - 1, Math.floor(xs[i + 1] - 0.5)); x++) { const z = cz + dzx * (x + 0.5 - cx) + dzy * (yc - cy), id = y * W + x; if (z > zb[id]) zb[id] = z; }
+        }
+      }
+      Mo.F.forEach(function (F) { if (F.r) poly(F.r); else for (let j = 1; j + 1 < F.v.length; j++) tri(F.v[0], F.v[j], F.v[j + 1]); });
+      const eps = Math.max(0.6, 1.5 * N / r);
+      function vis(x, y, z) { const ix = Math.floor(x), iy = Math.floor(y); let mn = Infinity; for (let yy = iy - 1; yy <= iy + 1; yy++) for (let xx = ix - 1; xx <= ix + 1; xx++) { if (xx < 0 || yy < 0 || xx >= W || yy >= H) return true; mn = Math.min(mn, zb[yy * W + xx]); } return z >= mn - eps; }
+      const E = Mo.E.concat(Mo.sil.filter(function (s) { const a = dot(s.n1, v.dir), b = dot(s.n2, v.dir); return a * b < -1e-12 || ((Math.abs(a) < 1e-6) !== (Math.abs(b) < 1e-6)); }).map(function (s) { return s.e; }));
+      const out = { v: [], h: [], u0: u0, u1: u1, w0: w0, w1: w1 };
+      const back = function (x, y) { return [(x - 4) / k + u0, w1 - (y - 4) / k]; };
+      E.forEach(function (e) {
+        const a = e[0], b = e[1], L = Math.hypot(X[b] - X[a], Y[b] - Y[a]); if (L < 0.05) return;
+        const n = Math.max(1, Math.ceil(L / 1.5)); let run = null, rv = null;
+        for (let s = 0; s < n; s++) {
+          const t0 = s / n, t1 = (s + 1) / n, tm = (t0 + t1) / 2, vv = vis(X[a] + (X[b] - X[a]) * tm, Y[a] + (Y[b] - Y[a]) * tm, Z[a] + (Z[b] - Z[a]) * tm);
+          const p0 = back(X[a] + (X[b] - X[a]) * t0, Y[a] + (Y[b] - Y[a]) * t0), p1 = back(X[a] + (X[b] - X[a]) * t1, Y[a] + (Y[b] - Y[a]) * t1);
+          if (run && rv === vv) run[1] = p1; else { if (run) (rv ? out.v : out.h).push(run); run = [p0, p1]; rv = vv; }
+        }
+        if (run) (rv ? out.v : out.h).push(run);
+      });
+      return out;
+    }
+    function drawView(vk, R, map) {
+      o.push('0 0 0 RG 0 0 0 rg 1 J 1 j');
+      pen(THIN, HID); R.h.forEach(function (s) { seg(map(s[0]), map(s[1])); });
+      pen(THICK); R.v.forEach(function (s) { seg(map(s[0]), map(s[1])); });
+      // axes : barres (vue de face) et trous des platines
+      o.push('0 J'); pen(THIN, AXE); o.push('0.15 0.15 0.15 RG');
+      const v = VW[vk], m3 = function (p) { return map([v.U(p), v.W(p)]); };
+      if (vk === 'f') G.bars.forEach(function (B) { const a = m3(B.P0), b = m3(B.P1), d = norm([b[0] - a[0], b[1] - a[1], 0]); if (d) seg([a[0] - d[0] * 3, a[1] - d[1] * 3], [b[0] + d[0] * 3, b[1] + d[1] * 3]); });
+      G.plates.forEach(function (Pl) {
+        const pd = Pl.pd;
+        plateHoles(pd).forEach(function (h) {
+          const c = add(add(add(Pl.c, mul(Pl.u, h[0])), mul(Pl.v, h[1])), mul(Pl.d, pd.t / 2)), ax = Pl.d, pa = [v.U(ax), v.W(ax)], C = m3(c);
+          if (Math.hypot(pa[0], pa[1]) < 1e-6) { const r = pd.d / 2 / N + 2; seg([C[0] - r, C[1]], [C[0] + r, C[1]]); seg([C[0], C[1] - r], [C[0], C[1] + r]); }
+          else { const e = pd.t / 2 / N + 2, q = norm([pa[0], pa[1], 0]); seg([C[0] - q[0] * e, C[1] - q[1] * e], [C[0] + q[0] * e, C[1] + q[1] * e]); }
+        });
+      });
+      o.push('0 0 0 RG 1 J'); pen(THIN);
+    }
+    function balloons(map) {
+      const v = VW.f, m3 = function (p) { return map([v.U(p), v.W(p)]); };
+      o.push('0 0 0 RG 0 0 0 rg'); pen(THIN);
+      function ball(ax, ay, bx, by, n) { seg([ax, ay], [bx - (bx - ax) / Math.hypot(bx - ax, by - ay) * 3.6, by - (by - ay) / Math.hypot(bx - ax, by - ay) * 3.6]); circ(ax, ay, 0.5, true); o.push('1 g'); circ(bx, by, 3.6, true); o.push('0 g'); text(String(n), bx, by - 1.3, 9, true, 0, 'c'); }
+      const done = {};
+      G.bars.forEach(function (B) {
+        if (done['b' + B.rep]) return; done['b' + B.rep] = 1;
+        const mid = mul(add(B.P0, B.P1), 0.5), A = m3(mid), out = [-B.F.u[0], -B.F.u[2]];
+        let ext = 0; B.loops[0].forEach(function (q) { ext = Math.max(ext, Math.abs(dot(sub(q.a, B.P0), B.F.u))); });
+        const dd = ext / N + 10; ball(A[0], A[1], A[0] + out[0] * dd, A[1] + out[1] * dd, B.rep);
+      });
+      G.plates.forEach(function (Pl) {
+        if (done['p' + Pl.rep]) return; done['p' + Pl.rep] = 1;
+        const A = m3(add(Pl.c, mul(Pl.d, Pl.pd.t / 2))), sx = Pl.w ? 1 : -1;
+        ball(A[0] + sx * (Pl.pd.a / 2 / N - 2), A[1], A[0] + sx * (Pl.pd.a / 2 / N + 9), A[1] - 7, Pl.rep);
+      });
+    }
+    function cartouche(sheet, nsheet) {
+      const X0 = FX1 - TBW, Y0 = FY0, r = TBH / 4;
+      o.push('0 0 0 RG 0 0 0 rg [] 0 d'); pen(0.7); o.push([X0, Y0, TBW, TBH].map(function (v) { return f(v * MM); }).join(' ') + ' re S');
+      pen(0.35); seg([X0 + 30, Y0], [X0 + 30, Y0 + TBH]); seg([X0 + 120, Y0], [X0 + 120, Y0 + TBH]);
+      seg([X0 + 30, Y0 + 2 * r], [X0 + TBW, Y0 + 2 * r]); seg([X0 + 30, Y0 + r], [X0 + 120, Y0 + r]); seg([X0 + 120, Y0 + r], [X0 + TBW, Y0 + r]); seg([X0 + 120, Y0 + 3 * r], [X0 + TBW, Y0 + 3 * r]);
+      const cx = X0 + 10, cy = Y0 + 19;
+      o.push([[cx - 7, cy - 2], [cx + 1, cy - 4], [cx + 1, cy + 4], [cx - 7, cy + 2]].map(function (p, i) { return f(p[0] * MM) + ' ' + f(p[1] * MM) + (i ? ' l' : ' m'); }).join(' ') + ' h S');
+      circ(cx + 12, cy, 4, false); circ(cx + 12, cy, 2, false);
+      pen(0.18, [2, 0.6, 0.4, 0.6]); seg([cx - 9, cy], [cx + 3, cy]); seg([cx + 6, cy], [cx + 18, cy]); seg([cx + 12, cy - 6], [cx + 12, cy + 6]); pen(0.35);
+      text('Projection', X0 + 15, Y0 + 7.2, 7, false, 0, 'c'); text('européenne', X0 + 15, Y0 + 3.6, 7, false, 0, 'c');
+      text(String(opt.title || 'Assemblage').slice(0, 36), X0 + 33, Y0 + 2 * r + 5, 14, true, 0, 'l');
+      text('Matière : ' + (opt.mat || '—'), X0 + 33, Y0 + r + 2.6, 9, false, 0, 'l');
+      text('Quantité : ' + qty + (qty > 1 ? ' assemblages' : ' assemblage') + ' · cotes en mm', X0 + 33, Y0 + 2.6, 9, false, 0, 'l');
+      text('Échelle 1:' + N, X0 + 123, Y0 + 3 * r + 2.4, 11, true, 0, 'l');
+      text('Format ' + (A3 ? 'A3' : 'A4') + ' · feuille ' + sheet + '/' + nsheet, X0 + 123, Y0 + 2 * r + 2.6, 8.5, false, 0, 'l');
+      const d = new Date(); text('Date : ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(), X0 + 123, Y0 + r + 2.6, 8.5, false, 0, 'l');
+      text('Les plans du bricoleur', X0 + 123, Y0 + 2.6, 8.5, false, 0, 'l');
+      pen(0.7); o.push([FX0, FY0, FX1 - FX0, FY1 - FY0].map(function (v) { return f(v * MM); }).join(' ') + ' re S');
+      text('Imprimer en taille réelle (100 %) pour garder l\'échelle. Longueurs de débit hors-tout (pointe à pointe).', FX0 + 2, FY1 - 4, 7, false, 0, 'l');
+    }
+    function nomen(x0, y0) { // tableau des pièces : en-tête en haut
+      const cw = [12, 14, 66, 34, 44, 30], tot = 200, hh = 7, rh = 6, H = hh + rh * rows.length;
+      o.push('0 0 0 RG 0 0 0 rg [] 0 d'); pen(0.5); o.push([x0, y0, tot, H].map(function (v) { return f(v * MM); }).join(' ') + ' re S');
+      pen(0.25); let x = x0; cw.slice(0, -1).forEach(function (w) { x += w; seg([x, y0], [x, y0 + H]); });
+      for (let i = 0; i < rows.length; i++) seg([x0, y0 + rh * (i + 1)], [x0 + tot, y0 + rh * (i + 1)]);
+      const hdr = ['Rep.', 'Qté', 'Désignation', 'Débit (mm)', 'Coupes / perçages', 'Matière'];
+      x = x0; hdr.forEach(function (t, i) { text(t, x + 1.5, y0 + H - 5, 8, true, 0, 'l'); x += cw[i]; });
+      rows.forEach(function (r, i) {
+        const y = y0 + H - hh - rh * (i + 1) + 1.8; let xx = x0;
+        [String(r.rep), String(r.n * qty), r.des, r.len, r.cut, opt.mat || '—'].forEach(function (t, j) { text(String(t).slice(0, 34), xx + 1.5, y, 8.5, j < 2, 0, 'l'); xx += cw[j]; });
+      });
+      return H;
+    }
+    function plateDetail(x0, y0, w0, h0) { // détail de la première platine, à son échelle
+      const r = rows.filter(function (x) { return x.plate; })[0]; if (!r) return false;
+      const pd = r.plate, DS = [1, 2, 5, 10, 20];
+      let Nd = 0; for (let i = 0; i < DS.length; i++) if (pd.a / DS[i] + 46 <= w0 && pd.b / DS[i] + 46 <= h0) { Nd = DS[i]; break; }
+      if (!Nd) return false;
+      const W = pd.a / Nd, H = pd.b / Nd, cx = x0 + 28 + (w0 - 46 - W) / 2 + W / 2, cy = y0 + 30 + (h0 - 46 - H) / 2 + H / 2;
+      o.push('0 0 0 RG 0 0 0 rg 1 J 1 j'); pen(THICK); o.push([cx - W / 2, cy - H / 2, W, H].map(function (v) { return f(v * MM); }).join(' ') + ' re S');
+      const hs = plateHoles(pd);
+      hs.forEach(function (h) { pen(THICK); circ(cx + h[0] / Nd, cy + h[1] / Nd, pd.d / 2 / Nd, false); o.push('0 J'); pen(THIN, AXE); const e = pd.d / 2 / Nd + 2; seg([cx + h[0] / Nd - e, cy + h[1] / Nd], [cx + h[0] / Nd + e, cy + h[1] / Nd]); seg([cx + h[0] / Nd, cy + h[1] / Nd - e], [cx + h[0] / Nd, cy + h[1] / Nd + e]); o.push('1 J'); pen(THIN); });
+      const xs = uniq([-pd.a / 2, pd.a / 2].concat(hs.map(function (h) { return h[0]; }))), ys = uniq([-pd.b / 2, pd.b / 2].concat(hs.map(function (h) { return h[1]; })));
+      const B0 = cy - H / 2, L0 = cx - W / 2;
+      if (xs.length > 2) { for (let i = 0; i + 1 < xs.length; i++) dimX(cx + xs[i] / Nd, cx + xs[i + 1] / Nd, B0, B0 - 9, xs[i + 1] - xs[i], i === 0 ? -1 : i + 2 === xs.length ? 1 : 0); dimX(L0, L0 + W, B0, B0 - 18, pd.a); } else dimX(L0, L0 + W, B0, B0 - 9, pd.a);
+      if (ys.length > 2) { for (let i = 0; i + 1 < ys.length; i++) dimY(cy + ys[i] / Nd, cy + ys[i + 1] / Nd, L0, L0 - 9, ys[i + 1] - ys[i]); dimY(B0, B0 + H, L0, L0 - 18, pd.b); } else dimY(B0, B0 + H, L0, L0 - 9, pd.b);
+      if (hs.length) { const h = hs.slice().sort(function (a, b) { return (b[0] + b[1]) - (a[0] + a[1]); })[0], px = cx + h[0] / Nd + pd.d / 2 / Nd * 0.707, py = cy + h[1] / Nd + pd.d / 2 / Nd * 0.707; pen(THIN); seg([px, py], [px + 6, py + 6]); seg([px + 6, py + 6], [px + 9, py + 6]); text(hs.length + ' × Ø' + dimTxt(pd.d), px + 10, py + 4.8, 9.5, false, 0, 'l'); }
+      o.push('0 0 0 rg'); text('DÉTAIL PLATINE (REP. ' + r.rep + ') · ÉCH. 1:' + Nd + ' · ÉP. ' + dimTxt(pd.t), cx, B0 - (xs.length > 2 ? 18 : 9) - 8, 10, true, 0, 'c');
+      return true;
+    }
+    function label(t, x, y) { o.push('0 0 0 rg'); text(t, x, y, 10, true, 0, 'c'); }
+    function dimsFront(map) {
+      const xs = uniq([bb[0], bb[3]].concat(G.nodes.map(function (p) { return p[0]; }))), zs = uniq([bb[2], bb[5]].concat(G.nodes.map(function (p) { return p[2]; })));
+      const P = function (x, z) { return map([x, z]); }, Lb = P(bb[0], bb[2]), Rt = P(bb[3], bb[5]);
+      if (xs.length > 2) { for (let i = 0; i + 1 < xs.length; i++) dimX(P(xs[i], 0)[0], P(xs[i + 1], 0)[0], Lb[1], Lb[1] - 9, xs[i + 1] - xs[i], i === 0 ? -1 : i + 2 === xs.length ? 1 : 0); dimX(Lb[0], Rt[0], Lb[1], Lb[1] - 18, LX); } else dimX(Lb[0], Rt[0], Lb[1], Lb[1] - 9, LX);
+      for (let i = 0; i + 1 < zs.length; i++) dimY(P(0, zs[i])[1], P(0, zs[i + 1])[1], Rt[0], Rt[0] + 9, zs[i + 1] - zs[i]);
+      if (zs.length > 2) dimY(Lb[1], Rt[1], Lb[0], Lb[0] - 9, HZ);
+    }
+    function dimsTop(map) { const Lb = map([bb[0], bb[1]]), Rt = map([bb[3], bb[4]]); dimX(Lb[0], Rt[0], Lb[1], Lb[1] - 9, LX); dimY(Lb[1], Rt[1], Lb[0], Lb[0] - 9, WY); }
+    const Rf = hlr('f'), Rt = hlr('t'), Rs = hlr('s');
+    const Lp = LX / N, Wp = WY / N, Hp = HZ / N;
+    if (A3) {
+      o = []; pages.push(o);
+      const areaH = FY1 - FY0 - BAND - 4, wTot = 28 + Lp + 34 + Wp + 12, hTot = 12 + Hp + 36 + Wp + 30;
+      const left = FX0 + ((FX1 - FX0) - wTot) / 2 + 28, topY = FY1 - 3 - Math.max(0, (areaH - hTot) / 2) - 12;
+      const fy0 = topY - Hp, ty0 = fy0 - 36 - Wp, sx0 = left + Lp + 34;
+      const mapF = function (q) { return [left + (q[0] - Rf.u0) / N, fy0 + (q[1] - Rf.w0) / N]; };
+      const mapT = function (q) { return [left + (q[0] - Rt.u0) / N, ty0 + (q[1] - Rt.w0) / N]; };
+      const mapS = function (q) { return [sx0 + (q[0] - Rs.u0) / N, fy0 + (q[1] - Rs.w0) / N]; };
+      drawView('f', Rf, mapF); dimsFront(function (q) { return mapF([q[0], q[1]]); }); balloons(mapF);
+      drawView('t', Rt, mapT); dimsTop(mapT);
+      drawView('s', Rs, mapS);
+      label('VUE DE FACE', left + Lp / 2, fy0 - 26); label('VUE DE DESSUS', left + Lp / 2, ty0 - 18); label('VUE DE GAUCHE', sx0 + Wp / 2, fy0 - 8);
+      nomen(FX1 - TBW - 4 - 200, FY0);
+      const dx0 = sx0 - 6, dw = FX1 - 2 - dx0, dy0 = FY0 + BAND + 4, dh = fy0 - 14 - dy0;
+      if (dw > 60 && dh > 50) plateDetail(dx0, dy0, dw, dh);
+      cartouche(1, 1);
+    } else {
+      const areaW = FX1 - FX0, areaH = FY1 - FY0 - TBH - 4, hasP = rows.some(function (x) { return x.plate; }), np = 4;
+      [['VUE DE FACE', 'f', Rf, Lp, Hp], ['VUE DE DESSUS', 't', Rt, Lp, Wp], ['VUE DE GAUCHE', 's', Rs, Wp, Hp]].forEach(function (V, i) {
+        o = []; pages.push(o);
+        const w = V[3], h = V[4], bot = V[1] === 'f' ? 26 : V[1] === 't' ? 16 : 6;
+        const top = V[1] === 'f' ? 22 : 14, bx = FX0 + 28 + (areaW - 28 - 26 - w) / 2, by = FY0 + TBH + 4 + bot + (areaH - bot - top - h) / 2, R = V[2];
+        const map = function (q) { return [bx + (q[0] - R.u0) / N, by + (q[1] - R.w0) / N]; };
+        drawView(V[1], R, map);
+        if (V[1] === 'f') { dimsFront(map); balloons(map); } else if (V[1] === 't') dimsTop(map);
+        label(V[0], FX0 + (FX1 - FX0) / 2, FY1 - 9); cartouche(i + 1, np);
+      });
+      o = []; pages.push(o);
+      const H = nomen(FX1 - 200, FY0 + TBH + 3);
+      if (hasP) plateDetail(FX0 + 4, FY0 + TBH + 3 + H + 4, FX1 - FX0 - 8, FY1 - 14 - (FY0 + TBH + 3 + H + 4));
+      label('DÉBIT ET DÉTAILS', FX0 + (FX1 - FX0) / 2, FY1 - 9); cartouche(4, np);
+    }
+    // ---- fichier ----
+    const objs = ['<< /Type /Catalog /Pages 2 0 R >>', null, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids = [];
+    pages.forEach(function (pg) {
+      const c = pg.join('\n'), pi = objs.length + 1;
+      objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + f(PW * MM) + ' ' + f(PH * MM) + '] /Contents ' + (pi + 1) + ' 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>');
+      objs.push('<< /Length ' + c.length + ' >>\nstream\n' + c + '\nendstream'); kids.push(pi + ' 0 R');
+    });
+    objs[1] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + kids.length + ' >>';
+    let pdf = '%PDF-1.4\n%âãÏÓ\n'; const off = [];
+    objs.forEach(function (ob, i) { off.push(pdf.length); pdf += (i + 1) + ' 0 obj\n' + ob + '\nendobj\n'; });
+    const xr = pdf.length;
+    pdf += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + off.map(function (v) { return ('000000000' + v).slice(-10) + ' 00000 n \n'; }).join('') + 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF\n';
+    const u = new Uint8Array(pdf.length); for (let i = 0; i < pdf.length; i++) u[i] = pdf.charCodeAt(i) & 255;
+    return { bytes: u, scale: N, pages: pages.length, a3: A3 };
+  }
+
   /* ===================== choix 2D / 3D ===================== */
+  let modeNow = '';
   function setMode(m) {
-    m = m === '3d' ? '3d' : '2d';
-    if (m === '3d' && $('dwBox').classList.contains('dwfull')) full(false, $('dwBox'), $('dwFull'));
-    if (m === '2d' && $('dvBox').classList.contains('dwfull')) full(false, $('dvBox'), $('dvFull'));
-    $('dw2Panel').hidden = m !== '2d'; $('dv3Panel').hidden = m !== '3d';
+    m = (m === '3d' || m === 'asm') ? m : '2d';
+    if (m !== '2d' && $('dwBox').classList.contains('dwfull')) full(false, $('dwBox'), $('dwFull'));
+    if ($('dvBox').classList.contains('dwfull')) full(false, $('dvBox'), $('dvFull'));
+    if (m === 'asm') $('asmView').appendChild($('dvBox'));
+    else if ($('dvBox').parentNode !== $('dv3Panel')) $('dv3Panel').insertBefore($('dvBox'), $('dv3Panel').firstChild);
+    const prev = modeNow; modeNow = m;
+    $('dw2Panel').hidden = m !== '2d'; $('dv3Panel').hidden = m !== '3d'; $('asmPanel').hidden = m !== 'asm';
+    if (m === 'asm' && prev !== 'asm') setTimeout(function () { asmUpdate(true); }, 0);
+    if (m === '3d' && prev === 'asm') { S3.M = null; $('dvInfo').innerHTML = '<p class="note">Un doigt fait tourner la pièce, deux doigts la déplacent et zooment. Double touche pour recentrer.</p>'; }
     Array.prototype.forEach.call(document.querySelectorAll('#dwModes button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-dwm') === m ? 'true' : 'false'); });
     lsSet('lpb-dwm', m);
     requestAnimationFrame(function () { if (m === '2d') draw2(); else draw3(); });
@@ -6950,13 +7863,13 @@ const torchTool = (function () {
 
   // démarrage
   const cur0 = lsGet('lpb-dw-cur', null);
-  if (cur0 && Array.isArray(cur0.ents)) { S2.ents = cur0.ents; $('dwName').value = cur0.name || ''; $('dwQty').value = cur0.qty || 1; }
+  if (cur0 && Array.isArray(cur0.ents)) { S2.ents = cur0.ents; $('dwName').value = cur0.name || ''; $('dwQty').value = cur0.qty || 1; $('dwMat').value = cur0.mat || ''; }
   fillList();
   const t0 = lsGet('lpb-dw-tool', 'line');
   setTool(HINT[t0] ? t0 : 'line');
   setMode(lsGet('lpb-dwm', '2d'));
   // pour les tests
-  window.LPB_DW = { pdf2: pdf2, draw3: draw3, extrude2D: extrude2D, S2: S2, S3: S3, dxfParse: dxfParse, dxfTo2D: dxfTo2D, dxf2: dxf2, stlParse: stlParse, demoDxf: demoDxf, load3: load3, fit2: fit2, draw2: draw2 };
+  window.LPB_DW = { asmGeom: asmGeom, asmMesh: asmMesh, asmPdf: asmPdf, ASM: function () { return ASM; }, viewsPdf: viewsPdf, pdf2: pdf2, draw3: draw3, extrude2D: extrude2D, S2: S2, S3: S3, dxfParse: dxfParse, dxfTo2D: dxfTo2D, dxf2: dxf2, stlParse: stlParse, demoDxf: demoDxf, load3: load3, fit2: fit2, draw2: draw2 };
 })();
 /*DW-JS-END*/</script>
 </body>

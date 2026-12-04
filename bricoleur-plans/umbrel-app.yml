@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.49"
+version: "1.0.50"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Dessin 2D : export en PDF (plan A4 à l'échelle avec cartouche) et nombre de pièces. La quantité s'affiche dans le cartouche, avec le total des perçages, et dans le nom des fichiers PDF et DXF."
+releaseNotes: "Dessin : nouvel outil « Profilé » (UPN, IPE, HEA, cornières, tubes) soudé debout sur la platine ; « Plan avec les vues » cotées en projection européenne (A3 ou A4). Nouveau mode « Assemblage » : construis un cadre ou un portique barre par barre (longueur, direction, sens du profilé, onglet ou coupe droite, platines percées), vois-le en 3D et exporte le plan avec les 3 vues, les repères, le détail des platines et le tableau de débit (longueurs et angles de coupe)."
