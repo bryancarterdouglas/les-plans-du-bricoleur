@@ -207,6 +207,8 @@ td.cheap{color:var(--ok-ink);font-weight:600}
 .dwbox.dwfull .dwacts button,.dwbox.dwfull .dwbar button{min-height:36px;padding:4px 8px;font-size:12.5px}
 .dwbox.dwfull .dwbar .field label,.dwbox.dwfull .dwext .field label{font-size:11px}
 .dwbox.dwfull .dwbar .field input,.dwbox.dwfull .dwext .field input{min-height:34px;padding:4px 8px}
+#dwName{width:100%;box-sizing:border-box;font:inherit;font-family:var(--font-body);font-size:15px;color:var(--ink);background:var(--surface-2,var(--bg));border:1px solid var(--line);border-radius:8px;padding:8px 9px;min-height:42px}
+#dwName:focus{border-color:var(--accent);outline:none}
 /*DW-CSS-END*/
 </style>
 <style id="theme">
@@ -1167,8 +1169,9 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
       <div class="panel dwfile">
         <div class="row2">
           <div class="field"><label for="dwName">Nom du dessin</label><input id="dwName" type="text" maxlength="60" placeholder="platine 150x150"></div>
-          <div class="field"><label for="dwList">Mes dessins</label><select id="dwList"></select></div>
+          <div class="field"><label for="dwQty">Nb de pièces</label><input id="dwQty" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
         </div>
+        <div class="field"><label for="dwList">Mes dessins</label><select id="dwList"></select></div>
         <div class="dwacts">
           <button type="button" id="dwSave" class="primary">Enregistrer</button>
           <button type="button" id="dwOpenS">Ouvrir</button>
@@ -1177,6 +1180,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
         </div>
         <div class="dwacts">
           <button type="button" id="dwExp" class="primary">Exporter en DXF</button>
+          <button type="button" id="dwPdf" class="primary">Exporter en PDF</button>
           <button type="button" id="dwImp">Ouvrir un DXF</button>
           <input type="file" id="dwImpF" hidden>
         </div>
@@ -5512,13 +5516,13 @@ const torchTool = (function () {
     if (boxEl) boxEl.innerHTML = '';
     try {
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([txt], { type: 'application/dxf' })); a.download = name;
+      a.href = URL.createObjectURL(new Blob([txt], { type: /\.pdf$/i.test(name) ? 'application/pdf' : 'application/dxf' })); a.download = name;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       if (msgEl) msgEl.textContent = 'Fichier ' + name + ' prêt (dossier Téléchargements).';
     } catch (err) {
       if (msgEl) msgEl.textContent = 'Téléchargement impossible ici : copie ce texte dans un fichier ' + name + '.';
-      if (boxEl) { boxEl.innerHTML = '<textarea class="fallback" readonly></textarea>'; boxEl.firstChild.value = txt; }
+      if (boxEl && typeof txt === 'string') { boxEl.innerHTML = '<textarea class="fallback" readonly></textarea>'; boxEl.firstChild.value = txt; }
     }
   }
   function readFile(f, asText, cb) {
@@ -5874,6 +5878,99 @@ const torchTool = (function () {
     return o.join('\n') + '\n';
   }
 
+  /* ===================== export PDF du dessin 2D (plan à l'échelle, A4) ===================== */
+  function pdf2(ents, title, qty) {
+    qty = Math.max(1, Math.round(qty || 1));
+    const MM = 72 / 25.4, bb = bbox2(ents) || [0, 0, 100, 100];
+    const bw = Math.max(bb[2] - bb[0], 1), bh = Math.max(bb[3] - bb[1], 1);
+    const SC = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000];
+    function fit(W, H) { const aw = W - 2 * 12 * MM - 16 * MM, ah = H - 2 * 12 * MM - 26 * MM - 16 * MM; for (let i = 0; i < SC.length; i++) if (bw * MM / SC[i] <= aw && bh * MM / SC[i] <= ah) return SC[i]; return SC[SC.length - 1]; }
+    const nP = fit(595.28, 841.89), nL = fit(841.89, 595.28), land = nL < nP || (nL === nP && bw > bh);
+    const PW = land ? 841.89 : 595.28, PH = land ? 595.28 : 841.89, N = land ? nL : nP, k = MM / N;
+    const m = 12 * MM, cart = 26 * MM, ax0 = m, ay0 = m + cart, aw = PW - 2 * m, ah = PH - 2 * m - cart;
+    const ox = ax0 + aw / 2 - (bb[0] + bb[2]) / 2 * k, oy = ay0 + ah / 2 - (bb[1] + bb[3]) / 2 * k;
+    const X = function (x) { return ox + x * k; }, Y = function (y) { return oy + y * k; };
+    const f = function (v) { return (Math.round(v * 100) / 100).toString(); };
+    const o = [];
+    function pstr(t) { let r = ''; for (const ch of String(t)) { let c = ch.charCodeAt(0); if (ch === '’') c = 39; if (c > 255) c = 63; const q = String.fromCharCode(c); r += (q === '(' || q === ')' || q === '\\') ? '\\' + q : q; } return '(' + r + ')'; }
+    function tw(t, size) { let w = 0; for (const ch of String(t)) w += /[0-9]/.test(ch) ? 556 : /[,.: ]/.test(ch) ? 278 : ch === 'Ø' ? 778 : /[A-ZÉ]/.test(ch) ? 667 : 556; return w / 1000 * size; }
+    function text(t, x, y, size, bold, ang, align) {
+      const c = Math.cos(ang || 0), sn = Math.sin(ang || 0), dx = align === 'c' ? -tw(t, size) / 2 : align === 'r' ? -tw(t, size) : 0;
+      o.push('BT /' + (bold ? 'F2' : 'F1') + ' ' + f(size) + ' Tf ' + [c, sn, -sn, c, x + dx * c, y + dx * sn].map(f).join(' ') + ' Tm ' + pstr(t) + ' Tj ET');
+    }
+    function L(x0, y0, x1, y1) { o.push(f(x0) + ' ' + f(y0) + ' m ' + f(x1) + ' ' + f(y1) + ' l S'); }
+    function arcPath(cx, cy, r, a0, a1) {
+      const n = Math.max(1, Math.ceil(Math.abs(a1 - a0) / (PI / 2))), d = (a1 - a0) / n, kk = 4 / 3 * Math.tan(d / 4);
+      o.push(f(cx + r * Math.cos(a0)) + ' ' + f(cy + r * Math.sin(a0)) + ' m');
+      for (let i = 0; i < n; i++) {
+        const b0 = a0 + d * i, b1 = b0 + d, p0 = [cx + r * Math.cos(b0), cy + r * Math.sin(b0)], p3 = [cx + r * Math.cos(b1), cy + r * Math.sin(b1)];
+        const p1 = [p0[0] - kk * r * Math.sin(b0), p0[1] + kk * r * Math.cos(b0)], p2 = [p3[0] + kk * r * Math.sin(b1), p3[1] - kk * r * Math.cos(b1)];
+        o.push([p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]].map(f).join(' ') + ' c');
+      }
+      o.push('S');
+    }
+    function arrowP(x, y, ux, uy) { const l = 3 * MM, w = 0.55 * MM; o.push(f(x) + ' ' + f(y) + ' m ' + f(x + ux * l - uy * w) + ' ' + f(y + uy * l + ux * w) + ' l ' + f(x + ux * l + uy * w) + ' ' + f(y + uy * l - ux * w) + ' l h f'); }
+    o.push('1 J 1 j');
+    // traits
+    o.push('0 0 0 RG 0.7 w');
+    ents.forEach(function (e) {
+      if (e.t === 'line') L(X(e.a[0]), Y(e.a[1]), X(e.b[0]), Y(e.b[1]));
+      else if (e.t === 'rect') { const r = rectN(e); o.push([X(r[0]), Y(r[1]), (r[2] - r[0]) * k, (r[3] - r[1]) * k].map(f).join(' ') + ' re S'); }
+      else if (e.t === 'circle' || e.t === 'hole') arcPath(X(e.c[0]), Y(e.c[1]), e.r * k, 0, 2 * PI);
+      else if (e.t === 'arc') arcPath(X(e.c[0]), Y(e.c[1]), e.r * k, e.a0 * D2R, (e.a0 + sweepDeg(e)) * D2R);
+    });
+    // axes des perçages
+    const holes = {};
+    o.push('0.75 0.2 0.05 RG 0.3 w [3 1.5 0.6 1.5] 0 d');
+    ents.forEach(function (e) { if (e.t !== 'hole') return; const c = [X(e.c[0]), Y(e.c[1])], h = e.r * k + 1.6 * MM; L(c[0] - h, c[1], c[0] + h, c[1]); L(c[0], c[1] - h, c[0], c[1] + h); const d = dimTxt(e.r * 2); holes[d] = (holes[d] || 0) + 1; });
+    o.push('[] 0 d 0.75 0.2 0.05 rg');
+    ents.forEach(function (e) { if (e.t === 'hole') text('Ø' + dimTxt(e.r * 2), X(e.c[0]) + e.r * k * 0.75 + 1.2, Y(e.c[1]) + e.r * k * 0.75 + 1.2, 7, false, 0, 'l'); });
+    // cotes
+    o.push('0.1 0.25 0.45 RG 0.1 0.25 0.45 rg 0.35 w');
+    ents.forEach(function (e) {
+      if (e.t !== 'dim') return;
+      const G = dimGeo(e), a = [X(e.a[0]), Y(e.a[1])], b2 = [X(e.b[0]), Y(e.b[1])], p1 = [X(G.p1[0]), Y(G.p1[1])], p2 = [X(G.p2[0]), Y(G.p2[1])];
+      [[a, p1], [b2, p2]].forEach(function (q) { const dx = q[1][0] - q[0][0], dy = q[1][1] - q[0][1], l = Math.hypot(dx, dy); if (l < 1) return; const ux = dx / l, uy = dy / l; L(q[0][0] + ux * MM, q[0][1] + uy * MM, q[1][0] + ux * 2 * MM, q[1][1] + uy * 2 * MM); });
+      L(p1[0], p1[1], p2[0], p2[1]);
+      const dx = p2[0] - p1[0], dy = p2[1] - p1[1], l = Math.hypot(dx, dy);
+      if (l > 0.5) { const ux = dx / l, uy = dy / l; arrowP(p1[0], p1[1], ux, uy); arrowP(p2[0], p2[1], -ux, -uy); }
+      let an = Math.atan2(dy, dx); if (an > PI / 2 + 1e-6) an -= PI; if (an <= -PI / 2 + 1e-6) an += PI;
+      const mx = (p1[0] + p2[0]) / 2 - Math.sin(an) * 1.2 * MM, my = (p1[1] + p2[1]) / 2 + Math.cos(an) * 1.2 * MM;
+      text(dimTxt(G.val), mx, my, 9, true, an, 'c');
+    });
+    // cadre et cartouche
+    o.push('0 0 0 RG 0 0 0 rg 0.8 w');
+    o.push([m, m, aw, PH - 2 * m].map(f).join(' ') + ' re S');
+    L(m, m + cart, m + aw, m + cart);
+    const c1 = m + aw * 0.55, c2 = m + aw * 0.78;
+    L(c1, m, c1, m + cart); L(c2, m, c2, m + cart);
+    const d = new Date(), date = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
+    text(String(title || 'Dessin').slice(0, 34), m + 3 * MM, m + cart - 8 * MM, 14, true, 0, 'l');
+    const pb = bbox2(ents.filter(function (e) { return e.t !== 'dim'; })) || bb;
+    text(qty + (qty > 1 ? ' pièces' : ' pièce'), c1 - 3 * MM, m + cart - 8 * MM, 14, true, 0, 'r');
+    text('Encombrement : ' + dimTxt(pb[2] - pb[0]) + ' × ' + dimTxt(pb[3] - pb[1]) + ' mm · cotes en mm', m + 3 * MM, m + cart - 14.5 * MM, 9, false, 0, 'l');
+    let nh = 0; const hl = Object.keys(holes).map(function (q) { nh += holes[q]; return holes[q] + ' × Ø' + q; }).join(' · ');
+    if (hl) text('Perçages ' + (qty > 1 ? 'par pièce' : '') + ' : ' + hl + (qty > 1 ? ' (' + nh * qty + ' au total)' : ''), m + 3 * MM, m + cart - 20.5 * MM, 9, false, 0, 'l');
+    text('Échelle 1:' + N, c1 + 3 * MM, m + cart - 8 * MM, 13, true, 0, 'l');
+    text('Format A4 ' + (land ? 'paysage' : 'portrait'), c1 + 3 * MM, m + cart - 14.5 * MM, 8.5, false, 0, 'l');
+    text('Imprimer en taille réelle (100 %)', c1 + 3 * MM, m + cart - 20.5 * MM, 8.5, false, 0, 'l');
+    text(date, c2 + 3 * MM, m + cart - 8 * MM, 11, true, 0, 'l');
+    text('Les plans du bricoleur', c2 + 3 * MM, m + cart - 14.5 * MM, 8.5, false, 0, 'l');
+    text('Vérifie les cotes avant découpe', c2 + 3 * MM, m + cart - 20.5 * MM, 7.5, false, 0, 'l');
+    const content = o.join('\n');
+    const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + f(PW) + ' ' + f(PH) + '] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>',
+      '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+    let pdf = '%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n'; const off = [];
+    objs.forEach(function (ob, i) { off.push(pdf.length); pdf += (i + 1) + ' 0 obj\n' + ob + '\nendobj\n'; });
+    const xr = pdf.length;
+    pdf += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + off.map(function (v) { return ('000000000' + v).slice(-10) + ' 00000 n \n'; }).join('') + 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF\n';
+    const u = new Uint8Array(pdf.length); for (let i = 0; i < pdf.length; i++) u[i] = pdf.charCodeAt(i) & 255;
+    return { bytes: u, scale: N, land: land };
+  }
+
   /* ===================== import DXF vers le dessin 2D ===================== */
   function dxfTo2D(R) {
     const out = [];
@@ -5992,7 +6089,7 @@ const torchTool = (function () {
 
   /* ---------- historique et sauvegarde ---------- */
   function mod() { S2.undo.push(JSON.stringify(S2.ents)); if (S2.undo.length > 200) S2.undo.shift(); S2.redo = []; }
-  function changed() { lsSet('lpb-dw-cur', { name: $('dwName').value, ents: S2.ents }); draw2(); }
+  function changed() { lsSet('lpb-dw-cur', { name: $('dwName').value, qty: $('dwQty') ? $('dwQty').value : 1, ents: S2.ents }); draw2(); }
   function undo() { if (!S2.undo.length) return; S2.redo.push(JSON.stringify(S2.ents)); S2.ents = JSON.parse(S2.undo.pop()); S2.sel = -1; endChain(); bar2(); changed(); }
   function redo() { if (!S2.redo.length) return; S2.undo.push(JSON.stringify(S2.ents)); S2.ents = JSON.parse(S2.redo.pop()); S2.sel = -1; bar2(); changed(); }
   function endChain() { S2.chain = null; S2.chainStart = null; S2.pend = []; }
@@ -6338,19 +6435,23 @@ const torchTool = (function () {
     s.innerHTML = L.length ? L.map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.id === selId ? ' selected' : '') + '>' + esc(d.name || 'sans nom') + ' (' + esc(d.date || '') + ')</option>'; }).join('') : '<option value="">aucun dessin enregistré</option>';
   }
   function msg(t) { $('dwMsg').textContent = t; }
+  function qtyV() { const v = Math.round(rd('dwQty')); return v > 0 ? Math.min(v, 99999) : 1; }
+  function fileBase() { const nm = ($('dwName').value.trim() || 'dessin').replace(/[^0-9A-Za-zÀ-ÿ _.-]/g, '').trim() || 'dessin', q = qtyV(); return q > 1 ? nm + ' (' + q + ' pcs)' : nm; }
+  $('dwQty').addEventListener('change', function () { $('dwQty').value = qtyV(); changed(); });
+  $('dwName').addEventListener('change', changed);
   $('dwSave').addEventListener('click', function () {
     const nm = $('dwName').value.trim() || 'dessin', L = listS(), d = new Date();
     const date = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
     let it = L.filter(function (x) { return x.name === nm; })[0];
     if (!it) { it = { id: 'd' + Date.now().toString(36), name: nm }; L.unshift(it); }
-    it.date = date; it.ents = S2.ents;
+    it.date = date; it.ents = S2.ents; it.qty = qtyV();
     if (lsSet('lpb-dw-list', L)) { fillList(it.id); msg('« ' + nm + ' » est enregistré sur ce téléphone.'); } else msg('Enregistrement impossible : mémoire du navigateur pleine ou bloquée.');
     $('dwName').value = nm; changed();
   });
   $('dwOpenS').addEventListener('click', function () {
     const id = $('dwList').value, it = listS().filter(function (x) { return x.id === id; })[0];
     if (!it) { msg('Aucun dessin choisi.'); return; }
-    mod(); S2.ents = JSON.parse(JSON.stringify(it.ents || [])); S2.sel = -1; endChain(); $('dwName').value = it.name; fit2(); bar2(); changed(); msg('« ' + it.name + ' » ouvert.');
+    mod(); S2.ents = JSON.parse(JSON.stringify(it.ents || [])); S2.sel = -1; endChain(); $('dwName').value = it.name; $('dwQty').value = it.qty || 1; fit2(); bar2(); changed(); msg('« ' + it.name + ' » ouvert.');
   });
   let delArm = 0;
   $('dwDelS').addEventListener('click', function () {
@@ -6359,11 +6460,16 @@ const torchTool = (function () {
     delArm = 0; b.textContent = 'Supprimer';
     lsSet('lpb-dw-list', listS().filter(function (x) { return x.id !== id; })); fillList(); msg('Dessin supprimé.');
   });
-  $('dwNew').addEventListener('click', function () { if (S2.ents.length) mod(); S2.ents = []; S2.sel = -1; endChain(); $('dwName').value = ''; fit2(); bar2(); changed(); msg('Nouveau dessin. « Annuler » ramène l\'ancien.'); });
+  $('dwNew').addEventListener('click', function () { if (S2.ents.length) mod(); S2.ents = []; S2.sel = -1; endChain(); $('dwName').value = ''; $('dwQty').value = 1; fit2(); bar2(); changed(); msg('Nouveau dessin. « Annuler » ramène l\'ancien.'); });
   $('dwExp').addEventListener('click', function () {
     if (!S2.ents.length) { msg('Le dessin est vide.'); return; }
-    const nm = ($('dwName').value.trim() || 'dessin').replace(/[^0-9A-Za-zÀ-ÿ _.-]/g, '').trim() || 'dessin';
-    download(nm + '.dxf', dxf2(S2.ents), $('dwMsg'), $('dwBoxTxt'));
+    download(fileBase() + '.dxf', dxf2(S2.ents), $('dwMsg'), $('dwBoxTxt'));
+  });
+  $('dwPdf').addEventListener('click', function () {
+    if (!S2.ents.length) { msg('Le dessin est vide.'); return; }
+    const nm0 = $('dwName').value.trim(), q = qtyV(), r = pdf2(S2.ents, nm0 || 'Dessin', q);
+    download(fileBase() + '.pdf', r.bytes, $('dwMsg'), $('dwBoxTxt'));
+    $('dwMsg').textContent += ' ' + q + (q > 1 ? ' pièces.' : ' pièce.') + ' Échelle 1:' + r.scale + ' sur A4 ' + (r.land ? 'paysage' : 'portrait') + ' : imprime en taille réelle (100 %) pour garder l\'échelle.';
   });
   $('dwImp').addEventListener('click', function () { $('dwImpF').value = ''; $('dwImpF').click(); });
   $('dwImpF').addEventListener('change', function () {
@@ -6844,13 +6950,13 @@ const torchTool = (function () {
 
   // démarrage
   const cur0 = lsGet('lpb-dw-cur', null);
-  if (cur0 && Array.isArray(cur0.ents)) { S2.ents = cur0.ents; $('dwName').value = cur0.name || ''; }
+  if (cur0 && Array.isArray(cur0.ents)) { S2.ents = cur0.ents; $('dwName').value = cur0.name || ''; $('dwQty').value = cur0.qty || 1; }
   fillList();
   const t0 = lsGet('lpb-dw-tool', 'line');
   setTool(HINT[t0] ? t0 : 'line');
   setMode(lsGet('lpb-dwm', '2d'));
   // pour les tests
-  window.LPB_DW = { draw3: draw3, extrude2D: extrude2D, S2: S2, S3: S3, dxfParse: dxfParse, dxfTo2D: dxfTo2D, dxf2: dxf2, stlParse: stlParse, demoDxf: demoDxf, load3: load3, fit2: fit2, draw2: draw2 };
+  window.LPB_DW = { pdf2: pdf2, draw3: draw3, extrude2D: extrude2D, S2: S2, S3: S3, dxfParse: dxfParse, dxfTo2D: dxfTo2D, dxf2: dxf2, stlParse: stlParse, demoDxf: demoDxf, load3: load3, fit2: fit2, draw2: draw2 };
 })();
 /*DW-JS-END*/</script>
 </body>
