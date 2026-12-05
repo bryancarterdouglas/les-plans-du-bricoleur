@@ -17,7 +17,17 @@ Ouvre `http://umbrel.local:8088/admin`. Le mot de passe est créé au premier d�
 Les plans sont gardés dans `~/umbrel/app-data/bricoleur-plans/data/plans.jsonl`.
 
 ## Adresse HTTPS (obligatoire pour l'installation sur téléphone et le hors ligne)
-Le plus simple et gratuit est Tailscale Funnel. Sur le Raspberry, en SSH :
+En `http://umbrel.local:8088`, le navigateur ne peut pas garder l'appli pour le hors ligne.
+Pour l'installer sur un PC ou un téléphone et s'en servir sans internet, ouvre l'adresse HTTPS du site :
+
+**https://bryancarterdouglas.github.io/les-plans-du-bricoleur/**
+
+Chrome (PC Ubuntu, Android) : icône « Installer » dans la barre d'adresse, ou menu ⋮ puis « Installer l'appli ».
+iPhone : Partager puis « Sur l'écran d'accueil ». Ouvre-la une fois avec internet : ensuite, elle marche sans.
+Ce site est publié par GitHub Pages depuis la branche `gh-pages` (copie du dossier `bricoleur-plans/www`).
+L'envoi des plans vers Umbrel ne marche que depuis l'adresse Umbrel.
+
+Autre solution, sur le Raspberry : Tailscale Funnel. En SSH :
 
     curl -fsSL https://tailscale.com/install.sh | sh
     sudo tailscale up
@@ -30,3 +40,6 @@ Il faut activer « HTTPS » et « Funnel » dans la console Tailscale (le messag
 ## Mettre à jour le site
 Remplace `bricoleur-plans/www/index.html` dans le dépôt, change `lpb-v2` en `lpb-v3` dans `www/sw.js`,
 et monte `version` dans `umbrel-app.yml`. Umbrel propose alors la mise à jour.
+Pour mettre aussi à jour le site HTTPS (GitHub Pages), depuis le dossier du dépôt :
+
+    git push origin $(git subtree split --prefix bricoleur-plans/www main):refs/heads/gh-pages --force
