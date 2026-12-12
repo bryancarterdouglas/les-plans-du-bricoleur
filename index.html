@@ -227,6 +227,9 @@ td.cheap{color:var(--ok-ink);font-weight:600}
 .plsvg .bz{fill:rgba(232,89,12,.18)}
 .plsvg .bl{stroke:#e8590c;stroke-width:1.4;stroke-dasharray:5 3}
 .plsvg .ht{stroke:#e8590c;stroke-width:.6}
+.plmit{margin-top:14px;padding-top:4px;border-top:1px solid var(--line)}
+.plmit .field{margin-bottom:10px}
+#pl3v[hidden]{display:none}
 .pltab small{font-weight:400;color:var(--muted)}
 .pltab th,.pltab td{padding-left:5px;padding-right:5px}.pltab th{letter-spacing:0}.pltab th:first-child,.pltab td:first-child{padding-left:0}
 .plord{margin:6px 0 8px;padding-left:20px;font-size:14px;line-height:1.45}.plord li{margin-bottom:6px}
@@ -1039,7 +1042,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
     </div>
     <div class="row2">
       <div class="field"><label for="plE">Épaisseur (mm)</label><input id="plE" type="number" inputmode="decimal" value="2" step="0.1" min="0.3"></div>
-      <div class="field"><label for="plLp">Longueur de la pièce (mm)</label><input id="plLp" type="number" inputmode="decimal" value="2000" step="1" min="1"></div>
+      <div class="field"><label for="plLp">Longueur (mm)</label><input id="plLp" type="number" inputmode="decimal" value="2000" step="1" min="1"></div>
     </div>
     <div id="plRows"></div>
     <div class="dwacts" style="margin-top:8px">
@@ -1047,8 +1050,24 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
       <button type="button" id="plDel">Retirer le dernier</button>
       <button type="button" id="plEx">Exemple : plinthe</button>
     </div>
+    <div class="plmit">
+      <h3 class="sub">Coupe d'onglet pour un angle de mur</h3>
+      <p class="hint">Pour que deux pièces se rejoignent dans un coin de mur sans trou, la coupe d'onglet est tracée sur la tôle à plat : on la découpe avant de plier. Angle rentrant : coin creux de la pièce. Angle sortant : coin qui dépasse (angle d'un mur, pilier). Avec un onglet, la longueur se mesure contre le mur, jusqu'au coin.</p>
+      <div class="field"><span class="wdlbl" id="plM1L">Bout 1 (en bas sur le développé)</span>
+        <div class="wdprocs chmodes ch3" role="group" aria-labelledby="plM1L"><button type="button" data-plm="1" data-v="no" aria-pressed="true"><b>Droit</b><span>coupe d'équerre</span></button><button type="button" data-plm="1" data-v="in" aria-pressed="false"><b>Rentrant</b><span>coin creux</span></button><button type="button" data-plm="1" data-v="out" aria-pressed="false"><b>Sortant</b><span>coin qui dépasse</span></button></div>
+      </div>
+      <div class="field"><span class="wdlbl" id="plM2L">Bout 2 (en haut sur le développé)</span>
+        <div class="wdprocs chmodes ch3" role="group" aria-labelledby="plM2L"><button type="button" data-plm="2" data-v="no" aria-pressed="true"><b>Droit</b><span>coupe d'équerre</span></button><button type="button" data-plm="2" data-v="in" aria-pressed="false"><b>Rentrant</b><span>coin creux</span></button><button type="button" data-plm="2" data-v="out" aria-pressed="false"><b>Sortant</b><span>coin qui dépasse</span></button></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="plMa">Angle de coupe (°)</label><input id="plMa" type="number" inputmode="decimal" value="45" step="0.5" min="1" max="80"></div>
+        <div class="field"><label for="plMw">Côté contre le mur</label><select id="plMw"></select></div>
+      </div>
+      <p class="note">45° pour un coin de mur à 90°. Pour un coin, il faut deux pièces : l'une avec l'onglet au bout 1, l'autre avec l'onglet au bout 2 (elles sont symétriques).</p>
+    </div>
     <div id="pl2d" style="margin-top:12px"></div>
     <div id="pl3d"></div>
+    <div class="wdprocs chmodes" id="pl3v" role="group" aria-label="Vue 3D" hidden style="margin-top:6px"><button type="button" data-pl3v="piece" aria-pressed="true"><b>1 pièce</b><span>la pièce seule</span></button><button type="button" data-pl3v="angle" aria-pressed="false"><b>2 pièces</b><span>assemblées dans l'angle</span></button></div>
     <div id="plOut"></div>
     </div>
     <div class="tgrp" data-tg="photo" hidden>
@@ -4115,10 +4134,12 @@ function updateTubeUI() {
       alu: { lab: 'Alu', rho: 2.7, rm: 22, rn: 0.15, sp: '2 à 3°' }
     };
     const VSTD = [6, 8, 10, 12, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160];
-    const PLINTHE = { mat: 'inox', e: 2, Lp: 2000, sides: [20, 50, 100, 20], bends: [{ a: 180, r: 0, up: true }, { a: 90, r: 30, up: false }, { a: 180, r: 0, up: true }] };
+    const PLINTHE = { mat: 'inox', e: 2, Lp: 2000, sides: [20, 50, 100, 20], bends: [{ a: 180, r: 0, up: true }, { a: 90, r: 30, up: false }, { a: 180, r: 0, up: true }], mit: { b1: 'no', b2: 'no', ang: 45, wall: -1 } };
+    const fixMit = function (v) { if (!v.mit || typeof v.mit !== 'object') v.mit = { b1: 'no', b2: 'no', ang: 45, wall: -1 }; ['b1', 'b2'].forEach(function (k) { if (['no', 'in', 'out'].indexOf(v.mit[k]) < 0) v.mit[k] = 'no'; }); if (!(v.mit.ang > 0)) v.mit.ang = 45; if (typeof v.mit.wall !== 'number') v.mit.wall = -1; return v; };
     const ls = { get: function (k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
     let S = ls.get('lpb-pl', null);
     if (!S || !Array.isArray(S.sides) || !S.sides.length || !Array.isArray(S.bends) || S.bends.length !== S.sides.length - 1 || !MAT[S.mat]) S = JSON.parse(JSON.stringify(PLINTHE));
+    fixMit(S);
     const n1 = function (v) { return fmt(v, Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1); };
     const n2 = function (v) { return fmt(v, Math.abs(v * 10 - Math.round(v * 10)) < 0.005 ? 1 : 2); };
     const esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
@@ -4140,12 +4161,16 @@ function updateTubeUI() {
       el('plRows').innerHTML = h;
       el('plE').value = S.e; el('plLp').value = S.Lp;
       document.querySelectorAll('[data-plmat]').forEach(function (q) { q.setAttribute('aria-pressed', String(q.getAttribute('data-plmat') === S.mat)); });
+      el('plMa').value = S.mit.ang; wallOpts();
+      document.querySelectorAll('[data-plm]').forEach(function (q) { q.setAttribute('aria-pressed', String(S.mit['b' + q.getAttribute('data-plm')] === q.getAttribute('data-v'))); });
     }
+    function wallOpts() { const ws = wallIdx(); el('plMw').innerHTML = S.sides.map(function (L, i) { return '<option value="' + i + '"' + (i === ws ? ' selected' : '') + '>Côté ' + (i + 1) + ' (' + n1(+L || 0) + ' mm)</option>'; }).join(''); }
 
     function calc() {
       const M = MAT[S.mat] || MAT.acier, e = S.e, n = S.sides.length;
       if (!(e > 0)) return { err: "Tape l'épaisseur de la tôle." };
       if (S.sides.some(function (L) { return !(L >= 0); })) return { err: 'Tape la longueur de chaque côté.' };
+      if (!(S.Lp > 0)) return { err: 'Tape la longueur de la pièce.' };
       const V = VSTD.filter(function (v) { return v >= 8 * e - 1e-9; })[0] || VSTD[VSTD.length - 1], rNat = M.rn * V, B = [];
       for (let i = 0; i < n - 1; i++) {
         const b = S.bends[i], a = Math.min(180, Math.max(0, nv(b.a) || 0)), r = Math.max(0, nv(b.r) || 0), hem = a >= 179.5 && r < 0.25 * e;
@@ -4176,7 +4201,12 @@ function updateTubeUI() {
       });
       const order = B.filter(function (b) { return b.hem; }).concat(B.filter(function (b) { return !b.hem; }).sort(function (p, q) { return Math.min(p.i, n - 2 - p.i) - Math.min(q.i, n - 2 - q.i); }));
       const P = 1.33 * e * e * M.rm / V;
-      return { M: M, e: e, n: n, B: B, st: st, L: L, V: V, rNat: rNat, P: P, Pt: P * S.Lp / 1000, order: order, warn: warn, kg: L * S.Lp * e * M.rho * 1e-6 };
+      const R = { M: M, e: e, n: n, B: B, st: st, L: L, V: V, rNat: rNat, P: P, order: order, warn: warn };
+      R.mit = miter(R);
+      if (R.mit && R.mit.err) return { err: R.mit.err };
+      R.Lb = R.mit ? R.mit.Ltot : S.Lp;
+      R.Pt = P * R.Lb / 1000; R.kg = (R.mit ? R.mit.area : L * S.Lp) * e * M.rho * 1e-6;
+      return R;
     }
 
     /* fibre moyenne du profil, puis contour de la tôle (± e/2) */
@@ -4195,6 +4225,41 @@ function updateTubeUI() {
       const Lf = [], Rt = [];
       mid.forEach(function (m) { const nx = -Math.sin(m.d) * e / 2, ny = Math.cos(m.d) * e / 2; Lf.push([m.p[0] + nx, m.p[1] + ny]); Rt.push([m.p[0] - nx, m.p[1] - ny]); });
       return { poly: Lf.concat(Rt.reverse()), segs: segs, mid: mid };
+    }
+
+    /* points de la fibre moyenne, repérés par leur position u sur la tôle à plat */
+    function fiber(R) {
+      const e = R.e, F = [{ u: 0, p: [0, 0] }]; let p = [0, 0], d = 0, u = 0;
+      R.st.forEach(function (s, i) {
+        const sl = Math.max(0, s); p = [p[0] + sl * Math.cos(d), p[1] + sl * Math.sin(d)]; u += sl; F.push({ u: u, p: p.slice() });
+        if (i < R.B.length) {
+          const b = R.B[i], rm = b.r + e / 2, sg = b.up ? 1 : -1, ar = b.a * Math.PI / 180, c = [p[0] - sg * rm * Math.sin(d), p[1] + sg * rm * Math.cos(d)], N = Math.max(4, Math.ceil(b.a / 3));
+          for (let k = 1; k <= N; k++) { const t = d + sg * ar * k / N; F.push({ u: b.x0 + b.arc * k / N, p: [c[0] + sg * rm * Math.sin(t), c[1] - sg * rm * Math.cos(t)] }); }
+          d += sg * ar; p = F[F.length - 1].p.slice(); u = b.x1;
+        }
+      });
+      return F;
+    }
+    function wallIdx() { const w = S.mit && S.mit.wall; if (w >= 0 && w < S.sides.length) return w; let b = 0; S.sides.forEach(function (L, i) { if (+L > +S.sides[b]) b = i; }); return b; }
+    const MITL = { no: 'droit', 'in': 'onglet angle rentrant', out: 'onglet angle sortant' };
+    /* coupe d'onglet : plan de coupe parallèle au côté contre le mur, tourné de l'angle de coupe ; chaque point recule de (sa distance au mur) × tan(angle) */
+    function miter(R) {
+      const m = S.mit; if (!m || (m.b1 === 'no' && m.b2 === 'no') || !R.B.length) return null;
+      const ang = nv(m.ang); if (!(ang >= 1 && ang <= 80)) return { err: "Coupe d'onglet : tape un angle de coupe entre 1 et 80° (45° pour un coin de mur à 90°)." };
+      const Sx = section(R), w = wallIdx(), g = Sx.segs[w], cs = -Math.sin(g.d), sn = Math.cos(g.d);
+      const D0 = function (p) { return cs * (p[0] - g.a[0]) + sn * (p[1] - g.a[1]); };
+      let lo = Infinity, hi = -Infinity; Sx.poly.forEach(function (p) { const v = D0(p); lo = Math.min(lo, v); hi = Math.max(hi, v); });
+      const sg = -lo > hi ? -1 : 1, back = sg > 0 ? lo : -hi, T = Math.tan(ang * Math.PI / 180);
+      const dOf = function (p) { return sg * D0(p) - back; };
+      const off = function (t, dv) { return t === 'in' ? dv * T : t === 'out' ? -dv * T : 0; };
+      const F = fiber(R); let m1 = Infinity, m2 = Infinity;
+      F.forEach(function (f) { f.d = dOf(f.p); f.o1 = off(m.b1, f.d); f.o2 = off(m.b2, f.d); m1 = Math.min(m1, f.o1); m2 = Math.min(m2, f.o2); });
+      const Ltot = S.Lp - m1 - m2; let area = 0, gap = Infinity, Z1 = 0, Z2 = 0;
+      F.forEach(function (f) { f.z1 = f.o1 - m1; f.z2 = Ltot - (f.o2 - m2); gap = Math.min(gap, f.z2 - f.z1); Z1 = Math.max(Z1, f.z1); Z2 = Math.max(Z2, Ltot - f.z2); });
+      for (let k = 1; k < F.length; k++) area += (F[k].u - F[k - 1].u) * (F[k].z2 - F[k].z1 + F[k - 1].z2 - F[k - 1].z1) / 2;
+      if (!(gap > 1)) return { err: 'Pièce trop courte pour ces onglets : à ' + n1(ang) + '°, il faut au moins ' + n1(S.Lp - gap + 1) + ' mm de longueur.' };
+      const at = function (u, key) { for (let k = 1; k < F.length; k++) if (u <= F[k].u + 1e-9) { const a = F[k - 1], b = F[k], t = b.u - a.u > 1e-9 ? (u - a.u) / (b.u - a.u) : 1; return a[key] + (b[key] - a[key]) * t; } return F[F.length - 1][key]; };
+      return { F: F, T: T, ang: ang, Ltot: Ltot, area: area, wall: w, dOf: dOf, off: off, b1: m.b1, b2: m.b2, Z1: Z1, Z2: Z2, depth: hi - lo, z1: function (u) { return at(u, 'z1'); }, z2: function (u) { return at(u, 'z2'); } };
     }
 
     function svgSection(R) {
@@ -4216,7 +4281,35 @@ function updateTubeUI() {
       return o + '</svg>';
     }
 
+    function svgFlatM(R) {
+      const M = R.mit, F = M.F, W = 340, G = 28, mg = 15;
+      const k = Math.min((W - 48) / R.L, 150 / (Math.max(M.Z1, M.Z2) + mg)), wd = R.L * k, x0 = (W - wd) / 2 + 8;
+      const a = M.Z1 + mg, b = M.Z2 + mg, brk = a + b + 30 / k < M.Ltot, Hd = brk ? (a + b) * k + G : M.Ltot * k, top = 46, H = top + Hd + 46;
+      const ym = function (z) { if (!brk || z <= a) return z * k; if (z >= M.Ltot - b) return (a + z - (M.Ltot - b)) * k + G; return a * k + G * (z - a) / (M.Ltot - b - a); };
+      const X = function (u) { return (x0 + u * k).toFixed(1); }, Y = function (z) { return (top + Hd - ym(z)).toFixed(1); };
+      const pts = F.map(function (f) { return X(f.u) + ',' + Y(f.z1); }).concat(F.slice().reverse().map(function (f) { return X(f.u) + ',' + Y(f.z2); })).join(' ');
+      let o = '<svg class="plsvg plflat" viewBox="0 0 ' + W + ' ' + H.toFixed(0) + '" role="img" aria-label="Développé avec les onglets et les lignes de pliage"><defs><clipPath id="plClip"><polygon points="' + pts + '"/></clipPath></defs><polygon class="fl" points="' + pts + '"/><g clip-path="url(#plClip)">';
+      R.B.forEach(function (bd) {
+        o += '<rect class="bz" x="' + X(bd.x0) + '" y="' + top + '" width="' + Math.max(0.8, bd.arc * k).toFixed(1) + '" height="' + Hd.toFixed(1) + '"/>';
+        (bd.bump ? bd.hits : [bd.x]).forEach(function (x) { o += '<line class="' + (bd.bump ? 'ht' : 'bl') + '" x1="' + X(x) + '" y1="' + top + '" x2="' + X(x) + '" y2="' + (top + Hd).toFixed(1) + '"/>'; });
+      });
+      o += '</g>';
+      if (brk) {
+        const yb = top + Hd - a * k - G, zz = function (y) { let d = 'M' + (x0 - 5).toFixed(1) + ',' + y.toFixed(1); for (let x = x0 - 5, j = 0; x < x0 + wd + 5; x += 6, j++) d += ' L' + (x + 6).toFixed(1) + ',' + (y + (j % 2 ? -2.5 : 2.5)).toFixed(1); return d; };
+        o += '<rect x="' + (x0 - 6).toFixed(1) + '" y="' + (yb + 4).toFixed(1) + '" width="' + (wd + 12).toFixed(1) + '" height="' + (G - 8) + '" fill="var(--card)"/><path d="' + zz(yb + 4) + '" fill="none" stroke="var(--muted)" stroke-width=".8"/><path d="' + zz(yb + G - 4) + '" fill="none" stroke="var(--muted)" stroke-width=".8"/>';
+        o += '<text class="dm" x="' + (x0 + wd / 2).toFixed(1) + '" y="' + (yb + G / 2 + 4).toFixed(1) + '">longueur ' + n1(M.Ltot) + ' mm</text>';
+      } else o += '<text class="dm" transform="translate(' + (x0 - 9).toFixed(1) + ',' + (top + Hd / 2).toFixed(1) + ') rotate(-90)">' + n1(M.Ltot) + ' mm</text>';
+      R.B.forEach(function (bd, j) {
+        o += '<text x="' + X(bd.x) + '" y="' + (j % 2 ? 26 : 38) + '"><tspan font-weight="700">P' + (bd.i + 1) + '</tspan> ' + (bd.up ? '↑' : '↓') + n1(bd.a) + '°</text>';
+        o += '<text class="dm" x="' + X(bd.x) + '" y="' + (top + Hd + (j % 2 ? 26 : 14)).toFixed(1) + '">' + n1(bd.x) + '</text>';
+      });
+      o += '<text x="' + (W / 2) + '" y="12">Bout 2 : ' + MITL[M.b2] + '</text>';
+      o += '<text x="' + (W / 2) + '" y="' + (H - 3).toFixed(1) + '">Bout 1 : ' + MITL[M.b1] + ' · largeur ' + n1(R.L) + ' mm</text>';
+      return o + '</svg>';
+    }
+
     function svgFlat(R) {
+      if (R.mit) return svgFlatM(R);
       const W = 340, H = 150, x0 = 14, x1 = W - 14, y0 = 46, y1 = 104, k = (x1 - x0) / R.L;
       let o = '<svg class="plsvg plflat" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Développé avec les lignes de pliage"><rect class="fl" x="' + x0 + '" y="' + y0 + '" width="' + (x1 - x0) + '" height="' + (y1 - y0) + '"/>';
       R.B.forEach(function (b) {
@@ -4235,38 +4328,71 @@ function updateTubeUI() {
 
     function draw3(az, elv) {
       const R = calc(); if (R.err) return '';
-      const Sx = section(R), P = Sx.poly, sc = new Scene();
+      const Sx = section(R), P0 = Sx.poly, sc = new Scene(), M = R.mit;
+      /* avec un onglet, le côté contre le mur est mis à la verticale (comme posé) */
+      let phi = 0; if (M) { const f0 = Math.PI / 2 - Sx.segs[M.wall].d; let f = Math.atan2(Math.sin(f0), Math.cos(f0)); if (Math.abs(f) > Math.PI / 2) f += f > 0 ? -Math.PI : Math.PI; phi = f; }
+      const cf = Math.cos(phi), sf = Math.sin(phi), rot = function (p) { return [p[0] * cf - p[1] * sf, p[0] * sf + p[1] * cf]; }, P = P0.map(rot);
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; P.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
-      const D = Math.max(60, 0.9 * Math.max(x1 - x0, y1 - y0)), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-      const Q = function (p, y) { return [p[0] - cx, y - D / 2, p[1] - cy]; };
+      const sz = Math.max(x1 - x0, y1 - y0), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      let D = Math.max(60, 0.9 * sz), za = P.map(function () { return 0; }), zb;
+      if (M) {
+        const o1 = P0.map(function (p) { return M.off(M.b1, M.dOf(p)); }), o2 = P0.map(function (p) { return M.off(M.b2, M.dOf(p)); });
+        const a1 = Math.min.apply(null, o1), a2 = Math.min.apply(null, o2);
+        D = Math.max(D, Math.max.apply(null, o1) - a1 + Math.max.apply(null, o2) - a2 + 0.6 * sz);
+        za = o1.map(function (v) { return v - a1; }); zb = o2.map(function (v) { return D - (v - a2); });
+      } else zb = P.map(function () { return D; });
+      const Q = function (p, y) { return [p[0] - cx, y - D / 2, p[1] - cy]; }, faces = [];
+      const newell = function (pts, sy) { let nx = 0, ny = 0, nz = 0; for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length]; nx += (a[1] - b[1]) * (a[2] + b[2]); ny += (a[2] - b[2]) * (a[0] + b[0]); nz += (a[0] - b[0]) * (a[1] + b[1]); } const l = Math.hypot(nx, ny, nz) || 1, f = ny * sy < 0 ? -1 : 1; return [f * nx / l, f * ny / l, f * nz / l]; };
       let A = 0; for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length]; A += a[0] * b[1] - b[0] * a[1]; }
       const sgn = A > 0 ? 1 : -1, hue = S.mat === 'alu' ? 210 : S.mat === 'inox' ? 210 : 205, sat = S.mat === 'inox' ? 6 : S.mat === 'galva' ? 4 : 10, lum = S.mat === 'inox' ? 16 : S.mat === 'alu' ? 20 : 4;
       for (let k = 0; k < P.length; k++) {
         const a = P[k], b = P[(k + 1) % P.length], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (l < 1e-6) continue;
         const nrm = [sgn * dy / l, 0, -sgn * dx / l];
-        sc.poly([Q(a, 0), Q(b, 0), Q(b, D), Q(a, D)], nrm, hue, sat, lum);
+        const k1 = (k + 1) % P.length;
+        faces.push({ pts: [Q(a, za[k]), Q(b, za[k1]), Q(b, zb[k1]), Q(a, zb[k])], n: nrm, l: lum });
       }
-      sc.poly(P.map(function (p) { return Q(p, 0); }), [0, -1, 0], hue, sat, lum + 6);
-      sc.poly(P.map(function (p) { return Q(p, D); }), [0, 1, 0], hue, sat, lum + 6);
-      return sc.render(az, elv, 380, 260, 'Profil plié · ' + MAT[S.mat].lab.toLowerCase() + ' ' + n1(R.e) + ' mm · glisse');
+      const c1 = P.map(function (p, k) { return Q(p, za[k]); }), c2 = P.map(function (p, k) { return Q(p, zb[k]); });
+      faces.push({ pts: c1, n: newell(c1, -1), l: lum + 6 }, { pts: c2, n: newell(c2, 1), l: lum + 6 });
+      faces.forEach(function (f) { sc.poly(f.pts, f.n, hue, sat, f.l); });
+      const pair = M && st3.v === 'angle';
+      if (pair) {
+        /* la pièce qui vient en face : symétrique de celle-ci par rapport au plan de l'onglet */
+        const cap = M.b2 !== 'no' ? c2 : c1, pn = newell(cap, 1), p0 = cap[0];
+        const mir = function (v) { const t = 2 * ((v[0] - p0[0]) * pn[0] + (v[1] - p0[1]) * pn[1] + (v[2] - p0[2]) * pn[2]); return [v[0] - t * pn[0], v[1] - t * pn[1], v[2] - t * pn[2]]; };
+        const mirN = function (n) { const t = 2 * (n[0] * pn[0] + n[1] * pn[1] + n[2] * pn[2]); return [n[0] - t * pn[0], n[1] - t * pn[1], n[2] - t * pn[2]]; };
+        faces.forEach(function (f) { sc.poly(f.pts.map(mir), mirN(f.n), 32, sat + 22, f.l + 4); });
+        if (st3.auto) {
+          /* caméra placée dans la pièce, face au coin */
+          const g0 = M.dOf([0, 0]), rd = rot([M.dOf([1, 0]) - g0, M.dOf([0, 1]) - g0]), r1 = [rd[0], 0, rd[1]], r2 = mirN(r1), bx = r1[0] + r2[0], by = r1[1] + r2[1];
+          if (Math.hypot(bx, by) > 1e-6) { az = Math.atan2(-bx, -by) * 180 / Math.PI; elv = 24; st3.az = az; st3.el = elv; }
+          st3.auto = false;
+        }
+      }
+      if (M && !pair) {
+        const avg = function (L) { const q = [0, 0, 0]; L.forEach(function (v) { q[0] += v[0] / L.length; q[1] += v[1] / L.length; q[2] += v[2] / L.length; }); return q; };
+        const g1 = avg(c1), g2 = avg(c2); g1[1] -= 0.08 * D; g2[1] += 0.08 * D;
+        sc.text(g1, 'Bout 1', '#e8590c'); sc.text(g2, 'Bout 2', '#e8590c');
+      }
+      return sc.render(az, elv, 380, 260, (pair ? 'Les 2 pièces dans l\'angle (la 2e en couleur)' : M ? 'Profil plié avec onglets (longueur raccourcie)' : 'Profil plié') + ' · ' + MAT[S.mat].lab.toLowerCase() + ' ' + n1(R.e) + ' mm · glisse');
     }
 
     function out() {
       const R = calc(), box = el('plOut');
       ls.set('lpb-pl', S);
-      if (R.err) { box.innerHTML = '<div class="banner warn" style="margin-top:10px">' + esc(R.err) + '</div>'; el('pl2d').innerHTML = ''; r3(); return; }
+      if (R.err) { box.innerHTML = '<div class="banner warn" style="margin-top:10px">' + esc(R.err) + '</div>'; el('pl2d').innerHTML = ''; el('pl3v').hidden = true; r3(); return; }
       el('pl2d').innerHTML = svgSection(R);
       let h = '<div class="tiles" style="margin-top:12px">' +
         '<div class="tile wide"><div class="v">' + n1(R.L) + '<small>mm</small></div><div class="l">Développé : largeur de tôle à débiter</div></div>' +
-        '<div class="tile"><div class="v">' + n1(R.L) + ' × ' + n1(S.Lp) + '</div><div class="l">Tôle à couper (mm)</div></div>' +
+        '<div class="tile"><div class="v">' + n1(R.L) + ' × ' + n1(R.Lb) + '</div><div class="l">' + (R.mit ? 'Rectangle de tôle avant les onglets (mm)' : 'Tôle à couper (mm)') + '</div></div>' +
         '<div class="tile"><div class="v">' + fmt(R.kg, R.kg < 10 ? 2 : 1) + '<small>kg</small></div><div class="l">Poids</div></div>' +
         '<div class="tile"><div class="v">V ' + R.V + '</div><div class="l">Vé conseillé (≈ 8 × épaisseur)</div></div>' +
-        '<div class="tile"><div class="v">' + fmt(R.Pt, R.Pt < 10 ? 1 : 0) + '<small>t</small></div><div class="l">Force pour ' + n1(S.Lp) + ' mm (≈ ' + fmt(R.P, 1) + ' t/m)</div></div></div>';
-      h += '<h3 class="sub">Développé et lignes de pliage</h3>' + svgFlat(R);
+        '<div class="tile"><div class="v">' + fmt(R.Pt, R.Pt < 10 ? 1 : 0) + '<small>t</small></div><div class="l">Force pour ' + n1(R.Lb) + ' mm (≈ ' + fmt(R.P, 1) + ' t/m)</div></div></div>';
+      h += '<h3 class="sub">Développé et lignes de pliage' + (R.mit ? ', avec les onglets' : '') + '</h3>' + svgFlat(R);
+      if (R.mit) h += mitTable(R);
       h += '<div class="tablewrap"><table class="pltab"><thead><tr><th>Pli</th><th class="n">Ligne<br><small>du début</small></th><th class="n">Ligne<br><small>de la fin</small></th><th class="n">Longueur<br><small>de l\'arrondi</small></th></tr></thead><tbody>' +
         R.B.map(function (b) { return '<tr><td><b>P' + (b.i + 1) + '</b> ' + (b.up ? '↑' : '↓') + n1(b.a) + '°' + (b.hem ? '<br><small>ourlet écrasé</small>' : '<br><small>R ' + n1(b.r) + '</small>') + '</td><td class="n"><b>' + n1(b.x) + '</b></td><td class="n">' + n1(R.L - b.x) + '</td><td class="n">' + n2(b.arc) + '</td></tr>'; }).join('') + '</tbody></table></div>';
       h += '<p class="note">Lignes de pliage au milieu de chaque pli, mesurées sur la tôle à plat. La tôle est posée à plat, le côté 1 à gauche : « haut » plie vers toi, « bas » plie de l\'autre côté (retourne la tôle).</p>';
-      h += '<h3 class="sub">Ordre de pliage conseillé</h3><ol class="plord">' + R.order.map(function (b) {
+      h += '<h3 class="sub">Ordre de pliage conseillé</h3><ol class="plord">' + (R.mit ? '<li><b>Découpe d\'abord la tôle à plat avec ses onglets</b> (au laser avec le DXF, ou tracée à la main avec le tableau des reculs), puis plie. Ébavure les coupes.</li>' : '') + R.order.map(function (b) {
         const pos = 'ligne à ' + n1(b.x) + ' mm du début, ' + n1(R.L - b.x) + ' mm de la fin';
         if (b.hem) return '<li><b>P' + (b.i + 1) + ', ourlet écrasé</b> (' + pos + ') : pré-plie à 30 ou 35° au vé aigu (outil à 30°), puis écrase le pli à plat avec l\'outil d\'écrasement. Le rebord fait ' + n1(S.sides[b.i === 0 ? 0 : b.i + 1]) + ' mm.</li>';
         if (b.bump) return '<li><b>P' + (b.i + 1) + ', ' + n1(b.a) + '° rayon ' + n1(b.r) + '</b> : rayon trop grand pour le vé de ' + R.V + '. Soit un poinçon rayonné R' + n1(b.r) + ', soit le <b>pliage progressif</b> : ' + b.nh + ' coups de ' + fmt(b.da, 1) + '° tous les ' + n2(b.pitch) + ' mm, de ' + n1(b.hits[0]) + ' à ' + n1(b.hits[b.hits.length - 1]) + ' mm du début, avec un petit vé (environ ' + (VSTD.filter(function (v) { return v >= 5 * R.e; })[0] || R.V) + ' mm). Contrôle l\'arrondi au gabarit.</li>';
@@ -4277,22 +4403,47 @@ function updateTubeUI() {
       h += '<ul class="plnotes">' + R.warn.map(function (w) { return '<li class="w">' + esc(w) + '</li>'; }).join('') +
         '<li>Valeurs en mm. « Longueur de l\'arrondi » : la partie de la tôle qui forme le pli. Développé calculé selon la norme DIN 6935 (fibre neutre décalée selon rayon ÷ épaisseur). Les cotes sont extérieures : jusqu\'à la pointe des plis (ourlet : jusqu\'à l\'extérieur de l\'arrondi).</li>' +
         '<li>' + MAT[S.mat].lab + ' : retour élastique d\'environ ' + MAT[S.mat].sp + ' sur un pli à 90° ; surplie un peu. Le rayon réel dépend du vé et de la presse : plie une chute d\'essai et mesure avant de couper toute la série.</li>' +
-        '<li>Force estimée (presse en pliage en l\'air) : ' + fmt(R.P, 1) + ' t par mètre au vé de ' + R.V + ', soit ' + fmt(R.Pt, 1) + ' t pour ' + n1(S.Lp) + ' mm. Vérifie la capacité de ta presse.' + (R.B.some(function (b) { return b.hem; }) ? ' Écraser un ourlet demande nettement plus de force qu\'un pli en l\'air : sur une grande longueur, écrase en plusieurs fois si la presse est juste.' : '') + '</li></ul>';
+        '<li>Force estimée (presse en pliage en l\'air) : ' + fmt(R.P, 1) + ' t par mètre au vé de ' + R.V + ', soit ' + fmt(R.Pt, 1) + ' t pour ' + n1(R.Lb) + ' mm. Vérifie la capacité de ta presse.' + (R.B.some(function (b) { return b.hem; }) ? ' Écraser un ourlet demande nettement plus de force qu\'un pli en l\'air : sur une grande longueur, écrase en plusieurs fois si la presse est juste.' : '') + '</li></ul>';
       h += '<div class="csacts"><button type="button" class="primary" id="plDxf">DXF du développé</button><button type="button" id="plCopy">Copier les cotes</button></div><p class="note" id="plMsg" aria-live="polite"></p>';
       box.innerHTML = h;
+      el('pl3v').hidden = !R.mit;
       r3();
+    }
+
+    function mitTable(R) {
+      const M = R.mit, U = [{ u: 0, t: 'Bord du début' }];
+      R.B.forEach(function (b) {
+        const n = b.hem ? 1 : Math.max(2, Math.min(6, Math.round(b.arc / 8)));
+        for (let j = 0; j <= n; j++) U.push({ u: b.x0 + b.arc * j / n, t: (j === 0 ? 'Début ' : j === n ? 'Fin ' : '') + 'P' + (b.i + 1) + (j > 0 && j < n ? ' (' + j + '/' + n + ')' : '') });
+      });
+      U.push({ u: R.L, t: 'Bord de la fin' });
+      const V = U.filter(function (q, i) { return i === 0 || q.u - U[i - 1].u > 0.05; }), on1 = M.b1 !== 'no', on2 = M.b2 !== 'no';
+      return '<h3 class="sub">Tracé des onglets : reculs</h3><div class="tablewrap"><table class="pltab"><thead><tr><th>Point</th><th class="n">Position<br><small>sur la largeur</small></th>' + (on1 ? '<th class="n">Recul<br><small>bout 1</small></th>' : '') + (on2 ? '<th class="n">Recul<br><small>bout 2</small></th>' : '') + '</tr></thead><tbody>' +
+        V.map(function (q) { return '<tr><td>' + q.t + '</td><td class="n">' + n1(q.u) + '</td>' + (on1 ? '<td class="n"><b>' + n1(M.z1(q.u)) + '</b></td>' : '') + (on2 ? '<td class="n"><b>' + n1(M.Ltot - M.z2(q.u)) + '</b></td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>' +
+        '<p class="note">Tôle de ' + n1(R.L) + ' × ' + n1(M.Ltot) + ' mm. Pour chaque point : sa position mesurée depuis le bord du début (côté 1), et le recul à reporter depuis le bout de la tôle vers l\'intérieur. Relie les points : en ligne droite sur les parties plates, en courbe douce dans les arrondis. Le côté ' + (M.wall + 1) + ' est contre le mur ; onglet à ' + n1(M.ang) + '°. Avec la longueur de ' + n1(S.Lp) + ' mm mesurée contre le mur, d\'un bout à l\'autre.</p>';
     }
 
     function dxfFlat(R) {
       const N = function (v) { return (Math.round(v * 1000) / 1000).toString(); }, o = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];
       const Ln = function (lay, a, b) { o.push('0', 'LINE', '8', lay, '10', N(a[0]), '20', N(a[1]), '30', '0', '11', N(b[0]), '21', N(b[1]), '31', '0'); };
       const T = function (lay, p, h, t, rot) { o.push('0', 'TEXT', '8', lay, '10', N(p[0]), '20', N(p[1]), '30', '0', '40', N(h), '1', t, '50', N(rot || 0)); };
-      const L = R.L, H = S.Lp;
-      Ln('CONTOUR', [0, 0], [L, 0]); Ln('CONTOUR', [L, 0], [L, H]); Ln('CONTOUR', [L, H], [0, H]); Ln('CONTOUR', [0, H], [0, 0]);
-      const th = Math.max(2.5, Math.min(8, L / 40));
+      const L = R.L, H = R.Lb, M = R.mit, lo = function (x) { return M ? M.z1(x) : 0; }, hi = function (x) { return M ? M.z2(x) : H; };
+      if (M) {
+        /* contour fermé en une seule polyligne (reconnue comme pièce par les logiciels de découpe) */
+        const F = M.F, pts = [];
+        const add = function (q) { const l = pts[pts.length - 1]; if (!l || Math.hypot(q[0] - l[0], q[1] - l[1]) > 1e-4) pts.push(q); };
+        F.forEach(function (f) { add([f.u, f.z1]); });
+        for (let k = F.length - 1; k >= 0; k--) add([F[k].u, F[k].z2]);
+        if (Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 1e-4) pts.pop();
+        o.push('0', 'POLYLINE', '8', 'CONTOUR', '66', '1', '10', '0', '20', '0', '30', '0', '70', '1');
+        pts.forEach(function (q) { o.push('0', 'VERTEX', '8', 'CONTOUR', '10', N(q[0]), '20', N(q[1]), '30', '0'); });
+        o.push('0', 'SEQEND', '8', 'CONTOUR');
+      } else { Ln('CONTOUR', [0, 0], [L, 0]); Ln('CONTOUR', [L, 0], [L, H]); Ln('CONTOUR', [L, H], [0, H]); Ln('CONTOUR', [0, H], [0, 0]); }
+      const th = Math.max(2.5, Math.min(8, L / 40)), up = function (t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(); };
+      if (M) { T('TEXTE', [0, -2.2 * th], th, up('Bout 1 : ' + MITL[M.b1]), 0); T('TEXTE', [0, H + 1.2 * th], th, up('Bout 2 : ' + MITL[M.b2]), 0); }
       R.B.forEach(function (b) {
-        if (b.bump) b.hits.forEach(function (x) { Ln('PLIAGE_PROGRESSIF', [x, 0], [x, H]); });
-        else Ln('PLIAGE', [b.x, 0], [b.x, H]);
+        if (b.bump) b.hits.forEach(function (x) { Ln('PLIAGE_PROGRESSIF', [x, lo(x)], [x, hi(x)]); });
+        else Ln('PLIAGE', [b.x, lo(b.x)], [b.x, hi(b.x)]);
         T('TEXTE', [b.x - th * 0.4, H * 0.5], th, 'P' + (b.i + 1) + ' ' + (b.up ? 'HAUT' : 'BAS') + ' ' + n1(b.a).replace(',', '.') + ' R' + n1(b.r).replace(',', '.') + (b.bump ? ' (' + b.nh + ' COUPS)' : ''), 90);
       });
       o.push('0', 'ENDSEC', '0', 'EOF');
@@ -4300,18 +4451,19 @@ function updateTubeUI() {
     }
     function txt(R) {
       const L = ['TÔLE PLIÉE - ' + MAT[S.mat].lab + ' ' + n1(R.e) + ' mm, longueur ' + n1(S.Lp) + ' mm', 'Profil (cotes extérieures) : ' + S.sides.map(function (v, i) { return n1(v) + (i < R.B.length ? ' | ' + n1(R.B[i].a) + '° ' + (R.B[i].up ? 'haut' : 'bas') + ' R' + n1(R.B[i].r) + ' | ' : ''); }).join(''),
-        'Développé : ' + n1(R.L) + ' mm (tôle ' + n1(R.L) + ' x ' + n1(S.Lp) + ')'];
+        'Développé : ' + n1(R.L) + ' mm (tôle ' + n1(R.L) + ' x ' + n1(R.Lb) + ')'];
+      if (R.mit) L.push('Onglets ' + n1(R.mit.ang) + '° (côté ' + (R.mit.wall + 1) + ' contre le mur, longueur ' + n1(S.Lp) + ' mesurée au mur) : bout 1 ' + MITL[R.mit.b1] + ', bout 2 ' + MITL[R.mit.b2] + '. Découper les onglets à plat avant de plier.');
       R.B.forEach(function (b) { L.push('P' + (b.i + 1) + ' : ligne à ' + n1(b.x) + ' mm du début (' + n1(R.L - b.x) + ' de la fin), ' + n1(b.a) + '° ' + (b.up ? 'vers le haut' : 'vers le bas') + ', R' + n1(b.r) + (b.hem ? ', ourlet écrasé' : '') + (b.bump ? ', pliage progressif ' + b.nh + ' coups de ' + fmt(b.da, 1) + '° tous les ' + n2(b.pitch) + ' mm' : '')); });
       L.push('Vé ' + R.V + ' mm, environ ' + fmt(R.P, 1) + ' t/m.');
       return L.join('\n');
     }
 
-    const st3 = { az: -35, el: 22 };
+    const st3 = { az: -35, el: 22, v: 'piece' };
     const r3 = mount('pl3d', st3, draw3);
     rows(); out();
     el('plRows').addEventListener('input', function (ev) {
       const t = ev.target, g = function (a) { return t.getAttribute(a); };
-      if (g('data-pls') != null) S.sides[+g('data-pls')] = nv(t.value);
+      if (g('data-pls') != null) { S.sides[+g('data-pls')] = nv(t.value); wallOpts(); }
       else if (g('data-pla') != null) S.bends[+g('data-pla')].a = nv(t.value);
       else if (g('data-plr') != null) S.bends[+g('data-plr')].r = nv(t.value);
       else if (g('data-plu') != null) S.bends[+g('data-plu')].up = t.value === '1';
@@ -4333,17 +4485,21 @@ function updateTubeUI() {
     el('plAdd').addEventListener('click', function () { S.bends.push({ a: 90, r: S.e > 0 ? S.e : 1, up: true }); S.sides.push(50); rows(); out(); });
     el('plDel').addEventListener('click', function () { if (S.sides.length > 1) { S.sides.pop(); S.bends.pop(); rows(); out(); } });
     el('plEx').addEventListener('click', function () { S = JSON.parse(JSON.stringify(PLINTHE)); rows(); out(); });
+    document.querySelectorAll('[data-plm]').forEach(function (b) { b.addEventListener('click', function () { S.mit['b' + b.getAttribute('data-plm')] = b.getAttribute('data-v'); rows(); out(); }); });
+    el('plMa').addEventListener('input', function () { S.mit.ang = nv(this.value); out(); });
+    document.querySelectorAll('[data-pl3v]').forEach(function (b) { b.addEventListener('click', function () { st3.v = b.getAttribute('data-pl3v'); st3.auto = st3.v === 'angle'; document.querySelectorAll('[data-pl3v]').forEach(function (q) { q.setAttribute('aria-pressed', String(q === b)); }); r3(); }); });
+    el('plMw').addEventListener('change', function () { S.mit.wall = +this.value; out(); });
     el('plOut').addEventListener('click', function (ev) {
       const R = calc(); if (R.err) return;
       if (ev.target.id === 'plDxf') {
-        const name = 'tole-pliee-' + S.mat + '-' + n1(R.e).replace(',', '.') + 'mm-developpe-' + Math.round(R.L) + 'x' + Math.round(S.Lp) + '.dxf';
-        try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([dxfFlat(R)], { type: 'application/dxf' })); a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); el('plMsg').textContent = 'Fichier « ' + name + ' » prêt (dossier Téléchargements) : le contour à découper et les lignes de pliage sur des calques à part (PLIAGE, PLIAGE_PROGRESSIF).'; } catch (e) { el('plMsg').textContent = 'Téléchargement impossible ici.'; }
+        const name = 'tole-pliee-' + S.mat + '-' + n1(R.e).replace(',', '.') + 'mm-developpe-' + Math.round(R.L) + 'x' + Math.round(R.Lb) + (R.mit ? '-onglets' : '') + '.dxf';
+        try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([dxfFlat(R)], { type: 'application/dxf' })); a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); el('plMsg').textContent = 'Fichier « ' + name + ' » prêt (dossier Téléchargements) : le contour à découper' + (R.mit ? ' avec les onglets' : '') + ' et les lignes de pliage sur des calques à part (PLIAGE, PLIAGE_PROGRESSIF).'; } catch (e) { el('plMsg').textContent = 'Téléchargement impossible ici.'; }
       } else if (ev.target.id === 'plCopy') {
         const t = txt(R), ok = function () { el('plMsg').textContent = 'Cotes copiées.'; };
         try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { el('plMsg').textContent = 'Copie impossible ici.'; }); } catch (e) { el('plMsg').textContent = 'Copie impossible ici.'; }
       }
     });
-    window.LPB_PL = { calc: calc, S: function () { return S; }, set: function (v) { S = v; rows(); out(); } };
+    window.LPB_PL = { calc: calc, S: function () { return S; }, set: function (v) { S = fixMit(v); rows(); out(); } };
   })();
 
   /* 3. Décalage (deux coudes) */
