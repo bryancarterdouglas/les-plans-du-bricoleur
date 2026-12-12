@@ -4463,6 +4463,9 @@ function updateTubeUI() {
   /* acier et inox : intensité = a + b × vitesse de fil (m/min), droite passant par les bornes du fil G3Si1 ESAB OK Autrod 12.51 :
      Ø 0,8 : 60 A à 3,2 m/min, 200 A à 10 m/min ; Ø 1,0 : 80 A à 2,7, 300 A à 15 ; Ø 1,2 : 120 A à 2,5, 380 A à 15 */
   const WIRE_AFF = { acier: { 0.8: [-5.9, 20.59], 1: [31.7, 17.89], 1.2: [68, 20.8] } };
+  const WIRE_SPMAX = { 0.8: 200, 1: 300, 1.2: 380 }; /* intensité maxi du fil G3Si1 (ESAB OK Autrod 12.51), utilisée en pulvérisé */
+  /* plafond en pulvérisé : maxi du fil, sans dépasser la fin du tableau Fronius (tension connue) */
+  const spMaxOf = function (dd) { const af = WIRE_AFF.acier[dd], t = UFR[dd]; return Math.floor(Math.min(WIRE_SPMAX[dd], af[0] + af[1] * t[t.length - 1][0]) / 5) * 5; };
   /* tension d'arc : tableaux de réglage Fronius TransSteel (MAG manuel, G3Si1, M21) [vitesse de fil m/min, tension V], valeurs du fabricant */
   const UFR = {
     0.8: [[2.1, 13.7], [2.8, 15.8], [5.9, 17], [6.5, 18], [10.8, 20], [14, 23.4], [16.7, 27], [19, 27.8], [21, 30.4], [23, 32.6], [25, 34]],
@@ -4623,10 +4626,10 @@ function updateTubeUI() {
       const defw = alu ? (e <= 3 ? 1.0 : 1.2) : (e <= 2 ? 0.8 : e <= 5 ? 1.0 : 1.2);
       let d = dsel !== 'auto' ? parseFloat(dsel) : defw;
       const arcSel = alu ? 'auto' : el('wdArc').value, pk = el('wdPos').value, flat = pk === 'pa' || pk === 'pc';
-      const spOk = function (dd) { return TRANS[ref][dd][1] <= WIRE_RANGE[ref][dd][1]; }; /* le fil monte assez pour le pulvérisé */
+      const spOk = function (dd) { return alu ? TRANS[ref][dd][1] <= WIRE_RANGE[ref][dd][1] : TRANS.acier[dd][1] * 1.05 <= spMaxOf(dd); }; /* le fil monte assez pour le pulvérisé */
       if (dsel === 'auto' && !alu) {
         if (arcSel === 'sp') { /* pulvérisé demandé : premier Ø qui l'atteint */
-          const okw = [0.8, 1, 1.2].filter(spOk)[0];
+          const okw = [0.8, 1, 1.2].filter(function (dd) { return dd >= defw && spOk(dd); })[0] || [0.8, 1, 1.2].filter(spOk).pop();
           if (okw && okw !== defw) { d = okw; B.push({ l: 'info', t: "Fil Ø " + fx(d, 1) + " mm choisi automatiquement : le pulvérisé demande au moins " + TRANS.acier[d][1] + " A, et un fil plus fin n'y monte pas." }); }
         } else { /* on prend le premier Ø qui garde l'intensité hors zone globulaire */
           const want = function (z) { return arcSel === 'auto' && flat && e >= 6 ? z !== 'gl' : z === 'sc'; };
@@ -4635,25 +4638,29 @@ function updateTubeUI() {
         }
       }
       I = target; let adj = false;
-      const wr = WIRE_RANGE[ref][d];
-      if (wr && I > wr[1]) { B.push({ l: 'warn', t: "Le fil Ø " + fx(d, 1) + " mm est trop fin pour cette épaisseur : son intensité plafonne vers " + wr[1] + " A. Passe à un fil plus gros, ou soude en plusieurs passes avec préparation des bords." }); I = wr[1]; adj = true; }
-      else if (wr && I < wr[0]) { B.push({ l: 'warn', t: "Le fil Ø " + fx(d, 1) + " mm est trop gros pour cette épaisseur : sous " + wr[0] + " A l'arc devient instable et la tôle se perce. Prends un fil plus fin." }); I = wr[0]; adj = true; }
-      dia = d; Kw = WIRE_AMIN[ref][d]; tr = TRANS[ref][d]; const sc = GSCALE[ref][d], wr2 = WIRE_RANGE[ref][d];
+      tr = TRANS[ref][d];
+      const wr = WIRE_RANGE[ref][d], spMax = alu ? wr[1] : spMaxOf(d), canSp = spOk(d);
+      const zoneT = I <= tr[0] ? 'sc' : I < tr[1] ? 'gl' : 'sp';
+      const spWant = !alu && canSp && (arcSel === 'sp' || (arcSel === 'auto' && zoneT !== 'sc' && flat && e >= 6));
+      if (spWant && I > spMax) { B.push({ l: 'warn', t: "En pulvérisé, le fil Ø " + fx(d, 1) + " mm plafonne vers " + spMax + " A : il faudrait ≈ " + r0(I) + " A à " + fx(e, 1) + " mm. Soude en plusieurs passes avec un chanfrein, ou passe à un fil plus gros." }); I = spMax; adj = true; }
+      else if (!spWant) {
+        if (wr && I > wr[1]) { B.push({ l: 'warn', t: "Le fil Ø " + fx(d, 1) + " mm est trop fin pour cette épaisseur : son intensité plafonne vers " + wr[1] + " A. Passe à un fil plus gros, ou soude en plusieurs passes avec préparation des bords." }); I = wr[1]; adj = true; }
+        else if (wr && I < wr[0]) { B.push({ l: 'warn', t: "Le fil Ø " + fx(d, 1) + " mm est trop gros pour cette épaisseur : sous " + wr[0] + " A l'arc devient instable et la tôle se perce. Prends un fil plus fin." }); I = wr[0]; adj = true; }
+      } else if (I < wr[0]) { I = wr[0]; adj = true; }
+      dia = d; Kw = WIRE_AMIN[ref][d]; const sc = GSCALE[ref][d], wr2 = [wr[0], spWant ? spMax : wr[1]];
       { const af = !alu && WIRE_AFF.acier[d];
         IW = af ? function (w) { return af[0] + af[1] * w; } : function (w) { return w * Kw; };
         WI = af ? function (x) { return (x - af[0]) / af[1]; } : function (x) { return x / Kw; }; }
       fro = !alu && !!UFR[d];
       const Uw = fro ? function (x) { return UFR_K * interp(UFR[d], WI(x)); } : Uh;
-      const zone0 = I <= tr[0] ? 'sc' : I < tr[1] ? 'gl' : 'sp', canSp = tr[1] <= wr2[1];
+      const zone0 = I <= tr[0] ? 'sc' : I < tr[1] ? 'gl' : 'sp';
       let side = zone0, moved = false;
       if (alu) { if (zone0 === 'gl') { side = 'sp'; moved = true; } } /* aluminium : pulvérisé */
-      else if (arcSel === 'sp' && canSp) side = 'sp';
-      else if (arcSel === 'auto' && zone0 !== 'sc' && flat && e >= 6 && canSp) side = 'sp';
-      else side = 'sc';
+      else side = spWant ? 'sp' : 'sc';
       moved = moved || side !== zone0;
       const gtxt = "À " + fx(e, 1) + " mm, l'intensité d'usage (≈ " + r0(I) + " A avec un fil Ø " + fx(d, 1) + " mm) ";
       if (alu && moved) B.push({ l: 'info', t: gtxt + "tombe dans la zone globulaire (" + tr[0] + " à " + tr[1] + " A) : grosses gouttes, projections, fusion irrégulière. À éviter : la plage conseillée est calée en pulvérisé (≥ " + tr[1] + " A). Sur aluminium mince, un poste pulsé donne un bien meilleur résultat." });
-      else if (!alu && arcSel === 'sp' && !canSp) B.push({ l: 'warn', t: "Pulvérisé impossible avec un fil Ø " + fx(d, 1) + " mm : il faut au moins " + tr[1] + " A et ce fil plafonne vers " + wr2[1] + " A. Prends un fil Ø 1,2 mm (ou laisse le diamètre en automatique). En attendant, la plage est calée en court-circuit." });
+      else if (!alu && arcSel === 'sp' && !canSp) B.push({ l: 'warn', t: "Le fil Ø " + fx(d, 1) + " mm ne passe pas en pulvérisé : il faudrait plus de " + tr[1] + " A, c'est sa limite (" + spMax + " A). Prends un fil Ø 1,0 ou 1,2 mm, ou laisse le diamètre en automatique. La plage est calée en court-circuit." });
       else if (!alu && side === 'sp' && moved) B.push({ l: 'info', t: (zone0 === 'gl' ? gtxt + "tombe dans la zone globulaire (" + tr[0] + " à " + tr[1] + " A), à éviter. " : "") + "La plage conseillée est calée en pulvérisé (≥ " + tr[1] + " A), à plat : fort dépôt, cordon lisse, bonne pénétration. Il faut un poste qui monte à " + r0(Math.min(wr2[1], tr[1] * 1.15)) + " A ; sinon, choisis « Court-circuit seulement »." });
       else if (!alu && side === 'sc' && moved) B.push({ l: 'info', t: gtxt + (zone0 === 'gl' ? "tombe dans la zone globulaire (" + tr[0] + " à " + tr[1] + " A) : grosses gouttes, projections, fusion irrégulière. À éviter" : "correspond au pulvérisé (≥ " + tr[1] + " A)") + " : la plage conseillée est calée en court-circuit (≤ " + tr[0] + " A)" + (arcSel === 'sc' ? " comme tu l'as choisi" : !flat ? ", car le pulvérisé ne se fait qu'à plat (PA, PB, PC)" : e < 6 ? "" : !canSp ? ", car ce fil ne monte pas assez pour le pulvérisé" : "") + (e >= 6 ? ", en plusieurs passes avec un chanfrein soigné." : ".") });
       if (side === 'sc') {
@@ -4688,6 +4695,14 @@ function updateTubeUI() {
       rows.push(["Vitesse de fil", fx(WI(Imin), 1) + " à " + fx(WI(Imax), 1) + " m/min", "Fil Ø " + fx(d, 1) + " mm, réglée à " + fx(wfs, 1) + " m/min" + (alu ? "" : " (correspondance intensité / vitesse de fil d'après les données du fil ESAB G3Si1)") + ". " + (manual ? "C'est le vrai réglage d'intensité sur un poste manuel." : "Déduite par le poste.")]);
       rows.push(["Tension d'arc", manual ? fx(Ulo, 1) + " à " + fx(Uhi, 1) + " V" : "≈ " + fx(U, 1) + " V (déduite)", manual ? "Idéale pour " + r0(I) + " A (" + (fro ? "tableaux Fronius TransSteel du fil Ø " + fx(d, 1) + " mm en M21" + (fam === 'inox' ? ", même courbe que l'acier" : "") : "U = 14 + 0,05 × I" + (he.dU ? " + " + fx(he.dU, 1) + " V pour l'hélium" : "")) + ", ± 1,5 V) ; réglée à " + fx(U, 1) + " V. " + (mode === 'sp' ? "Affine à l'oreille : en pulvérisé, l'arc fait un léger sifflement continu, sans crépitement ni projections." : "Affine à l'oreille : un crépitement régulier, comme du lard qui grésille, signale le bon réglage.") : "Corrige avec la « longueur d'arc » du poste (− arc plus court, + plus long) plutôt qu'en forçant la tension."]);
       rows.push(["Mode d'arc", MODE_N[mode], "Court-circuit jusqu'à ≈ " + tr[0] + " A, globulaire de " + tr[0] + " à " + tr[1] + " A, pulvérisé au-delà (fil Ø " + fx(d, 1) + " mm, " + (alu ? "argon pur" : "Ar + 18 % CO" + MSUB) + " : ordres de grandeur). " + (alu ? "En dessous de 3 mm, un poste pulsé donne un cordon bien plus propre." : "Le globulaire est une zone à éviter : projections et fusion irrégulière. La plage conseillée ne l'utilise pas.")]);
+      if (!alu) { /* les deux réglages qui évitent le globulaire, avec le fil choisi */
+        const v = function (a, b) { return a + " à " + b + " A (fil " + fx(WI(a), 1) + " à " + fx(WI(b), 1) + " m/min, ≈ " + fx(Uw(a), 1) + " à " + fx(Uw(b), 1) + " V)"; };
+        const sLo = side === 'sc' ? Imin : Math.max(wr[0], r0(tr[0] * 0.8)), sHi = side === 'sc' ? Imax : Math.min(wr[1], tr[0]), pLo = side === 'sp' ? Imin : tr[1], pHi = side === 'sp' ? Imax : Math.min(spMax, r0(tr[1] * 1.15));
+        rows.push(["Pour éviter le globulaire", "Court-circuit ≤ " + tr[0] + " A" + (canSp ? " ou pulvérisé ≥ " + tr[1] + " A" : ""),
+          "Avec un fil Ø " + fx(d, 1) + " mm. Court-circuit : " + v(sLo, sHi) + ", toutes positions. " +
+          (canSp ? "Pulvérisé : " + v(pLo, pHi) + ", à plat seulement, avec un poste qui monte à " + pHi + " A. " : "Pas de pulvérisé avec ce fil (sa limite est " + spMax + " A) : il faut du Ø 1,0 ou 1,2 mm. ") +
+          "Entre " + tr[0] + " et " + tr[1] + " A, c'est le globulaire : à éviter. Choisis le « Mode d'arc » et les jauges suivent."]);
+      }
       { const wl = G.lvl(I) === 'err' && (I < wr2[0] || I > wr2[1]);
         C.push(wl ? { l: 'err', t: "Fil Ø " + fx(d, 1) + " mm : plage d'emploi " + wr2[0] + " à " + wr2[1] + " A, et tu es à " + r0(I) + " A. " + (I > wr2[1] ? "Le fil est trop fin pour ce courant : change de diamètre." : "Sous ce courant l'arc devient instable : prends un fil plus fin.") } : { l: 'ok', t: "Fil Ø " + fx(d, 1) + " mm : l'intensité reste dans sa plage d'emploi (" + wr2[0] + " à " + wr2[1] + " A)." }); }
       if (mode === 'gl') C.push({ l: 'warn', t: "Arc globulaire à " + r0(I) + " A : zone à éviter (grosses gouttes, projections, fusion irrégulière). Passe sous " + tr[0] + " A (court-circuit), au-dessus de " + tr[1] + " A (pulvérisé), ou utilise un poste pulsé." });
