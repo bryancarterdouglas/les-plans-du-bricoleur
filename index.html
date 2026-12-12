@@ -172,6 +172,48 @@ textarea.fallback{width:100%;min-height:140px;margin-top:8px;font-family:var(--f
 td.cheap{color:var(--ok-ink);font-weight:600}
 .disclaimer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
 .wlist{list-style:none;margin:0 0 8px;padding:0}.wlist li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.wlist li.cur{background:var(--accent-soft,rgba(230,90,20,.12));margin:0 -8px;padding:9px 8px;border-radius:8px}.wlist li b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.cutsheet{margin-top:6px}
+.cutsheet .csg{margin:0 0 14px}
+.cutsheet .csgh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;padding:8px 10px;border-radius:8px;background:var(--surface-2,rgba(127,127,127,.12));font-size:14px}
+.cutsheet .csgh span{font-size:12.5px;color:var(--muted)}
+.cutsheet .csr{display:grid;grid-template-columns:26px 40px minmax(0,1fr) 78px;grid-template-areas:"rep q l s" "rep q c c" "n n n n";align-items:center;gap:1px 6px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.cutsheet .csr.csp{grid-template-areas:"rep q l l" "rep q c c" "n n n n"}
+.cutsheet .csrep{grid-area:rep;font:700 16px/1 var(--font-mono,monospace)}
+.cutsheet .csq{grid-area:q;font:700 16px/1 var(--font-mono,monospace);text-align:right;white-space:nowrap}
+.cutsheet .csq small{font-weight:400;color:var(--muted)}
+.cutsheet .csl{grid-area:l;font-size:13px;white-space:nowrap}
+.cutsheet .csl b{font:700 18px/1.1 var(--font-mono,monospace)}
+.cutsheet .csc{grid-area:c;font-size:12.5px;line-height:1.3;color:var(--muted)}
+.cutsheet .csc b{color:var(--ink);font-weight:600}
+.cutsheet .css{grid-area:s;width:78px;height:20px;justify-self:end}
+.cutsheet .css polygon{fill:rgba(127,140,160,.25);stroke:var(--ink);stroke-width:1}
+.cutsheet .css line{stroke:var(--ink);stroke-width:.8}
+.cutsheet .csbuy{margin:0 0 12px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:13.5px}
+.cutsheet .csbuy ul{margin:4px 0 0;padding-left:18px}
+.cutsheet .csbars{margin:10px 0 4px}
+.cutsheet .csbh{font-size:13px;margin:0 2px 6px}.cutsheet .csbh span{color:var(--muted);font-size:12px}
+.cutsheet .csbar{display:flex;align-items:center;gap:6px;margin:0 0 5px}
+.cutsheet .csbl{width:16px;text-align:right;font:600 12px var(--font-mono,monospace);color:var(--muted)}
+.cutsheet .csbsvg{flex:1;min-width:0;height:auto;display:block}
+.cutsheet .csbsvg .bg{fill:rgba(127,127,127,.16)}
+.cutsheet .csbsvg .bo{fill:none;stroke:var(--ink);stroke-width:.8}
+.cutsheet .csbsvg .pc{fill:rgba(232,89,12,.22);stroke:var(--ink);stroke-width:.6}
+.cutsheet .csbsvg .pc.pt{fill:rgba(232,89,12,.38)}
+.cutsheet .csbsvg text{font:8.5px var(--font-mono,monospace);fill:var(--ink);text-anchor:middle}
+.cutsheet .csbsvg text.rs{fill:var(--muted)}
+.cutsheet .csbsvg .tk{stroke:#e8590c;stroke-width:1.6;stroke-linecap:round}
+.cutsheet .csg-note{margin:6px 2px 4px;color:var(--ink);font-size:12.5px}
+.cutsheet .csn{grid-area:n;font-size:12.5px;color:var(--muted)}
+.cutsheet .csnote{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+.csacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+@media print{
+.cutsheet .csgh{background:#e9edf2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cutsheet .csr{break-inside:avoid;padding:4px 2px}
+.cutsheet .css polygon{fill:#e3e8ee;stroke:#16202c}
+.cutsheet .csbsvg .bg{fill:#e9ecef}.cutsheet .csbsvg .pc{fill:#f6d9c8}.cutsheet .csbsvg *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cutsheet .csbar{break-inside:avoid}
+.csprint{break-before:page}
+}
 /*DW-CSS-START*/
 /* Dessin 2D et lecteur 3D */
 #dw2Panel[hidden],#dv3Panel[hidden],#asmPanel[hidden],#dvTo2d[hidden]{display:none!important}
@@ -1278,6 +1320,9 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
         <div class="dwacts"><button type="button" id="asmPdf" class="primary">Exporter le plan en PDF</button></div>
         <p class="note" id="asmMsg" aria-live="polite">Les longueurs se tapent à l'axe du profilé (d'un nœud au suivant). Un renfort relie deux barres : l'appli calcule sa longueur. Le plan donne les longueurs hors-tout de débit et les angles de coupe.</p>
         <div id="asmBoxTxt"></div>
+        <h3 class="sub">Feuille de débit (commande à la coupe)</h3>
+        <p class="note">Une feuille à part pour commander à la coupe (Métalodétail, Debrunner…) et pour vérifier : pièces identiques sous le même repère que sur le plan, avec la quantité, la longueur, l'angle et le sens de chaque coupe. Elle est aussi ajoutée au plan PDF.</p>
+        <div id="asmCut"></div>
       </div>
     </div>
 
@@ -1312,7 +1357,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.56</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.57</span></p>
 </div>
 
 <script>
@@ -1787,6 +1832,379 @@ const sheetItems = function (p) {
 };
 
 // ==PURE-END==
+
+/* ---------- Feuille de débit pour la commande à la coupe (Métalodétail, Debrunner…) ----------
+   sheet = { file, title, sub, sets, bar, groups: [{ prof, mat, kgm, pcs: [{ rep, name, qty, L, Lmin, a1, a2, s1, s2, face }] }],
+             plates: [{ rep, name, qty, a, b, t, holes, mat }] }
+   L : longueur hors tout (pointe à pointe) ; a1, a2 : angle de chaque coupe depuis la coupe droite (0 = droite, 45 = onglet) ;
+   s1, s2 : arête raccourcie par la coupe ('top' ou 'bot', pour le croquis et le sens) ; face : largeur de la face où l'angle se voit */
+const CutSheet = (function () {
+  const n1 = function (v) { return fmt(v, Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1); };
+  const esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  const ang = function (a) { return a < 0.5 ? 'droite' : n1(a) + '°'; };
+  const angled = function (q) { return q.a1 >= 0.5 || q.a2 >= 0.5; };
+  const sense = function (q) { return q.a1 >= 0.5 && q.a2 >= 0.5 && q.s1 && q.s2 ? (q.s1 === q.s2 ? 'en trapèze' : 'parallèles') : ''; };
+  const faceTxt = function (q, short) { return typeof q.face === 'string' ? q.face : (short ? 'face de ' : 'sur la face de ') + n1(q.face) + (short ? '' : ' mm'); };
+  const cutsTxt = function (q) { return angled(q) ? ang(q.a1) + ' / ' + ang(q.a2) : 'droite aux 2 bouts'; };
+  const pl = function (n, w) { return n + ' ' + w + (n > 1 ? 's' : ''); };
+  const natural = function (a, b) { return String(a.rep).localeCompare(String(b.rep), 'fr', { numeric: true }); };
+  /* plan de coupe si on achète en barres : chaque pièce garde ses coupes (droites, 45°, autres angles).
+     Deux pièces voisines partagent leur coupe en biais quand c'est possible : la pièce suivante est retournée
+     (dessus-dessous ou bout pour bout) selon ce que le profilé permet. Trait de scie compté entre deux pièces ;
+     une pièce plus longue qu'une barre est coupée en morceaux droits à raccorder. */
+  const TF = { all: ['id', 'x', 'u', 'r'], x: ['id', 'x'], rot: ['id', 'r'], none: ['id'] };
+  const flip = function (v) { return v === 'top' ? 'bot' : v === 'bot' ? 'top' : ''; };
+  function orient(q, t) {
+    if (t === 'x') return [q.a2, q.s2, q.a1, q.s1];
+    if (t === 'u') return [q.a1, flip(q.s1), q.a2, flip(q.s2)];
+    if (t === 'r') return [q.a2, flip(q.s2), q.a1, flip(q.s1)];
+    return [q.a1, q.s1, q.a2, q.s2];
+  }
+  function geo(q, o) {
+    const w = q.w || 0, d = function (a) { return a >= 0.5 ? w * Math.tan(Math.min(a, 80) * Math.PI / 180) : 0; };
+    const d1 = d(o[0]), d2 = d(o[2]), s1 = o[1] || 'bot', s2 = o[3] || 'bot';
+    const TL = s1 === 'top' ? d1 : 0, BL = s1 === 'bot' ? d1 : 0, tT = (s2 === 'top' ? d2 : 0) + TL, tB = (s2 === 'bot' ? d2 : 0) + BL, R = q.L + Math.min(tT, tB);
+    return { TL: TL, BL: BL, TR: R - (s2 === 'top' ? d2 : 0), BR: R - (s2 === 'bot' ? d2 : 0), aL: o[0] || 0, aR: o[2] || 0 };
+  }
+  function place(bin, it, BAR, KERF, force) {
+    let best = null;
+    TF[it.sym || 'all'].forEach(function (t) {
+      const g = geo(it, orient(it, t));
+      const X = !bin.items.length ? -Math.min(g.TL, g.BL) : Math.max(bin.qt - g.TL, bin.qb - g.BL) + KERF / Math.cos(Math.min(80, Math.max(bin.aR, g.aL)) * Math.PI / 180);
+      const end = X + Math.max(g.TR, g.BR);
+      if ((force || end <= BAR + 1e-6) && (!best || end < best.end - 1e-9)) best = { X: X, g: g, end: end };
+    });
+    if (best) {
+      const X = best.X, g = best.g;
+      bin.items.push({ rep: it.rep, L: it.L, part: it.part, aL: g.aL, aR: g.aR, poly: [[X + g.TL, 0], [X + g.TR, 0], [X + g.BR, 1], [X + g.BL, 1]] });
+      bin.qt = X + g.TR; bin.qb = X + g.BR; bin.aR = g.aR; bin.used = Math.max(bin.used || 0, best.end);
+    }
+    return !!best;
+  }
+  const expand = function (q, BAR) {
+    const out = []; let l = q.L;
+    if (l <= BAR + 1e-9) return [q];
+    while (l > BAR + 1e-9) { out.push({ rep: q.rep, L: BAR, part: true, a1: 0, a2: 0, w: 0 }); l -= BAR; }
+    out.push({ rep: q.rep, L: l, part: true, a1: 0, a2: 0, w: 0 }); return out;
+  };
+  function packBars(pcs, BAR, KERF) {
+    const items = [], bins = [];
+    pcs.forEach(function (q) { for (let k = 0; k < q.qty; k++) expand(q, BAR).forEach(function (it) { items.push(it); }); });
+    items.sort(function (a, b) { return b.L - a.L; });
+    items.forEach(function (it) {
+      if (bins.some(function (bn) { return place(bn, it, BAR, KERF); })) return;
+      const bn = { items: [], used: 0 }; place(bn, it, BAR, KERF, true); bins.push(bn);
+    });
+    return bins;
+  }
+  /* barres déjà réparties ailleurs (meubles) : même ordre, coupes dessinées et emboîtées */
+  function layBars(preset, pcs, BAR, KERF) {
+    const by = {}; pcs.forEach(function (q) { by[q.rep] = q; });
+    return preset.map(function (b) { const bn = { items: [], used: 0 }; b.items.forEach(function (it) { const q = by[it.rep] || { rep: it.rep, L: it.L, a1: 0, a2: 0 }; place(bn, Object.assign({}, q, { L: it.L }), BAR, KERF, true); }); return bn; });
+  }
+  function prep(S) {
+    const BAR = S.bar || 6000, KERF = S.kerf || 3;
+    const groups = (S.groups || []).filter(function (g) { return g.pcs && g.pcs.some(function (q) { return q.qty > 0; }); }).map(function (g) {
+      const pcs = g.pcs.filter(function (q) { return q.qty > 0; }).slice().sort(natural);
+      let n = 0, mm = 0;
+      pcs.forEach(function (q) { n += q.qty; mm += q.qty * q.L; });
+      const bins = g.bins ? layBars(g.bins, pcs, BAR, KERF) : packBars(pcs, BAR, KERF);
+      return { prof: g.prof, mat: g.mat, note: g.note || '', pcs: pcs, n: n, m: mm / 1000, kg: g.kgm ? g.kgm * mm / 1000 : 0, nb: bins.length, bins: bins, bar: BAR, kerf: KERF };
+    });
+    const plates = (S.plates || []).filter(function (q) { return q.qty > 0; }).slice().sort(natural);
+    return { S: S, groups: groups, plates: plates };
+  }
+  /* croquis : barre vue de face, arête « top » en haut ; renvoie les 4 coins */
+  function shape(q, W, H) {
+    const dx = function (a) { return a >= 0.5 ? Math.min(H * Math.tan(Math.min(a, 75) * Math.PI / 180), W * 0.32) : 0; };
+    const d1 = dx(q.a1), d2 = dx(q.a2), s1 = q.s1 || 'bot', s2 = q.s2 || 'bot';
+    return [[s1 === 'top' ? d1 : 0, 0], [W - (s2 === 'top' ? d2 : 0), 0], [W - (s2 === 'bot' ? d2 : 0), H], [s1 === 'bot' ? d1 : 0, H]];
+  }
+  /* traits intérieurs du croquis pour un profilé en I, H ou U : âme en pointillé (vue sur l'aile), ailes en trait fin (vue sur l'âme) */
+  function secLines(q, W, H) {
+    const S = q.sec; if (!S) return [];
+    const P = shape(q, W, H), xl = function (y) { return P[0][0] + (P[3][0] - P[0][0]) * y / H; }, xr = function (y) { return P[1][0] + (P[2][0] - P[1][0]) * y / H; };
+    const at = function (y, dash) { return { a: [xl(y), y], b: [xr(y), y], dash: dash }; }, m = H * 0.1;
+    if (S.view === 'ame') { const t = Math.max(m, Math.min(H * 0.3, S.tf * H)); return [at(t, false), at(H - t, false)]; }
+    const t = Math.max(m, Math.min(H * 0.3, S.tw * H));
+    return S.web === 'mid' ? [at(H / 2, true)] : S.web === 'top' ? [at(t, true)] : [at(H - t, true)];
+  }
+  function svgShape(q) {
+    const P = shape(q, 76, 12).map(function (p) { return (p[0] + 4).toFixed(1) + ',' + (p[1] + 5).toFixed(1); }).join(' ');
+    const L = secLines(q, 76, 12).map(function (l) { return '<line x1="' + (l.a[0] + 4).toFixed(1) + '" y1="' + (l.a[1] + 5).toFixed(1) + '" x2="' + (l.b[0] + 4).toFixed(1) + '" y2="' + (l.b[1] + 5).toFixed(1) + '"' + (l.dash ? ' stroke-dasharray="3 2"' : '') + '/>'; }).join('');
+    return '<svg class="css" viewBox="0 0 84 22" aria-hidden="true"><polygon points="' + P + '"/>' + L + '</svg>';
+  }
+  /* coupes en biais d'une barre : position (milieu de la coupe), pente et angle ; une coupe partagée n'est comptée qu'une fois */
+  function barCuts(b, BAR, ang) {
+    const out = [];
+    b.items.forEach(function (it, j) {
+      [[it.poly[0][0], it.poly[3][0], it.aL], [it.poly[1][0], it.poly[2][0], it.aR]].forEach(function (c) {
+        if (Math.abs(c[0] - c[1]) < 0.05) return;
+        const m = (c[0] + c[1]) / 2, lean = c[1] > c[0] ? 1 : -1;
+        if (out.some(function (o) { return o.lean === lean && Math.abs(o.m - m) < BAR * 0.004; })) return;
+        out.push({ m: m, lean: lean, a: c[2] });
+      });
+    });
+    return out;
+  }
+  function barSvg(b, BAR) {
+    const VW = 360, TK = 8, VH = 24 + TK, kx = VW / BAR, X = function (x) { return (Math.max(0, Math.min(BAR, x)) * kx).toFixed(2); }, Y = function (y) { return (TK + 1 + y * (VH - TK - 2)).toFixed(2); };
+    let o = '<svg class="csbsvg" viewBox="0 0 ' + VW + ' ' + VH + '" role="img" aria-label="Barre de ' + fmt(BAR / 1000) + ' m"><rect class="bg" x="0" y="' + (TK + 1) + '" width="' + VW + '" height="' + (VH - TK - 2) + '"/>';
+    barCuts(b, BAR).forEach(function (c) { const dx = Math.min(10, 6.5 * Math.tan(Math.min(c.a || 45, 75) * Math.PI / 180)) / 2 * c.lean, x = Math.max(4, Math.min(VW - 4, c.m * kx)); o += '<line class="tk" x1="' + (x - dx).toFixed(1) + '" y1="0.8" x2="' + (x + dx).toFixed(1) + '" y2="7.2"/>'; });
+    b.items.forEach(function (it) {
+      o += '<polygon class="' + (it.part ? 'pc pt' : 'pc') + '" points="' + it.poly.map(function (p) { return X(p[0]) + ',' + Y(p[1]); }).join(' ') + '"><title>' + esc(it.rep) + ' : ' + n1(it.L) + ' mm' + (it.part ? ' (morceau à raccorder)' : '') + '</title></polygon>';
+    });
+    b.items.forEach(function (it) {
+      const x0 = (it.poly[0][0] + it.poly[3][0]) / 2, x1 = (it.poly[1][0] + it.poly[2][0]) / 2, wpx = (x1 - x0) * kx, cx = ((x0 + x1) / 2 * kx).toFixed(1);
+      if (wpx > 9) o += '<text x="' + cx + '" y="' + (TK + (VH - TK) / 2 + 3).toFixed(1) + '"><tspan font-weight="700">' + esc(it.rep) + '</tspan>' + (wpx > 44 ? ' ' + n1(it.L) : '') + '</text>';
+    });
+    const rest = BAR - b.used;
+    if (rest * kx > 46) o += '<text class="rs" x="' + ((b.used + rest / 2) * kx).toFixed(1) + '" y="' + (TK + (VH - TK) / 2 + 3).toFixed(1) + '">reste ' + n1(rest) + '</text>';
+    return o + '<rect class="bo" x="0.4" y="' + (TK + 1) + '" width="' + (VW - 0.8) + '" height="' + (VH - TK - 2) + '"/></svg>';
+  }
+  function html(S) {
+    const P = prep(S);
+    if (!P.groups.length && !P.plates.length) return '<p class="note">Aucune pièce à débiter.</p>';
+    let h = '<div class="cutsheet">';
+    if ((S.sets || 1) > 1) h += '<p class="csnote"><b>Quantités pour ' + S.sets + ' ensembles</b> (déjà multipliées).</p>';
+    if (P.groups.length) h += '<div class="csbuy"><b>Barres de ' + fmt(P.groups[0].bar / 1000) + ' m à commander</b> (si tu achètes en barres) :<ul>' + P.groups.map(function (g) { return '<li><b>' + g.nb + ' ×</b> ' + esc(g.prof) + (g.mat ? ' · ' + esc(g.mat) : '') + '</li>'; }).join('') + '</ul></div>';
+    P.groups.forEach(function (g) {
+      h += '<div class="csg"><div class="csgh"><b>' + esc(g.prof) + (g.mat ? ' · ' + esc(g.mat) : '') + '</b><span>' + pl(g.n, 'pièce') + ' · ' + fmt(g.m, 2) + ' m' + (g.kg ? ' · ≈ ' + fmt(g.kg, 1) + ' kg' : '') + '</span></div>';
+      if (g.note) h += '<p class="csnote csg-note">' + esc(g.note) + '</p>';
+      h += '<div class="csrows">' + g.pcs.map(function (q) {
+        const sn = sense(q);
+        const more = [sn, q.Lmin != null && Math.abs(q.Lmin - q.L) > 0.05 ? 'petit côté ' + n1(q.Lmin) : '', angled(q) && q.face ? faceTxt(q) : ''].filter(Boolean);
+        return '<div class="csr"><span class="csrep">' + esc(q.rep) + '</span><span class="csq">' + q.qty + '<small> ×</small></span>' +
+          '<span class="csl"><b>' + n1(q.L) + '</b> mm</span>' + svgShape(q) +
+          '<span class="csc"><b>' + cutsTxt(q) + '</b>' + (more.length ? ' · ' + esc(more.join(' · ')) : '') + '</span><span class="csn">' + esc(q.name) + '</span></div>';
+      }).join('') + '</div>';
+      h += '<div class="csbars"><div class="csbh">Plan de coupe : <b>' + pl(g.nb, 'barre') + ' de ' + fmt(g.bar / 1000) + ' m</b> <span>(traits de scie de ' + fmt(g.kerf) + ' mm compris). Le petit trait au-dessus de la barre marque une coupe en biais et son sens ; deux pièces voisines partagent la même coupe quand c\'est possible.</span></div>' + g.bins.map(function (b, i) {
+        return '<div class="csbar"><span class="csbl">' + (i + 1) + '</span>' + barSvg(b, g.bar) + '</div>';
+      }).join('') + '</div></div>';
+    });
+    if (P.plates.length) {
+      h += '<div class="csg"><div class="csgh"><b>Platines et tôles</b><span>découpe laser, plasma ou cisaille</span></div><div class="csrows">' + P.plates.map(function (q) {
+        return '<div class="csr csp"><span class="csrep">' + esc(q.rep) + '</span><span class="csq">' + q.qty + '<small> ×</small></span>' +
+          '<span class="csl"><b>' + n1(q.a) + ' × ' + n1(q.b) + '</b> mm</span><span class="csc"><b>épaisseur ' + n1(q.t) + ' mm</b> · ' + esc(q.holes || 'sans trou') + (q.mat ? ' · ' + esc(q.mat) : '') + '</span>' +
+          '<span class="csn">' + esc(q.name) + '</span></div>';
+      }).join('') + '</div></div>';
+    }
+    h += '<p class="csnote">Longueur : cote hors tout, sur l\'arête la plus longue (pointe à pointe pour un onglet). Angle compté depuis la coupe droite (45° = onglet). Croquis : <b>en trapèze</b>, les deux coupes raccourcissent la même arête ; <b>parallèles</b>, elles vont dans le même sens.</p>';
+    return h + '</div>';
+  }
+  function text(S) {
+    const P = prep(S), L = [];
+    L.push('COMMANDE À LA COUPE - ' + S.title);
+    if (S.sub) L.push(S.sub);
+    if ((S.sets || 1) > 1) L.push('Quantités pour ' + S.sets + ' ensembles (déjà multipliées).');
+    if (P.groups.length) { L.push(''); L.push('Si achat en barres de ' + fmt(P.groups[0].bar / 1000) + ' m : ' + P.groups.map(function (g) { return g.nb + ' x ' + g.prof; }).join(', ')); }
+    P.groups.forEach(function (g) {
+      L.push(''); L.push(g.prof + (g.mat ? ' - ' + g.mat : '') + ' (' + pl(g.n, 'pièce') + ', ' + fmt(g.m, 2) + ' m)');
+      if (g.note) L.push(g.note.replace(/ Croquis :.*$/, ''));
+      g.pcs.forEach(function (q) {
+        const sn = sense(q);
+        L.push('- ' + q.qty + ' x ' + n1(q.L) + ' mm, ' + (angled(q) ? 'coupes ' + ang(q.a1) + ' / ' + ang(q.a2) + (sn ? ' ' + sn : '') + ', longueur sur l\'arête la plus longue' + (q.Lmin != null && Math.abs(q.Lmin - q.L) > 0.05 ? ', petit côté ' + n1(q.Lmin) + ' mm' : '') + (q.face ? ', angle ' + faceTxt(q) : '') : 'coupe droite') + ' (rep. ' + q.rep + ' : ' + q.name + ')');
+      });
+    });
+    if (P.plates.length) {
+      L.push(''); L.push('Platines et tôles (découpe)');
+      P.plates.forEach(function (q) { L.push('- ' + q.qty + ' x ' + n1(q.a) + ' x ' + n1(q.b) + ' x ' + n1(q.t) + ' mm' + (q.holes ? ', ' + q.holes : '') + (q.mat ? ', ' + q.mat : '') + ' (rep. ' + q.rep + ' : ' + q.name + ')'); });
+    }
+    L.push(''); L.push('Longueurs en mm. Angles comptés depuis la coupe droite (45° = onglet).');
+    return L.join('\n').replace(/×/g, 'x');
+  }
+  /* ---- PDF A4 portrait ---- */
+  const MM = 72 / 25.4, f = function (v) { return (Math.round(v * 100) / 100).toString(); };
+  const W1252 = { '’': 39, '‘': 39, '—': 151, '–': 150, '…': 133, '€': 128, 'œ': 156, 'Œ': 140, '“': 147, '”': 148, '•': 149, '≈': 126, '\u202f': 32, '\u2009': 32, '\u00a0': 32 };
+  function pstr(t) { let r = ''; for (const ch of String(t)) { let c = ch.charCodeAt(0); if (W1252[ch]) c = W1252[ch]; else if (c > 255) c = 63; const q = String.fromCharCode(c); r += (q === '(' || q === ')' || q === '\\') ? '\\' + q : q; } return r; }
+  function cw(ch) {
+    if (/[0-9]/.test(ch)) return 556; if (' .,:;!|'.indexOf(ch) >= 0) return 278; if ('ijlíìï'.indexOf(ch) >= 0) return 222; if ('ftI/'.indexOf(ch) >= 0) return 278;
+    if ('r()-°'.indexOf(ch) >= 0) return 333; if ('mM'.indexOf(ch) >= 0) return 833; if ('wW'.indexOf(ch) >= 0) return ch === 'w' ? 722 : 944; if (ch === '×') return 584; if (ch === 'Ø' || ch === 'O' || ch === 'Q') return 778;
+    if (/[A-ZÀ-Ý]/.test(ch)) return 680; return 556;
+  }
+  function tw(t, size, bold) { let w = 0; for (const ch of String(t)) w += cw(ch); return w / 1000 * size * (bold ? 1.06 : 1) / MM; }
+  function wrap(t, size, w, bold) {
+    const out = []; let cur = '';
+    String(t).split(/\s+/).forEach(function (wd) { const nx = cur ? cur + ' ' + wd : wd; if (cur && tw(nx, size, bold) > w) { out.push(cur); cur = wd; } else cur = nx; });
+    if (cur) out.push(cur); return out;
+  }
+  function pages(S) {
+    const P = prep(S), X0 = 12, X1 = 198, TOP = 284, BOT = 20, all = []; let o = null, y = 0;
+    const T = function (t, x, yy, size, bold, align, gray) {
+      const dx = align === 'c' ? -tw(t, size, bold) / 2 : align === 'r' ? -tw(t, size, bold) : 0;
+      o.push((gray ? gray + ' g ' : '0 g ') + 'BT /' + (bold ? 'F2' : 'F1') + ' ' + f(size) + ' Tf ' + f((x + dx) * MM) + ' ' + f(yy * MM) + ' Td (' + pstr(t) + ') Tj ET');
+    };
+    const LN = function (x1, y1, x2, y2, w, gray) { o.push((gray || '0') + ' G ' + f((w || 0.25) * MM) + ' w ' + f(x1 * MM) + ' ' + f(y1 * MM) + ' m ' + f(x2 * MM) + ' ' + f(y2 * MM) + ' l S'); };
+    const RECT = function (x, yy, w, h, fill, stroke) { o.push((fill != null ? fill + ' g ' : '') + (stroke != null ? stroke + ' G 0.6 w ' : '') + f(x * MM) + ' ' + f(yy * MM) + ' ' + f(w * MM) + ' ' + f(h * MM) + ' re ' + (fill != null && stroke != null ? 'B' : fill != null ? 'f' : 'S')); };
+    const date = new Date().toLocaleDateString('fr-FR');
+    function page(first) {
+      o = []; all.push(o);
+      if (first) {
+        T('FEUILLE DE DÉBIT', X0, TOP - 2, 17, true);
+        T('Les plans du bricoleur · ' + date, X1, TOP - 1, 8, false, 'r', 0.35);
+        T('Commande à la coupe : longueurs, quantités et angles', X1, TOP - 5.5, 8, false, 'r', 0.35);
+        let yy = TOP - 10;
+        wrap(S.title, 11.5, X1 - X0, true).forEach(function (ln) { T(ln, X0, yy, 11.5, true); yy -= 5; });
+        if (S.sub) wrap(S.sub, 8.5, X1 - X0).forEach(function (ln) { T(ln, X0, yy, 8.5, false, '', 0.3); yy -= 4; });
+        if ((S.sets || 1) > 1) { T('Quantités pour ' + S.sets + ' ensembles (déjà multipliées).', X0, yy, 9, true); yy -= 4.5; }
+        yy -= 2;
+        const fld = [['Fournisseur', 62], ['N° de commande', 40], ['Livraison', 30], ['Tolérance ±', 18]];
+        let x = X0;
+        fld.forEach(function (q) { T(q[0], x, yy, 7.5, false, '', 0.35); LN(x, yy - 5.5, x + q[1] + 6, yy - 5.5, 0.25, 0.5); x += q[1] + 12; });
+        y = yy - 11;
+        if (P.groups.length) {
+          const ln2 = wrap(P.groups.map(function (g) { return g.nb + ' × ' + g.prof + (g.mat ? ' (' + g.mat + ')' : ''); }).join('   ·   '), 9, X1 - X0 - 6, true), bh = 7 + ln2.length * 4.2;
+          RECT(X0, y - bh, X1 - X0, bh, 0.95, 0.6);
+          T('Barres de ' + fmt(P.groups[0].bar / 1000) + ' m à commander, si tu achètes en barres :', X0 + 3, y - 4.6, 8, false, '', 0.3);
+          ln2.forEach(function (ln, i) { T(ln, X0 + 3, y - 9 - i * 4.2, 9, true); });
+          y -= bh + 5;
+        }
+      } else { T('FEUILLE DE DÉBIT (suite) · ' + S.title, X0, TOP - 2, 10, true); y = TOP - 9; }
+    }
+    const foot = function () { all.forEach(function (pg, i) { o = pg; LN(X0, 14, X1, 14, 0.2, 0.6); T('Les plans du bricoleur · feuille de débit · ' + S.title, X0, 10, 7, false, '', 0.4); T('page ' + (i + 1) + ' / ' + all.length, X1, 10, 7, false, 'r', 0.4); }); };
+    const need = function (h) { if (y - h < BOT) page(false); };
+    const C = { ck: X0, rep: X0 + 8, q: X0 + 30, l: X0 + 34, c: X0 + 66, s: X0 + 101, n: X0 + 145 };
+    function colHead(cols) { RECT(X0, y - 5, X1 - X0, 5, 0.93); cols.forEach(function (c) { T(c[0], c[1], y - 3.6, 6.8, true, c[2] || '', 0.25); }); y -= 5; }
+    function box(yy) { RECT(C.ck + 1, yy - 3.4, 3.6, 3.6, null, 0); }
+    page(true);
+    P.groups.forEach(function (g) {
+      need(8 + 5 + 12);
+      RECT(X0, y - 7, X1 - X0, 7, 0.82);
+      T(g.prof + (g.mat ? ' — ' + g.mat : ''), X0 + 2, y - 4.9, 10, true);
+      T(pl(g.n, 'pièce') + ' · ' + fmt(g.m, 2) + ' m' + (g.kg ? ' · ~' + fmt(g.kg, 1) + ' kg' : ''), X1 - 2, y - 4.9, 8.5, false, 'r');
+      y -= 7;
+      if (g.note) { const nl2 = wrap(g.note, 7.5, X1 - X0 - 4); need(nl2.length * 3.4 + 3); y -= 1; nl2.forEach(function (ln) { T(ln, X0 + 2, y - 3, 7.5, false, '', 0.2); y -= 3.4; }); y -= 1.5; }
+      colHead([['Fait', C.ck], ['Rep.', C.rep], ['Qté', C.q, 'r'], ['Longueur (mm)', C.l], ['Coupes', C.c], ['Croquis', C.s], ['Pièce', C.n]]);
+      g.pcs.forEach(function (q) {
+        const nm = wrap(q.name, 7.5, X1 - C.n - 1), sn = sense(q), sub2 = [sn, angled(q) && q.face ? faceTxt(q, true) : ''].filter(Boolean).join(', '), sl = sub2 ? wrap(sub2, 7, C.s - C.c - 2) : [];
+        const ll = q.Lmin != null && Math.abs(q.Lmin - q.L) > 0.05, hh = Math.max(11.5, 4 + nm.length * 3.4, 7.6 + sl.length * 3.2);
+        if (y - hh < BOT) { page(false); colHead([['Fait', C.ck], ['Rep.', C.rep], ['Qté', C.q, 'r'], ['Longueur (mm)', C.l], ['Coupes', C.c], ['Croquis', C.s], ['Pièce', C.n]]); }
+        const yt = y - 4.6;
+        box(y - 2.2);
+        T(String(q.rep), C.rep, yt, 10, true);
+        T(String(q.qty) + ' ×', C.q, yt, 10.5, true, 'r');
+        T(n1(q.L), C.l, yt, 11.5, true);
+        if (ll) T('petit côté ' + n1(q.Lmin), C.l, yt - 3.8, 7, false, '', 0.3);
+        T(cutsTxt(q), C.c, yt, 9, angled(q));
+        sl.forEach(function (ln, i) { T(ln, C.c, yt - 3.8 - i * 3.2, 7, false, '', 0.3); });
+        const sh = shape(q, 38, 7), sx = C.s, sy = y - 2.2;
+        o.push('0.9 g 0 G ' + f(0.35 * MM) + ' w ' + sh.map(function (p, i) { return f((sx + p[0]) * MM) + ' ' + f((sy - p[1]) * MM) + (i ? ' l' : ' m'); }).join(' ') + ' h B');
+        secLines(q, 38, 7).forEach(function (l) { o.push((l.dash ? '[0.9 0.6] 0 d ' : '') + '0 G ' + f(0.22 * MM) + ' w ' + f((sx + l.a[0]) * MM) + ' ' + f((sy - l.a[1]) * MM) + ' m ' + f((sx + l.b[0]) * MM) + ' ' + f((sy - l.b[1]) * MM) + ' l S [] 0 d'); });
+        nm.forEach(function (ln, i) { T(ln, C.n, yt - i * 3.4, 7.5, false); });
+        y -= hh; LN(X0, y, X1, y, 0.2, 0.75);
+      });
+      /* plan de coupe : une ligne par barre, pièces à l'échelle */
+      const BX = X0 + 14, BW = X1 - BX, BH = 5.5, k = BW / g.bar;
+      need(8 + BH + 4); y -= 2;
+      T('Plan de coupe : ' + pl(g.nb, 'barre') + ' de ' + fmt(g.bar / 1000) + ' m', X0 + 2, y - 3.5, 8.5, true); T('(traits de scie de ' + fmt(g.kerf) + ' mm compris ; trait orange au-dessus = coupe en biais et son sens)', X0 + 2 + tw('Plan de coupe : ' + pl(g.nb, 'barre') + ' de ' + fmt(g.bar / 1000) + ' m', 8.5, true) + 2, y - 3.5, 7.5, false, '', 0.35);
+      y -= 6;
+      g.bins.forEach(function (b, i) {
+        need(BH + 5.5); y -= 2.5;
+        const yb = y - BH, PX = function (x) { return f((BX + Math.max(0, Math.min(g.bar, x)) * k) * MM); }, PY = function (v) { return f((yb + BH - v * BH) * MM); };
+        T(String(i + 1), BX - 3, yb + 1.6, 8, true, 'r', 0.3);
+        RECT(BX, yb, BW, BH, 0.96);
+        b.items.forEach(function (it) { o.push((it.part ? '0.75' : '0.85') + ' g 0 G ' + f(0.25 * MM) + ' w ' + it.poly.map(function (p, j) { return PX(p[0]) + ' ' + PY(p[1]) + (j ? ' l' : ' m'); }).join(' ') + ' h B'); });
+        b.items.forEach(function (it) {
+          const x0 = (it.poly[0][0] + it.poly[3][0]) / 2, x1 = (it.poly[1][0] + it.poly[2][0]) / 2, w = (x1 - x0) * k;
+          const lab = w > 15 ? it.rep + '  ' + n1(it.L) : w > 3.5 ? String(it.rep) : '';
+          if (lab) T(lab, BX + (x0 + x1) / 2 * k, yb + 1.75, w > 15 ? 7.5 : 7, true, 'c');
+        });
+        const rest = g.bar - b.used;
+        if (rest * k > 16) T('reste ' + n1(rest), BX + (b.used + rest / 2) * k, yb + 1.75, 7, false, 'c', 0.4);
+        RECT(BX, yb, BW, BH, null, 0);
+        barCuts(b, g.bar).forEach(function (c) { const dx = Math.min(2.2, 2.2 * Math.tan(Math.min(c.a || 45, 75) * Math.PI / 180)) / 2 * c.lean, x = BX + c.m * k; o.push('0.8 0.35 0.05 RG ' + f(0.35 * MM) + ' w ' + f((x - dx) * MM) + ' ' + f((yb + BH + 2.4) * MM) + ' m ' + f((x + dx) * MM) + ' ' + f((yb + BH + 0.2) * MM) + ' l S 0 G'); });
+        y -= BH + 2;
+      });
+      y -= 4;
+    });
+    if (P.plates.length) {
+      need(8 + 5 + 11);
+      RECT(X0, y - 7, X1 - X0, 7, 0.82); T('Platines et tôles', X0 + 2, y - 4.9, 10, true); T('découpe laser, plasma ou cisaille', X1 - 2, y - 4.9, 8.5, false, 'r'); y -= 7;
+      const PC = [['Fait', C.ck], ['Rep.', C.rep], ['Qté', C.q, 'r'], ['Dimensions (mm)', C.l], ['Épaisseur', C.c], ['Trous', C.s], ['Pièce', C.n]];
+      colHead(PC);
+      P.plates.forEach(function (q) {
+        const nm = wrap(q.name + (q.mat ? ', ' + q.mat : ''), 7.5, X1 - C.n - 1), ho = wrap(q.holes || 'sans trou', 7.5, C.n - C.s - 2), hh = Math.max(10, 4 + Math.max(nm.length, ho.length) * 3.4);
+        if (y - hh < BOT) { page(false); colHead(PC); }
+        const yt = y - 4.6;
+        box(y - 2.2); T(String(q.rep), C.rep, yt, 10, true); T(String(q.qty) + ' ×', C.q, yt, 10.5, true, 'r');
+        T(n1(q.a) + ' × ' + n1(q.b), C.l, yt, 11, true); T(n1(q.t) + ' mm', C.c, yt, 9.5, true);
+        ho.forEach(function (ln, i) { T(ln, C.s, yt - i * 3.4, 7.5, false); });
+        nm.forEach(function (ln, i) { T(ln, C.n, yt - i * 3.4, 7.5, false); });
+        y -= hh; LN(X0, y, X1, y, 0.2, 0.75);
+      });
+      y -= 4;
+    }
+    const notes = ['Longueur : cote hors tout, mesurée sur l\'arête la plus longue (pointe à pointe pour un onglet) ; le petit côté sert au contrôle.',
+      'Angle : compté depuis la coupe droite (0° = coupe droite, 45° = onglet). Profilé non carré : l\'angle se voit sur la face indiquée.',
+      'Croquis : en trapèze, les deux coupes raccourcissent la même arête ; parallèles, elles vont dans le même sens.',
+      'Fait : coche quand la pièce est coupée et contrôlée au mètre. Vérifie le débit sur tes cotes avant de commander.'];
+    const nl = []; notes.forEach(function (t) { wrap(t, 7.5, X1 - X0 - 4).forEach(function (ln, i) { nl.push((i ? '   ' : '• ') + ln); }); });
+    need(nl.length * 3.4 + 4);
+    y -= 2; nl.forEach(function (ln) { T(ln, X0 + 1, y, 7.5, false, '', 0.25); y -= 3.4; });
+    foot();
+    return all.map(function (pg) { return pg.join('\n'); });
+  }
+  function pdf(S) {
+    const pg = pages(S), objs = ['<< /Type /Catalog /Pages 2 0 R >>', null, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids = [];
+    pg.forEach(function (c) {
+      const pi = objs.length + 1;
+      objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + f(210 * MM) + ' ' + f(297 * MM) + '] /Contents ' + (pi + 1) + ' 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>');
+      objs.push('<< /Length ' + c.length + ' >>\nstream\n' + c + '\nendstream'); kids.push(pi + ' 0 R');
+    });
+    objs[1] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + kids.length + ' >>';
+    let s = '%PDF-1.4\n%âãÏÓ\n'; const off = [];
+    objs.forEach(function (ob, i) { off.push(s.length); s += (i + 1) + ' 0 obj\n' + ob + '\nendobj\n'; });
+    const xr = s.length;
+    s += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + off.map(function (v) { return ('000000000' + v).slice(-10) + ' 00000 n \n'; }).join('') + 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF\n';
+    const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255;
+    return { bytes: u, pages: pg.length };
+  }
+  function fileName(S) { return ((S.file || S.title || 'debit').replace(/[^0-9A-Za-zÀ-ÿ _.-]/g, ' ').replace(/\s+/g, ' ').trim() || 'debit') + ' - feuille de debit.pdf'; }
+  function save(S, msgEl) {
+    const r = pdf(S), name = fileName(S);
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([r.bytes], { type: 'application/pdf' })); a.download = name;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      if (msgEl) msgEl.textContent = 'Fichier « ' + name + ' » prêt (dossier Téléchargements), ' + pl(r.pages, 'page') + ' A4.';
+    } catch (e) { if (msgEl) msgEl.textContent = 'Téléchargement impossible ici.'; }
+  }
+  function copy(S, msgEl) {
+    const t = text(S);
+    const ok = function () { if (msgEl) msgEl.textContent = 'Commande copiée : colle-la dans ton mail ou dans le formulaire du fournisseur.'; };
+    const fb = function () { try { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); ok(); } catch (e) { if (msgEl) msgEl.textContent = 'Copie impossible ici.'; } };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb(); } catch (e) { fb(); }
+  }
+  /* bloc prêt à afficher : la feuille + ses deux boutons ; la dernière feuille de chaque partie est retenue */
+  const REG = {};
+  function block(key, S) {
+    REG[key] = S;
+    return html(S) + '<div class="csacts noprint"><button type="button" class="primary" data-cs="pdf" data-csk="' + key + '">Feuille de débit (PDF)</button><button type="button" data-cs="copy" data-csk="' + key + '">Copier pour la commande</button></div><p class="note noprint" id="csMsg-' + key + '" aria-live="polite"></p>';
+  }
+  document.addEventListener('click', function (ev) {
+    const b = ev.target.closest && ev.target.closest('[data-cs]'); if (!b) return;
+    const k = b.getAttribute('data-csk'), S = REG[k], m = document.getElementById('csMsg-' + k);
+    if (!S) return;
+    if (b.getAttribute('data-cs') === 'pdf') save(S, m); else copy(S, m);
+  });
+  return { html: html, text: text, pages: pages, pdf: pdf, save: save, copy: copy, prep: prep, block: block, set: function (k, S) { REG[k] = S; } };
+})();
+
+/* feuille de débit des meubles : tubes regroupés par profil, plateau et tablettes en tôle */
+function furnSheet(p) {
+  const pn = function (sp) { return (sp.sq ? 'Tube carré ' : 'Tube rectangulaire ') + sp.dim; }, mat = p.metal.label;
+  const gl = { prof: pn(p.leg), mat: mat, kgm: p.leg.kgm, pcs: [] }, gf = p.twoProf ? { prof: pn(p.fr), mat: mat, kgm: p.fr.kgm, pcs: [] } : gl;
+  p.pieces.forEach(function (q) {
+    const m = !!q.miter;
+    (q.prof === 'leg' ? gl : gf).pcs.push({ rep: q.ref, name: q.name, qty: q.qty, L: q.len, Lmin: m ? q.inner : null, a1: m ? 45 : 0, a2: m ? 45 : 0, s1: m ? 'bot' : '', s2: m ? 'bot' : '', face: m && !p.fr.sq ? p.fw : null, w: m ? p.fw : 0, sym: 'all' });
+  });
+  const plates = isMetalPlate(p.matType) ? sheetItems(p).filter(function (q) { return q.ref === 'PL' || q.ref === 'TB'; }).map(function (q) { return { rep: q.ref, name: q.name, qty: q.qty, a: q.a, b: q.b, t: q.e, holes: '', mat: p.matLabel }; }) : [];
+  const bins = function (pf) { return p.bars.filter(function (b) { return !p.twoProf || b.prof === pf; }).map(function (b) { return { used: b.used, items: b.items.map(function (it) { return { rep: it.ref, L: it.len }; }) }; }); };
+  gl.bins = bins('leg'); if (p.twoProf) gf.bins = bins('fr');
+  const nm = current ? current.name : 'Meuble';
+  return { kerf: p.kerf, file: nm + ' ' + fmt(p.L) + 'x' + fmt(p.W) + 'x' + fmt(p.H), title: nm + ' ' + fmt(p.L) + ' × ' + fmt(p.W) + ' × ' + fmt(p.H) + ' mm', sub: tubesText(p) + ', ' + mat + ' · cadre haut à 45°, le reste en coupe droite', sets: 1, bar: p.barLen, groups: p.twoProf ? [gl, gf] : [gl], plates: plates };
+}
 
 /* ---------- Modèles, catégories, normes ---------- */
 const CATS = [
@@ -2535,6 +2953,7 @@ function render() {
     }).join('') + '</div>' +
     '<p class="note">Chaque coupe compte dans le calcul des chutes : ' + fmt(p.kerf, 1) + ' mm en coupe droite, ' + fmt(p.kerf * SQ2, 1) + ' mm le long de la barre pour une coupe à 45°.</p>' +
     '<div style="margin-top:12px"><button type="button" class="primary" id="copyCut">Copier le débit</button></div><div id="copyBox"></div></section>';
+  html += '<section class="panel csprint"><h2>Feuille de débit (commande à la coupe)</h2><p class="note">Une feuille à part pour commander à la coupe (Métalodétail, Debrunner…) et pour vérifier : pièces identiques regroupées par profil, avec la quantité, la longueur, l\'angle et le sens de chaque coupe.</p>' + CutSheet.block('f', furnSheet(p)) + '</section>';
   html += '<section class="panel"><h2>Pièces cotées</h2><div class="figure pieces">' + piecesSVG(p) + '</div><p class="note">Chaque pièce du débit avec sa longueur. Les longueurs sont proportionnelles, la section est agrandie. Pour une coupe à 45°, le grand côté est la longueur mesurée sur l\'extérieur du tube, le petit côté la longueur intérieure. Cotes en millimètres.</p></section>';
 
   if (p.panels.length) {
@@ -3924,12 +4343,13 @@ function updateTubeUI() {
       const zTop = H - rail.p, zLow = fillK === 'hp' ? 600 : (ph ? fl + ph : (fillK === 'v' ? fl : 0)), hv = zTop - zLow - lowP, needFl = fillK !== 'h' || ph > 0;
       const rows = [];
       const nm = function (role, pr) { return role + ' ' + pr.label + (pr.ori ? ', ' + pr.ori : '') + (pr.mk !== genK ? ' · ' + pr.m[0] : ''); };
-      const push = function (role, pr, qty, len) { rows.push({ name: nm(role, pr), qty: qty, len: len, kg: qty * kg(pr.area, len, pr.m[1]), pr: pr, mk: pr.mk }); };
+      const push = function (role, pr, qty, len) { rows.push({ name: nm(role, pr), role: role, qty: qty, len: len, kg: qty * kg(pr.area, len, pr.m[1]), pr: pr, mk: pr.mk }); };
       const pushS = function (name, mk, qty, len, area, dim) { rows.push({ name: name, qty: qty, len: len, kg: qty * kg(area, len, MATS[mk][1]), mk: mk, dim: dim }); };
       if (!posed) push('Poteaux', post, nP, zTop - zBot);
       if (fix !== 'seal' && fix !== 'none') {
         pushS('Platines ' + n0(plW) + '×' + n0(plH) + '×' + d2(plT) + (plPos === 'g' ? ', à chant à gauche du poteau' : plPos === 'd' ? ', à chant à droite du poteau' : plPos === 'in' ? ', à chant côté intérieur' : plPos === 'out' ? ', à chant côté extérieur' : ''), post.mk, nP, plT, plW * plH, n0(plW) + '×' + n0(plH) + '×' + d2(plT));
         const nh = HOLES[plN].length, ent = plN === '4' ? d2(plHx) + ' × ' + d2(plHy) : plN === '2v' ? d2(plHy) : d2(plHx);
+        rows[rows.length - 1].plate = { name: 'Platine de poteau', a: plW, b: plH, t: plT, holes: nh + ' trous Ø' + d2(plD) + ', entraxe ' + ent + ' mm' };
         rows.push({ name: 'Trous de platine : ' + nh + ' par platine, Ø' + d2(plD) + ', entraxe ' + ent + ' mm (chevilles à choisir selon le béton)', qty: nP * nh, len: 0, kg: 0, dim: 'Ø' + d2(plD) });
       }
       if (posed) push('Main courante entre poteaux', rail, 1, c); else push('Main courante', rail, 1, L);
@@ -3944,9 +4364,9 @@ function updateTubeUI() {
         mL = Math.max(0, Math.ceil((hvh - gmax) / (gmax + br.p)));
         gV = (hvh - mL * br.p) / (mL + 1);
         push('Lisses', br, mL * nS, c);
-        if (fillK === 'hp') pushS('Tôle pleine (2 mm), 600 mm de haut', genK, nS, c, 2 * (600 - fl));
+        if (fillK === 'hp') { pushS('Tôle pleine (2 mm), 600 mm de haut', genK, nS, c, 2 * (600 - fl)); rows[rows.length - 1].plate = { name: 'Tôle pleine', a: c, b: 600 - fl, t: 2, holes: '' }; }
       }
-      if (ph) pushS('Plinthe plat ' + ph + '×' + d2(pt), genK, nS, c, pt * ph);
+      if (ph) { pushS('Plinthe plat ' + ph + '×' + d2(pt), genK, nS, c, pt * ph); rows[rows.length - 1].flat = { prof: 'Plat ' + ph + '×' + d2(pt), kgm: pt * ph * MATS[genK][1] * 1e-6 }; }
       let tot = 0; const used = {};
       rows.forEach(function (r) { tot += r.kg; if (r.kg) used[r.mk] = 1; });
       /* barres à commander : rangement des coupes dans des barres de 6 m (plus gros d'abord) */
@@ -4133,6 +4553,7 @@ function updateTubeUI() {
       h += loadHtml(r) + chkHtml(checks(r));
       const notes = r.usedK.map(function (k) { return MNOTE[k]; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
       h += '<p class="note">' + notes.join(' ') + (notes.length ? ' ' : '') + 'Poids calculés d\'après la masse volumique de chaque matière, sans les soudures. Plan indicatif : la conformité se démontre par les essais de la norme NF P01-013 sur l\'ouvrage fini.</p>';
+      h += '<div class="csprint"><h3 class="sub">Feuille de débit (commande à la coupe)</h3><p class="note">Une feuille à part pour commander à la coupe (Métalodétail, Debrunner…) et pour vérifier : pièces identiques regroupées par profil, quantités et longueurs.</p>' + CutSheet.block('g', gcSheet(r)) + '</div>';
       box.innerHTML = h; refreshDl(r);
     }
 
@@ -4263,6 +4684,24 @@ function updateTubeUI() {
       h += t((ox + W / 2).toFixed(1), (oy + Hh + 28).toFixed(1), 'épaisseur ' + nz(r.plT) + ' mm · ' + hs.length + ' trous Ø' + nz(r.plD) + ' mm');
       return h + '</svg>';
     };
+    /* feuille de débit : une lettre par pièce, profils regroupés, platines et tôles à part */
+    const gcSheet = function (r) {
+      const G = {}, order = [], plates = []; let n = 0;
+      const letter = function () { return String.fromCharCode(65 + n++); };
+      r.rows.forEach(function (x) {
+        if (!(x.qty > 0) || x.plate) return;
+        let key, g0;
+        if (x.pr) { key = x.pr.key; g0 = { prof: x.pr.label, mat: x.pr.m[0], kgm: x.pr.kgm }; }
+        else if (x.flat) { key = 'flat|' + x.flat.prof + '|' + x.mk; g0 = { prof: x.flat.prof, mat: MATS[x.mk][0], kgm: x.flat.kgm }; }
+        else return;
+        if (!G[key]) { G[key] = Object.assign(g0, { pcs: [] }); order.push(key); }
+        const role = x.role || (x.flat ? 'Plinthe' : x.name);
+        G[key].pcs.push({ rep: letter(), name: role + (x.pr && x.pr.ori ? ' (' + x.pr.ori + ')' : '') + (x.len > BAR ? ' : plus de ' + n0(BAR / 1000) + ' m, à commander en 2 morceaux à raccorder' : ''), qty: x.qty, L: x.len, Lmin: null, a1: 0, a2: 0, s1: '', s2: '', face: null });
+      });
+      r.rows.forEach(function (x) { if (x.qty > 0 && x.plate) plates.push({ rep: letter(), name: x.plate.name, qty: x.qty, a: x.plate.a, b: x.plate.b, t: x.plate.t, holes: x.plate.holes, mat: MATS[x.mk][0] }); });
+      const tt = 'Garde-corps ' + (r.posed ? 'vide libre ' + n0(r.c) : 'longueur ' + n0(r.L)) + ' × hauteur ' + n0(r.H) + ' mm';
+      return { kerf: KERF, file: 'Garde-corps ' + (r.posed ? 'vide ' + Math.round(r.c) : Math.round(r.L)) + 'x' + Math.round(r.H), title: tt, sub: matLabel(r) + ' · ' + FILLS[r.fillK].toLowerCase() + ' · toutes les coupes sont droites', sets: 1, bar: BAR, groups: order.map(function (k) { return G[k]; }), plates: plates };
+    };
     const pdfDoc = function (r) {
       const svg3 = el('gc3d').querySelector('svg'), d = new Date().toLocaleDateString('fr-FR');
       let h = '<h1>Garde-corps</h1><p class="small">' + d + ' · ' + matLabel(r) + ' · ' + FILLS[r.fillK].toLowerCase() + ' · ' + (r.posed ? 'vide libre ' + n0(r.c) + ' mm' : 'longueur ' + n0(r.L) + ' mm') + ' × hauteur ' + n0(r.H) + ' mm</p>';
@@ -4272,10 +4711,10 @@ function updateTubeUI() {
       h += '<h2>Débit, poids et barres à commander</h2>' + el('gcOut').innerHTML;
       return h;
     };
-    const DL = { pdf: 'PDF : plan complet', dxfface: 'DXF : vue de face', dxfplat: 'DXF : platines à découper' };
-    const DLHINT = { pdf: 'Une page à imprimer ou à enregistrer en PDF : vue de face, 3D, platine avec ses cotes, débit et barres à commander.', dxfface: 'Dessin à l\'échelle 1:1 en mm (un calque par type de pièce) pour un logiciel de DAO.', dxfplat: 'Contour et trous des platines, à l\'échelle 1:1 en mm, pour une découpe laser ou plasma (un calque PLATINES et un calque TROUS).' };
+    const DL = { pdf: 'PDF : plan complet', debit: 'PDF : feuille de débit (commande à la coupe)', dxfface: 'DXF : vue de face', dxfplat: 'DXF : platines à découper' };
+    const DLHINT = { pdf: 'Une page à imprimer ou à enregistrer en PDF : vue de face, 3D, platine avec ses cotes, débit et barres à commander.', debit: 'Une feuille A4 à part : pièces regroupées par profil, quantités, longueurs, platines et tôles, avec une case à cocher par pièce. Pour commander à la coupe et pour vérifier.', dxfface: 'Dessin à l\'échelle 1:1 en mm (un calque par type de pièce) pour un logiciel de DAO.', dxfplat: 'Contour et trous des platines, à l\'échelle 1:1 en mm, pour une découpe laser ou plasma (un calque PLATINES et un calque TROUS).' };
     const refreshDl = function (r) {
-      const sel = el('gcDlType'), ids = ['pdf', 'dxfface'].concat(hasPlate(r) ? ['dxfplat'] : []), key = ids.join(',');
+      const sel = el('gcDlType'), ids = ['pdf', 'debit', 'dxfface'].concat(hasPlate(r) ? ['dxfplat'] : []), key = ids.join(',');
       if (sel.dataset.k !== key) { const cur = sel.value; sel.innerHTML = ids.map(function (k) { return '<option value="' + k + '">' + DL[k] + '</option>'; }).join(''); sel.dataset.k = key; sel.value = ids.indexOf(cur) >= 0 ? cur : 'pdf'; }
       el('gcDlHint').textContent = DLHINT[sel.value] || '';
     };
@@ -4296,7 +4735,8 @@ function updateTubeUI() {
       const r = last; el('gcDlMsg').textContent = ''; el('gcDlBox').innerHTML = '';
       if (!r || r.err) { el('gcDlMsg').textContent = 'Vérifie d\'abord les cotes du garde-corps.'; return; }
       const t = el('gcDlType').value;
-      if (t === 'dxfface') saveFile('garde-corps-vue-de-face.dxf', dxfFace(r), 'application/dxf');
+      if (t === 'debit') CutSheet.save(gcSheet(r), el('gcDlMsg'));
+      else if (t === 'dxfface') saveFile('garde-corps-vue-de-face.dxf', dxfFace(r), 'application/dxf');
       else if (t === 'dxfplat' && hasPlate(r)) saveFile('garde-corps-platines.dxf', dxfPlates(r), 'application/dxf');
       else {
         let doc = el('gcPrintDoc'); if (!doc) { doc = document.createElement('div'); doc.id = 'gcPrintDoc'; document.body.appendChild(doc); }
@@ -7824,7 +8264,7 @@ const torchTool = (function () {
         return { a: add(o, mul(F.d, ts)), b: add(o, mul(F.d, te)), f: p[2], l: te - ts };
       }); }); });
       const lax = dot(Epl.n, sub(Epl.p, P)) / dot(Epl.n, F.d) - dot(Sp.n, sub(Sp.p, P)) / dot(Sp.n, F.d);
-      res.bars.push({ b: b, i: ai, F: F, parts: P3, loops: P3[0], n: dbl ? 2 : 1, lmax: lmax, lmin: lmin, lax: lax, cs: cutA(Sp, F.d), ce: cutA(Epl, F.d), P0: P, P1: P1 });
+      res.bars.push({ b: b, i: ai, F: F, parts: P3, loops: P3[0], n: dbl ? 2 : 1, lmax: lmax, lmin: lmin, lax: lax, cs: cutA(Sp, F.d), ce: cutA(Epl, F.d), P0: P, P1: P1, S: Sp, E: Epl });
     }
     bars.forEach(function (b, i) { mk(b, ci[i], Fr[i], nodes[i], S[i], Ep[i], nodes[i + 1]); });
     // renforts / traverses entre deux barres
@@ -7883,6 +8323,80 @@ const torchTool = (function () {
     return { cull: 0, P: P, nv: nv, F: F, E: E, sil: sil, bb: bb, px: new Float32Array(nv), py: new Float32Array(nv), pz: new Float32Array(nv), diag: Math.hypot(bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2]) || 1 };
   }
   function cutTxt(a) { return a < 0.5 ? 'droite' : nf(a, 1) + '°'; }
+  /* sens des coupes : arête raccourcie à chaque bout (arête « top » = côté +u de la barre), largeur de la face où l'angle se voit */
+  function barCut(B) {
+    let u0 = Infinity, u1 = -Infinity; secOf(B.b).forEach(function (L) { L.forEach(function (p) { u0 = Math.min(u0, p[0]); u1 = Math.max(u1, p[0]); }); });
+    const F = B.F, tAt = function (pl, u) { const o = add(B.P0, mul(F.u, u)); return dot(pl.n, sub(pl.p, o)) / dot(pl.n, F.d); };
+    const ds = tAt(B.S, u1) - tAt(B.S, u0), de = tAt(B.E, u1) - tAt(B.E, u0), e = 0.05;
+    return { s1: ds > e ? 'top' : ds < -e ? 'bot' : '', s2: de < -e ? 'top' : de > e ? 'bot' : '', face: u1 - u0 };
+  }
+  function profFull(e) {
+    const p = e.s.split('×');
+    return e.k === 'TC' ? 'Tube carré ' + p[0] + '×' + e.s : e.k === 'TR' ? 'Tube rectangulaire ' + e.s : e.k === 'L' ? 'Cornière ' + p[0] + '×' + e.s : PROF[e.k].lab + ' ' + e.s;
+  }
+  function kgmOf(e, mat) {
+    let A = 0; secOf(e).forEach(function (L, i) { let a = 0; for (let k = 0; k < L.length; k++) { const p = L[k], q = L[(k + 1) % L.length]; a += p[0] * q[1] - q[0] * p[1]; } A += (i ? -1 : 1) * Math.abs(a / 2); });
+    const rho = /alu/i.test(mat || '') ? 2700 : /inox|304|316/i.test(mat || '') ? 7930 : 7850;
+    return A * rho * 1e-6;
+  }
+  /* profilé en I, H ou U : coupe vue sur les ailes ou sur l'âme, épaisseurs pour le croquis, côté du dos d'un U */
+  function secInfo(e, w) {
+    if (e.k !== 'UPN' && e.k !== 'IPE' && e.k !== 'HEA') return null;
+    const d = PROF[e.k].d[e.s], h = d[0], b = d[1], tw = d[2], tf = d[3], U = e.k === 'UPN';
+    const view = Math.abs(w - h) < 0.6 && Math.abs(w - b) >= 0.6 ? 'ame' : 'ailes';
+    let web = 'mid';
+    if (U && view === 'ailes') { let a = 0, cx = 0; const L = secOf(e)[0]; for (let k = 0; k < L.length; k++) { const p = L[k], q = L[(k + 1) % L.length], c = p[0] * q[1] - q[0] * p[1]; a += c; cx += (p[0] + q[0]) * c; } web = cx / (3 * a) < 0 ? 'bot' : 'top'; }
+    return { t: U ? 'U' : 'I', view: view, h: h, b: b, tf: tf / w, tw: tw / w, web: web };
+  }
+  function faceOf(e, w) {
+    if (e.k === 'TR') return w;
+    if (e.k === 'UPN' || e.k === 'IPE' || e.k === 'HEA') { const d = PROF[e.k].d[e.s]; return Math.abs(w - d[0]) < 0.6 ? 'vu sur l\'âme (' + dimTxt(d[0]) + ' mm)' : Math.abs(w - d[1]) < 0.6 ? 'vu sur les ailes (' + dimTxt(d[1]) + ' mm)' : w; }
+    return null;
+  }
+  /* repères : pièces identiques (profil, longueur, angles, sens des coupes) sous le même numéro */
+  function asmNomen(G) {
+    const rows = [];
+    G.bars.forEach(function (B) {
+      const k = barCut(B), cs = [B.cs, B.ce].sort(function (a, b) { return a - b; }), sn = B.cs >= 0.5 && B.ce >= 0.5 && k.s1 && k.s2 ? (k.s1 === k.s2 ? 't' : 'p') : '';
+      const key = B.b.k + '|' + B.b.s + '|' + Math.round(B.lmax * 10) + '|' + cs.join('/') + '|' + sn + '|' + Math.round(k.face);
+      let r = rows.filter(function (x) { return x.key === key; })[0];
+      if (!r) { r = { key: key, rep: rows.length + 1, n: 0, des: profName(B.b), len: nf(B.lmax, 1), cut: cutTxt(B.cs) + ' / ' + cutTxt(B.ce) + (sn === 't' ? ' trap.' : sn === 'p' ? ' paral.' : '') + (function () { const si = (B.cs >= 0.5 || B.ce >= 0.5) && secInfo(B.b, k.face); return si ? (si.view === 'ame' ? ', âme' : ', ailes') : ''; })(), B: B, k: k, ids: [] }; rows.push(r); }
+      r.n += B.n || 1; if (r.ids.indexOf(B.i) < 0) r.ids.push(B.i); B.rep = r.rep;
+    });
+    G.plates.forEach(function (Pl) {
+      const pd = Pl.pd, des = 'Platine ' + dimTxt(pd.a) + '×' + dimTxt(pd.b) + '×' + dimTxt(pd.t), hol = pd.n ? pd.n + ' trous Ø' + dimTxt(pd.d) : 'sans trou', key = 'P|' + des + '|' + hol + '|' + pd.m;
+      let r = rows.filter(function (x) { return x.key === key; })[0];
+      if (!r) { r = { key: key, rep: rows.length + 1, n: 0, des: des, len: '—', cut: hol, plate: pd }; rows.push(r); }
+      r.n++; Pl.rep = r.rep;
+    });
+    return rows;
+  }
+  function asmSheet(G) {
+    const rows = asmNomen(G), qty = Math.max(1, Math.round(ASM.qty || 1)), mat = (ASM.mat || '').trim(), groups = {}, order = [], plates = [];
+    const idsTxt = function (ids) {
+      const ch = ids.filter(function (i) { return !isX(ASM.bars[i]); }).map(function (i) { return i + 1; }), rf = ids.filter(function (i) { return isX(ASM.bars[i]); }).map(function (i) { return i + 1; });
+      const j = function (a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : String(a[0]); };
+      return [ch.length ? (ch.length > 1 ? 'Barres ' : 'Barre ') + j(ch) : '', rf.length ? (rf.length > 1 ? 'renforts ' : 'renfort ') + j(rf) : ''].filter(Boolean).join(', ');
+    };
+    rows.forEach(function (r) {
+      if (r.plate) { const pd = r.plate; plates.push({ rep: r.rep, name: 'Platine', qty: r.n * qty, a: pd.a, b: pd.b, t: pd.t, holes: pd.n ? pd.n + ' trous Ø' + dimTxt(pd.d) + ', à ' + dimTxt(pd.m) + ' mm des bords' : '', mat: mat }); return; }
+      const B = r.B, gk = B.b.k + '|' + B.b.s;
+      if (!groups[gk]) { groups[gk] = { prof: profFull(B.b), mat: mat, kgm: kgmOf(B.b, mat), pcs: [] }; order.push(gk); }
+      const si = secInfo(B.b, r.k.face), ang = B.cs >= 0.5 || B.ce >= 0.5, sh = r.k.s1 && r.k.s2 && r.k.s1 !== r.k.s2 ? '' : (r.k.s1 || r.k.s2);
+      let face = faceOf(B.b, r.k.face);
+      if (si) {
+        face = si.view === 'ame' ? 'dans l\'âme (' + dimTxt(si.h) + ' de haut)' : 'dans les ailes (' + dimTxt(si.b) + ' de large)';
+        if (si.t === 'U' && si.view === 'ailes' && sh) face += ', dos du U côté ' + (si.web === sh ? 'petit côté' : 'grand côté');
+        if (ang) groups[gk].note = si.t === 'U'
+          ? 'UPN, « dans les ailes » : les deux ailes coupées en biais, le dos (l\'âme) coupé d\'équerre ; « dans l\'âme » : le dos coupé en biais, chaque aile coupée d\'équerre, l\'une plus longue que l\'autre. Croquis : le dos du U est en pointillé, les ailes en trait fin.'
+          : PROF[B.b.k].lab + ', « dans les ailes » : les deux ailes coupées en biais pareil, l\'âme coupée d\'équerre au milieu ; « dans l\'âme » : l\'âme coupée en biais, chaque aile coupée d\'équerre, l\'une plus longue que l\'autre (grand côté et petit côté). Croquis : l\'âme est en pointillé, les ailes en trait fin.';
+      }
+      const sym = B.b.k === 'L' ? 'none' : B.b.k === 'UPN' ? (si && si.view === 'ame' ? 'rot' : 'x') : 'all';
+      groups[gk].pcs.push({ rep: r.rep, name: idsTxt(r.ids) + (B.b.dbl ? ' (profilé doublé)' : ''), qty: r.n * qty, L: B.lmax, Lmin: B.lmin, a1: B.cs, a2: B.ce, s1: r.k.s1, s2: r.k.s2, face: face, sec: si, w: r.k.face, sym: sym });
+    });
+    const nm = ASM.name || 'Assemblage';
+    return { file: nm + (qty > 1 ? ' (' + qty + ' pcs)' : ''), title: nm, sub: (mat ? mat + ' · ' : '') + 'repères comme sur le plan', sets: qty, bar: 6000, groups: order.map(function (k) { return groups[k]; }), plates: plates };
+  }
   function dirTxt(a) { a = ((a % 360) + 360) % 360; return a === 90 ? '↑' : a === 0 ? '→' : a === 270 ? '↓' : a === 180 ? '←' : nf(a, 1) + '°'; }
   const ROTL = { 0: 'âme à gauche', 90: 'âme devant', 180: 'âme à droite', 270: 'âme derrière' };
   const JL = { o: 'onglet', p: 'droite, la barre d\'avant passe', c: 'droite, cette barre passe' };
@@ -7923,7 +8437,8 @@ const torchTool = (function () {
     return Object.keys(gone).length - 1;
   }
   function asmList(G) {
-    const ul = $('asmList');
+    const ul = $('asmList'), cutBox = $('asmCut');
+    if (cutBox) cutBox.innerHTML = G && G.bars.length ? CutSheet.block('a', asmSheet(G)) : '<p class="note">Ajoute une barre pour voir le débit.</p>';
     if (!ASM.bars.length) { ul.innerHTML = '<li><div class="s">Aucune barre pour l\'instant.</div></li>'; return; }
     const info = {}; (G ? G.bars : []).forEach(function (B) { info[B.i] = B; });
     let prevChain = false;
@@ -8025,7 +8540,7 @@ const torchTool = (function () {
     return asmExample();
   }
   $('asmName').value = ASM.name || ''; $('asmQty').value = ASM.qty || 1; $('asmMat').value = ASM.mat || '';
-  ['asmName', 'asmQty', 'asmMat'].forEach(function (id) { $(id).addEventListener('change', asmSave); });
+  ['asmName', 'asmQty', 'asmMat'].forEach(function (id) { $(id).addEventListener('change', function () { asmSave(); asmList(asmGeom(ASM)); }); });
   try { const vf = lsGet('lpb-asm-vf', 'A3'); if (vf) $('asmVF').value = vf; } catch (e) { }
   $('asmEx').addEventListener('click', function () { ASM = asmModel($('asmModel').value); $('asmName').value = ASM.name; $('asmQty').value = 1; $('asmMat').value = ASM.mat; AU.edit = -1; AU.f = defBar(); plateUI('asmP0', 'p0'); plateUI('asmP1', 'p1'); asmEditUI(); asmUpdate(true); });
   let clrArm = 0;
@@ -8040,10 +8555,10 @@ const torchTool = (function () {
     const G = asmGeom(ASM), Mo = G.bars.length ? asmMesh(G) : null;
     if (!Mo) { $('asmMsg').textContent = 'Ajoute d\'abord au moins une barre.'; return; }
     const fmt = $('asmVF').value; lsSet('lpb-asm-vf', fmt);
-    const r = asmPdf(G, Mo, { title: ASM.name || 'Assemblage', qty: ASM.qty || 1, mat: ASM.mat, fmt: fmt });
+    const r = asmPdf(G, Mo, { title: ASM.name || 'Assemblage', qty: ASM.qty || 1, mat: ASM.mat, fmt: fmt, sheet: asmSheet(G) });
     const nm = ((ASM.name || 'assemblage').replace(/[^0-9A-Za-zÀ-ÿ _.-]/g, '').trim() || 'assemblage') + ((ASM.qty || 1) > 1 ? ' (' + ASM.qty + ' pcs)' : '') + ' - plan ' + fmt + '.pdf';
     download(nm, r.bytes, $('asmMsg'), $('asmBoxTxt'));
-    $('asmMsg').textContent += ' ' + (r.a3 ? 'Une feuille A3' : r.pages + ' feuilles A4') + ' à l\'échelle 1:' + r.scale + '. Imprime en taille réelle (100 %).';
+    $('asmMsg').textContent += ' ' + (r.a3 ? 'Une feuille A3' : (r.pages - r.deb) + ' feuilles A4') + ' à l\'échelle 1:' + r.scale + ', puis la feuille de débit en A4. Imprime en taille réelle (100 %).';
   });
   plateUI('asmP0', 'p0'); plateUI('asmP1', 'p1'); asmEditUI(); asmList(asmGeom(ASM));
 
@@ -8053,19 +8568,7 @@ const torchTool = (function () {
     const PW = A3 ? 420 : 297, PH = A3 ? 297 : 210, FX0 = 20, FX1 = PW - 10, FY0 = 10, FY1 = PH - 10, TBW = 180, TBH = 32;
     const bb = Mo.bb, LX = bb[3] - bb[0], WY = bb[4] - bb[1], HZ = bb[5] - bb[2];
     // ---- nomenclature et repères ----
-    const rows = [];
-    G.bars.forEach(function (B) {
-      const cs = [B.cs, B.ce].sort(function (a, b) { return a - b; }), key = B.b.k + '|' + B.b.s + '|' + Math.round(B.lmax * 10) + '|' + cs.join('/');
-      let r = rows.filter(function (x) { return x.key === key; })[0];
-      if (!r) { r = { key: key, rep: rows.length + 1, n: 0, des: profName(B.b), len: nf(B.lmax, 1), cut: cutTxt(B.cs) + ' / ' + cutTxt(B.ce) }; rows.push(r); }
-      r.n += B.n || 1; B.rep = r.rep;
-    });
-    G.plates.forEach(function (Pl) {
-      const pd = Pl.pd, des = 'Platine ' + dimTxt(pd.a) + '×' + dimTxt(pd.b) + '×' + dimTxt(pd.t), hol = pd.n ? pd.n + ' trous Ø' + dimTxt(pd.d) : 'sans trou', key = 'P|' + des + '|' + hol + '|' + pd.m;
-      let r = rows.filter(function (x) { return x.key === key; })[0];
-      if (!r) { r = { key: key, rep: rows.length + 1, n: 0, des: des, len: '—', cut: hol, plate: pd }; rows.push(r); }
-      r.n++; Pl.rep = r.rep;
-    });
+    const rows = asmNomen(G), debP = opt.sheet ? CutSheet.pages(opt.sheet) : [];
     const NOMH = 7 + 6 * rows.length, BAND = Math.max(TBH, NOMH);
     // ---- échelle ----
     const SC = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
@@ -8275,9 +8778,9 @@ const torchTool = (function () {
       nomen(FX1 - TBW - 4 - 200, FY0);
       const dx0 = sx0 - 6, dw = FX1 - 2 - dx0, dy0 = FY0 + BAND + 4, dh = fy0 - 14 - dy0;
       if (dw > 60 && dh > 50) plateDetail(dx0, dy0, dw, dh);
-      cartouche(1, 1);
+      cartouche(1, 1 + debP.length);
     } else {
-      const areaW = FX1 - FX0, areaH = FY1 - FY0 - TBH - 4, hasP = rows.some(function (x) { return x.plate; }), np = 4;
+      const areaW = FX1 - FX0, areaH = FY1 - FY0 - TBH - 4, hasP = rows.some(function (x) { return x.plate; }), np = 4 + debP.length;
       [['VUE DE FACE', 'f', Rf, Lp, Hp], ['VUE DE DESSUS', 't', Rt, Lp, Wp], ['VUE DE GAUCHE', 's', Rs, Wp, Hp]].forEach(function (V, i) {
         o = []; pages.push(o);
         const w = V[3], h = V[4], bot = V[1] === 'f' ? 26 : V[1] === 't' ? 16 : 6;
@@ -8294,9 +8797,10 @@ const torchTool = (function () {
     }
     // ---- fichier ----
     const objs = ['<< /Type /Catalog /Pages 2 0 R >>', null, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids = [];
+    debP.forEach(function (c) { pages.push({ c: c, w: 210, h: 297 }); });
     pages.forEach(function (pg) {
-      const c = pg.join('\n'), pi = objs.length + 1;
-      objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + f(PW * MM) + ' ' + f(PH * MM) + '] /Contents ' + (pi + 1) + ' 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>');
+      const c = Array.isArray(pg) ? pg.join('\n') : pg.c, pi = objs.length + 1, pw = Array.isArray(pg) ? PW : pg.w, ph = Array.isArray(pg) ? PH : pg.h;
+      objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + f(pw * MM) + ' ' + f(ph * MM) + '] /Contents ' + (pi + 1) + ' 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>');
       objs.push('<< /Length ' + c.length + ' >>\nstream\n' + c + '\nendstream'); kids.push(pi + ' 0 R');
     });
     objs[1] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + kids.length + ' >>';
@@ -8305,7 +8809,7 @@ const torchTool = (function () {
     const xr = pdf.length;
     pdf += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + off.map(function (v) { return ('000000000' + v).slice(-10) + ' 00000 n \n'; }).join('') + 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF\n';
     const u = new Uint8Array(pdf.length); for (let i = 0; i < pdf.length; i++) u[i] = pdf.charCodeAt(i) & 255;
-    return { bytes: u, scale: N, pages: pages.length, a3: A3 };
+    return { bytes: u, scale: N, pages: pages.length, a3: A3, deb: debP.length };
   }
 
   /* ===================== choix 2D / 3D ===================== */
