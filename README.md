@@ -39,7 +39,7 @@ Il faut activer « HTTPS » et « Funnel » dans la console Tailscale (le messag
 
 ## Mettre à jour le site
 Remplace `bricoleur-plans/www/index.html` dans le dépôt, change `lpb-v2` en `lpb-v3` dans `www/sw.js`,
-et monte `version` dans `umbrel-app.yml`. Umbrel propose alors la mise à jour.
+monte `version` dans `umbrel-app.yml` et mets le même numéro dans `index.html` (`<span id="appVer">`, en bas de la page). Umbrel propose alors la mise à jour.
 Pour mettre aussi à jour le site HTTPS (GitHub Pages), depuis le dossier du dépôt :
 
     git push origin $(git subtree split --prefix bricoleur-plans/www main):refs/heads/gh-pages --force
