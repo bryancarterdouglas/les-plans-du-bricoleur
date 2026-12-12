@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.55"
+version: "1.0.56"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Outils : références de commande Würth. Tubtara : l'écrou à sertir Würth équivalent (acier zingué ou inox A2), avec son serrage et son trou, et une alerte si le trou diffère du Tubtara. Taraudage : le foret HSCo et les tarauds machine Würth (trou débouchant ou borgne, acier ou inox). Tubtara tête fraisée (UFO) : références, serrage, trou et conseils de fraisure à 90°. Vues 3D détaillées à tourner au doigt : l'écrou à sertir (Tubtara tête plate ou fraisée, Würth moleté, acier zingué ou inox, neuf, posé ou coupé pour voir le filetage et le bourrelet) et les outils (foret oxydé, taraud débouchant, taraud borgne, avec zoom sur la pointe). Le numéro de version s'affiche en bas de la page."
+releaseNotes: "Tubtara tête fraisée : la liste Würth (tête plate) est masquée, l'appli dit quoi demander à ton agence Würth. Même chose dans la vue 3D."

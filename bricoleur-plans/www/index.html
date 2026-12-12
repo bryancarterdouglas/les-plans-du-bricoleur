@@ -1312,7 +1312,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.55</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.56</span></p>
 </div>
 
 <script>
@@ -2900,13 +2900,12 @@ function updateTubeUI() {
     if (inox) tips.push(['warn', "Tôle inox : foret HSS-Co, vitesse lente, avance franche (l'inox durcit s'il frotte). Dans l'inox, pose des écrous inox : l'acier zingué rouille."]);
     else tips.push(['info', "Dans une tôle inox, prends des écrous inox : l'acier zingué y rouille."]);
     tips.push(['info', "Fût hexagonal : même cote, mais trou 6 pans (poinçon), l'écrou ne peut plus tourner." + (fr ? '' : " Tête fraisée : choisis « Fraisée » plus haut.")]);
-    if (fr) tips.push(['info', "Chez Würth (plus bas) : ces écrous sont à tête plate, pas fraisée."]);
     tips.push(['info', "À la pose : visse le mandrin de la pince jusqu'à ce qu'il dépasse d'environ 1 mm de l'écrou, puis serre jusqu'à former le bourrelet."]);
     el('tubOut').innerHTML = '<div class="wdtiles">' +
       '<div class="tile wide"><div class="v">' + fmt(hole, 1) + '<small>mm</small></div><div class="l">Ø de perçage Tubtara ' + row[0] + (fr ? ' tête fraisée' : '') + ' · ' + (inox ? 'inox' : 'acier') + ' (tolérance 0 / +0,1)</div></div>' +
       '<div class="tile"><div class="v" style="font-size:26px">' + (ref.length ? ref.map(function (v) { return v[0]; }).join(' / ') : '—') + '</div><div class="l">' + (ref.length ? 'Référence, serrage ' + ref.map(function (v) { return fmt(v[1], 1) + ' à ' + fmt(v[2], 1); }).join(' / ') + ' mm' : 'Aucune référence pour cette épaisseur') + '</div></div>' +
       '<div class="tile"><div class="v">≈ ' + sp(rpm) + '<small>tr/min</small></div><div class="l">Vitesse du foret ' + (inox ? 'HSS-Co, inox' : 'HSS, acier') + '</div></div></div>' +
-      '<ul class="chk">' + tips.map(function (x) { return '<li class="' + x[0] + '"><span class="ic">' + ico[x[0]] + '</span> ' + x[1] + '</li>'; }).join('') + '</ul>' + wurthTub(row[0], inox, e, hole);
+      '<ul class="chk">' + tips.map(function (x) { return '<li class="' + x[0] + '"><span class="ic">' + ico[x[0]] + '</span> ' + x[1] + '</li>'; }).join('') + '</ul>' + (fr ? '<h3 class="sub">Chez Würth</h3><p class="note">Pas de référence Würth en tête fraisée dans ma liste. Demande la réf. à ton agence Würth : écrou à sertir tête fraisée 90°, ' + row[0] + ', ' + (inox ? 'inox A2' : 'acier zingué') + (e > 0 ? ', serrage ' + fmt(e, 1) + ' mm' : '') + ', trou de ' + fmt(hole, 1) + ' mm. Vérifie que son trou est le même que celui du Tubtara.</p>' : wurthTub(row[0], inox, e, hole));
     const holes = function (m, k) { const r = TUB[m].filter(function (t) { return t[0] === k; })[0]; if (!r) return '—'; const h = []; r[1].forEach(function (v) { if (h.indexOf(v[3]) < 0) h.push(v[3]); }); return h.map(function (x) { return fmt(x, 1); }).join(' · '); };
     const rng = function (m, k) { const r = TUB[m].filter(function (t) { return t[0] === k; })[0]; if (!r) return '—'; return fmt(Math.min.apply(null, r[1].map(function (v) { return v[1]; })), 1) + ' à ' + fmt(Math.max.apply(null, r[1].map(function (v) { return v[2]; })), 1); };
     const mc = function (m) { return m === tubMat ? ' class="mcol"' : ''; };
@@ -3454,6 +3453,7 @@ function updateTubeUI() {
       const th = parseFloat(String(el('tubE').value).replace(',', '.')), D = parseFloat(size.slice(1)), p = PITCH[size];
       const wur = st.m === 'wur', fr = !wur && T.head() === 'f';
       let ref, label;
+      if (wur && T.head() === 'f') { note(''); return '<p class="note" style="margin:8px 0">Pas de référence Würth en tête fraisée dans ma liste : choisis « Plate » plus haut pour voir l\'écrou Würth.</p>'; }
       if (wur) {
         const W = (T.wrn[inox ? 'inox' : 'acier'][size]) || [];
         if (!W.length) { note(''); return '<p class="note" style="margin:8px 0">Pas d\'écrou Würth ' + size + ' ' + (inox ? 'inox' : 'acier') + ' dans cette gamme.</p>'; }
@@ -3521,7 +3521,7 @@ function updateTubeUI() {
         }
       }
       const hd = wur ? 'tête plate, fût moleté' : fr ? 'tête fraisée 90°' : 'tête plate';
-      note((wur ? "Würth : tête plate et fût moleté (les stries accrochent la tôle, l'écrou ne tourne pas). " + (T.head() === 'f' ? "Pas de tête fraisée Würth dans ma liste. " : '')
+      note((wur ? "Würth : tête plate et fût moleté (les stries accrochent la tôle, l'écrou ne tourne pas). "
         : fr ? "Tête fraisée à 90° : elle rentre dans une fraisure et ne dépasse que d'environ 0,1 mm ; la pièce vissée appuie sur la tête. Fût lisse. "
           : "Tête plate : elle reste sur la tôle (environ " + fmt(k, 1) + " mm d'épaisseur). Fût lisse. ") +
         (cut ? "En coupe : en haut, la paroi est mince et lisse, c'est elle qui s'écrase en bourrelet sous la tôle ; le filetage est seulement dans le bas." : pose ? "Posé : le bourrelet serre la tôle par-dessous." : "Neuf : en haut la paroi est mince (elle s'écrasera), le filetage est dans le bas."));
@@ -3532,7 +3532,6 @@ function updateTubeUI() {
       const b = ev.target.closest && ev.target.closest('[data-tub3m],[data-tub3s],[data-tubmat],[data-tubhead]'); if (!b) return;
       if (b.hasAttribute('data-tub3m')) { st.m = b.getAttribute('data-tub3m'); document.querySelectorAll('[data-tub3m]').forEach(function (q) { q.setAttribute('aria-pressed', String(q === b)); }); }
       if (b.hasAttribute('data-tub3s')) { st.s = b.getAttribute('data-tub3s'); document.querySelectorAll('[data-tub3s]').forEach(function (q) { q.setAttribute('aria-pressed', String(q === b)); }); }
-      if (b.hasAttribute('data-tubhead')) { st.m = 'tub'; document.querySelectorAll('[data-tub3m]').forEach(function (q) { q.setAttribute('aria-pressed', String(q.getAttribute('data-tub3m') === 'tub')); }); }
       setTimeout(r, 0);
     });
   })();
