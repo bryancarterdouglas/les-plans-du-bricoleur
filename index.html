@@ -171,6 +171,7 @@ textarea.fallback{width:100%;min-height:140px;margin-top:8px;font-family:var(--f
 .ptrack{width:140px;background:var(--bg);border:1px solid var(--line);border-radius:2px;padding:1px}
 td.cheap{color:var(--ok-ink);font-weight:600}
 .disclaimer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.wlist{list-style:none;margin:0 0 8px;padding:0}.wlist li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.wlist li.cur{background:var(--accent-soft,rgba(230,90,20,.12));margin:0 -8px;padding:9px 8px;border-radius:8px}.wlist li b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;letter-spacing:.02em;white-space:nowrap}
 /*DW-CSS-START*/
 /* Dessin 2D et lecteur 3D */
 #dw2Panel[hidden],#dv3Panel[hidden],#asmPanel[hidden],#dvTo2d[hidden]{display:none!important}
@@ -372,7 +373,7 @@ html{scroll-padding-top:166px}
 .wdprocs button span{font-size:12px;line-height:1.2}
 .wdprocs button:hover{color:var(--ink);border-color:var(--accent);background:var(--card)}
 .wdmodes{grid-template-columns:repeat(2,1fr)}.wdmodes button b{font-size:22px}
-.chmodes{grid-template-columns:repeat(2,1fr)}.chmodes button b{font-size:22px}
+.chmodes{grid-template-columns:repeat(2,1fr)}.chmodes button b{font-size:22px}.chmodes.ch3{grid-template-columns:repeat(3,1fr)}.chmodes.ch3 button b{font-size:18px}
 #wdPanel[hidden],#chPanel[hidden],#dfPanel[hidden]{display:none!important} .wdtools button:nth-child(3){grid-column:1 / -1} #dfPanel .field[hidden]{display:none} #tools .tgrp[hidden]{display:none!important} #tools .tone{max-width:640px} #tools .tgrp>.sub:first-child,#tools .tgrp>h3.sub:first-child{border-top:none;padding-top:0;margin-top:2px} #toolCats{margin-bottom:14px} #tapRef .chref,#tubRef .chref{min-width:0;font-size:12.5px} #tapRef .chref th,#tubRef .chref th{white-space:normal;padding:6px 5px} #tapRef .chref td,#tubRef .chref td{padding:6px 5px} #tapRef .chref .mcol,#tubRef .chref .mcol{color:var(--accent);font-weight:700}
 .chref{border-collapse:collapse;font-size:13px;min-width:600px;width:100%}
 .chref th,.chref td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
@@ -877,11 +878,24 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
           <button type="button" data-tubmat="inox" aria-pressed="false"><b>Inox</b><span>A2 (304)</span></button>
         </div>
       </div>
+      <div class="field" style="margin-bottom:14px"><span class="wdlbl" id="tubHeadL">Tête de l'écrou</span>
+        <div class="wdprocs chmodes" role="group" aria-labelledby="tubHeadL">
+          <button type="button" data-tubhead="p" aria-pressed="true"><b>Plate</b><span>UPO / SPO</span></button>
+          <button type="button" data-tubhead="f" aria-pressed="false"><b>Fraisée</b><span>UFO, fraisure 90°</span></button>
+        </div>
+      </div>
       <div class="row2">
         <div class="field"><label for="tubM">Vis</label><select id="tubM"></select></div>
         <div class="field"><label for="tubE">Épaisseur à serrer (mm)</label><input id="tubE" type="number" inputmode="decimal" value="2" step="0.1" min="0.1"></div>
       </div>
       <div id="tubOut"></div>
+      <h3 class="sub">Vue 3D de l'écrou</h3>
+      <div style="display:grid;gap:10px;margin-bottom:10px">
+        <div class="wdprocs chmodes" role="group" aria-label="Marque de l'écrou"><button type="button" data-tub3m="tub" aria-pressed="true"><b>Tubtara</b><span>fût lisse</span></button><button type="button" data-tub3m="wur" aria-pressed="false"><b>Würth</b><span>fût moleté</span></button></div>
+        <div class="wdprocs chmodes ch3" role="group" aria-label="Vue de l'écrou"><button type="button" data-tub3s="neuf" aria-pressed="true"><b>Neuf</b><span>avant pose</span></button><button type="button" data-tub3s="pose" aria-pressed="false"><b>Posé</b><span>dans la tôle</span></button><button type="button" data-tub3s="coupe" aria-pressed="false"><b>Coupé</b><span>voir dedans</span></button></div>
+      </div>
+      <div id="tub3d"></div>
+      <p class="note" id="tub3dNote" style="margin-top:4px"></p>
       <h3 class="sub">Tous les perçages Tubtara</h3>
       <p class="note" style="margin:0 0 6px">Ligne en couleur : ta vis. Colonne en orange : ta matière. Cotes en mm, tolérance du trou 0 / +0,1.</p>
       <div id="tubRef"></div>
@@ -902,6 +916,13 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
         </div>
         <div><div id="tap3d"></div></div>
       </div>
+      <h3 class="sub">Les outils en 3D</h3>
+      <div style="display:grid;gap:10px;margin-bottom:10px">
+        <div class="wdprocs chmodes ch3" role="group" aria-label="Outil"><button type="button" data-tool3="foret" aria-pressed="true"><b>Foret</b><span>HSCo oxydé</span></button><button type="button" data-tool3="deb" aria-pressed="false"><b>Taraud</b><span>trou débouchant</span></button><button type="button" data-tool3="bor" aria-pressed="false"><b>Taraud</b><span>trou borgne</span></button></div>
+        <div class="wdprocs chmodes" role="group" aria-label="Cadrage"><button type="button" data-tool3z="all" aria-pressed="true"><b>Entier</b><span>tout l'outil</span></button><button type="button" data-tool3z="tip" aria-pressed="false"><b>Zoom</b><span>sur la pointe</span></button></div>
+      </div>
+      <div id="tool3d"></div>
+      <p class="note" id="tool3dNote" style="margin-top:4px"></p>
       <h3 class="sub">Tous les forets de taraudage</h3>
       <p class="note" style="margin:0 0 6px">Ligne en couleur : ta vis. Colonne en orange : ta matière. Cotes en mm.</p>
       <div id="tapRef"></div>
@@ -1291,7 +1312,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.55</span></p>
 </div>
 
 <script>
@@ -2772,7 +2793,7 @@ function updateTubeUI() {
       '<div class="tile"><div class="v">' + fmt(v.p, 2) + '<small>mm</small></div><div class="l">Pas du filet</div></div>' +
       '<div class="tile"><div class="v">' + fmt(v.pass, 1) + '<small>mm</small></div><div class="l">Trou de passage (vis libre)</div></div>' +
       '<div class="tile wide"><div class="v">≈ ' + sp(rpm) + '<small>tr/min</small></div><div class="l">Vitesse du foret de ' + fmt(dr, 1) + ' mm, ' + (inox ? 'HSS-Co dans l\'inox (≈ 10 m/min)' : 'HSS dans l\'acier (≈ 25 m/min)') + '</div></div></div>' +
-      '<ul class="chk">' + tips.map(function (x) { return '<li class="' + x[0] + '"><span class="ic">' + ico[x[0]] + '</span> ' + x[1] + '</li>'; }).join('') + '</ul>';
+      '<ul class="chk">' + tips.map(function (x) { return '<li class="' + x[0] + '"><span class="ic">' + ico[x[0]] + '</span> ' + x[1] + '</li>'; }).join('') + '</ul>' + wurthTap(v, inox, dr);
     el('tapRef').innerHTML = '<div class="tablewrap"><table class="chref"><thead><tr><th>Vis</th><th>Pas</th><th' + (inox ? '' : ' class="mcol"') + '>Foret acier</th><th' + (inox ? ' class="mcol"' : '') + '>Foret inox</th><th>Passage</th></tr></thead><tbody>' +
       TAPS.map(function (t) { return '<tr' + (t.k === v.k ? ' class="cur"' : '') + '><td>' + t.n + '</td><td>' + fmt(t.p, 2) + '</td><td' + (inox ? '' : ' class="mcol"') + '>' + fmt(t.fa, 1) + '</td><td' + (inox ? ' class="mcol"' : '') + '>' + fmt(t.fi, 1) + '</td><td>' + fmt(t.pass, 1) + '</td></tr>'; }).join('') + '</tbody></table></div>';
   }
@@ -2799,17 +2820,67 @@ function updateTubeUI() {
       ['M12', [['UPO40', 1, 4, 16], ['UPO70', 3, 7, 16]]]
     ]
   };
-  let tubMat = 'acier';
+  /* Tubtara tête fraisée 90°, fût cylindrique, ouvert (UFO) : [réf., serrage mini, serrage maxi, Ø de perçage]
+     relevé BRW (UT/FES acier zingué, UT/ROS inox A2) et Bossard (BN 4577, BN 1972), décembre 2026 ; trou : même cote que la tête plate */
+  const TUBF = {
+    acier: [['M3', [['UFO35', 1.5, 3.5, 5]]], ['M4', [['UFO35', 1.7, 3.5, 6], ['UFO50', 3.5, 5, 6]]], ['M5', [['UFO40', 1.5, 4, 7], ['UFO65', 4, 6.5, 7]]],
+      ['M6', [['UFO45', 1.5, 4.5, 9], ['UFO65', 4.5, 6.5, 9]]], ['M8', [['UFO45', 1.5, 4.5, 11], ['UFO65', 4.5, 6.5, 11]]], ['M10', [['UFO45', 1.5, 4.5, 12.5]]]],
+    inox: [['M4', [['UFO30', 1, 3, 6]]], ['M5', [['UFO35', 1, 3.5, 7]]], ['M6', [['UFO45', 1.7, 4.5, 9], ['UFO65', 4.5, 6.5, 9]]],
+      ['M8', [['UFO45', 1.5, 4.5, 11], ['UFO65', 4.5, 6.5, 11]]]]
+  };
+  /* équivalents Würth : écrou à sertir tête plate, fût rond moleté, ouvert — [réf., serrage mini, serrage maxi, trou mini, trou maxi]
+     catalogue Würth « Produkte für den Metallleichtbau » et boutique en ligne Würth (relevé de décembre 2026) */
+  const WRN = {
+    acier: { M3: [['094820 03', 0.5, 2.5, 5, 5.1]], M4: [['094820 04', 0.5, 3, 6, 6.1], ['094822 04', 3.1, 4, 6, 6.1]],
+      M5: [['094820 05', 0.5, 3, 7, 7.1], ['094822 05', 3, 5.5, 7, 7.1]], M6: [['094820 06', 0.5, 3, 9, 9.1], ['094822 06', 3, 5.5, 9, 9.1]],
+      M8: [['094820 08', 0.5, 3, 11, 11.1], ['094822 08', 3, 5.5, 11, 11.1]], M10: [['094820 010', 0.5, 3, 12, 12.1], ['094822 010', 3, 6, 12, 12.1]],
+      M12: [['094820 012', 1, 4, 16, 16.1]] },
+    inox: { M4: [['09421004', 0.5, 3, 6, 6], ['09422004', 3, 4.5, 6, 6]], M5: [['09421005', 0.5, 3, 7, 7], ['09422005', 3, 5.5, 7, 7]],
+      M6: [['09421006', 0.5, 3, 9, 9], ['09422006', 3, 5.5, 9, 9]], M8: [['09421008', 0.5, 3, 11, 11], ['09422008', 3, 5.5, 11, 11]],
+      M10: [['094210010', 0.5, 3, 13, 13]] }
+  };
+  const WNOTE = "Références de la boutique Würth (mêmes numéros en Suisse, en France et en Allemagne). Vérifie la référence et le conditionnement avant de commander.";
+  function wurthTub(size, inox, e, hole) {
+    const W = WRN[inox ? 'inox' : 'acier'][size] || [], hs = function (v) { return v[3] === v[4] ? fmt(v[3], 1) : fmt(v[3], 1) + ' à ' + fmt(v[4], 1); };
+    const ok = e > 0 ? W.filter(function (v) { return e >= v[1] - 1e-9 && e <= v[2] + 1e-9; }) : [];
+    let h = '<h3 class="sub">Chez Würth</h3>';
+    if (!W.length) return h + '<p class="note">Pas d\'écrou à sertir Würth ' + size + ' ' + (inox ? 'inox' : 'acier') + ' dans cette gamme (tête plate, fût moleté). Demande à ton agence Würth.</p>';
+    h += '<ul class="wlist">' + W.map(function (v) { return '<li' + (ok.indexOf(v) >= 0 ? ' class="cur"' : '') + '><b>' + v[0] + '</b><span>serrage ' + fmt(v[1], 1) + ' à ' + fmt(v[2], 1) + ' mm · trou ' + hs(v) + ' mm</span></li>'; }).join('') + '</ul>';
+    const tips = [];
+    if (e > 0 && !ok.length) tips.push(['warn', 'Aucun écrou Würth ' + size + ' de cette gamme ne serre ' + fmt(e, 1) + ' mm.']);
+    ok.forEach(function (v) { if (Math.abs(v[3] - hole) >= 0.2) tips.push(['warn', 'Le ' + v[0] + ' demande un trou de ' + hs(v) + ' mm, pas ' + fmt(hole, 1) + ' mm comme le Tubtara : perce à la cote Würth.']); });
+    const ico = { warn: '⚠', info: 'ℹ' };
+    return h + (tips.length ? '<ul class="chk">' + tips.map(function (x) { return '<li class="' + x[0] + '"><span class="ic">' + ico[x[0]] + '</span> ' + x[1] + '</li>'; }).join('') + '</ul>' : '') +
+      '<p class="note">Écrou à sertir Würth tête plate, fût rond moleté, ouvert, ' + (inox ? 'inox A2' : 'acier zingué bleu') + '. Ligne en couleur : celui qui serre ton épaisseur. ' + WNOTE + '</p>';
+  }
+  /* Würth, taraudage : foret HSCo DIN 338 type RN oxyde = 0626 000 + Ø × 100 ; tarauds machine HSCo (code = Ø nominal × 100)
+     NeoTap bleu acier débouchant 065370…, VaryTap bleu acier borgne 065380…, NeoTap vert inox débouchant 065570… (M3 à M12) */
+  const pad = function (n, w) { n = String(n); while (n.length < w) n = '0' + n; return n; };
+  function wurthTap(v, inox, dr) {
+    const rows = [], code = pad(Math.round(v.D * 100), 4);
+    rows.push(['Foret HSCo DIN 338 type RN oxyde, Ø ' + fmt(dr, 1), dr <= 13 ? '0626' + pad(Math.round(dr * 100), 6) : '—']);
+    if (v.fin) rows.push(['Taraud machine pas fin ' + v.n, 'demande la réf. à Würth']);
+    else if (!inox) { rows.push(['Taraud machine NeoTap bleu, trou débouchant', '065370' + code]); rows.push(['Taraud machine VaryTap bleu, trou borgne', '065380' + code]); }
+    else if (v.D <= 12) { rows.push(['Taraud machine NeoTap vert (inox), trou débouchant', '065570' + code]); rows.push(['Taraud machine VaryTap vert (inox), trou borgne', 'demande la réf. à Würth']); }
+    else rows.push(['Taraud machine pour inox ' + v.n, 'demande la réf. à Würth']);
+    return '<h3 class="sub">Chez Würth</h3><ul class="wlist">' +
+      rows.map(function (r) { return '<li><span>' + r[0] + '</span><b>' + r[1] + '</b></li>'; }).join('') + '</ul>' +
+      '<p class="note">Tarauds machine HSCo Zebra, utilisables à la main avec un tourne-à-gauche. ' + (dr > 13 ? 'Au-delà de 13 mm, le foret est à queue cône morse (DIN 345) : demande la réf. ' : 'Si ce diamètre de foret n\'existe pas, prends le plus proche en dessous. ') + WNOTE + '</p>';
+  }
+  let tubMat = 'acier', tubHead = 'p';
   const tubSel = el('tubM');
+  const tubT = function () { return tubHead === 'f' ? TUBF : TUB; };
   function tubFill() {
-    const cur = tubSel.value || 'M6';
-    tubSel.innerHTML = TUB[tubMat].map(function (t) { return '<option value="' + t[0] + '">' + t[0] + '</option>'; }).join('');
-    tubSel.value = TUB[tubMat].some(function (t) { return t[0] === cur; }) ? cur : 'M4';
+    const cur = tubSel.value || 'M6', L = tubT()[tubMat], dn = function (t) { return parseFloat(t[0].slice(1)); };
+    tubSel.innerHTML = L.map(function (t) { return '<option value="' + t[0] + '">' + t[0] + '</option>'; }).join('');
+    const below = L.filter(function (t) { return dn(t) <= parseFloat(cur.slice(1)); });
+    tubSel.value = L.some(function (t) { return t[0] === cur; }) ? cur : (below.length ? below[below.length - 1] : L[0])[0];
   }
   function tub() {
-    const list = TUB[tubMat], row = list.filter(function (t) { return t[0] === tubSel.value; })[0]; if (!row) return;
+    const fr = tubHead === 'f', list = tubT()[tubMat], row = list.filter(function (t) { return t[0] === tubSel.value; })[0]; if (!row) return;
     const inox = tubMat === 'inox', e = parseFloat(String(el('tubE').value).replace(',', '.'));
     Array.prototype.forEach.call(document.querySelectorAll('button[data-tubmat]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tubmat') === tubMat ? 'true' : 'false'); });
+    Array.prototype.forEach.call(document.querySelectorAll('button[data-tubhead]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tubhead') === tubHead ? 'true' : 'false'); });
     const V = row[1], lo = Math.min.apply(null, V.map(function (v) { return v[1]; })), hi = Math.max.apply(null, V.map(function (v) { return v[2]; }));
     const ok = e > 0 ? V.filter(function (v) { return e >= v[1] - 1e-9 && e <= v[2] + 1e-9; }) : [];
     const hole = (ok[0] || V[0])[3], other = ok.filter(function (v) { return v[3] !== hole; });
@@ -2818,19 +2889,24 @@ function updateTubeUI() {
     const ref = ok.filter(function (v) { return v[3] === hole; });
     const ico = { warn: '⚠', info: 'ℹ', err: '✖' }, tips = [];
     if (!(e > 0)) tips.push(['warn', "Indique l'épaisseur à serrer (tôle seule, ou tôles empilées) pour choisir la bonne longueur d'écrou."]);
-    else if (!ok.length) tips.push(['err', 'Aucun Tubtara ' + row[0] + ' ' + (inox ? 'inox' : 'acier') + ' standard ne serre ' + fmt(e, 1) + ' mm : sa plage va de ' + fmt(lo, 1) + ' à ' + fmt(hi, 1) + ' mm. Change de diamètre ou demande une autre longueur à ton fournisseur.']);
+    else if (!ok.length) tips.push(['err', 'Aucun Tubtara ' + row[0] + (fr ? ' tête fraisée' : '') + ' ' + (inox ? 'inox' : 'acier') + ' standard ne serre ' + fmt(e, 1) + ' mm : sa plage va de ' + fmt(lo, 1) + ' à ' + fmt(hi, 1) + ' mm. Change de diamètre ou demande une autre longueur à ton fournisseur.']);
     other.forEach(function (v) { tips.push(['info', v[0] + ' (fût renforcé, serrage ' + fmt(v[1], 1) + ' à ' + fmt(v[2], 1) + ' mm) : trou de ' + fmt(v[3], 1) + ' mm.']); });
     tips.push(['info', "Perce au diamètre exact, avec un foret bien affûté : trou trop grand, l'écrou tourne dans la tôle quand tu serres la vis."]);
-    tips.push(['info', "Ébavure le trou des deux côtés : la tête doit porter à plat et le bourrelet se former contre la tôle."]);
+    if (fr) {
+      tips.push(['warn', "Fraisure à 90° (fraise conique à 90°) : enfonce juste assez pour que la tête dépasse d'environ 0,1 mm. La pièce vissée doit appuyer sur la tête, sinon l'écrou tourne. Fais un essai sur une chute."]);
+      tips.push(['info', "Tôle trop fine pour une fraisure (moins de " + fmt(lo, 1) + " mm) : prends une tête plate."]);
+      tips.push(['info', "Ébavure le dessous du trou : le bourrelet doit se former à plat contre la tôle."]);
+    } else tips.push(['info', "Ébavure le trou des deux côtés : la tête doit porter à plat et le bourrelet se former contre la tôle."]);
     if (inox) tips.push(['warn', "Tôle inox : foret HSS-Co, vitesse lente, avance franche (l'inox durcit s'il frotte). Dans l'inox, pose des écrous inox : l'acier zingué rouille."]);
     else tips.push(['info', "Dans une tôle inox, prends des écrous inox : l'acier zingué y rouille."]);
-    tips.push(['info', "Fût hexagonal : même cote, mais trou 6 pans (poinçon), l'écrou ne peut plus tourner. Tête fraisée : fraisure à 90°, la tête dépasse d'environ 0,1 mm."]);
+    tips.push(['info', "Fût hexagonal : même cote, mais trou 6 pans (poinçon), l'écrou ne peut plus tourner." + (fr ? '' : " Tête fraisée : choisis « Fraisée » plus haut.")]);
+    if (fr) tips.push(['info', "Chez Würth (plus bas) : ces écrous sont à tête plate, pas fraisée."]);
     tips.push(['info', "À la pose : visse le mandrin de la pince jusqu'à ce qu'il dépasse d'environ 1 mm de l'écrou, puis serre jusqu'à former le bourrelet."]);
     el('tubOut').innerHTML = '<div class="wdtiles">' +
-      '<div class="tile wide"><div class="v">' + fmt(hole, 1) + '<small>mm</small></div><div class="l">Ø de perçage Tubtara ' + row[0] + ' · ' + (inox ? 'inox' : 'acier') + ' (tolérance 0 / +0,1)</div></div>' +
+      '<div class="tile wide"><div class="v">' + fmt(hole, 1) + '<small>mm</small></div><div class="l">Ø de perçage Tubtara ' + row[0] + (fr ? ' tête fraisée' : '') + ' · ' + (inox ? 'inox' : 'acier') + ' (tolérance 0 / +0,1)</div></div>' +
       '<div class="tile"><div class="v" style="font-size:26px">' + (ref.length ? ref.map(function (v) { return v[0]; }).join(' / ') : '—') + '</div><div class="l">' + (ref.length ? 'Référence, serrage ' + ref.map(function (v) { return fmt(v[1], 1) + ' à ' + fmt(v[2], 1); }).join(' / ') + ' mm' : 'Aucune référence pour cette épaisseur') + '</div></div>' +
       '<div class="tile"><div class="v">≈ ' + sp(rpm) + '<small>tr/min</small></div><div class="l">Vitesse du foret ' + (inox ? 'HSS-Co, inox' : 'HSS, acier') + '</div></div></div>' +
-      '<ul class="chk">' + tips.map(function (x) { return '<li class="' + x[0] + '"><span class="ic">' + ico[x[0]] + '</span> ' + x[1] + '</li>'; }).join('') + '</ul>';
+      '<ul class="chk">' + tips.map(function (x) { return '<li class="' + x[0] + '"><span class="ic">' + ico[x[0]] + '</span> ' + x[1] + '</li>'; }).join('') + '</ul>' + wurthTub(row[0], inox, e, hole);
     const holes = function (m, k) { const r = TUB[m].filter(function (t) { return t[0] === k; })[0]; if (!r) return '—'; const h = []; r[1].forEach(function (v) { if (h.indexOf(v[3]) < 0) h.push(v[3]); }); return h.map(function (x) { return fmt(x, 1); }).join(' · '); };
     const rng = function (m, k) { const r = TUB[m].filter(function (t) { return t[0] === k; })[0]; if (!r) return '—'; return fmt(Math.min.apply(null, r[1].map(function (v) { return v[1]; })), 1) + ' à ' + fmt(Math.max.apply(null, r[1].map(function (v) { return v[2]; })), 1); };
     const mc = function (m) { return m === tubMat ? ' class="mcol"' : ''; };
@@ -2840,7 +2916,11 @@ function updateTubeUI() {
   Array.prototype.forEach.call(document.querySelectorAll('button[data-tubmat]'), function (b) {
     b.addEventListener('click', function () { tubMat = b.getAttribute('data-tubmat'); tubFill(); tub(); });
   });
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-tubhead]'), function (b) {
+    b.addEventListener('click', function () { tubHead = b.getAttribute('data-tubhead'); tubFill(); tub(); });
+  });
   tubSel.addEventListener('change', tub); el('tubE').addEventListener('input', tub);
+  window.LPB_TUB = { mat: function () { return tubMat; }, head: function () { return tubHead; }, tub: TUB, tubf: TUBF, wrn: WRN };
   tubFill(); tubSel.value = 'M6'; tub();
   /* catégories d'outils : un bouton par outil, le dernier choisi est retenu */
   function setTcat(c) {
@@ -3186,7 +3266,7 @@ function updateTubeUI() {
     ];
     const self = this; F.forEach(function (f) { self.poly(f[0], f[1], hue, sat, 0, bias); });
   };
-  Scene.prototype.render = function (az, el_, VW, VH, caption) {
+  Scene.prototype.render = function (az, el_, VW, VH, caption, wide) {
     const A = az * D2R, E = el_ * D2R, cA = Math.cos(A), sA = Math.sin(A), cE = Math.cos(E), sE = Math.sin(E);
     const view = function (p) { const x1 = p[0] * cA - p[1] * sA, y1 = p[0] * sA + p[1] * cA; return [x1, p[2] * cE + y1 * sE, y1 * cE - p[2] * sE]; };
     const vnorm = function (n) { const x1 = n[0] * cA - n[1] * sA, y1 = n[0] * sA + n[1] * cA; return [x1, n[2] * cE + y1 * sE, -(y1 * cE - n[2] * sE)]; };
@@ -3194,7 +3274,7 @@ function updateTubeUI() {
     const grow = function (p) { for (let i = 0; i < 3; i++) { if (p[i] < mn[i]) mn[i] = p[i]; if (p[i] > mx[i]) mx[i] = p[i]; } };
     this.items.forEach(function (it) { if (it.pts) it.pts.forEach(grow); else if (it.a) { grow(it.a); grow(it.b); } });
     const C = mul(add(mn, mx), 0.5), R = Math.max(1, len(sub(mx, mn)) / 2), pad = 16;
-    const k = (Math.min(VW, VH - 18) / 2 - pad) / R, cv = view(C);
+    const k = (wide ? (VW / 2 - pad) * 0.92 : Math.min(VW, VH - 18) / 2 - pad) / R, cv = view(C);
     const X = function (v) { return (VW / 2 + (v[0] - cv[0]) * k).toFixed(1); }, Y = function (v) { return ((VH - 18) / 2 - (v[1] - cv[1]) * k).toFixed(1); };
     const list = [];
     this.items.forEach(function (it) {
@@ -3205,7 +3285,7 @@ function updateTubeUI() {
         list.push({ z: z / vs.length + (it.bias || 0), s: '<polygon points="' + vs.map(function (q) { return X(q) + ',' + Y(q); }).join(' ') + '" fill="hsl(' + it.hue + ',' + it.sat + '%,' + Math.max(8, 26 + 50 * b + it.lum).toFixed(0) + '%)" stroke="hsl(' + it.hue + ',' + it.sat + '%,' + Math.max(8, 26 + 50 * b + it.lum).toFixed(0) + '%)" stroke-width="0.5" stroke-linejoin="round"/>' });
       } else if (it.k === 'l') {
         const a = view(it.a), b = view(it.b);
-        list.push({ z: (a[2] + b[2]) / 2 - 4 / k, s: '<line x1="' + X(a) + '" y1="' + Y(a) + '" x2="' + X(b) + '" y2="' + Y(b) + '" stroke="' + it.col + '" stroke-width="' + it.w + '" stroke-linecap="round"' + (it.dash ? ' stroke-dasharray="4 3"' : '') + '/>' });
+        list.push({ z: (a[2] + b[2]) / 2 - 4 / k + (it.bias || 0), s: '<line x1="' + X(a) + '" y1="' + Y(a) + '" x2="' + X(b) + '" y2="' + Y(b) + '" stroke="' + it.col + '" stroke-width="' + it.w + '" stroke-linecap="round"' + (it.dash ? ' stroke-dasharray="4 3"' : '') + '/>' });
       } else {
         const p = view(it.p); list.push({ z: -1e9, s: '<text x="' + X(p) + '" y="' + Y(p) + '" font-size="10" font-weight="700" text-anchor="' + it.anchor + '" fill="' + it.col + '" stroke="var(--card)" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">' + it.t + '</text>' });
       }
@@ -3304,6 +3384,262 @@ function updateTubeUI() {
       return sc.render(az, e, 380, 270, v.n + ' : pas ' + fmt(pitch, 2) + ' · foret ' + fmt(dr, 1) + (T.mat() === 'inox' ? ' (inox)' : '') + ' · passage ' + fmt(v.pass, 1) + ' mm · glisse');
     };
     const r = mount('tap3d', st, draw); onInput(['tapM'], r);
+  })();
+
+  /* outils des vues détaillées */
+  const fracp = function (x) { return x - Math.floor(x); };
+  const wrapA = function (a) { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; };
+  const clamp01 = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+  /* profil en ligne brisée, points [z, r] du haut vers le bas */
+  const pw = function (pts) {
+    return function (z) {
+      if (z >= pts[0][0]) return pts[0][1];
+      for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; if (z >= b[0]) return a[1] + (b[1] - a[1]) * (a[0] - z) / ((a[0] - b[0]) || 1); }
+      return pts[pts.length - 1][1];
+    };
+  };
+  /* solide de révolution en tranches : niveaux {z, ro, ri} du haut vers le bas (ro, ri : nombre ou fonction de l'angle).
+     o : th0, th1 (secteur gardé, coupe), n (pas d'angle), nIn (pas pour l'intérieur), sq (bord extérieur carré), noInner, hsl, cut (couleur des faces coupées) */
+  function revSolid(sc, L, o) {
+    const th0 = o.th0 || 0, th1 = o.th1 == null ? 2 * Math.PI : o.th1, full = th1 - th0 > 2 * Math.PI - 1e-6, h = o.hsl;
+    const sqf = function (t) { return 1 / Math.max(Math.abs(Math.cos(t)), Math.abs(Math.sin(t))); };
+    const rad = function (v, t, out) { const r = typeof v === 'function' ? v(t) : v; return out && o.sq ? r * sqf(t) : r; };
+    const P = function (r, z, t) { return [r * Math.cos(t), r * Math.sin(t), z]; };
+    let loop = [];
+    L.forEach(function (l) { loop.push({ r: l.ro, z: l.z, out: true, fine: !!l.fine }); });
+    for (let i = L.length - 1; i >= 0; i--) loop.push({ r: L[i].ri, z: L[i].z, out: false, fine: false });
+    // points alignés sur une paroi droite : inutiles
+    loop = loop.filter(function (c, i) {
+      const a = loop[(i - 1 + loop.length) % loop.length], b = loop[(i + 1) % loop.length];
+      return !(typeof a.r === 'number' && typeof b.r === 'number' && typeof c.r === 'number' && a.r === c.r && b.r === c.r && a.out === c.out && b.out === c.out && !c.fine);
+    });
+    const nL = loop.length;
+    for (let i = 0; i < nL; i++) {
+      const a = loop[i], b = loop[(i + 1) % nL];
+      if (!a.out && !b.out && o.noInner) continue;
+      if (typeof a.r === 'number' && typeof b.r === 'number' && a.r === b.r && Math.abs(a.z - b.z) < 1e-9) continue;
+      const m = (a.fine || b.fine) ? o.n * 2 : (!a.out && !b.out && o.nIn ? o.nIn : o.n);
+      for (let j = 0; j < m; j++) {
+        const t0 = th0 + (th1 - th0) * j / m, t1 = th0 + (th1 - th0) * (j + 1) / m, tm = (t0 + t1) / 2;
+        const q = [P(rad(a.r, t0, a.out), a.z, t0), P(rad(a.r, t1, a.out), a.z, t1), P(rad(b.r, t1, b.out), b.z, t1), P(rad(b.r, t0, b.out), b.z, t0)];
+        const dr = rad(b.r, tm, b.out) - rad(a.r, tm, a.out), dz = b.z - a.z, an = [-dz * Math.cos(tm), -dz * Math.sin(tm), dr];
+        let n = cross(sub(q[2], q[0]), sub(q[3], q[1]));
+        n = len(n) < 1e-10 ? norm(an) : norm(n); if (dot(n, an) < 0) n = mul(n, -1);
+        sc.poly(q, n, h[0], h[1], h[2]);
+      }
+    }
+    if (!full) {
+      const c = o.cut || h;
+      [th0, th1].forEach(function (t, s) {
+        const nr = s === 0 ? [Math.sin(t), -Math.cos(t), 0] : [-Math.sin(t), Math.cos(t), 0];
+        for (let i = 0; i < L.length - 1; i++) {
+          const A = L[i], B = L[i + 1]; if (Math.abs(A.z - B.z) < 1e-6) continue;
+          sc.poly([P(rad(A.ri, t), A.z, t), P(rad(A.ro, t, true), A.z, t), P(rad(B.ro, t, true), B.z, t), P(rad(B.ri, t), B.z, t)], nr, c[0], c[1], c[2]);
+        }
+      });
+    }
+  }
+
+  /* 3. Écrou à sertir : Tubtara (tête plate ou fraisée) ou Würth, neuf, posé ou coupé */
+  (function () {
+    if (!el('tub3d')) return;
+    const st = { az: -32, el: 26, m: 'tub', s: 'neuf' };
+    /* [Ø du fût, Ø de tête plate, hauteur de tête plate, longueur sans la plage de serrage] */
+    const RN = { M3: [4.9, 7, 0.9, 8], M4: [5.9, 9, 1.1, 8], M5: [6.9, 10, 1.1, 10], M6: [8.9, 12, 1.6, 13], M8: [10.9, 15, 1.6, 14.5], M10: [11.9, 16, 2.1, 16], M12: [15.9, 22, 2.1, 21] };
+    const PITCH = { M3: 0.5, M4: 0.7, M5: 0.8, M6: 1, M8: 1.25, M10: 1.5, M12: 1.75 };
+    const note = function (t) { const n = el('tub3dNote'); if (n) n.textContent = t; };
+    const draw = function (az, e) {
+      const T = window.LPB_TUB; if (!T) return '';
+      const size = el('tubM').value, inox = T.mat() === 'inox', geo = RN[size]; if (!geo) return '';
+      const th = parseFloat(String(el('tubE').value).replace(',', '.')), D = parseFloat(size.slice(1)), p = PITCH[size];
+      const wur = st.m === 'wur', fr = !wur && T.head() === 'f';
+      let ref, label;
+      if (wur) {
+        const W = (T.wrn[inox ? 'inox' : 'acier'][size]) || [];
+        if (!W.length) { note(''); return '<p class="note" style="margin:8px 0">Pas d\'écrou Würth ' + size + ' ' + (inox ? 'inox' : 'acier') + ' dans cette gamme.</p>'; }
+        ref = W.filter(function (v) { return th >= v[1] - 1e-9 && th <= v[2] + 1e-9; })[0] || W[0]; label = 'Würth ' + ref[0];
+      } else {
+        const R0 = (fr ? T.tubf : T.tub)[inox ? 'inox' : 'acier'].filter(function (t) { return t[0] === size; })[0];
+        if (!R0) { note(''); return '<p class="note" style="margin:8px 0">Pas de Tubtara ' + size + (fr ? ' tête fraisée' : '') + ' ' + (inox ? 'inox' : 'acier') + ' dans ma liste.</p>'; }
+        ref = R0[1].filter(function (v) { return th >= v[1] - 1e-9 && th <= v[2] + 1e-9; })[0] || R0[1][0];
+        label = 'Tubtara ' + ref[0] + (ref[0].charAt(0) === 'S' ? ' (fût renforcé)' : '');
+      }
+      const gmin = ref[1], gmax = ref[2], hole = ref[3], d1 = hole - 0.1, rs = d1 / 2, R = D / 2, r1 = (D - 1.0825 * p) / 2;
+      const k = fr ? (inox ? (D <= 5 ? 1 : 1.5) : (D >= 10 ? 1.8 : 1.5)) : geo[2];
+      const rk = fr ? rs + k : geo[1] / 2 * (d1 / geo[0] > 1.04 ? d1 / geo[0] : 1);
+      const L = geo[3] + gmax, Lt = Math.min(1.5 * D, 0.45 * L), zt = -L + Lt, rb = R + Math.max(0.2, 0.06 * D);
+      const sMode = st.s, pose = sMode !== 'neuf', cut = sMode === 'coupe';
+      const eT = Math.max(gmin, Math.min(gmax, th > 0 ? th : gmin + 0.5));
+      const hsl = inox ? [210, 4, 14] : [203, 22, 10], hcut = inox ? [205, 18, 34] : [200, 45, 30];
+      // profils extérieur et intérieur, écrou neuf (z = 0 sous la tête)
+      const O = fr ? pw([[k, rk - 0.12], [k - 0.12, rk], [0, rs], [-L + 0.35, rs], [-L, rs - 0.35]])
+                   : pw([[k, rk - 0.32 * k], [0.72 * k, rk - 0.05 * k], [0.45 * k, rk], [0.001, rk], [-0.001, rs], [-L + 0.35, rs], [-L, rs - 0.35]]);
+      const Ib = pw([[k, rb + 0.35], [k - 0.35, rb], [zt + 0.5, rb], [zt, R]]);
+      const tri = function (u) { return clamp01((1 - Math.abs(2 * u - 1)) * 1.2); };
+      const thread = function (z) { return function (t) { const r = R - (R - r1) * tri(fracp(z / p - t / (2 * Math.PI))); return z < -L + 0.3 ? Math.max(r, R + 0.15 - (z + L) * 0.5) : r; }; };
+      const kz0 = -0.4, kz1 = -Math.min(L * 0.55, gmax + 2.5);
+      const knurl = function (z, base) { const a = Math.min(0.35, 0.04 * d1) * clamp01(Math.min(kz0 - z, z - kz1) / 0.4); return function (t) { return base - 0.05 + a * tri(fracp(t * 32 / (2 * Math.PI))); }; };
+      // niveaux en z
+      let zs = [k, 0.72 * k, 0.45 * k, k - 0.12, k - 0.35, 0.001, 0, -0.001, -L + 0.35, -L, zt + 0.5, zt, kz0, kz1, kz0 - 0.4, kz1 + 0.4];
+      for (let z = zt; z > -L; z -= p / 4) zs.push(z);
+      const zs0 = fr ? -(k - 0.1) : 0, zA = -eT - zs0, Lb = zA - zt;
+      if (pose && Lb > 0.5) for (let i = 1; i < 14; i++) zs.push(zA - Lb * i / 14);
+      zs = zs.filter(function (z) { return z <= k + 1e-9 && z >= -L - 1e-9; }).sort(function (a, b) { return b - a; });
+      zs = zs.filter(function (z, i) { return i === 0 || zs[i - 1] - z > 1e-4; });
+      const lev = zs.map(function (z) {
+        let ro = O(z), ri = z < zt - 1e-9 ? thread(z) : Ib(z), fine = false;
+        if (wur && z <= kz0 && z >= kz1) { ro = knurl(z, ro); fine = true; }
+        return { z: z, ro: ro, ri: ri, fine: fine };
+      });
+      // pose : la partie mince sous la tôle s'écrase en bourrelet, le bas remonte
+      if (pose) {
+        const s = Lb > 0.5 ? 0.5 * Lb : 0, b = Math.min(0.42 * d1, 0.6 * Lb);
+        const add = function (v, d) { return d === 0 ? v : (typeof v === 'function' ? function (t) { return v(t) + d; } : v + d); };
+        lev.forEach(function (l) {
+          if (l.z >= zA || s === 0) { l.z += zs0; return; }
+          if (l.z >= zt) { const t = (zA - l.z) / Lb, off = b * Math.sin(Math.PI * t); l.z = zA - t * (Lb - s) + zs0; l.ro = add(l.ro, off); l.ri = add(l.ri, off); return; }
+          l.z += s + zs0;
+        });
+      }
+      const sc = new Scene(), n = cut ? 32 : 64, th0 = 0, th1 = cut ? Math.PI : 2 * Math.PI;
+      revSolid(sc, lev, { th0: th0, th1: th1, n: n, nIn: 32, hsl: hsl, cut: hcut });
+      const nNut = sc.items.length;
+      if (pose) {
+        const h2 = Math.max(1.6 * rk, 9), rh = hole / 2, sl = [];
+        if (fr) {
+          const rc = function (z) { return Math.max(rh, rs + (z - zs0) + 0.03); };
+          sl.push({ z: 0, ro: h2, ri: rc(0) }); if (zs0 > -eT) sl.push({ z: zs0, ro: h2, ri: rh }); sl.push({ z: -eT, ro: h2, ri: rc(-eT) });
+        } else { sl.push({ z: 0, ro: h2, ri: rh }); sl.push({ z: -eT, ro: h2, ri: rh }); }
+        revSolid(sc, sl, { th0: th0, th1: th1, n: n, sq: true, noInner: !cut, hsl: [30, 6, -4], cut: [28, 30, 6] });
+        if (!cut) {
+          const up = e >= 0, BIG = 5000;
+          sc.items.forEach(function (it, i) {
+            let zc = 0; it.pts.forEach(function (q) { zc += q[2]; }); zc /= it.pts.length;
+            const layer = i >= nNut ? 1 : (zc > -0.01 ? (up ? 0 : 2) : (up ? 2 : 0));
+            it.bias = (it.bias || 0) + layer * BIG;
+          });
+        }
+      }
+      const hd = wur ? 'tête plate, fût moleté' : fr ? 'tête fraisée 90°' : 'tête plate';
+      note((wur ? "Würth : tête plate et fût moleté (les stries accrochent la tôle, l'écrou ne tourne pas). " + (T.head() === 'f' ? "Pas de tête fraisée Würth dans ma liste. " : '')
+        : fr ? "Tête fraisée à 90° : elle rentre dans une fraisure et ne dépasse que d'environ 0,1 mm ; la pièce vissée appuie sur la tête. Fût lisse. "
+          : "Tête plate : elle reste sur la tôle (environ " + fmt(k, 1) + " mm d'épaisseur). Fût lisse. ") +
+        (cut ? "En coupe : en haut, la paroi est mince et lisse, c'est elle qui s'écrase en bourrelet sous la tôle ; le filetage est seulement dans le bas." : pose ? "Posé : le bourrelet serre la tôle par-dessous." : "Neuf : en haut la paroi est mince (elle s'écrasera), le filetage est dans le bas."));
+      return sc.render(az, e, 380, 280, label + ' · ' + hd + ' · ' + (inox ? 'inox A2' : 'acier zingué') + ' · serrage ' + fmt(gmin, 1) + '–' + fmt(gmax, 1) + (pose ? ' · tôle ' + fmt(eT, 1) : '') + ' · glisse');
+    };
+    const r = mount('tub3d', st, draw); onInput(['tubM', 'tubE'], r);
+    document.addEventListener('click', function (ev) {
+      const b = ev.target.closest && ev.target.closest('[data-tub3m],[data-tub3s],[data-tubmat],[data-tubhead]'); if (!b) return;
+      if (b.hasAttribute('data-tub3m')) { st.m = b.getAttribute('data-tub3m'); document.querySelectorAll('[data-tub3m]').forEach(function (q) { q.setAttribute('aria-pressed', String(q === b)); }); }
+      if (b.hasAttribute('data-tub3s')) { st.s = b.getAttribute('data-tub3s'); document.querySelectorAll('[data-tub3s]').forEach(function (q) { q.setAttribute('aria-pressed', String(q === b)); }); }
+      if (b.hasAttribute('data-tubhead')) { st.m = 'tub'; document.querySelectorAll('[data-tub3m]').forEach(function (q) { q.setAttribute('aria-pressed', String(q.getAttribute('data-tub3m') === 'tub')); }); }
+      setTimeout(r, 0);
+    });
+  })();
+
+  /* 4. Outils de taraudage détaillés : foret HSCo oxydé, taraud débouchant (goujures droites, pointe hélicoïdale), taraud borgne (goujures en hélice) */
+  (function () {
+    if (!el('tool3d')) return;
+    const st = { az: -22, el: 18, t: 'foret', z: 'all' };
+    const TL = { 3: 56, 4: 63, 5: 70, 6: 80, 8: 90, 10: 100, 12: 110, 14: 110, 16: 110, 20: 140 };
+    const SHK = { 3: 3.5, 4: 4.5, 5: 6, 6: 6, 8: 8, 10: 10, 12: 9, 14: 11, 16: 12, 20: 16 };
+    const SQ = { 3: [2.7, 6], 4: [3.4, 6], 5: [4.9, 8], 6: [4.9, 8], 8: [6.2, 9], 10: [8, 11], 12: [7, 10], 14: [9, 12], 16: [9, 12], 20: [12, 15] };
+    const note = function (t) { const n = el('tool3dNote'); if (n) n.textContent = t; };
+    /* solide couché (axe x) à section variable : rho(z, phi), z de la pointe vers la queue */
+    const axial = function (sc, zs, rho, nP, col, twist) {
+      const P = zs.map(function (z) { const tw = twist ? twist(z) : 0, row = []; for (let j = 0; j < nP; j++) { const ph = j / nP * 2 * Math.PI + tw, r = rho(z, ph); row.push([z, r * Math.cos(ph), r * Math.sin(ph)]); } return row; });
+      const rr = function (q) { return Math.hypot(q[1], q[2]); };
+      const rmax = P.map(function (row) { let m = 0; row.forEach(function (q) { m = Math.max(m, rr(q)); }); return m; });
+      for (let i = 0; i < zs.length - 1; i++) {
+        const c = col((zs[i] + zs[i + 1]) / 2), rm = Math.max(rmax[i], rmax[i + 1]);
+        for (let j = 0; j < nP; j++) {
+          const j2 = (j + 1) % nP, q = [P[i][j], P[i][j2], P[i + 1][j2], P[i + 1][j]], cq = mul(add(add(q[0], q[1]), add(q[2], q[3])), 0.25), rd = norm([0, cq[1], cq[2]]);
+          let n = cross(sub(q[2], q[0]), sub(q[3], q[1]));
+          n = len(n) < 1e-12 ? rd : norm(n); if (dot(n, rd) < 0) n = mul(n, -1);
+          const dp = rm - (rr(q[0]) + rr(q[1]) + rr(q[2]) + rr(q[3])) / 4;
+          sc.poly(q, n, c[0], c[1], c[2] - 34 * Math.min(1, dp / (0.5 * rm)), 1.5 * dp);
+        }
+      }
+      const a = col(zs[0]), b = col(zs[zs.length - 1]);
+      sc.poly(P[0].slice().reverse(), [-1, 0, 0], a[0], a[1], a[2] - 4);
+      sc.poly(P[zs.length - 1], [1, 0, 0], b[0], b[1], b[2] - 4);
+    };
+    const range = function (a, b, step) { const o = []; for (let z = a; z < b - 1e-9; z += step) o.push(z); return o; };
+    const draw = function (az, e) {
+      const T = window.LPB_TAP, v = T && T.get(el('tapM').value); if (!v) return '';
+      const inox = T.mat() === 'inox', D = v.D, p = v.p, dr = inox ? v.fi : v.fa, sc = new Scene(), zoom = st.z === 'tip';
+      let zs, rho, col, nP, cap, twist;
+      if (st.t === 'foret') {
+        const r = dr / 2, ht = r / Math.tan(60 * D2R), lead = Math.PI * dr / Math.tan(30 * D2R), Ld = Math.round(46 + 8.5 * dr), Lf = Ld * 0.64, wb = 0.17 * r;
+        const prof = function (ph) {
+          const f = ((ph % Math.PI) + Math.PI) % Math.PI;
+          if (f < 0.07 * Math.PI) return r;
+          if (f < 0.09 * Math.PI) return r - 0.035 * r * (f - 0.07 * Math.PI) / (0.02 * Math.PI);
+          if (f < 0.42 * Math.PI) return 0.965 * r;
+          return r - (r - wb) * Math.sin(Math.PI * (f - 0.42 * Math.PI) / (0.58 * Math.PI));
+        };
+        rho = function (z, ph) {
+          if (z > Lf) return z > Ld - 0.3 ? r * 0.9 : r * 0.99;
+          const fade = clamp01((Lf - z) / (0.9 * dr)), s = z < ht ? Math.max(0.002, z / ht) : 1;
+          return s * (r * 0.99 - (r * 0.99 - prof(ph - 2 * Math.PI * z / lead)) * fade);
+        };
+        const zEnd = zoom ? ht + 2.6 * dr : Ld;
+        zs = [0].concat(range(ht / 6, ht, ht / 6), range(ht, Math.min(Lf, zEnd), lead / (zoom ? 80 : 48)), [Lf, Lf + 0.01, Ld - 0.3, Ld]).filter(function (z) { return z <= zEnd + 1e-9; });
+        if (zs[zs.length - 1] < zEnd - 1e-6) zs.push(zEnd);
+        twist = function (z) { return z <= Lf ? 2 * Math.PI * z / lead : 0; };
+        nP = zoom ? 80 : 48; col = function () { return [28, 12, -18]; };
+        cap = 'Foret HSCo DIN 338 type RN Ø ' + fmt(dr, 1) + ' · oxydé · 2 goujures en hélice';
+        note("Foret HSCo (acier rapide au cobalt) DIN 338 type RN, Ø " + fmt(dr, 1) + " mm : traitement oxydé, d'où la couleur sombre. La pointe a 2 lèvres de coupe ; les 2 goujures en hélice remontent les copeaux. Le long des goujures, la fine bande au diamètre plein (le listel) guide le foret dans le trou.");
+      } else {
+        const blind = st.t === 'bor', R = D / 2, r1 = R - 0.6134 * p, total = TL[D] || Math.round(D * 7), rs = (SHK[D] || D) / 2, sq = SQ[D] || [D * 0.78, D];
+        const Lc = (blind ? 2.5 : 4.5) * p, Lt = Math.min(total * 0.4, 2.2 * D + Lc), zf = Lt + 0.6 * D, zN = rs >= R * 0.98 ? Math.max(Lt + 0.8 * D, total * 0.5) : Lt + 0.5 * D;
+        const rn = Math.min(rs, r1 * 0.92), sqL = sq[1], zr0 = total - sqL - total * 0.16, zr1 = zr0 + total * 0.06;
+        const nf = D <= 12 ? 3 : 4, rc = R * 0.45, w0 = 2 * Math.PI / nf * 0.42, Lsp = Lc + 2 * p, leadF = Math.PI * D / Math.tan(38 * D2R);
+        const tri = function (u) { return clamp01((1 - Math.abs(2 * u - 1)) * 1.15); };
+        const cOf = function (z) { return z >= zf ? 0 : blind ? 2 * Math.PI * z / leadF : (z < Lsp ? 0.7 * (1 - z / Lsp) : 0); };
+        twist = cOf;
+        rho = function (z, ph) {
+          const c0 = cOf(z), pitchA = 2 * Math.PI / nf, idx = Math.round((ph - c0 - pitchA / 2) / pitchA), pc = c0 + pitchA / 2 + idx * pitchA;
+          let base;
+          if (z <= Lt) base = Math.min(r1 + (R - r1) * tri(fracp(z / p - pc / (2 * Math.PI))), z < Lc ? r1 * 0.96 + (R - r1 * 0.96) * z / Lc : R);
+          else if (z <= zN) base = rn;
+          else if (z <= total - sqL) base = (z >= zr0 && z <= zr1) ? rs * 1.012 : rs;
+          else { base = Math.min(rs, sq[0] / 2 / Math.max(Math.abs(Math.cos(ph)), Math.abs(Math.sin(ph)))); if (z > total - 0.3) base *= 0.9; }
+          if (z < zf) {
+            const fade = clamp01((zf - z) / (0.8 * D)), sp = !blind && z < Lsp ? 1 - z / Lsp : 0, rcz = rc * (1 - 0.25 * sp);
+            for (let kf = 0; kf < nf; kf++) {
+              const d = wrapA(ph - c0 - kf * pitchA);
+              if (Math.abs(d) < w0 / 2) { const t = (d + w0 / 2) / w0, g = Math.pow(t < 0.3 ? Math.sin(t / 0.3 * Math.PI / 2) : Math.cos((t - 0.3) / 0.7 * Math.PI / 2), 0.6); base = Math.min(base, base - (base - rcz) * g * fade); }
+            }
+          }
+          return base;
+        };
+        const zEnd = zoom ? Math.min(Lt, Lc + 7 * p) : total, st2 = p / (zoom ? 6 : 4);
+        zs = range(0, Math.min(Lt, zEnd), st2).concat([Lt, Lt + 0.01]).concat(range(Lt + 0.01, Math.min(zf, zEnd), D / 6)).concat([zf, zN, zN + 0.01, zr0, zr0 + 0.01, zr1, zr1 + 0.01, total - sqL, total - sqL + 0.01, total - 0.3, total]);
+        zs = zs.filter(function (z) { return z <= zEnd + 1e-9; }).sort(function (a, b) { return a - b; });
+        zs = zs.filter(function (z, i) { return i === 0 || z - zs[i - 1] > 1e-4; });
+        if (zs[zs.length - 1] < zEnd - 1e-6) zs.push(zEnd);
+        nP = zoom ? 60 : 48;
+        const ringC = inox ? [135, 55, -2] : [215, 70, -2];
+        col = function (z) { return (z >= zr0 && z <= zr1) ? ringC : [210, 6, 8]; };
+        cap = (blind ? 'Taraud trou borgne VaryTap' : 'Taraud trou débouchant NeoTap') + ' ' + v.n + ' · bague ' + (inox ? 'verte (inox)' : 'bleue (acier)');
+        note(blind ? "Taraud machine pour trou borgne : les goujures tournent en hélice et remontent les copeaux vers la queue, hors du trou. Entrée courte (2 à 3 filets en pente) pour tarauder près du fond. " + (zoom ? '' : "La bague de couleur repère la matière : bleue pour l'acier, verte pour l'inox.")
+          : "Taraud machine pour trou débouchant : goujures droites et pointe hélicoïdale (l'entaille en biais au bout) qui pousse les copeaux devant lui, à travers le trou. Entrée longue (3,5 à 5 filets en pente). " + (zoom ? '' : "La bague de couleur repère la matière : bleue pour l'acier, verte pour l'inox."));
+      }
+      axial(sc, zs, rho, nP, col);
+      if (st.t !== 'foret' && !zoom) {
+        const total = TL[D] || Math.round(D * 7);
+        sc.text([total * 0.04, 0, -D * 1.1], 'pointe', 'var(--muted)'); sc.text([total * 0.96, 0, -D * 1.1], 'carré', 'var(--muted)');
+      }
+      return sc.render(az, e, 380, zoom ? 280 : 200, cap + ' · glisse', !zoom);
+    };
+    const r = mount('tool3d', st, draw); onInput(['tapM'], r);
+    document.addEventListener('click', function (ev) {
+      const b = ev.target.closest && ev.target.closest('[data-tool3],[data-tool3z]'); if (!b) return;
+      if (b.hasAttribute('data-tool3')) { st.t = b.getAttribute('data-tool3'); document.querySelectorAll('[data-tool3]').forEach(function (q) { q.setAttribute('aria-pressed', String(q === b)); }); }
+      if (b.hasAttribute('data-tool3z')) { st.z = b.getAttribute('data-tool3z'); document.querySelectorAll('[data-tool3z]').forEach(function (q) { q.setAttribute('aria-pressed', String(q === b)); }); }
+      r();
+    });
   })();
 
   /* 3. Décalage (deux coudes) */
