@@ -221,6 +221,7 @@ td.cheap{color:var(--ok-ink);font-weight:600}
 .plbend .row3{align-items:end}
 .plsvg{width:100%;height:auto;display:block;max-width:520px;margin:0 auto}
 .plsvg .sh{fill:rgba(127,140,160,.35);stroke:var(--ink);stroke-width:1;stroke-linejoin:round}
+.plsvg .fv{fill:none;stroke:#e8590c;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
 .plsvg text{font:600 12px var(--font-mono,monospace);fill:var(--ink);text-anchor:middle}
 .plsvg text.dm{font-weight:400;fill:var(--muted);font-size:11px}
 .plsvg .fl{fill:rgba(127,140,160,.18);stroke:var(--ink);stroke-width:1}
@@ -1044,6 +1045,11 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
       <div class="field"><label for="plE">Épaisseur (mm)</label><input id="plE" type="number" inputmode="decimal" value="2" step="0.1" min="0.3"></div>
       <div class="field"><label for="plLp">Longueur (mm)</label><input id="plLp" type="number" inputmode="decimal" value="2000" step="1" min="1"></div>
     </div>
+    <div class="row2">
+      <div class="field"><label for="plFs">Surface</label><select id="plFs"><option value="lisse">Lisse</option><option value="film">Film de protection</option><option value="larmes">Tôle larmée</option></select></div>
+      <div class="field"><label for="plFv">Face visible</label><select id="plFv"><option value="dessus">Dessus</option><option value="dessous">Dessous</option></select></div>
+    </div>
+    <p class="hint">Dessus : la face vers toi, la tôle posée à plat, côté 1 à gauche (les plis « haut » se replient vers elle). La face visible est tracée en orange sur le profil.</p>
     <div id="plRows"></div>
     <div class="dwacts" style="margin-top:8px">
       <button type="button" id="plAdd">+ Ajouter un côté</button>
@@ -4134,8 +4140,8 @@ function updateTubeUI() {
       alu: { lab: 'Alu', rho: 2.7, rm: 22, rn: 0.15, sp: '2 à 3°' }
     };
     const VSTD = [6, 8, 10, 12, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160];
-    const PLINTHE = { mat: 'inox', e: 2, Lp: 2000, sides: [20, 50, 100, 20], bends: [{ a: 180, r: 0, up: true }, { a: 90, r: 30, up: false }, { a: 180, r: 0, up: true }], mit: { b1: 'no', b2: 'no', ang: 45, wall: -1 } };
-    const fixMit = function (v) { if (!v.mit || typeof v.mit !== 'object') v.mit = { b1: 'no', b2: 'no', ang: 45, wall: -1 }; ['b1', 'b2'].forEach(function (k) { if (['no', 'in', 'out'].indexOf(v.mit[k]) < 0) v.mit[k] = 'no'; }); if (!(v.mit.ang > 0)) v.mit.ang = 45; if (typeof v.mit.wall !== 'number') v.mit.wall = -1; return v; };
+    const PLINTHE = { mat: 'inox', e: 2, Lp: 2000, sides: [20, 50, 100, 20], bends: [{ a: 180, r: 0, up: true }, { a: 90, r: 30, up: false }, { a: 180, r: 0, up: true }], mit: { b1: 'no', b2: 'no', ang: 45, wall: -1 }, face: { side: 'dessous', surf: 'film' } };
+    const fixMit = function (v) { if (!v.mit || typeof v.mit !== 'object') v.mit = { b1: 'no', b2: 'no', ang: 45, wall: -1 }; ['b1', 'b2'].forEach(function (k) { if (['no', 'in', 'out'].indexOf(v.mit[k]) < 0) v.mit[k] = 'no'; }); if (!(v.mit.ang > 0)) v.mit.ang = 45; if (typeof v.mit.wall !== 'number') v.mit.wall = -1; if (!v.face || typeof v.face !== 'object') v.face = { side: 'dessus', surf: 'lisse' }; if (['dessus', 'dessous'].indexOf(v.face.side) < 0) v.face.side = 'dessus'; if (['lisse', 'film', 'larmes'].indexOf(v.face.surf) < 0) v.face.surf = 'lisse'; return v; };
     const ls = { get: function (k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
     let S = ls.get('lpb-pl', null);
     if (!S || !Array.isArray(S.sides) || !S.sides.length || !Array.isArray(S.bends) || S.bends.length !== S.sides.length - 1 || !MAT[S.mat]) S = JSON.parse(JSON.stringify(PLINTHE));
@@ -4161,7 +4167,7 @@ function updateTubeUI() {
       el('plRows').innerHTML = h;
       el('plE').value = S.e; el('plLp').value = S.Lp;
       document.querySelectorAll('[data-plmat]').forEach(function (q) { q.setAttribute('aria-pressed', String(q.getAttribute('data-plmat') === S.mat)); });
-      el('plMa').value = S.mit.ang; wallOpts();
+      el('plMa').value = S.mit.ang; wallOpts(); el('plFs').value = S.face.surf; el('plFv').value = S.face.side;
       document.querySelectorAll('[data-plm]').forEach(function (q) { q.setAttribute('aria-pressed', String(S.mit['b' + q.getAttribute('data-plm')] === q.getAttribute('data-v'))); });
     }
     function wallOpts() { const ws = wallIdx(); el('plMw').innerHTML = S.sides.map(function (L, i) { return '<option value="' + i + '"' + (i === ws ? ' selected' : '') + '>Côté ' + (i + 1) + ' (' + n1(+L || 0) + ' mm)</option>'; }).join(''); }
@@ -4268,7 +4274,8 @@ function updateTubeUI() {
       P.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
       const s = Math.min((W - 2 * m) / Math.max(1, x1 - x0), (H - 2 * m) / Math.max(1, y1 - y0)), ox = (W - (x1 - x0) * s) / 2, oy = (H - (y1 - y0) * s) / 2;
       const X = function (p) { return (ox + (p[0] - x0) * s).toFixed(1) + ',' + (H - oy - (p[1] - y0) * s).toFixed(1); };
-      let o = '<svg class="plsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Profil de la tôle pliée"><polygon class="sh" points="' + P.map(X).join(' ') + '"/>';
+      const nm = Sx.mid.length, FV = S.face.side === 'dessus' ? P.slice(0, nm) : P.slice(nm);
+      let o = '<svg class="plsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Profil de la tôle pliée"><polygon class="sh" points="' + P.map(X).join(' ') + '"/><polyline class="fv" points="' + FV.map(X).join(' ') + '"/>';
       const sp = P.map(function (p) { return [ox + (p[0] - x0) * s, H - oy - (p[1] - y0) * s]; }), placed = [];
       const dseg = function (q, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / l2)) : 0; return Math.hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy); };
       const room = function (q) { let m = Infinity; for (let k = 0; k < sp.length; k++) m = Math.min(m, dseg(q, sp[k], sp[(k + 1) % sp.length])); placed.forEach(function (z) { m = Math.min(m, Math.hypot(q[0] - z[0], q[1] - z[1]) - 14); }); m = Math.min(m, q[0] - 4, W - 4 - q[0], q[1] - 4, H - 4 - q[1]); return m; };
@@ -4349,11 +4356,13 @@ function updateTubeUI() {
         const a = P[k], b = P[(k + 1) % P.length], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (l < 1e-6) continue;
         const nrm = [sgn * dy / l, 0, -sgn * dx / l];
         const k1 = (k + 1) % P.length;
-        faces.push({ pts: [Q(a, za[k]), Q(b, za[k1]), Q(b, zb[k1]), Q(a, zb[k])], n: nrm, l: lum });
+        const nm = Sx.mid.length, vis = S.face.side === 'dessus' ? k < nm - 1 : k >= nm && k < 2 * nm - 1;
+        faces.push({ pts: [Q(a, za[k]), Q(b, za[k1]), Q(b, zb[k1]), Q(a, zb[k])], n: nrm, l: lum, vis: vis && S.face.surf !== 'lisse' });
       }
       const c1 = P.map(function (p, k) { return Q(p, za[k]); }), c2 = P.map(function (p, k) { return Q(p, zb[k]); });
       faces.push({ pts: c1, n: newell(c1, -1), l: lum + 6 }, { pts: c2, n: newell(c2, 1), l: lum + 6 });
-      faces.forEach(function (f) { sc.poly(f.pts, f.n, hue, sat, f.l); });
+      const vh = S.face.surf === 'film' ? 200 : 28, vsat = S.face.surf === 'film' ? 45 : 30;
+      faces.forEach(function (f) { if (f.vis) sc.poly(f.pts, f.n, vh, vsat, f.l + 4); else sc.poly(f.pts, f.n, hue, sat, f.l); });
       const pair = M && st3.v === 'angle';
       if (pair) {
         /* la pièce qui vient en face : symétrique de celle-ci par rapport au plan de l'onglet */
@@ -4398,6 +4407,7 @@ function updateTubeUI() {
         if (b.bump) return '<li><b>P' + (b.i + 1) + ', ' + n1(b.a) + '° rayon ' + n1(b.r) + '</b> : rayon trop grand pour le vé de ' + R.V + '. Soit un poinçon rayonné R' + n1(b.r) + ', soit le <b>pliage progressif</b> : ' + b.nh + ' coups de ' + fmt(b.da, 1) + '° tous les ' + n2(b.pitch) + ' mm, de ' + n1(b.hits[0]) + ' à ' + n1(b.hits[b.hits.length - 1]) + ' mm du début, avec un petit vé (environ ' + (VSTD.filter(function (v) { return v >= 5 * R.e; })[0] || R.V) + ' mm). Contrôle l\'arrondi au gabarit.</li>';
         return '<li><b>P' + (b.i + 1) + ', ' + n1(b.a) + '° ' + (b.up ? 'vers le haut' : 'vers le bas') + '</b> au vé de ' + R.V + ' : ' + pos + '.</li>';
       }).join('') + '</ol>';
+      h += faceNotes(R);
       const bumps = R.B.filter(function (b) { return b.bump; });
       if (bumps.length) h += '<p class="note"><b>Coups du pliage progressif</b> (mm depuis le début) : ' + bumps.map(function (b) { return 'P' + (b.i + 1) + ' : ' + b.hits.map(n1).join(' · '); }).join(' ; ') + '.</p>';
       h += '<ul class="plnotes">' + R.warn.map(function (w) { return '<li class="w">' + esc(w) + '</li>'; }).join('') +
@@ -4408,6 +4418,21 @@ function updateTubeUI() {
       box.innerHTML = h;
       el('pl3v').hidden = !R.mit;
       r3();
+    }
+
+    const SURF = { lisse: 'face visible', film: 'face avec le film de protection', larmes: 'face avec les larmes' };
+    function faceIn(b) { return b.up === (S.face.side === 'dessus'); }
+    function faceNotes(R) {
+      const F = S.face, side = F.side === 'dessus' ? 'dessus' : 'dessous', li = [];
+      if (!R.B.length) return '';
+      li.push('<li><b>' + SURF[F.surf].charAt(0).toUpperCase() + SURF[F.surf].slice(1) + ' : ' + side + '.</b> ' + R.B.map(function (b) { const inn = faceIn(b); return 'P' + (b.i + 1) + (b.hem ? ' (ourlet)' : '') + ' : ' + (b.hem ? (inn ? 'à l\'intérieur, cachée' : 'à l\'extérieur') : (inn ? 'à l\'intérieur du pli, côté poinçon' : 'à l\'extérieur du pli, côté vé')); }).join(' ; ') + '.</li>');
+      if (F.surf === 'film') li.push('<li>Laisse le film pendant la découpe et le pliage : il protège l\'inox des marques du vé et du poinçon. Retire-le une fois la pièce posée (pas au soleil trop longtemps, la colle durcit).</li>');
+      if (F.surf === 'larmes') {
+        li.push('<li>Épaisseur : celle de la tôle sans les larmes (une 3/5 se compte 3 mm).</li>');
+        R.B.forEach(function (b) { if (!faceIn(b)) return; li.push('<li class="w">P' + (b.i + 1) + ' : les larmes sont ' + (b.hem ? 'à l\'intérieur de l\'ourlet : il ne se fermera pas à plat, compte la hauteur des larmes en plus.' : 'à l\'intérieur du pli, sous le poinçon : elles se tassent et le pli est moins régulier. Si possible, mets-les à l\'extérieur.') + '</li>'); });
+      }
+      if (F.surf !== 'lisse') li.push('<li>Le DXF est dessiné vu du <b>dessus</b>. ' + (F.side === 'dessus' ? 'La ' + SURF[F.surf] + ' est vers le haut sur la machine : le bon sens pour découper.' : 'La ' + SURF[F.surf] + ' est dessous : préviens le découpeur. S\'il la veut vers le haut, il doit découper la pièce en miroir.') + '</li>');
+      return '<h3 class="sub">Face visible</h3><ul class="plnotes">' + li.join('') + '</ul>';
     }
 
     function mitTable(R) {
@@ -4440,6 +4465,7 @@ function updateTubeUI() {
         o.push('0', 'SEQEND', '8', 'CONTOUR');
       } else { Ln('CONTOUR', [0, 0], [L, 0]); Ln('CONTOUR', [L, 0], [L, H]); Ln('CONTOUR', [L, H], [0, H]); Ln('CONTOUR', [0, H], [0, 0]); }
       const th = Math.max(2.5, Math.min(8, L / 40)), up = function (t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(); };
+      T('TEXTE', [0, (M ? -4.4 : -2.2) * th], th, up('Vu de dessus - ' + SURF[S.face.surf] + ' : ' + S.face.side), 0);
       if (M) { T('TEXTE', [0, -2.2 * th], th, up('Bout 1 : ' + MITL[M.b1]), 0); T('TEXTE', [0, H + 1.2 * th], th, up('Bout 2 : ' + MITL[M.b2]), 0); }
       R.B.forEach(function (b) {
         if (b.bump) b.hits.forEach(function (x) { Ln('PLIAGE_PROGRESSIF', [x, lo(x)], [x, hi(x)]); });
@@ -4454,6 +4480,7 @@ function updateTubeUI() {
         'Développé : ' + n1(R.L) + ' mm (tôle ' + n1(R.L) + ' x ' + n1(R.Lb) + ')'];
       if (R.mit) L.push('Onglets ' + n1(R.mit.ang) + '° (côté ' + (R.mit.wall + 1) + ' contre le mur, longueur ' + n1(S.Lp) + ' mesurée au mur) : bout 1 ' + MITL[R.mit.b1] + ', bout 2 ' + MITL[R.mit.b2] + '. Découper les onglets à plat avant de plier.');
       R.B.forEach(function (b) { L.push('P' + (b.i + 1) + ' : ligne à ' + n1(b.x) + ' mm du début (' + n1(R.L - b.x) + ' de la fin), ' + n1(b.a) + '° ' + (b.up ? 'vers le haut' : 'vers le bas') + ', R' + n1(b.r) + (b.hem ? ', ourlet écrasé' : '') + (b.bump ? ', pliage progressif ' + b.nh + ' coups de ' + fmt(b.da, 1) + '° tous les ' + n2(b.pitch) + ' mm' : '')); });
+      L.push(SURF[S.face.surf].charAt(0).toUpperCase() + SURF[S.face.surf].slice(1) + ' : ' + S.face.side + ' (DXF vu de dessus).');
       L.push('Vé ' + R.V + ' mm, environ ' + fmt(R.P, 1) + ' t/m.');
       return L.join('\n');
     }
@@ -4487,6 +4514,8 @@ function updateTubeUI() {
     el('plEx').addEventListener('click', function () { S = JSON.parse(JSON.stringify(PLINTHE)); rows(); out(); });
     document.querySelectorAll('[data-plm]').forEach(function (b) { b.addEventListener('click', function () { S.mit['b' + b.getAttribute('data-plm')] = b.getAttribute('data-v'); rows(); out(); }); });
     el('plMa').addEventListener('input', function () { S.mit.ang = nv(this.value); out(); });
+    el('plFs').addEventListener('change', function () { S.face.surf = this.value; out(); });
+    el('plFv').addEventListener('change', function () { S.face.side = this.value; out(); });
     document.querySelectorAll('[data-pl3v]').forEach(function (b) { b.addEventListener('click', function () { st3.v = b.getAttribute('data-pl3v'); st3.auto = st3.v === 'angle'; document.querySelectorAll('[data-pl3v]').forEach(function (q) { q.setAttribute('aria-pressed', String(q === b)); }); r3(); }); });
     el('plMw').addEventListener('change', function () { S.mit.wall = +this.value; out(); });
     el('plOut').addEventListener('click', function (ev) {
