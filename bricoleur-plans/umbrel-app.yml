@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Outils : nouvel outil Tôle pliée (plinthe, U, Z, larmier...). Développé selon DIN 6935, lignes de pliage depuis chaque bord, vé et force de la presse, pliage progressif pour les grands rayons, ourlets écrasés, ordre de pliage, vue 3D et DXF du développé."
+releaseNotes: "Outils : nouvel outil Tôle pliée (plinthe, U, Z, larmier...). Développé selon DIN 6935, lignes de pliage depuis chaque bord, vé et force de la presse, pliage progressif pour les grands rayons, ourlets écrasés, ordre de pliage, coupes d'onglet pour les angles de mur (rentrants ou sortants) tracées sur le développé avant pliage, avec le tableau des reculs, la vue des 2 pièces assemblées, vue 3D et DXF du développé."
