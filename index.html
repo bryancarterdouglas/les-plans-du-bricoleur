@@ -1278,7 +1278,9 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
           <button type="button" id="dwNew">Nouveau</button>
         </div>
         <div class="dwacts">
-          <button type="button" id="dwExp" class="primary">Exporter en DXF</button>
+          <button type="button" id="dwExp" class="primary">DXF 2D (découpe)</button>
+          <button type="button" id="dwExp3" class="primary">DXF 3D (en volume)</button>
+          <button type="button" id="dwStl">STL 3D</button>
           <button type="button" id="dwPdf" class="primary">Exporter en PDF</button>
           <button type="button" id="dwImp">Ouvrir un DXF</button>
           <input type="file" id="dwImpF" hidden>
@@ -1290,7 +1292,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
           <div class="field"><label for="dwMat">Matière</label><input id="dwMat" type="text" maxlength="30" placeholder="S235"></div>
         </div>
         <div class="dwacts"><button type="button" id="dwVw" class="primary">Exporter le plan en PDF</button></div>
-        <p class="note" id="dwMsg" aria-live="polite">Les dessins restent sur ce téléphone. Le DXF s'ouvre dans LibreCAD, QCAD, SolidWorks ou le logiciel de la découpe laser.</p>
+        <p class="note" id="dwMsg" aria-live="polite">Les dessins restent sur ce téléphone. <b>DXF 2D</b> : le dessin à plat, pour la découpe laser, LibreCAD ou QCAD. <b>DXF 3D</b> : la pièce en volume avec l'épaisseur et la hauteur des profilés, en faces 3D (FreeCAD, AutoCAD, DraftSight, eDrawings, le lecteur 3D de l'appli). <b>STL</b> : le même volume pour SolidWorks ou l'impression 3D. LibreCAD et QCAD n'affichent que la 2D.</p>
         <div id="dwBoxTxt"></div>
       </div>
     </div>
@@ -1357,7 +1359,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.57</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.58</span></p>
 </div>
 
 <script>
@@ -6388,7 +6390,7 @@ const torchTool = (function () {
     if (boxEl) boxEl.innerHTML = '';
     try {
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([txt], { type: /\.pdf$/i.test(name) ? 'application/pdf' : 'application/dxf' })); a.download = name;
+      a.href = URL.createObjectURL(new Blob([txt], { type: /\.pdf$/i.test(name) ? 'application/pdf' : /\.stl$/i.test(name) ? 'model/stl' : 'application/dxf' })); a.download = name;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       if (msgEl) msgEl.textContent = 'Fichier ' + name + ' prêt (dossier Téléchargements).';
@@ -7697,6 +7699,20 @@ const torchTool = (function () {
     if (!S2.ents.length) { msg('Le dessin est vide.'); return; }
     download(fileBase() + '.dxf', dxf2(S2.ents), $('dwMsg'), $('dwBoxTxt'));
   });
+  function exp3(kind) {
+    if (!S2.ents.length) { msg('Le dessin est vide.'); return; }
+    const th = rd('dwTh');
+    if (!(th > 0)) { msg('Tape l\'épaisseur de la pièce en mm sous le dessin (par exemple 10).'); $('dwTh').focus(); return; }
+    lsSet('lpb-dw-th', String(th));
+    const nm = ($('dwName').value.trim() || 'dessin').replace(/[^0-9A-Za-zÀ-ÿ_-]+/g, '_');
+    const r = kind === 'stl' ? stl3(S2.ents, th, nm) : dxf3(S2.ents, th);
+    if (!r) { msg('Il faut au moins un contour fermé (rectangle, cercle ou lignes fermées) ou un profilé pour faire le volume.'); return; }
+    download(fileBase() + ' - 3D' + (kind === 'stl' ? '.stl' : '.dxf'), r.txt, $('dwMsg'), $('dwBoxTxt'));
+    const R = r.r, hP = S2.ents.filter(function (e) { return e.t === 'prof'; }).map(function (e) { return e.L > 0 ? e.L : 300; });
+    $('dwMsg').textContent += ' Volume : épaisseur ' + nf(th) + ' mm' + (R.holes ? ', ' + R.holes + ' trou(s)' : '') + (R.prof ? ', ' + R.prof + ' profilé(s) debout (hauteur ' + hP.map(nf).join(', ') + ' mm)' : '') + (R.open ? '. ' + R.open + ' trait(s) non fermé(s) laissé(s) de côté' : '') + '. ' + (kind === 'stl' ? 'Ouvre-le dans SolidWorks (Fichier > Ouvrir, type STL) ou un logiciel 3D.' : 'Ouvre-le dans FreeCAD, AutoCAD, DraftSight, eDrawings ou le lecteur 3D de l\'appli (LibreCAD n\'affiche que la 2D).');
+  }
+  $('dwExp3').addEventListener('click', function () { exp3('dxf'); });
+  $('dwStl').addEventListener('click', function () { exp3('stl'); });
   $('dwPdf').addEventListener('click', function () {
     if (!S2.ents.length) { msg('Le dessin est vide.'); return; }
     const nm0 = $('dwName').value.trim(), q = qtyV(), r = pdf2(S2.ents, nm0 || 'Dessin', q);
@@ -8054,11 +8070,11 @@ const torchTool = (function () {
     const cl = chainLoops(ents), loops = cl.loops, open = cl.open, classify = classifyLoops;
     const pos = [], F = [], E = [];
     function V(x, y, z) { pos.push(x, y, z); return pos.length / 3 - 1; }
-    function solid(LS, z0, z1) {
+    function solid(LS, z0, z1, lay) {
       const RI = LS.map(function (o) {
         const bot = [], top = [], n = o.L.length, wf = [];
         o.L.forEach(function (p) { bot.push(V(p[0], p[1], z0)); top.push(V(p[0], p[1], z1)); });
-        for (let k = 0; k < n; k++) { const k2 = (k + 1) % n, p = o.L[k], q = o.L[k2]; wf.push(F.length); F.push({ v: [bot[k], bot[k2], top[k2], top[k]], n: norm([q[1] - p[1], -(q[0] - p[0]), 0]) || [1, 0, 0], k: 0 }); }
+        for (let k = 0; k < n; k++) { const k2 = (k + 1) % n, p = o.L[k], q = o.L[k2]; wf.push(F.length); F.push({ v: [bot[k], bot[k2], top[k2], top[k]], n: norm([q[1] - p[1], -(q[0] - p[0]), 0]) || [1, 0, 0], k: 0, lay: lay }); }
         for (let k = 0; k < n; k++) {
           const k2 = (k + 1) % n, w = wf[k];
           const et = [top[k], top[k2]]; et.t = 'top'; et.w = [w]; E.push(et);
@@ -8071,17 +8087,100 @@ const torchTool = (function () {
         if (o.d % 2) return;
         const rt = [RI[i].top], rb = [RI[i].bot.slice().reverse()];
         LS.forEach(function (q, j) { if (q.par === i && q.d === o.d + 1) { rt.push(RI[j].top); rb.push(RI[j].bot.slice().reverse()); } });
-        F.push({ r: rt, v: rt[0], n: [0, 0, 1], k: 1 }); F.push({ r: rb, v: rb[0], n: [0, 0, -1], k: 2 });
+        F.push({ r: rt, v: rt[0], n: [0, 0, 1], k: 1, lay: lay }); F.push({ r: rb, v: rb[0], n: [0, 0, -1], k: 2, lay: lay });
       });
     }
     const LSp = classify(loops);
-    solid(LSp, 0, th);
+    solid(LSp, 0, th, 'PIECE');
     let nprof = 0;
-    ents.forEach(function (e) { if (e.t !== 'prof') return; const LL = profLoops(e).map(function (L) { return L.map(function (p) { return p.slice(); }); }); if (!LL.length) return; solid(classify(LL), th, th + (e.L > 0 ? e.L : 300)); nprof++; });
+    ents.forEach(function (e) { if (e.t !== 'prof') return; const LL = profLoops(e).map(function (L) { return L.map(function (p) { return p.slice(); }); }); if (!LL.length) return; solid(classify(LL), th, th + (e.L > 0 ? e.L : 300), 'PROFILE_SOUDE'); nprof++; });
     if (!pos.length) return { Mo: null, open: open };
     const nv = pos.length / 3, P = new Float64Array(pos), bb = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
     for (let k = 0; k < nv; k++) for (let c = 0; c < 3; c++) { const v = P[k * 3 + c]; if (v < bb[c]) bb[c] = v; if (v > bb[c + 3]) bb[c + 3] = v; }
     return { open: open, holes: LSp.filter(function (o) { return o.d % 2; }).length, prof: nprof, Mo: { extr: true, cull: 1, P: P, nv: nv, F: F, E: E, bb: bb, px: new Float32Array(nv), py: new Float32Array(nv), pz: new Float32Array(nv), diag: Math.hypot(bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2]) || 1 } };
+  }
+  /* ---------- export 3D du dessin : faces triangulées (DXF 3DFACE et STL) ---------- */
+  /* dessus ou dessous d'un volume : contour extérieur + trous (indices de sommets) → triangles ; trous reliés au contour par des ponts, puis découpe en oreilles */
+  function triRings(rings, P, up) {
+    const X = function (i) { return P[i * 3]; }, Y = function (i) { return P[i * 3 + 1]; };
+    const ar = function (L) { let s = 0; for (let k = 0; k < L.length; k++) { const a = L[k], b = L[(k + 1) % L.length]; s += X(a) * Y(b) - X(b) * Y(a); } return s / 2; };
+    const R = rings.map(function (L) { return L.slice(); });
+    if (ar(R[0]) < 0) R[0].reverse();
+    for (let k = 1; k < R.length; k++) if (ar(R[k]) > 0) R[k].reverse();
+    const cr = function (a, b, c) { return (X(b) - X(a)) * (Y(c) - Y(a)) - (Y(b) - Y(a)) * (X(c) - X(a)); };
+    const same = function (a, b) { return Math.abs(X(a) - X(b)) < 1e-9 && Math.abs(Y(a) - Y(b)) < 1e-9; };
+    const cross2 = function (a, b, c, d) { const d1 = cr(c, d, a), d2 = cr(c, d, b), d3 = cr(a, b, c), d4 = cr(a, b, d); return ((d1 > 1e-12 && d2 < -1e-12) || (d1 < -1e-12 && d2 > 1e-12)) && ((d3 > 1e-12 && d4 < -1e-12) || (d3 < -1e-12 && d4 > 1e-12)); };
+    const pin = function (x, y, L) { let c = false; for (let k = 0, j = L.length - 1; k < L.length; j = k++) { const a = L[k], b = L[j]; if ((Y(a) > y) !== (Y(b) > y) && x < (X(b) - X(a)) * (y - Y(a)) / (Y(b) - Y(a)) + X(a)) c = !c; } return c; };
+    let poly = R[0];
+    const holes = R.slice(1).map(function (h) { let m = 0; h.forEach(function (v, k) { if (X(v) > X(h[m])) m = k; }); return { h: h, m: m }; }).sort(function (a, b) { return X(b.h[b.m]) - X(a.h[a.m]); });
+    holes.forEach(function (H, hi) {
+      const M = H.h[H.m], others = holes.slice(hi + 1).map(function (q) { return q.h; });
+      const ok = function (v) {
+        if (same(v, M)) return false;
+        const mx = (X(v) + X(M)) / 2, my = (Y(v) + Y(M)) / 2;
+        if (!pin(mx, my, R[0]) || R.slice(1).some(function (h) { return pin(mx, my, h); })) return false;
+        const hit = function (L) { for (let k = 0; k < L.length; k++) { const a = L[k], b = L[(k + 1) % L.length]; if (a === v || b === v || a === M || b === M) continue; if (cross2(M, v, a, b)) return true; } return false; };
+        return !hit(poly) && !hit(H.h) && !others.some(hit);
+      };
+      const cand = poly.map(function (v, k) { return { k: k, d: (X(v) - X(M)) * (X(v) - X(M)) + (Y(v) - Y(M)) * (Y(v) - Y(M)) }; }).sort(function (a, b) { return a.d - b.d; });
+      const best = (cand.filter(function (c) { return ok(poly[c.k]); })[0] || cand[0]).k;
+      const hr = H.h.slice(H.m).concat(H.h.slice(0, H.m));
+      poly = poly.slice(0, best + 1).concat(hr, [M, poly[best]], poly.slice(best + 1));
+    });
+    const V = poly.slice(), tris = [];
+    const inT = function (p, a, b, c) { return cr(a, b, p) >= -1e-12 && cr(b, c, p) >= -1e-12 && cr(c, a, p) >= -1e-12; };
+    let guard = 0;
+    while (V.length > 3 && guard++ < 200000) {
+      let cut = false;
+      for (let k = 0; k < V.length; k++) {
+        const a = V[(k + V.length - 1) % V.length], b = V[k], c = V[(k + 1) % V.length];
+        if (cr(a, b, c) <= 1e-12) continue;
+        let ear = true;
+        for (let j = 0; j < V.length; j++) { const q = V[j]; if (q === a || q === b || q === c || same(q, a) || same(q, b) || same(q, c)) continue; if (inT(q, a, b, c)) { ear = false; break; } }
+        if (!ear) continue;
+        tris.push([a, b, c]); V.splice(k, 1); cut = true; break;
+      }
+      if (!cut) { let rm = -1; for (let k = 0; k < V.length; k++) { if (Math.abs(cr(V[(k + V.length - 1) % V.length], V[k], V[(k + 1) % V.length])) <= 1e-12) { rm = k; break; } } if (rm < 0) break; V.splice(rm, 1); }
+    }
+    if (V.length === 3 && cr(V[0], V[1], V[2]) > 1e-12) tris.push(V.slice());
+    return up ? tris : tris.map(function (t) { return [t[0], t[2], t[1]]; });
+  }
+  function mesh3(ents, th) {
+    const r = extrude2D(ents, th); if (!r.Mo) return null;
+    const P = r.Mo.P, T = [], pt = function (i) { return [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]; };
+    /* arêtes à cacher (code 70 du 3DFACE) : diagonales des triangles et génératrices des parties arrondies */
+    const vert = {}; r.Mo.E.forEach(function (e) { if (e.t === 'vert') vert[e[0] + '|' + e[1]] = 1; });
+    r.Mo.F.forEach(function (f) {
+      if (f.k === 0) { const v = f.v; T.push({ q: v.map(pt), n: f.n, lay: f.lay, inv: (vert[v[1] + '|' + v[2]] ? 0 : 2) | (vert[v[0] + '|' + v[3]] ? 0 : 8) }); return; }
+      const bd = {}; f.r.forEach(function (L) { for (let k = 0; k < L.length; k++) { const a = L[k], b = L[(k + 1) % L.length]; bd[a + '|' + b] = bd[b + '|' + a] = 1; } });
+      triRings(f.r, P, f.n[2] > 0).forEach(function (t) { T.push({ q: t.map(pt), n: f.n, lay: f.lay, inv: (bd[t[0] + '|' + t[1]] ? 0 : 1) | (bd[t[1] + '|' + t[2]] ? 0 : 2) | 4 | (bd[t[2] + '|' + t[0]] ? 0 : 8) }); });
+    });
+    return { T: T, r: r };
+  }
+  function dxf3(ents, th) {
+    const M = mesh3(ents, th); if (!M) return null;
+    const N = function (v) { return (Math.round(v * 1e6) / 1e6).toString(); };
+    const o = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];
+    M.T.forEach(function (t) {
+      const q = t.q.length === 4 ? t.q : [t.q[0], t.q[1], t.q[2], t.q[2]];
+      o.push('0', '3DFACE', '8', t.lay || 'PIECE');
+      q.forEach(function (p, k) { o.push(String(10 + k), N(p[0]), String(20 + k), N(p[1]), String(30 + k), N(p[2])); });
+      if (t.inv) o.push('70', String(t.inv));
+    });
+    o.push('0', 'ENDSEC', '0', 'EOF');
+    return { txt: o.join('\n') + '\n', faces: M.T.length, r: M.r };
+  }
+  function stl3(ents, th, name) {
+    const M = mesh3(ents, th); if (!M) return null;
+    const N = function (v) { return (Math.round(v * 1e5) / 1e5).toString(); }, o = ['solid ' + name];
+    const tri = function (a, b, c) {
+      const n = norm(cross(sub(b, a), sub(c, a))) || [0, 0, 1];
+      o.push('facet normal ' + N(n[0]) + ' ' + N(n[1]) + ' ' + N(n[2]), ' outer loop', '  vertex ' + a.map(N).join(' '), '  vertex ' + b.map(N).join(' '), '  vertex ' + c.map(N).join(' '), ' endloop', 'endfacet');
+    };
+    let n = 0;
+    M.T.forEach(function (t) { const q = t.q; if (q.length === 4) { tri(q[0], q[1], q[2]); tri(q[0], q[2], q[3]); n += 2; } else { tri(q[0], q[1], q[2]); n++; } });
+    o.push('endsolid ' + name);
+    return { txt: o.join('\n') + '\n', tris: n, r: M.r };
   }
   function demoDxf() {
     const o = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];
@@ -8844,7 +8943,7 @@ const torchTool = (function () {
   setTool(HINT[t0] ? t0 : 'line');
   setMode(lsGet('lpb-dwm', '2d'));
   // pour les tests
-  window.LPB_DW = { asmModel: asmModel, asmDel: asmDel, asmGeom: asmGeom, asmMesh: asmMesh, asmPdf: asmPdf, ASM: function () { return ASM; }, viewsPdf: viewsPdf, pdf2: pdf2, draw3: draw3, extrude2D: extrude2D, S2: S2, S3: S3, dxfParse: dxfParse, dxfTo2D: dxfTo2D, dxf2: dxf2, stlParse: stlParse, demoDxf: demoDxf, load3: load3, fit2: fit2, draw2: draw2 };
+  window.LPB_DW = { dxf3: dxf3, stl3: stl3, mesh3: mesh3, triRings: triRings, asmModel: asmModel, asmDel: asmDel, asmGeom: asmGeom, asmMesh: asmMesh, asmPdf: asmPdf, ASM: function () { return ASM; }, viewsPdf: viewsPdf, pdf2: pdf2, draw3: draw3, extrude2D: extrude2D, S2: S2, S3: S3, dxfParse: dxfParse, dxfTo2D: dxfTo2D, dxf2: dxf2, stlParse: stlParse, demoDxf: demoDxf, load3: load3, fit2: fit2, draw2: draw2 };
 })();
 /*DW-JS-END*/</script>
 </body>
