@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.52"
+version: "1.0.53"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Assemblage : nouveau « Renfort entre 2 barres » (jambe de force, traverse, table de presse : longueur et coupes calculées contre les faces) et « Profilé doublé » (2 profilés côte à côte, UPN dos à dos). Menu « Modèles prêts » : support en U, potence avec jambe de force, bâti de presse en H."
+releaseNotes: "Soudure MAG acier et inox : le pulvérisé revient. Nouveau choix « Mode d'arc » : automatique (pulvérisé à plat dès 6 mm), court-circuit seulement (poste jusqu'à 250 A) ou pulvérisé. La tension conseillée reprend les valeurs des tableaux Fronius TransSteel, sans les + 15 %."
