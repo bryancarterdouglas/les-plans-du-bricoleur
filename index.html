@@ -7160,12 +7160,12 @@ const torchTool = (function () {
 
   /* ===================== lecture STEP (ISO 10303-21 : AP203, AP214, AP242) =====================
      On lit la vraie géométrie (faces planes, cylindres, cônes, sphères, tores, B-splines) et on la découpe en triangles pour le lecteur 3D. */
-  function stepParse(txt) {
+  function stepParse(txt, force) {
     const uerr = function (m) { const e = new Error(m); e.user = true; return e; };
     if (!/ISO-10303-21/.test(txt.slice(0, 2000))) throw uerr("Ce fichier n'est pas un STEP (il doit commencer par ISO-10303-21).");
     const d0 = txt.search(/\bDATA\b[^;]*;/); if (d0 < 0) throw uerr('Fichier STEP sans section DATA.');
     /* --- 1. lecture des entités #n = TYPE(...) --- */
-    const E = new Map(); let i = txt.indexOf(';', d0) + 1; const n = txt.length;
+    let i = txt.indexOf(';', d0) + 1; const n = txt.length;
     const ws = function () { for (;;) { const c = txt.charCodeAt(i); if (c === 32 || c === 10 || c === 13 || c === 9) { i++; continue; } if (c === 47 && txt.charCodeAt(i + 1) === 42) { const j = txt.indexOf('*/', i + 2); i = j < 0 ? n : j + 2; continue; } return; } };
     const kw = function () { const s = i; while (i < n) { const c = txt.charCodeAt(i); if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 95 || c === 45) i++; else break; } return txt.slice(s, i).toUpperCase(); };
     function val() {
@@ -7176,23 +7176,40 @@ const torchTool = (function () {
       if (c === '.') { const j = txt.indexOf('.', i + 1); const s = txt.slice(i + 1, j); i = j + 1; return { e: s }; }
       if (c === '$' || c === '*') { i++; return null; }
       if (c === '"') { const j = txt.indexOf('"', i + 1); i = j + 1; return null; }
-      if ((c >= '0' && c <= '9') || c === '-' || c === '+') { const s = i; i++; while (i < n && /[0-9.eE+\-]/.test(txt[i])) i++; return parseFloat(txt.slice(s, i)); }
+      if ((c >= '0' && c <= '9') || c === '-' || c === '+') { const s = i; i++; for (;;) { const q = txt.charCodeAt(i); if ((q >= 48 && q <= 57) || q === 46 || q === 69 || q === 101 || q === 43 || q === 45) i++; else break; } return +txt.slice(s, i) || parseFloat(txt.slice(s, i)) || 0; }
       const k = kw(); ws(); if (txt[i] === '(') { const a = val(); return { t: k, a: a }; } return null;
     }
+    /* lecture à la demande : on note seulement où commence chaque entité, et on ne la décode que quand on en a besoin
+       (un gros fichier n'occupe ainsi pas toute la mémoire du téléphone) */
+    const offs = [], KEEP = new Map(), faceIds = []; let nEnt = 0, nF0 = 0;
+    const bl = [Infinity, Infinity, Infinity], bh = [-Infinity, -Infinity, -Infinity];
+    const parseHere = function () {
+      ws();
+      if (txt[i] === '(') { i++; const parts = {}; ws(); while (txt[i] !== ')' && i < n) { const k = kw(); ws(); parts[k] = txt[i] === '(' ? val() : []; ws(); } i++; return { t: '*', p: parts }; }
+      const k = kw(); ws(); return { t: k, a: txt[i] === '(' ? val() : [] };
+    };
+    const skipEnd = function () { for (;;) { const j = txt.indexOf(';', i), q = txt.indexOf("'", i); if (j < 0) { i = n; return; } if (q < 0 || q > j) { i = j + 1; return; } i = q + 1; for (;;) { const z = txt.indexOf("'", i); if (z < 0) { i = n; return; } if (txt[z + 1] === "'") { i = z + 2; continue; } i = z + 1; break; } } };
+    const WANT = /LENGTH_UNIT|PLANE_ANGLE_UNIT|REPRESENTATION_RELATIONSHIP|SHAPE_REPRESENTATION|\bREPRESENTATION\s*\(/;
     while (i < n) {
       ws(); if (txt.startsWith('ENDSEC', i)) break;
-      if (txt[i] !== '#') { const j = txt.indexOf(';', i); if (j < 0) break; i = j + 1; continue; }
-      i++; const s = i; while (txt.charCodeAt(i) >= 48 && txt.charCodeAt(i) <= 57) i++; const id = +txt.slice(s, i);
-      ws(); i++; ws();
+      if (txt[i] !== '#') { skipEnd(); continue; }
+      i++; const s0 = i; while (txt.charCodeAt(i) >= 48 && txt.charCodeAt(i) <= 57) i++; const id = +txt.slice(s0, i);
+      ws(); i++; ws(); const st = i; offs[id] = st; nEnt++;
       if (txt[i] === '(') {
-        i++; const parts = {}; ws();
-        while (txt[i] !== ')' && i < n) { const k = kw(); ws(); parts[k] = txt[i] === '(' ? val() : []; ws(); }
-        i++; E.set(id, { t: '*', p: parts });
-      } else { const k = kw(); ws(); E.set(id, { t: k, a: txt[i] === '(' ? val() : [] }); }
-      const j = txt.indexOf(';', i); i = j < 0 ? n : j + 1;
+        skipEnd(); if (WANT.test(txt.slice(st, i))) { i = st; KEEP.set(id, parseHere()); skipEnd(); }
+        continue;
+      }
+      const k = kw();
+      if (k === 'CARTESIAN_POINT') { i = st; const e = parseHere(); const c = e.a[1]; if (c && c.length === 3) for (let q = 0; q < 3; q++) { if (c[q] < bl[q]) bl[q] = c[q]; if (c[q] > bh[q]) bh[q] = c[q]; } }
+      else if (k === 'ADVANCED_FACE' || k === 'FACE_SURFACE') { nF0++; faceIds.push(id); }
+      else if (/SHAPE_REPRESENTATION$|^SHAPE_REPRESENTATION_RELATIONSHIP$|^REPRESENTATION_MAP$/.test(k)) { i = st; KEEP.set(id, parseHere()); }
+      skipEnd();
     }
-    if (!E.size) throw uerr('Aucune entité lue dans ce STEP.');
-    const get = function (r) { return r && E.get(r.r); };
+    if (!nEnt) throw uerr('Aucune entité lue dans ce STEP.');
+    let cache = new Map();
+    const getId = function (id) { let e = KEEP.get(id); if (e) return e; e = cache.get(id); if (e) return e; const st = offs[id]; if (st === undefined) return undefined; i = st; e = parseHere(); if (cache.size > 150000) cache = new Map(); cache.set(id, e); return e; };
+    const E = { forEach: function (fn) { KEEP.forEach(fn); } };
+    const get = function (r) { return r && getId(r.r); };
     const has = function (e, T) { return e && (e.t === T || (e.t === '*' && e.p[T])); };
     const A = function (e, T) { return e.t === '*' ? e.p[T] : e.a; };
     /* --- 2. unité de longueur --- */
@@ -7216,10 +7233,8 @@ const torchTool = (function () {
       let x = DIR(a[3], Math.abs(z[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]); x = nz(V3(x, ad([0, 0, 0], z, dt(x, z)))); return { o: o, x: x, y: cx3(z, x), z: z };
     };
     /* finesse du maillage : adaptée à la taille de la pièce et au nombre de faces (un gros fichier reste fluide) */
-    let nF0 = 0; const bl = [Infinity, Infinity, Infinity], bh = [-Infinity, -Infinity, -Infinity];
-    E.forEach(function (e) { if (has(e, 'ADVANCED_FACE')) nF0++; else if (e.t === 'CARTESIAN_POINT' && e.a[1] && e.a[1].length === 3) for (let c = 0; c < 3; c++) { const v = e.a[1][c]; if (v < bl[c]) bl[c] = v; if (v > bh[c]) bh[c] = v; } });
     const diag = isFinite(bl[0]) ? Math.hypot(bh[0] - bl[0], bh[1] - bl[1], bh[2] - bl[2]) * sc : 100;
-    const TOL = Math.max(0.08, diag / 4000), stMin = nF0 < 600 ? Math.PI / 60 : nF0 < 2500 ? Math.PI / 24 : nF0 < 8000 ? Math.PI / 12 : Math.PI / 8, bsN = nF0 < 2500 ? 14 : 8;
+    const TOL = Math.max(0.08, diag / 4000), stMin = nF0 < 600 ? Math.PI / 60 : nF0 < 2500 ? Math.PI / 24 : nF0 < 6000 ? Math.PI / 10 : nF0 < 15000 ? Math.PI / 7 : Math.PI / 6, big = nF0 >= 2500, light = !force && nF0 > 4000, bsN = nF0 < 2500 ? 14 : 8;
     const near = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1e-6 * Math.max(1, sc) + 1e-9; };
     const stepFor = function (r) { return r > TOL ? Math.min(Math.PI / 6, Math.max(stMin, 2 * Math.acos(Math.max(-1, 1 - TOL / r)))) : Math.PI / 6; };
     const nArc = function (r, da) { return Math.max(1, Math.min(240, Math.ceil(Math.abs(da) / stepFor(r)))); };
@@ -7283,11 +7298,11 @@ const torchTool = (function () {
       let out = []; const ed = [];
       if (has(lp, 'EDGE_LOOP')) {
         A(lp, 'EDGE_LOOP')[1].forEach(function (oe) {
-          const o = get(oe), oa = A(o, 'ORIENTED_EDGE'); let L = edgePts(oa[3]); if (!L.seam) ed.push(L); if (oa[4] && oa[4].e === 'F') L = L.slice().reverse();
+          const o = get(oe), oa = A(o, 'ORIENTED_EDGE'); let L = edgePts(oa[3]); if (!L.seam) ed.push({ id: oa[3].r, L: L }); if (oa[4] && oa[4].e === 'F') L = L.slice().reverse();
           L.forEach(function (p) { if (!out.length || !near(out[out.length - 1], p)) out.push(p); });
         });
         if (out.length > 1 && near(out[0], out[out.length - 1])) out.pop();
-      } else if (has(lp, 'POLY_LOOP')) { out = A(lp, 'POLY_LOOP')[1].map(PT); out.forEach(function (p, k) { ed.push([p, out[(k + 1) % out.length]]); }); }
+      } else if (has(lp, 'POLY_LOOP')) { out = A(lp, 'POLY_LOOP')[1].map(PT); out.forEach(function (p, k) { ed.push({ id: -1, L: [p, out[(k + 1) % out.length]] }); }); }
       else if (has(lp, 'VERTEX_LOOP')) out = [vtx(A(lp, 'VERTEX_LOOP')[1])];
       if (flip) out.reverse();
       return { pts: out, outer: has(b, 'FACE_OUTER_BOUND'), ed: ed };
@@ -7297,10 +7312,10 @@ const torchTool = (function () {
       const e = get(r);
       if (has(e, 'PLANE')) { const F = AX(A(e, 'PLANE')[1]); return { k: 'plane', uv: function (p) { const q = V3(p, F.o); return [dt(q, F.x), dt(q, F.y)]; } }; }
       const rev = function (F, rad, toP, per) { return { k: 'rev', F: F, per: per, uv: function (p) { const q = V3(p, F.o), x = dt(q, F.x), y = dt(q, F.y); return [Math.atan2(y, x), rad(q, x, y)]; }, P: toP }; };
-      if (has(e, 'CYLINDRICAL_SURFACE')) { const a = A(e, 'CYLINDRICAL_SURFACE'), F = AX(a[1]), R = a[2] * sc; return Object.assign(rev(F, function (q) { return dt(q, F.z); }, function (t, z) { return ad(ad(ad(F.o, F.x, R * Math.cos(t)), F.y, R * Math.sin(t)), F.z, z); }, R), { sU: R, sV: 1 }); }
-      if (has(e, 'CONICAL_SURFACE')) { const a = A(e, 'CONICAL_SURFACE'), F = AX(a[1]), R = a[2] * sc, ta = Math.tan(a[3] * angK); return Object.assign(rev(F, function (q) { return dt(q, F.z); }, function (t, z) { const rr = R + z * ta; return ad(ad(ad(F.o, F.x, rr * Math.cos(t)), F.y, rr * Math.sin(t)), F.z, z); }, R), { sU: Math.max(R, 1), sV: 1, poleV: Math.abs(ta) > 1e-9 ? -R / ta : null }); }
+      if (has(e, 'CYLINDRICAL_SURFACE')) { const a = A(e, 'CYLINDRICAL_SURFACE'), F = AX(a[1]), R = a[2] * sc; return Object.assign(rev(F, function (q) { return dt(q, F.z); }, function (t, z) { return ad(ad(ad(F.o, F.x, R * Math.cos(t)), F.y, R * Math.sin(t)), F.z, z); }, R), { sU: R, sV: 1, typ: 'cyl', R: R }); }
+      if (has(e, 'CONICAL_SURFACE')) { const a = A(e, 'CONICAL_SURFACE'), F = AX(a[1]), R = a[2] * sc, ta = Math.tan(a[3] * angK); return Object.assign(rev(F, function (q) { return dt(q, F.z); }, function (t, z) { const rr = R + z * ta; return ad(ad(ad(F.o, F.x, rr * Math.cos(t)), F.y, rr * Math.sin(t)), F.z, z); }, R), { sU: Math.max(R, 1), sV: 1, poleV: Math.abs(ta) > 1e-9 ? -R / ta : null, typ: 'cone', R: R, ta: ta }); }
       if (has(e, 'SPHERICAL_SURFACE')) { const a = A(e, 'SPHERICAL_SURFACE'), F = AX(a[1]), R = a[2] * sc; return Object.assign(rev(F, function (q, x, y) { return Math.atan2(dt(q, F.z), Math.hypot(x, y)); }, function (t, f) { return ad(ad(ad(F.o, F.x, R * Math.cos(f) * Math.cos(t)), F.y, R * Math.cos(f) * Math.sin(t)), F.z, R * Math.sin(f)); }, R), { sU: R, sV: R, angV: true, sph: true }); }
-      if (has(e, 'TOROIDAL_SURFACE')) { const a = A(e, 'TOROIDAL_SURFACE'), F = AX(a[1]), Rm = a[2] * sc, rm = a[3] * sc; return Object.assign(rev(F, function (q, x, y) { return Math.atan2(dt(q, F.z), Math.hypot(x, y) - Rm); }, function (t, f) { const rr = Rm + rm * Math.cos(f); return ad(ad(ad(F.o, F.x, rr * Math.cos(t)), F.y, rr * Math.sin(t)), F.z, rm * Math.sin(f)); }, Rm + rm), { sU: Rm + rm, sV: rm, angV: true }); }
+      if (has(e, 'TOROIDAL_SURFACE')) { const a = A(e, 'TOROIDAL_SURFACE'), F = AX(a[1]), Rm = a[2] * sc, rm = a[3] * sc; return Object.assign(rev(F, function (q, x, y) { return Math.atan2(dt(q, F.z), Math.hypot(x, y) - Rm); }, function (t, f) { const rr = Rm + rm * Math.cos(f); return ad(ad(ad(F.o, F.x, rr * Math.cos(t)), F.y, rr * Math.sin(t)), F.z, rm * Math.sin(f)); }, Rm + rm), { sU: Rm + rm, sV: rm, angV: true, typ: 'tor', R: Rm, r: rm }); }
       if (has(e, 'B_SPLINE_SURFACE_WITH_KNOTS') || has(e, 'B_SPLINE_SURFACE')) {
         const B = bsSurf(e), G = 24, S = [];
         for (let a = 0; a <= G; a++) for (let b = 0; b <= G; b++) { const u = B.u0 + (B.u1 - B.u0) * a / G, v = B.v0 + (B.v1 - B.v0) * b / G; S.push({ u: u, v: v, p: B.ev(u, v) }); }
@@ -7321,7 +7336,6 @@ const torchTool = (function () {
       const f = get(fr), fa = A(f, f.t === '*' ? (f.p.ADVANCED_FACE ? 'ADVANCED_FACE' : 'FACE_SURFACE') : f.t);
       const loops = fa[1].map(loopPts).filter(function (l) { return l.pts.length > 0; });
       const sense = !(fa[3] && fa[3].e === 'F'), SM = surfMap(fa[2]);
-      loops.forEach(function (l) { l.ed.forEach(function (L) { for (let k = 1; k < L.length; k++) out.seg(L[k - 1], L[k]); }); });
       const rings = loops.filter(function (l) { return l.pts.length > 2; }); if (!rings.length) return;
       nFaces++;
       const tris = [];
@@ -7359,6 +7373,14 @@ const torchTool = (function () {
           others.forEach(function () { skipped++; });
         }
       }
+      if (SM && SM.typ && out.feat) {
+        let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+        UV.forEach(function (q) { q.forEach(function (u) { a0 = Math.min(a0, u[0]); a1 = Math.max(a1, u[0]); b0 = Math.min(b0, u[1]); b1 = Math.max(b1, u[1]); }); });
+        out.feat({ typ: SM.typ, o: SM.F.o, z: SM.F.z, x: SM.F.x, R: SM.R, r: SM.r || 0, ta: SM.ta || 0, cvx: sense, u0: a0, u1: a1, v0: b0, v1: b1 });
+      }
+      if (light) return;
+      const hide = big && SM && SM.typ && SM.typ !== 'sph' && !sense;
+      if (!hide) loops.forEach(function (l) { l.ed.forEach(function (o) { if (o.id >= 0 && out.done) { if (out.done.has(o.id)) return; out.done.add(o.id); } const L = o.L; for (let k = 1; k < L.length; k++) out.seg(L[k - 1], L[k]); }); });
       /* face qui remplit tout son rectangle (u,v) : on la maille en grille, plus fidèle pour les arrondis et les coudes */
       const P = [], rIdx = [], P3 = [];
       const RU = [];
@@ -7373,7 +7395,13 @@ const torchTool = (function () {
           for (let a = 0; a <= nu; a++) { G.push([]); for (let b = 0; b <= nv; b++) G[a].push(SM.P(u0 + (u1 - u0) * a / nu, v0 + (v1 - v0) * b / nv)); }
           const flip = !sense;
           for (let a = 0; a < nu; a++) for (let b = 0; b < nv; b++) { const p00 = G[a][b], p10 = G[a + 1][b], p11 = G[a + 1][b + 1], p01 = G[a][b + 1]; tris.push(flip ? [p00, p01, p11] : [p00, p11, p01]); tris.push(flip ? [p00, p11, p10] : [p00, p10, p11]); }
-          tris.forEach(function (t) { out.tri(t); }); return;
+          tris.forEach(function (t) { out.tri(t, hide); });
+          if (sense && SM.k === 'rev' && out.wseg) {
+            /* génératrices pour le fil de fer : 4 lignes le long des tubes et des coudes */
+            if (!SM.angV) { for (let q = Math.ceil(u0 / (Math.PI / 2) - 1e-6) * Math.PI / 2; q < u1 - 1e-6; q += Math.PI / 2) out.wseg(SM.P(q, v0), SM.P(q, v1)); }
+            else for (let q = Math.ceil(v0 / (Math.PI / 2) - 1e-6) * Math.PI / 2; q < v1 - 1e-6; q += Math.PI / 2) for (let a = 0; a < nu; a++) out.wseg(SM.P(u0 + (u1 - u0) * a / nu, q), SM.P(u0 + (u1 - u0) * (a + 1) / nu, q));
+          }
+          return;
         }
       }
       let T = [];
@@ -7394,7 +7422,7 @@ const torchTool = (function () {
         T = done.concat(st);
       }
       const keep = sense || !SM;
-      T.forEach(function (t) { const tr = [P3[t[0]], P3[t[1]], P3[t[2]]]; out.tri(keep ? tr : [tr[0], tr[2], tr[1]]); });
+      T.forEach(function (t) { const tr = [P3[t[0]], P3[t[1]], P3[t[2]]]; out.tri(keep ? tr : [tr[0], tr[2], tr[1]], hide); });
     }
     /* --- 5. pièces et assemblages --- */
     const repOf = new Map(), reps = [];
@@ -7424,7 +7452,8 @@ const torchTool = (function () {
       const T = mul(mat(AX(t.a[3])), inv(mat(AX(t.a[2]))));
       addL(pa, ch, T); childSet.add(ch);
     });
-    const tris = [], segs = [], solidsDone = []; let nSol = 0;
+    const tris = [], segs = [], wsegs = [], feats = [], solidsDone = []; let nSol = 0;
+    const rotv = function (M, v) { return [M[0] * v[0] + M[1] * v[1] + M[2] * v[2], M[4] * v[0] + M[5] * v[1] + M[6] * v[2], M[8] * v[0] + M[9] * v[1] + M[10] * v[2]]; };
     const vol = [];
     function drawRep(gid, M, depth) {
       if (depth > 12) return;
@@ -7435,7 +7464,9 @@ const torchTool = (function () {
           if (SOLID.test(e.t)) {
             const isSol = e.t !== 'SHELL_BASED_SURFACE_MODEL'; if (isSol) nSol++; let V = 0;
             const shells = e.t === 'SHELL_BASED_SURFACE_MODEL' ? e.a[1] : [e.a[1]].concat(e.t === 'BREP_WITH_VOIDS' ? e.a[2] || [] : []);
-            const out = { seg: function (a, b) { segs.push([apply(M, a), apply(M, b)]); }, tri: function (t) { const q = t.map(function (p) { return apply(M, p); }); tris.push(q); V += dt(q[0], cx3(q[1], q[2])) / 6; } };
+            const out = { done: new Set(), seg: function (a, b) { segs.push([apply(M, a), apply(M, b)]); }, wseg: function (a, b) { wsegs.push([apply(M, a), apply(M, b)]); },
+              feat: function (f) { f.o = apply(M, f.o); f.z = rotv(M, f.z); f.x = rotv(M, f.x); feats.push(f); },
+              tri: function (t, hide) { const q = t.map(function (p) { return apply(M, p); }); if (!hide) tris.push(q); V += dt(q[0], cx3(q[1], q[2])) / 6; } };
             shells.forEach(function (sh) { const s = get(sh); if (!s) return; (s.a[1] || []).forEach(function (fr) { try { faceTris(fr, out); } catch (er) { skipped++; } }); });
             if (isSol) vol.push(Math.abs(V));
           } else if (e.t === 'MAPPED_ITEM') {
@@ -7450,13 +7481,89 @@ const torchTool = (function () {
     const roots = []; reps.forEach(function (r) { const g = gfind(r); if (!childSet.has(g) && roots.indexOf(g) < 0) roots.push(g); });
     const mapped = new Set(); E.forEach(function (e) { if (e.t === 'REPRESENTATION_MAP' && e.a[1]) mapped.add(gfind(e.a[1].r)); });
     roots.forEach(function (g) { if (!mapped.has(g)) drawRep(g, I4, 0); });
+    if (light) {
+      /* gros fichier : lignes d'axe des tubes et des coudes (comme une isométrie), sans maillage */
+      feats.forEach(function (f) {
+        if (!f.cvx) return;
+        if (f.typ === 'cyl' || f.typ === 'cone') {
+          segs.push([ad(f.o, f.z, f.v0), ad(f.o, f.z, f.v1)]);
+          if (f.typ === 'cyl' && f.v1 - f.v0 < f.R) { const y = cx3(f.z, f.x), c = ad(f.o, f.z, (f.v0 + f.v1) / 2); let q = null; for (let k = 0; k <= 24; k++) { const a = 2 * Math.PI * k / 24, p = ad(ad(c, f.x, f.R * Math.cos(a)), y, f.R * Math.sin(a)); if (q) segs.push([q, p]); q = p; } }
+        } else if (f.typ === 'tor') {
+          const y = cx3(f.z, f.x), n = Math.max(2, Math.ceil((f.u1 - f.u0) / (Math.PI / 18))); let q = null;
+          for (let k = 0; k <= n; k++) { const a = f.u0 + (f.u1 - f.u0) * k / n, p = ad(ad(f.o, f.x, f.R * Math.cos(a)), y, f.R * Math.sin(a)); if (q) segs.push([q, p]); q = p; }
+        }
+      });
+      if (!segs.length) throw uerr('Aucune face lisible dans ce STEP.');
+      return { tris: [], segs: segs, wsegs: [], pipe: pipeDebit(feats), unit: unitName, solids: nSol, vol: [], skipped: skipped, faces: nFaces, light: true };
+    }
     if (!tris.length) {
       /* secours : toutes les faces du fichier, sans assemblage */
-      const out = { seg: function (a, b) { segs.push([a, b]); }, tri: function (t) { tris.push(t); } };
-      E.forEach(function (e, id) { if (has(e, 'ADVANCED_FACE') || e.t === 'FACE_SURFACE') { try { faceTris({ r: id }, out); } catch (er) { skipped++; } } });
+      const out = { seg: function (a, b) { segs.push([a, b]); }, wseg: function (a, b) { wsegs.push([a, b]); }, feat: function (f) { feats.push(f); }, tri: function (t, hide) { if (!hide) tris.push(t); } };
+      faceIds.forEach(function (id) { try { faceTris({ r: id }, out); } catch (er) { skipped++; } });
     }
     if (!tris.length) throw uerr('Aucune face lisible dans ce STEP.');
-    return { tris: tris, segs: segs, unit: unitName, solids: nSol, vol: vol, skipped: skipped, faces: nFaces };
+    return { tris: tris, segs: segs, wsegs: wsegs, pipe: pipeDebit(feats), unit: unitName, solids: nSol, vol: vol, skipped: skipped, faces: nFaces, hidden: big };
+  }
+  /* débit de tuyauterie à partir des faces : tubes (cylindres), coudes (tores), réductions (cônes), brides (disque percé).
+     Les faces sont rangées par axe (clé arrondie) pour rester rapide sur un gros fichier. */
+  function pipeDebit(F) {
+    const dt = function (a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }, sub = function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; };
+    const ad = function (o, a, s) { return [o[0] + a[0] * s, o[1] + a[1] * s, o[2] + a[2] * s]; }, hyp = function (a) { return Math.hypot(a[0], a[1], a[2]); };
+    const canon = function (z) { const m = Math.abs(z[0]) > 1e-6 ? z[0] : Math.abs(z[1]) > 1e-6 ? z[1] : z[2]; return m < 0 ? [-z[0], -z[1], -z[2]] : z; };
+    const r1 = function (v) { return Math.round(v * 10) / 10; }, rk = function (v, q) { return Math.round(v / q); };
+    const axis = function (f) { const z = canon(f.z), s = dt(f.z, z) < 0 ? -1 : 1, foot = ad(f.o, z, -dt(f.o, z)); return { z: z, s: s, foot: foot, off: dt(f.o, z) }; };
+    const dk = function (a) { return rk(a.z[0], 1e-3) + ',' + rk(a.z[1], 1e-3) + ',' + rk(a.z[2], 1e-3); };
+    const lk = function (a) { return dk(a) + '|' + rk(a.foot[0], 0.5) + ',' + rk(a.foot[1], 0.5) + ',' + rk(a.foot[2], 0.5); };
+    const push = function (m, k, v) { let L = m.get(k); if (!L) { L = []; m.set(k, L); } L.push(v); };
+    /* 1. cylindres : morceaux d'une même surface recollés (faces coupées en deux) */
+    const cg = new Map();
+    F.forEach(function (f) { if (f.typ !== 'cyl') return; const a = axis(f), lo = a.off + a.s * f.v0, hi = a.off + a.s * f.v1; push(cg, lk(a) + '|' + rk(f.R, 0.02) + '|' + (f.cvx ? 1 : 0), { a: a, R: f.R, cvx: f.cvx, v0: Math.min(lo, hi), v1: Math.max(lo, hi) }); });
+    const cyl = [];
+    cg.forEach(function (L) { L.sort(function (p, q) { return p.v0 - q.v0; }); let c = null; L.forEach(function (q) { if (c && q.v0 <= c.v1 + 0.1) c.v1 = Math.max(c.v1, q.v1); else { c = q; cyl.push(c); } }); });
+    const inLine = new Map(), inDir = new Map();
+    cyl.forEach(function (c) { if (!c.cvx) { push(inLine, lk(c.a), c); push(inDir, dk(c.a), c); } });
+    const wallOf = function (c) { let b = null; (inLine.get(lk(c.a)) || []).forEach(function (q) { if (q.R < c.R - 0.05 && q.v0 < c.v1 - 0.1 && q.v1 > c.v0 + 0.1 && (!b || q.R > b.R)) b = q; }); return b ? c.R - b.R : 0; };
+    const tubes = [], flanges = [];
+    cyl.forEach(function (c) {
+      if (!c.cvx) return;
+      const L = c.v1 - c.v0, mid = ad(c.a.foot, c.a.z, (c.v0 + c.v1) / 2);
+      if (L < c.R) {
+        /* bride : disque court avec des trous de boulons parallèles autour de l'axe */
+        const holes = (inDir.get(dk(c.a)) || []).filter(function (q) { if (q.R > c.R * 0.3 || q.v0 > c.v1 + 0.1 || q.v1 < c.v0 - 0.1) return false; const d = sub(q.a.foot, c.a.foot), rad = hyp(ad(d, c.a.z, -dt(d, c.a.z))); return rad > 0.3 * c.R && rad < c.R; });
+        if (holes.length >= 3) {
+          let bore = null; (inLine.get(lk(c.a)) || []).forEach(function (q) { if (q.R < c.R * 0.8 && q.R > holes[0].R && q.v0 < c.v1 + 0.1 && q.v1 > c.v0 - 0.1 && (!bore || q.R > bore.R)) bore = q; });
+          const d0 = sub(holes[0].a.foot, c.a.foot);
+          flanges.push({ D: 2 * c.R, e: L, n: holes.length, dh: 2 * holes[0].R, pc: 2 * hyp(ad(d0, c.a.z, -dt(d0, c.a.z))), bore: bore ? 2 * bore.R : 0, line: lk(c.a), v0: c.v0, v1: c.v1 });
+          return;
+        }
+      }
+      tubes.push({ D: 2 * c.R, t: wallOf(c), L: L, line: lk(c.a), v0: c.v0, v1: c.v1 });
+    });
+    /* une partie de bride (collerette) sur l'axe de la bride n'est pas un tube */
+    const fl = new Map(); flanges.forEach(function (f) { push(fl, f.line, f); });
+    const tb = tubes.filter(function (t) { return !(fl.get(t.line) || []).some(function (f) { return Math.abs(f.bore - t.D) < 0.2 && t.v0 >= f.v0 - 0.1 && t.v1 <= f.v1 + f.e + 0.1; }); });
+    /* 2. tores = coudes */
+    const tg = new Map();
+    F.forEach(function (f) { if (f.typ !== 'tor') return; const ang = (f.u1 - f.u0) * 180 / Math.PI, k = rk(f.o[0], 0.5) + ',' + rk(f.o[1], 0.5) + ',' + rk(f.o[2], 0.5) + '|' + rk(f.R, 0.02); push(tg, k, { R: f.R, r: f.r, cvx: f.cvx, ang: ang }); });
+    const elbows = [];
+    tg.forEach(function (L) {
+      const seen = new Set();
+      L.forEach(function (c) {
+        if (!c.cvx || c.ang >= 359) return; const k = rk(c.r, 0.02) + '|' + Math.round(c.ang * 2); if (seen.has(k)) return; seen.add(k);
+        let b = null; L.forEach(function (q) { if (!q.cvx && q.r < c.r && (!b || q.r > b.r)) b = q; });
+        elbows.push({ D: 2 * c.r, t: b ? c.r - b.r : 0, R: c.R, ang: c.ang });
+      });
+    });
+    /* 3. cônes = réductions */
+    const kg = new Set(), reducers = [];
+    F.forEach(function (f) {
+      if (f.typ !== 'cone' || !f.cvx) return;
+      const a = axis(f), rA = f.R + f.v0 * f.ta, rB = f.R + f.v1 * f.ta, lo = a.off + a.s * f.v0, hi = a.off + a.s * f.v1, k = lk(a) + '|' + rk(Math.min(lo, hi), 0.2) + '|' + rk(Math.max(lo, hi), 0.2);
+      if (kg.has(k)) return; kg.add(k);
+      if (Math.abs(rA - rB) * 2 > 0.5) reducers.push({ D1: 2 * Math.max(rA, rB), D2: 2 * Math.min(rA, rB), L: Math.abs(hi - lo) });
+    });
+    return { tubes: tb.map(function (t) { return { D: r1(t.D), t: r1(t.t), L: Math.round(t.L) }; }), elbows: elbows.map(function (e) { return { D: r1(e.D), t: r1(e.t), R: r1(e.R), ang: Math.round(e.ang) }; }),
+      reducers: reducers.map(function (e) { return { D1: r1(e.D1), D2: r1(e.D2), L: Math.round(e.L) }; }), flanges: flanges.map(function (f) { return { D: r1(f.D), e: r1(f.e), n: f.n, dh: r1(f.dh), pc: r1(f.pc), bore: r1(f.bore) }; }) };
   }
 
   /* ===================== export DXF du dessin 2D ===================== */
@@ -8585,13 +8692,15 @@ const torchTool = (function () {
       if (feat) addE(L.a, L.b);
     });
     segs.forEach(function (s) { addE(vid(s[0]), vid(s[1])); });
+    const EW = []; ((info && info.wseg) || []).forEach(function (s) { const i = vid(s[0]), j = vid(s[1]); if (i !== j) EW.push([i, j]); });
+    if (info) info.wseg = null;
     const nr = pos.length / 3;
     if (!nr) return null;
     const bb = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
     for (let k = 0; k < nr; k++) for (let c = 0; c < 3; c++) { const v = pos[k * 3 + c]; if (v < bb[c]) bb[c] = v; if (v > bb[c + 3]) bb[c + 3] = v; }
     const diag = Math.hypot(bb[3] - bb[0], bb[4] - bb[1], bb[5] - bb[2]) || 1, Ed = Array.from(E.values());
     const nv = pos.length / 3, P = new Float64Array(pos);
-    return { cull: cull, P: P, nv: nv, nr: nr, F: F, E: Ed, bb: bb, px: new Float32Array(nv), py: new Float32Array(nv), pz: new Float32Array(nv), info: info, diag: diag };
+    return { cull: cull, P: P, nv: nv, nr: nr, F: F, E: Ed, EW: EW, bb: bb, px: new Float32Array(nv), py: new Float32Array(nv), pz: new Float32Array(nv), info: info, diag: diag };
   }
   function project() {
     const Mo = S3.M, B = basis(), xc = B[0], yc = B[1], zc = B[2], P = Mo.P, T = S3.T, s = S3.s, cx = W3 / 2, cy = H3 / 2;
@@ -8623,6 +8732,7 @@ const torchTool = (function () {
     else {
       g.strokeStyle = ink; g.globalAlpha = 0.85; g.lineWidth = 1.1; g.beginPath();
       for (let k = 0; k < E.length; k++) { const e = E[k]; g.moveTo(px[e[0]], py[e[0]]); g.lineTo(px[e[1]], py[e[1]]); }
+      const EW = Mo.EW || []; for (let k = 0; k < EW.length; k++) { const e = EW[k]; g.moveTo(px[e[0]], py[e[0]]); g.lineTo(px[e[1]], py[e[1]]); }
       g.stroke(); g.globalAlpha = 1;
     }
     // trièdre
@@ -8678,15 +8788,56 @@ const torchTool = (function () {
       setTimeout(function () { try { load3(buf, nm, isStl); } catch (e) { $('dvInfo').innerHTML = '<p class="note">' + esc(e.user ? e.message : 'Ce fichier n\'est pas un DXF, un STL ou un STEP lisible.') + '</p>'; S3.M = null; req3(); } }, 20);
     });
   }
-  function load3(buf, nm, isStl) {
+  /* débit de tuyauterie lu dans un STEP */
+  const DNS = [[21.3, 15], [26.9, 20], [33.7, 25], [42.4, 32], [48.3, 40], [60.3, 50], [76.1, 65], [88.9, 80], [114.3, 100], [139.7, 125], [168.3, 150], [219.1, 200], [273, 250], [323.9, 300], [355.6, 350], [406.4, 400]];
+  const dnOf = function (D) { const d = DNS.filter(function (q) { return Math.abs(q[0] - D) < 0.6; })[0]; return d ? 'DN' + d[1] : ''; };
+  const odTxt = function (D, t) { const dn = dnOf(D); return 'Ø ' + nf(D, 1) + (t ? ' × ' + nf(t, 1) : '') + (dn ? ' (' + dn + ')' : ''); };
+  let pipeTxt = '';
+  function pipeHtml(P, nm) {
+    if (!P || !(P.tubes.length + P.elbows.length + P.reducers.length + P.flanges.length)) return '';
+    const base = String(nm || 'Tuyauterie').replace(/\.(step|stp)$/i, ''), gk = {}, order = [];
+    P.tubes.forEach(function (t) { const k = t.D + '|' + t.t; if (!gk[k]) { gk[k] = { D: t.D, t: t.t, L: {} }; order.push(k); } gk[k].L[t.L] = (gk[k].L[t.L] || 0) + 1; });
+    order.sort(function (a, b) { return gk[b].D - gk[a].D || gk[b].t - gk[a].t; });
+    let rep = 0;
+    const groups = order.map(function (k) {
+      const g = gk[k], kgm = g.t ? Math.PI * (g.D - g.t) * g.t * 7.85 / 1000 : Math.PI * g.D * g.D / 4 * 7.85 / 1000;
+      return { prof: (g.t ? 'Tube ' : 'Rond plein ') + odTxt(g.D, g.t), mat: '', kgm: kgm, pcs: Object.keys(g.L).map(Number).sort(function (a, b) { return b - a; }).map(function (L) { rep++; return { rep: 'T' + rep, name: 'Tube', qty: g.L[L], L: L }; }) };
+    });
+    const cnt = function (arr, key, lab) { const m = {}, o = []; arr.forEach(function (x) { const k = key(x); if (!m[k]) { m[k] = { n: 0, x: x }; o.push(k); } m[k].n++; }); return o.map(function (k) { return { n: m[k].n, t: lab(m[k].x) }; }); };
+    const typ = function (e) { const q = e.R / e.D; return q > 1.3 && q < 1.7 ? ' · type 3D (R ≈ 1,5 × Ø)' : q > 2.3 && q < 2.7 ? ' · type 5D (R ≈ 2,5 × Ø)' : q > 0.9 && q < 1.1 ? ' · rayon court (R ≈ Ø)' : ''; };
+    const acc = [].concat(
+      cnt(P.elbows, function (e) { return [e.D, e.t, e.R, e.ang].join('|'); }, function (e) { return 'Coude ' + e.ang + '° ' + odTxt(e.D, e.t) + ', R ' + nf(e.R, 1) + typ(e); }),
+      cnt(P.reducers, function (e) { return [e.D1, e.D2, e.L].join('|'); }, function (e) { return 'Réduction concentrique ' + odTxt(e.D1) + ' → ' + odTxt(e.D2) + ', longueur ' + nf(e.L, 0); }),
+      cnt(P.flanges, function (e) { return [e.D, e.e, e.n, e.dh, e.pc, e.bore].join('|'); }, function (e) { return 'Bride Ø ' + nf(e.D, 0) + ', ép. ' + nf(e.e, 1) + ', ' + e.n + ' trous Ø ' + nf(e.dh, 1) + ' sur Ø ' + nf(e.pc, 0) + (e.bore ? ', pour tube ' + odTxt(e.bore) : ''); }));
+    const S = { file: base + ' debit tuyauterie', title: 'Débit tuyauterie · ' + base, sub: 'Lu dans le fichier STEP · tubes coupés droit, longueur entre les accessoires', sets: 1, bar: 6000, kerf: 3, groups: groups, plates: [] };
+    pipeTxt = 'ACCESSOIRES · ' + base + '\n' + acc.map(function (a) { return a.n + ' × ' + a.t; }).join('\n');
+    let h = '<section class="csprint" style="margin-top:14px"><h3 class="sub">Débit de la tuyauterie</h3>';
+    h += '<p class="note">Lu sur la forme des pièces : ' + P.tubes.length + ' tube(s), ' + P.elbows.length + ' coude(s), ' + P.reducers.length + ' réduction(s), ' + P.flanges.length + ' bride(s). Longueur de chaque tube : sa partie droite, entre les coudes, brides et réductions. Vérifie sur le plan avant de commander.</p>';
+    if (groups.length) h += CutSheet.block('st', S);
+    if (acc.length) h += '<h3 class="sub">Accessoires à commander</h3><div class="tablewrap"><table class="pltab"><thead><tr><th class="n">Qté</th><th>Désignation</th></tr></thead><tbody>' + acc.map(function (a) { return '<tr><td class="n"><b>' + a.n + '</b></td><td>' + esc(a.t) + '</td></tr>'; }).join('') + '</tbody></table></div><div class="csacts noprint"><button type="button" id="stAccCopy">Copier les accessoires</button></div><p class="note" id="stAccMsg" aria-live="polite"></p>';
+    return h + '</section>';
+  }
+  document.addEventListener('click', function (ev) {
+    if (ev.target.closest && ev.target.closest('#stFull') && lastStep) { const L = lastStep; $('dvInfo').innerHTML = '<p class="note">Lecture de ' + esc(L.nm) + ' en volume…</p>'; setTimeout(function () { try { load3(L.buf, L.nm, false, true); } catch (e) { $('dvInfo').innerHTML = '<p class="note">' + esc(e.user ? e.message : 'Fichier trop lourd pour l\'afficher en volume ici.') + '</p>'; } }, 30); return; }
+    if (!ev.target.closest || !ev.target.closest('#stAccCopy')) return;
+    const m = $('stAccMsg'); try { navigator.clipboard.writeText(pipeTxt).then(function () { m.textContent = 'Liste des accessoires copiée.'; }, function () { m.textContent = 'Copie impossible ici.'; }); } catch (e) { m.textContent = 'Copie impossible ici.'; }
+  });
+  let lastStep = null;
+  function load3(buf, nm, isStl, force) {
     const head = new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(buf.byteLength, 400)));
     const looksDxf = /^\s*0\s*[\r\n]+\s*SECTION/.test(head) || /^\s*999/.test(head) || /^AutoCAD Binary DXF/.test(head);
     if (/\.(step|stp)$/i.test(nm) || /^\s*ISO-10303-21/.test(head)) {
-      const R = stepParse(new TextDecoder('windows-1252').decode(buf)), V = R.vol.reduce(function (a, b) { return a + b; }, 0) / 1000;
+      lastStep = { buf: buf, nm: nm };
+      const R = stepParse(new TextDecoder('windows-1252').decode(buf), force), V = R.vol.reduce(function (a, b) { return a + b; }, 0) / 1000;
       let warn = 'STEP : ' + R.faces + ' face(s)' + (R.solids ? ', ' + R.solids + ' pièce(s)' : '') + (R.unit !== 'mm' ? ', converti de ' + R.unit + ' en mm' : '') + '.';
       if (R.solids && V > 0.001) warn += ' Volume ≈ ' + nf(V, V < 10 ? 2 : 0) + ' cm³, soit ≈ ' + nf(V * 7.85 / 1000, 2) + ' kg en acier (' + nf(V * 7.93 / 1000, 2) + ' kg en inox, ' + nf(V * 2.7 / 1000, 2) + ' kg en alu).';
       if (R.skipped) warn += ' ' + R.skipped + ' face(s) non lue(s) (surface trop complexe).';
-      showModel(R.segs, R.tris.map(function (p) { return { p: p, e: 7 }; }), { name: nm, units: 'mm', warn: warn, empty: 'Aucune face trouvée dans ce STEP.' }, null);
+      if (R.light) warn += ' Gros fichier : affiché en lignes d\'axe (tubes, coudes, brides), comme une isométrie, pour rester fluide sur le téléphone.';
+      else if (R.hidden) warn += ' Gros fichier : dessin simplifié (l\'intérieur des tubes n\'est pas dessiné) pour rester fluide.';
+      showModel(R.segs, R.tris.map(function (p) { return { p: p, e: 7 }; }), { name: nm, units: 'mm', warn: warn, wseg: R.wsegs, empty: 'Aucune face trouvée dans ce STEP.' }, null);
+      R.tris = null; R.segs = null; R.wsegs = null;
+      if (R.light) $('dvInfo').insertAdjacentHTML('beforeend', '<div class="dwacts"><button type="button" id="stFull">Afficher en volume (lent, plutôt sur PC)</button></div>');
+      const ph = pipeHtml(R.pipe, nm); if (ph) $('dvInfo').insertAdjacentHTML('beforeend', ph);
       return;
     }
     if (isStl || !(looksDxf || /\.dxf$/i.test(nm))) {
@@ -9058,7 +9209,7 @@ const torchTool = (function () {
     R.ents.forEach(function (e) { emit(R, e, MI, out, 0); });
     showModel(segs, faces, { name: 'Exemple : pied de garde-corps 40 × 40 sur platine 150 × 150', units: 'mm', warn: '' }, R);
   });
-  Array.prototype.forEach.call(document.querySelectorAll('#dvViews button[data-view]'), function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view')); }); });
+  Array.prototype.forEach.call(document.querySelectorAll('#dvViews button[data-view]'), function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-view') === 'iso' && S3.wire) { S3.wire = false; $('dvWire').setAttribute('aria-pressed', 'false'); } setView(b.getAttribute('data-view')); }); });
   $('dvFit').addEventListener('click', function () { fit3(); req3(); });
   $('dvWire').addEventListener('click', function () { S3.wire = !S3.wire; this.setAttribute('aria-pressed', S3.wire ? 'true' : 'false'); req3(); });
   $('dvMeas').addEventListener('click', function () { S3.meas = !S3.meas; S3.mp = []; this.setAttribute('aria-pressed', S3.meas ? 'true' : 'false'); req3(); });
