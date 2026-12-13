@@ -1,6 +1,6 @@
 /* Les plans du bricoleur : mise en cache pour l'utilisation hors ligne.
    Changer VERSION à chaque mise à jour du site pour forcer le rafraîchissement. */
-const VERSION = 'lpb-v63';
+const VERSION = 'lpb-v64';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'hero-icon.webp', 'confidentialite.html'];
 
 self.addEventListener('install', function (e) {
@@ -15,7 +15,7 @@ self.addEventListener('fetch', function (e) {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin === location.origin && url.pathname.indexOf('/api/') >= 0) return; // jamais en cache
+  if (url.pathname.indexOf('/api/') >= 0) return; // envoi des plans : jamais en cache (ni ici ni sur le Pi)
   // Page : réseau d'abord (pour recevoir les mises à jour), sinon la copie gardée
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(function (r) {
