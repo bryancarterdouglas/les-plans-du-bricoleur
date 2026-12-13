@@ -1427,7 +1427,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.61</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.62</span></p>
 </div>
 
 <script>
@@ -1982,7 +1982,8 @@ const CutSheet = (function () {
       return { prof: g.prof, mat: g.mat, note: g.note || '', pcs: pcs, n: n, m: mm / 1000, kg: g.kgm ? g.kgm * mm / 1000 : 0, nb: bins.length, bins: bins, bar: BAR, kerf: KERF };
     });
     const plates = (S.plates || []).filter(function (q) { return q.qty > 0; }).slice().sort(natural);
-    return { S: S, groups: groups, plates: plates };
+    const acc = (S.acc || []).filter(function (q) { return q.qty > 0; });
+    return { S: S, groups: groups, plates: plates, acc: acc };
   }
   /* croquis : barre vue de face, arête « top » en haut ; renvoie les 4 coins */
   function shape(q, W, H) {
@@ -2034,7 +2035,7 @@ const CutSheet = (function () {
   }
   function html(S) {
     const P = prep(S);
-    if (!P.groups.length && !P.plates.length) return '<p class="note">Aucune pièce à débiter.</p>';
+    if (!P.groups.length && !P.plates.length && !P.acc.length) return '<p class="note">Aucune pièce à débiter.</p>';
     let h = '<div class="cutsheet">';
     if ((S.sets || 1) > 1) h += '<p class="csnote"><b>Quantités pour ' + S.sets + ' ensembles</b> (déjà multipliées).</p>';
     if (P.groups.length) h += '<div class="csbuy"><b>Barres de ' + fmt(P.groups[0].bar / 1000) + ' m à commander</b> (si tu achètes en barres) :<ul>' + P.groups.map(function (g) { return '<li><b>' + g.nb + ' ×</b> ' + esc(g.prof) + (g.mat ? ' · ' + esc(g.mat) : '') + '</li>'; }).join('') + '</ul></div>';
@@ -2059,6 +2060,11 @@ const CutSheet = (function () {
           '<span class="csn">' + esc(q.name) + '</span></div>';
       }).join('') + '</div></div>';
     }
+    if (P.acc.length) {
+      h += '<div class="csg"><div class="csgh"><b>Accessoires</b><span>' + P.acc.reduce(function (a, q) { return a + q.qty; }, 0) + ' pièces · pour la commande et l\'inventaire</span></div><div class="csrows">' + P.acc.map(function (q) {
+        return '<div class="csr csp"><span class="csrep">' + esc(q.rep) + '</span><span class="csq">' + q.qty + '<small> ×</small></span><span class="csc" style="grid-column:3/-1"><b>' + esc(q.name) + '</b>' + (q.det ? ' · ' + esc(q.det) : '') + '</span></div>';
+      }).join('') + '</div></div>';
+    }
     h += '<p class="csnote">Longueur : cote hors tout, sur l\'arête la plus longue (pointe à pointe pour un onglet). Angle compté depuis la coupe droite (45° = onglet). Croquis : <b>en trapèze</b>, les deux coupes raccourcissent la même arête ; <b>parallèles</b>, elles vont dans le même sens.</p>';
     return h + '</div>';
   }
@@ -2080,12 +2086,13 @@ const CutSheet = (function () {
       L.push(''); L.push('Platines et tôles (découpe)');
       P.plates.forEach(function (q) { L.push('- ' + q.qty + ' x ' + n1(q.a) + ' x ' + n1(q.b) + ' x ' + n1(q.t) + ' mm' + (q.holes ? ', ' + q.holes : '') + (q.mat ? ', ' + q.mat : '') + ' (rep. ' + q.rep + ' : ' + q.name + ')'); });
     }
+    if (P.acc.length) { L.push(''); L.push('Accessoires (' + P.acc.reduce(function (a, q) { return a + q.qty; }, 0) + ' pièces)'); P.acc.forEach(function (q) { L.push('- ' + q.qty + ' x ' + q.name + (q.det ? ', ' + q.det : '') + ' (rep. ' + q.rep + ')'); }); }
     L.push(''); L.push('Longueurs en mm. Angles comptés depuis la coupe droite (45° = onglet).');
     return L.join('\n').replace(/×/g, 'x');
   }
   /* ---- PDF A4 portrait ---- */
   const MM = 72 / 25.4, f = function (v) { return (Math.round(v * 100) / 100).toString(); };
-  const W1252 = { '’': 39, '‘': 39, '—': 151, '–': 150, '…': 133, '€': 128, 'œ': 156, 'Œ': 140, '“': 147, '”': 148, '•': 149, '≈': 126, '\u202f': 32, '\u2009': 32, '\u00a0': 32 };
+  const W1252 = { '’': 39, '‘': 39, '—': 151, '–': 150, '…': 133, '€': 128, 'œ': 156, 'Œ': 140, '“': 147, '”': 148, '•': 149, '≈': 126, '→': 187, '\u202f': 32, '\u2009': 32, '\u00a0': 32 };
   function pstr(t) { let r = ''; for (const ch of String(t)) { let c = ch.charCodeAt(0); if (W1252[ch]) c = W1252[ch]; else if (c > 255) c = 63; const q = String.fromCharCode(c); r += (q === '(' || q === ')' || q === '\\') ? '\\' + q : q; } return r; }
   function cw(ch) {
     if (/[0-9]/.test(ch)) return 556; if (' .,:;!|'.indexOf(ch) >= 0) return 278; if ('ijlíìï'.indexOf(ch) >= 0) return 222; if ('ftI/'.indexOf(ch) >= 0) return 278;
@@ -2200,6 +2207,21 @@ const CutSheet = (function () {
         T(n1(q.a) + ' × ' + n1(q.b), C.l, yt, 11, true); T(n1(q.t) + ' mm', C.c, yt, 9.5, true);
         ho.forEach(function (ln, i) { T(ln, C.s, yt - i * 3.4, 7.5, false); });
         nm.forEach(function (ln, i) { T(ln, C.n, yt - i * 3.4, 7.5, false); });
+        y -= hh; LN(X0, y, X1, y, 0.2, 0.75);
+      });
+      y -= 4;
+    }
+    if (P.acc.length) {
+      need(8 + 5 + 11);
+      RECT(X0, y - 7, X1 - X0, 7, 0.82); T('Accessoires', X0 + 2, y - 4.9, 10, true); T(P.acc.reduce(function (a, q) { return a + q.qty; }, 0) + ' pièces · commande et inventaire', X1 - 2, y - 4.9, 8.5, false, 'r'); y -= 7;
+      const AC = [['Fait', C.ck], ['Rep.', C.rep], ['Qté', C.q, 'r'], ['Désignation', C.l]];
+      colHead(AC);
+      P.acc.forEach(function (q) {
+        const nm = wrap(q.name + (q.det ? ', ' + q.det : ''), 8.5, X1 - C.l - 2), hh = Math.max(10, 4 + nm.length * 3.8);
+        if (y - hh < BOT) { page(false); colHead(AC); }
+        const yt = y - 4.6;
+        box(y - 2.2); T(String(q.rep), C.rep, yt, 10, true); T(String(q.qty) + ' ×', C.q, yt, 10.5, true, 'r');
+        nm.forEach(function (ln, i) { T(ln, C.l, yt - i * 3.8, 8.5, i === 0); });
         y -= hh; LN(X0, y, X1, y, 0.2, 0.75);
       });
       y -= 4;
@@ -8792,7 +8814,6 @@ const torchTool = (function () {
   const DNS = [[21.3, 15], [26.9, 20], [33.7, 25], [42.4, 32], [48.3, 40], [60.3, 50], [76.1, 65], [88.9, 80], [114.3, 100], [139.7, 125], [168.3, 150], [219.1, 200], [273, 250], [323.9, 300], [355.6, 350], [406.4, 400]];
   const dnOf = function (D) { const d = DNS.filter(function (q) { return Math.abs(q[0] - D) < 0.6; })[0]; return d ? 'DN' + d[1] : ''; };
   const odTxt = function (D, t) { const dn = dnOf(D); return 'Ø ' + nf(D, 1) + (t ? ' × ' + nf(t, 1) : '') + (dn ? ' (' + dn + ')' : ''); };
-  let pipeTxt = '';
   function pipeHtml(P, nm) {
     if (!P || !(P.tubes.length + P.elbows.length + P.reducers.length + P.flanges.length)) return '';
     const base = String(nm || 'Tuyauterie').replace(/\.(step|stp)$/i, ''), gk = {}, order = [];
@@ -8803,24 +8824,27 @@ const torchTool = (function () {
       const g = gk[k], kgm = g.t ? Math.PI * (g.D - g.t) * g.t * 7.85 / 1000 : Math.PI * g.D * g.D / 4 * 7.85 / 1000;
       return { prof: (g.t ? 'Tube ' : 'Rond plein ') + odTxt(g.D, g.t), mat: '', kgm: kgm, pcs: Object.keys(g.L).map(Number).sort(function (a, b) { return b - a; }).map(function (L) { rep++; return { rep: 'T' + rep, name: 'Tube', qty: g.L[L], L: L }; }) };
     });
-    const cnt = function (arr, key, lab) { const m = {}, o = []; arr.forEach(function (x) { const k = key(x); if (!m[k]) { m[k] = { n: 0, x: x }; o.push(k); } m[k].n++; }); return o.map(function (k) { return { n: m[k].n, t: lab(m[k].x) }; }); };
+    const cnt = function (arr, key, lab) { const m = {}, o = []; arr.forEach(function (x) { const k = key(x); if (!m[k]) { m[k] = { n: 0, x: x }; o.push(k); } m[k].n++; }); return o.map(function (k) { return { n: m[k].n, t: lab(m[k].x), x: m[k].x }; }).sort(function (a, b) { return (b.x.D || b.x.D1) - (a.x.D || a.x.D1); }); };
     const typ = function (e) { const q = e.R / e.D; return q > 1.3 && q < 1.7 ? ' · type 3D (R ≈ 1,5 × Ø)' : q > 2.3 && q < 2.7 ? ' · type 5D (R ≈ 2,5 × Ø)' : q > 0.9 && q < 1.1 ? ' · rayon court (R ≈ Ø)' : ''; };
+    const srt = function (k) { return function (a, b) { return b.x[k] - a.x[k]; }; }, mk = function (L, pre) { return L.map(function (a, i) { return { rep: pre + (i + 1), qty: a.n, name: a.t, det: a.d }; }); };
     const acc = [].concat(
-      cnt(P.elbows, function (e) { return [e.D, e.t, e.R, e.ang].join('|'); }, function (e) { return 'Coude ' + e.ang + '° ' + odTxt(e.D, e.t) + ', R ' + nf(e.R, 1) + typ(e); }),
-      cnt(P.reducers, function (e) { return [e.D1, e.D2, e.L].join('|'); }, function (e) { return 'Réduction concentrique ' + odTxt(e.D1) + ' → ' + odTxt(e.D2) + ', longueur ' + nf(e.L, 0); }),
-      cnt(P.flanges, function (e) { return [e.D, e.e, e.n, e.dh, e.pc, e.bore].join('|'); }, function (e) { return 'Bride Ø ' + nf(e.D, 0) + ', ép. ' + nf(e.e, 1) + ', ' + e.n + ' trous Ø ' + nf(e.dh, 1) + ' sur Ø ' + nf(e.pc, 0) + (e.bore ? ', pour tube ' + odTxt(e.bore) : ''); }));
-    const S = { file: base + ' debit tuyauterie', title: 'Débit tuyauterie · ' + base, sub: 'Lu dans le fichier STEP · tubes coupés droit, longueur entre les accessoires', sets: 1, bar: 6000, kerf: 3, groups: groups, plates: [] };
-    pipeTxt = 'ACCESSOIRES · ' + base + '\n' + acc.map(function (a) { return a.n + ' × ' + a.t; }).join('\n');
+      mk(cnt(P.elbows, function (e) { return [e.D, e.t, e.R, e.ang].join('|'); }, function (e) { return 'Coude ' + e.ang + '° ' + odTxt(e.D, e.t); }).map(function (a, i, L) { return a; }), 'C'),
+      mk(cnt(P.reducers, function (e) { return [e.D1, e.D2, e.L].join('|'); }, function (e) { return 'Réduction concentrique ' + odTxt(e.D1) + ' → ' + odTxt(e.D2); }), 'R'),
+      mk(cnt(P.flanges, function (e) { return [e.D, e.e, e.n, e.dh, e.pc, e.bore].join('|'); }, function (e) { return 'Bride Ø ' + nf(e.D, 0) + (e.bore ? ' pour tube ' + odTxt(e.bore) : ''); }), 'B'));
+    /* détails : rayon du coude, longueur de la réduction, perçage de la bride */
+    const det = {}; P.elbows.forEach(function (e) { det['Coude ' + e.ang + '° ' + odTxt(e.D, e.t)] = 'rayon ' + nf(e.R, 1) + ' mm' + typ(e).replace(' · ', ', '); });
+    P.reducers.forEach(function (e) { det['Réduction concentrique ' + odTxt(e.D1) + ' → ' + odTxt(e.D2)] = 'longueur ' + nf(e.L, 0) + ' mm'; });
+    P.flanges.forEach(function (e) { det['Bride Ø ' + nf(e.D, 0) + (e.bore ? ' pour tube ' + odTxt(e.bore) : '')] = 'épaisseur ' + nf(e.e, 1) + ' mm, ' + e.n + ' trous Ø ' + nf(e.dh, 1) + ' sur Ø ' + nf(e.pc, 0); });
+    acc.forEach(function (a) { a.det = det[a.name] || ''; });
+    const S = { file: base + ' debit tuyauterie', title: 'Débit tuyauterie · ' + base, sub: 'Lu dans le fichier STEP · tubes coupés droit, longueur entre les accessoires', sets: 1, bar: 6000, kerf: 3, groups: groups, plates: [], acc: acc };
     let h = '<section class="csprint" style="margin-top:14px"><h3 class="sub">Débit de la tuyauterie</h3>';
     h += '<p class="note">Lu sur la forme des pièces : ' + P.tubes.length + ' tube(s), ' + P.elbows.length + ' coude(s), ' + P.reducers.length + ' réduction(s), ' + P.flanges.length + ' bride(s). Longueur de chaque tube : sa partie droite, entre les coudes, brides et réductions. Vérifie sur le plan avant de commander.</p>';
-    if (groups.length) h += CutSheet.block('st', S);
-    if (acc.length) h += '<h3 class="sub">Accessoires à commander</h3><div class="tablewrap"><table class="pltab"><thead><tr><th class="n">Qté</th><th>Désignation</th></tr></thead><tbody>' + acc.map(function (a) { return '<tr><td class="n"><b>' + a.n + '</b></td><td>' + esc(a.t) + '</td></tr>'; }).join('') + '</tbody></table></div><div class="csacts noprint"><button type="button" id="stAccCopy">Copier les accessoires</button></div><p class="note" id="stAccMsg" aria-live="polite"></p>';
+    h += CutSheet.block('st', S);
     return h + '</section>';
   }
   document.addEventListener('click', function (ev) {
     if (ev.target.closest && ev.target.closest('#stFull') && lastStep) { const L = lastStep; $('dvInfo').innerHTML = '<p class="note">Lecture de ' + esc(L.nm) + ' en volume…</p>'; setTimeout(function () { try { load3(L.buf, L.nm, false, true); } catch (e) { $('dvInfo').innerHTML = '<p class="note">' + esc(e.user ? e.message : 'Fichier trop lourd pour l\'afficher en volume ici.') + '</p>'; } }, 30); return; }
-    if (!ev.target.closest || !ev.target.closest('#stAccCopy')) return;
-    const m = $('stAccMsg'); try { navigator.clipboard.writeText(pipeTxt).then(function () { m.textContent = 'Liste des accessoires copiée.'; }, function () { m.textContent = 'Copie impossible ici.'; }); } catch (e) { m.textContent = 'Copie impossible ici.'; }
+    return;
   });
   let lastStep = null;
   function load3(buf, nm, isStl, force) {
