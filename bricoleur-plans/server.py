@@ -20,6 +20,8 @@ TOKEN = os.environ.get('ADMIN_TOKEN', '')
 TOKEN_FILE = os.path.join(DATA, 'admin_token.txt')
 MAX_BODY = 8 * 1024
 LIMIT, WINDOW = 40, 3600           # 40 plans par heure et par appareil réseau (compteur en mémoire seulement)
+LIMIT_PROXY = 400                   # quand tout arrive par Tailscale Funnel sans adresse d'origine : compteur commun, plus large
+ORIGINS = {'https://bryancarterdouglas.github.io'}   # l'appli publiée sur GitHub a le droit d'envoyer ses plans ici
 os.makedirs(DATA, exist_ok=True)
 if not TOKEN:                                   # pas de mot de passe donné : on en crée un, gardé dans data/admin_token.txt
     if os.path.exists(TOKEN_FILE):
@@ -86,7 +88,18 @@ class H(SimpleHTTPRequestHandler):
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'no-referrer')
         if self.path.split('?')[0] in ('/sw.js', '/index.html', '/'): self.send_header('Cache-Control', 'no-cache')
+        o = self.headers.get('Origin', '')
+        if o in ORIGINS and urlparse(self.path).path in ('/api/ping', '/api/plans'):
+            self.send_header('Access-Control-Allow-Origin', o); self.send_header('Vary', 'Origin')
+        if urlparse(self.path).path.startswith('/api/'): self.send_header('Cache-Control', 'no-store')
         super().end_headers()
+    def do_OPTIONS(self):
+        # autorisation demandée par le navigateur avant l'envoi d'un plan depuis l'appli sur GitHub
+        if urlparse(self.path).path != '/api/plans' or self.headers.get('Origin', '') not in ORIGINS:
+            self.send_response(403); self.send_header('Content-Length', '0'); self.end_headers(); return
+        self.send_response(204)
+        self.send_header('Access-Control-Allow-Methods', 'POST'); self.send_header('Access-Control-Allow-Headers', 'Content-Type'); self.send_header('Access-Control-Max-Age', '86400')
+        self.send_header('Content-Length', '0'); self.end_headers()
     def js(self, code, obj):
         b = json.dumps(obj, ensure_ascii=False).encode()
         self.send_response(code); self.send_header('Content-Type', 'application/json; charset=utf-8'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
@@ -114,9 +127,11 @@ class H(SimpleHTTPRequestHandler):
         return super().do_GET()
     def do_POST(self):
         if urlparse(self.path).path != '/api/plans': return self.js(404, {'error': 'introuvable'})
-        key = self.client_address[0]; now = time.time(); q = hits[key]
+        fwd = (self.headers.get('X-Forwarded-For', '') or '').split(',')[0].strip()
+        key = fwd or self.client_address[0]; now = time.time(); q = hits[key]
+        lim = LIMIT if fwd or not key.startswith(('127.', '::1', '100.')) else LIMIT_PROXY
         while q and now - q[0] > WINDOW: q.popleft()
-        if len(q) >= LIMIT: return self.js(429, {'error': 'trop de plans, réessaie plus tard'})
+        if len(q) >= lim: return self.js(429, {'error': 'trop de plans, réessaie plus tard'})
         try: n = int(self.headers.get('Content-Length', '0'))
         except ValueError: n = 0
         if n <= 0 or n > MAX_BODY: return self.js(413, {'error': 'taille refusée'})

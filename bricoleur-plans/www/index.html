@@ -1427,7 +1427,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.62</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.63</span></p>
 </div>
 
 <script>
@@ -5432,8 +5432,12 @@ function updateTubeUI() {
   });
 
   /* envoi : file d'attente, seulement si le serveur du site répond et si l'utilisateur a coché */
+  /* sur GitHub (pas de serveur), les plans partent vers le Pi, par son adresse Tailscale Funnel */
+  const PLAN_SERVER = 'https://umbrel.tail99450e.ts.net/';
+  const API = /github\.io$/.test(location.hostname) ? (/__FUNNEL__/.test(PLAN_SERVER) ? null : PLAN_SERVER) : '';
   async function ping() {
-    try { const r = await fetch('api/ping', { cache: 'no-store' }); serverOk = r.ok; } catch (e) { serverOk = false; }
+    if (API === null) { serverOk = false; el('syncRow').style.display = 'none'; return false; }
+    try { const r = await fetch(API + 'api/ping', { cache: 'no-store' }); serverOk = r.ok; } catch (e) { serverOk = false; }
     el('syncRow').style.display = serverOk ? '' : 'none';
     return serverOk;
   }
@@ -5455,7 +5459,7 @@ function updateTubeUI() {
     for (const pl of list) {
       if (sent.indexOf(pl.id) >= 0) continue;
       try {
-        const r = await fetch('api/plans', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: pl.id, model: pl.model, v: pl.v, t: pl.t }) });
+        const r = await fetch(API + 'api/plans', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: pl.id, model: pl.model, v: pl.v, t: pl.t }) });
         if (!r.ok) break;
         sent.push(pl.id); n++;
       } catch (e) { break; }
