@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Lecteur 3D : les gros fichiers STEP (tuyauteries, grands assemblages) s'ouvrent bien plus vite et prennent 4 à 10 fois moins de mémoire : la finesse du dessin s'adapte à la taille du fichier."
+releaseNotes: "Lecteur 3D, fichiers STEP : débit de tuyauterie lu dans le fichier (tubes par diamètre et épaisseur avec plan de coupe en barres de 6 m, coudes, réductions, brides), gros fichiers affichés en lignes d'axe pour rester fluides sur téléphone, lecture bien plus légère en mémoire, fil de fer avec génératrices, et le bouton 3D sort du fil de fer."
