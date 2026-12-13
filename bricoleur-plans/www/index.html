@@ -672,7 +672,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
         <h1 class="glitch" data-text="Les plans du bricoleur">Les plans du bricoleur</h1>
         <p class="lede">Choisis ce que tu fabriques : un meuble, un garde-corps, un calcul d'atelier ou le réglage de ton poste à souder. Règle les cotes en millimètres : le site donne le débit, le plan de coupe des barres, l'aperçu en 3D et les soudures à meuler.</p>
         <div class="nope"><span><i class="ring"></i>Cotes en mm</span><span><i class="ring"></i>Onglets à 45°</span><span><i class="ring"></i>Plan de coupe</span></div>
-        <div class="cta"><a class="btn main" href="#meubles" data-site="meubles">Fabriquer un meuble</a><a class="btn main" href="#garde-corps" data-site="garde-corps">Fabriquer un garde-corps</a><a class="btn alt" href="#outils" data-site="outils">Outils d'atelier</a><a class="btn alt" href="#soudure" data-site="soudure">Régler mon poste à souder</a><a class="btn alt" href="#dessin" data-site="dessin">Dessiner une pièce · lire un DXF / STL</a></div>
+        <div class="cta"><a class="btn main" href="#meubles" data-site="meubles">Fabriquer un meuble</a><a class="btn main" href="#garde-corps" data-site="garde-corps">Fabriquer un garde-corps</a><a class="btn alt" href="#outils" data-site="outils">Outils d'atelier</a><a class="btn alt" href="#soudure" data-site="soudure">Régler mon poste à souder</a><a class="btn alt" href="#dessin" data-site="dessin">Dessiner une pièce · lire un DXF / STL / STEP</a></div>
       </div>
       <div class="heroart" id="heroArt"><img src="hero-icon.webp" width="768" height="768" alt="Les plans du bricoleur : scie circulaire et cagoule de soudeur" decoding="async"></div>
     </section>
@@ -1303,7 +1303,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
       <div class="wdprocs chmodes" id="dwModes" role="group" aria-labelledby="dwModeL">
         <button type="button" data-dwm="2d" aria-pressed="true"><b>Dessin 2D</b><span>tracer · coter · export DXF</span></button>
         <button type="button" data-dwm="asm" aria-pressed="false"><b>Assemblage</b><span>profilés · onglets · platines</span></button>
-        <button type="button" data-dwm="3d" aria-pressed="false"><b>Lecteur 3D</b><span>DXF · STL de SolidWorks</span></button>
+        <button type="button" data-dwm="3d" aria-pressed="false"><b>Lecteur 3D</b><span>DXF · STL · STEP</span></button>
       </div>
     </div>
 
@@ -1399,7 +1399,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
     <div id="dv3Panel" hidden>
       <div class="dwbox" id="dvBox">
         <div class="dwacts" id="dvFileRow">
-          <button type="button" id="dvOpen" class="primary">Ouvrir un fichier (DXF ou STL)</button>
+          <button type="button" id="dvOpen" class="primary">Ouvrir un fichier (DXF, STL ou STEP)</button>
           <button type="button" id="dvDemo">Voir un exemple</button>
           <input type="file" id="dvFile" hidden>
         </div>
@@ -1421,13 +1421,13 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
       <div class="panel">
         <div id="dvInfo" aria-live="polite"><p class="note">Un doigt fait tourner la pièce, deux doigts la déplacent et zooment. Double touche pour recentrer.</p></div>
         <h3 class="sub">Depuis SolidWorks</h3>
-        <p class="note"><b>Pièce en 3D :</b> Fichier &gt; Enregistrer sous &gt; <b>STL</b>. Dans Options, choisis l'unité <b>millimètres</b>.<br><b>Développé ou platine :</b> clic droit sur le développé (ou sur une face plane) &gt; Exporter en DXF / DWG. Tu peux ensuite le reprendre dans le Dessin 2D.<br>Un DXF 3D fait de solides (ACIS) ne peut pas s'ouvrir ici : exporte la pièce en STL.</p>
+        <p class="note"><b>Fichier STEP (.step, .stp) :</b> il s'ouvre directement, avec la vraie forme (cercles, cylindres, arrondis), les assemblages, le volume et le poids.<br><b>Pièce en 3D :</b> Fichier &gt; Enregistrer sous &gt; <b>STEP</b> (le mieux) ou <b>STL</b>. Dans Options, choisis l'unité <b>millimètres</b>.<br><b>Développé ou platine :</b> clic droit sur le développé (ou sur une face plane) &gt; Exporter en DXF / DWG. Tu peux ensuite le reprendre dans le Dessin 2D.<br>Un DXF 3D fait de solides (ACIS) ne peut pas s'ouvrir ici : exporte la pièce en STL.</p>
       </div>
     </div>
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.59</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.60</span></p>
 </div>
 
 <script>
@@ -7158,6 +7158,302 @@ const torchTool = (function () {
     return faces;
   }
 
+  /* ===================== lecture STEP (ISO 10303-21 : AP203, AP214, AP242) =====================
+     On lit la vraie géométrie (faces planes, cylindres, cônes, sphères, tores, B-splines) et on la découpe en triangles pour le lecteur 3D. */
+  function stepParse(txt) {
+    const uerr = function (m) { const e = new Error(m); e.user = true; return e; };
+    if (!/ISO-10303-21/.test(txt.slice(0, 2000))) throw uerr("Ce fichier n'est pas un STEP (il doit commencer par ISO-10303-21).");
+    const d0 = txt.search(/\bDATA\b[^;]*;/); if (d0 < 0) throw uerr('Fichier STEP sans section DATA.');
+    /* --- 1. lecture des entités #n = TYPE(...) --- */
+    const E = new Map(); let i = txt.indexOf(';', d0) + 1; const n = txt.length;
+    const ws = function () { for (;;) { const c = txt.charCodeAt(i); if (c === 32 || c === 10 || c === 13 || c === 9) { i++; continue; } if (c === 47 && txt.charCodeAt(i + 1) === 42) { const j = txt.indexOf('*/', i + 2); i = j < 0 ? n : j + 2; continue; } return; } };
+    const kw = function () { const s = i; while (i < n) { const c = txt.charCodeAt(i); if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 95 || c === 45) i++; else break; } return txt.slice(s, i).toUpperCase(); };
+    function val() {
+      ws(); const c = txt[i];
+      if (c === '#') { i++; const s = i; while (txt.charCodeAt(i) >= 48 && txt.charCodeAt(i) <= 57) i++; return { r: +txt.slice(s, i) }; }
+      if (c === "'") { let s = ''; i++; for (;;) { const j = txt.indexOf("'", i); if (j < 0) { i = n; break; } s += txt.slice(i, j); if (txt[j + 1] === "'") { s += "'"; i = j + 2; } else { i = j + 1; break; } } return s; }
+      if (c === '(') { i++; const L = []; ws(); if (txt[i] === ')') { i++; return L; } for (;;) { L.push(val()); ws(); if (txt[i] === ',') { i++; continue; } if (txt[i] === ')') { i++; break; } if (i >= n) break; i++; } return L; }
+      if (c === '.') { const j = txt.indexOf('.', i + 1); const s = txt.slice(i + 1, j); i = j + 1; return { e: s }; }
+      if (c === '$' || c === '*') { i++; return null; }
+      if (c === '"') { const j = txt.indexOf('"', i + 1); i = j + 1; return null; }
+      if ((c >= '0' && c <= '9') || c === '-' || c === '+') { const s = i; i++; while (i < n && /[0-9.eE+\-]/.test(txt[i])) i++; return parseFloat(txt.slice(s, i)); }
+      const k = kw(); ws(); if (txt[i] === '(') { const a = val(); return { t: k, a: a }; } return null;
+    }
+    while (i < n) {
+      ws(); if (txt.startsWith('ENDSEC', i)) break;
+      if (txt[i] !== '#') { const j = txt.indexOf(';', i); if (j < 0) break; i = j + 1; continue; }
+      i++; const s = i; while (txt.charCodeAt(i) >= 48 && txt.charCodeAt(i) <= 57) i++; const id = +txt.slice(s, i);
+      ws(); i++; ws();
+      if (txt[i] === '(') {
+        i++; const parts = {}; ws();
+        while (txt[i] !== ')' && i < n) { const k = kw(); ws(); parts[k] = txt[i] === '(' ? val() : []; ws(); }
+        i++; E.set(id, { t: '*', p: parts });
+      } else { const k = kw(); ws(); E.set(id, { t: k, a: txt[i] === '(' ? val() : [] }); }
+      const j = txt.indexOf(';', i); i = j < 0 ? n : j + 1;
+    }
+    if (!E.size) throw uerr('Aucune entité lue dans ce STEP.');
+    const get = function (r) { return r && E.get(r.r); };
+    const has = function (e, T) { return e && (e.t === T || (e.t === '*' && e.p[T])); };
+    const A = function (e, T) { return e.t === '*' ? e.p[T] : e.a; };
+    /* --- 2. unité de longueur --- */
+    let sc = 1, unitName = 'mm';
+    E.forEach(function (e) {
+      if (e.t !== '*' || !e.p.LENGTH_UNIT) return;
+      if (e.p.SI_UNIT) { const pf = e.p.SI_UNIT[0] && e.p.SI_UNIT[0].e; sc = pf === 'MILLI' ? 1 : pf === 'CENTI' ? 10 : pf === 'DECI' ? 100 : pf === 'KILO' ? 1e6 : pf === 'MICRO' ? 1e-3 : 1000; unitName = pf === 'MILLI' ? 'mm' : pf === 'CENTI' ? 'cm' : 'm'; }
+      else if (e.p.CONVERSION_BASED_UNIT) { const nm = String(e.p.CONVERSION_BASED_UNIT[0] || '').toUpperCase(); if (/INCH/.test(nm)) { sc = 25.4; unitName = 'pouce'; } else if (/FOOT/.test(nm)) { sc = 304.8; unitName = 'pied'; } }
+    });
+    let angK = 1; E.forEach(function (e) { if (e.t === '*' && e.p.PLANE_ANGLE_UNIT && e.p.CONVERSION_BASED_UNIT && /DEG/i.test(String(e.p.CONVERSION_BASED_UNIT[0]))) angK = Math.PI / 180; });
+    /* --- 3. outils de géométrie --- */
+    const V3 = function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }, dt = function (a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
+    const cx3 = function (a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; };
+    const nz = function (a) { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+    const ad = function (o, a, s) { return [o[0] + a[0] * s, o[1] + a[1] * s, o[2] + a[2] * s]; };
+    const PT = function (r) { const e = get(r); const c = e && A(e, 'CARTESIAN_POINT'); const q = c ? c[1] : [0, 0, 0]; return [(q[0] || 0) * sc, (q[1] || 0) * sc, (q[2] || 0) * sc]; };
+    const DIR = function (r, d) { const e = get(r); if (!e) return d; const q = A(e, 'DIRECTION')[1]; return nz([q[0] || 0, q[1] || 0, q[2] || 0]); };
+    const AX = function (r) {
+      const e = get(r); if (!e) return { o: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+      const a = A(e, 'AXIS2_PLACEMENT_3D') || A(e, e.t); const o = PT(a[1]), z = DIR(a[2], [0, 0, 1]);
+      let x = DIR(a[3], Math.abs(z[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]); x = nz(V3(x, ad([0, 0, 0], z, dt(x, z)))); return { o: o, x: x, y: cx3(z, x), z: z };
+    };
+    const TOL = 0.08, near = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1e-6 * Math.max(1, sc) + 1e-9; };
+    const nArc = function (r, da) { const st = r > TOL ? Math.min(Math.PI / 12, 2 * Math.acos(Math.max(-1, 1 - TOL / r))) : Math.PI / 6; return Math.max(1, Math.min(240, Math.ceil(Math.abs(da) / Math.max(st, Math.PI / 90)))); };
+    /* B-splines (NURBS) */
+    const knots = function (mult, kn) { const U = []; mult.forEach(function (m, k) { for (let j = 0; j < m; j++) U.push(kn[k]); }); return U; };
+    const span = function (U, p, nCtl, t) { if (t >= U[nCtl]) return nCtl - 1; if (t <= U[p]) return p; let lo = p, hi = nCtl; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (t < U[m]) hi = m; else lo = m; } return lo; };
+    const basis = function (U, p, s, t) { const N = [1], L = [], R = []; for (let j = 1; j <= p; j++) { L[j] = t - U[s + 1 - j]; R[j] = U[s + j] - t; let sv = 0; for (let r = 0; r < j; r++) { const den = R[r + 1] + L[j - r]; const tmp = den ? N[r] / den : 0; N[r] = sv + R[r + 1] * tmp; sv = L[j - r] * tmp; } N[j] = sv; } return N; };
+    function bsCurve(e) {
+      let deg, ctl, mult, kn, w = null;
+      if (e.t === '*') { const b = e.p.B_SPLINE_CURVE, k = e.p.B_SPLINE_CURVE_WITH_KNOTS; deg = b[0]; ctl = b[1]; mult = k[0]; kn = k[1]; if (e.p.RATIONAL_B_SPLINE_CURVE) w = e.p.RATIONAL_B_SPLINE_CURVE[0]; }
+      else { deg = e.a[1]; ctl = e.a[2]; mult = e.a[6]; kn = e.a[7]; }
+      const P = ctl.map(PT), U = knots(mult, kn), m = P.length;
+      return { t0: U[deg], t1: U[m], ev: function (t) { const s = span(U, deg, m, t), N = basis(U, deg, s, t); let x = 0, y = 0, z = 0, W = 0; for (let j = 0; j <= deg; j++) { const q = P[s - deg + j], ww = (w ? w[s - deg + j] : 1) * N[j]; x += q[0] * ww; y += q[1] * ww; z += q[2] * ww; W += ww; } return [x / W, y / W, z / W]; }, n: m };
+    }
+    function bsSurf(e) {
+      let du, dv, ctl, um, vm, uk, vk, w = null;
+      if (e.t === '*') { const b = e.p.B_SPLINE_SURFACE, k = e.p.B_SPLINE_SURFACE_WITH_KNOTS; du = b[0]; dv = b[1]; ctl = b[2]; um = k[0]; vm = k[1]; uk = k[2]; vk = k[3]; if (e.p.RATIONAL_B_SPLINE_SURFACE) w = e.p.RATIONAL_B_SPLINE_SURFACE[0]; }
+      else { du = e.a[1]; dv = e.a[2]; ctl = e.a[3]; um = e.a[8]; vm = e.a[9]; uk = e.a[10]; vk = e.a[11]; }
+      const P = ctl.map(function (row) { return row.map(PT); }), U = knots(um, uk), Vk = knots(vm, vk), nu = P.length, nv = P[0].length;
+      return { u0: U[du], u1: U[nu], v0: Vk[dv], v1: Vk[nv], ev: function (u, v) { const su = span(U, du, nu, u), sv = span(Vk, dv, nv, v), Nu = basis(U, du, su, u), Nv = basis(Vk, dv, sv, v); let x = 0, y = 0, z = 0, W = 0; for (let a = 0; a <= du; a++) for (let b = 0; b <= dv; b++) { const q = P[su - du + a][sv - dv + b], ww = (w ? w[su - du + a][sv - dv + b] : 1) * Nu[a] * Nv[b]; x += q[0] * ww; y += q[1] * ww; z += q[2] * ww; W += ww; } return [x / W, y / W, z / W]; } };
+    }
+    /* point d'une courbe entre deux sommets */
+    function curvePts(r, p0, p1, sense) {
+      let e = get(r);
+      for (let g = 0; g < 6 && e; g++) {
+        if (has(e, 'SURFACE_CURVE') || has(e, 'SEAM_CURVE') || has(e, 'INTERSECTION_CURVE') || has(e, 'BOUNDED_SURFACE_CURVE')) { const a = A(e, e.t === '*' ? Object.keys(e.p).filter(function (k) { return /CURVE$/.test(k) && e.p[k].length > 1; })[0] : e.t); e = get(a[1]); continue; }
+        if (has(e, 'TRIMMED_CURVE')) { e = get(A(e, 'TRIMMED_CURVE')[1]); continue; }
+        break;
+      }
+      if (!e) return [p0, p1];
+      if (has(e, 'CIRCLE') || has(e, 'ELLIPSE')) {
+        const isC = has(e, 'CIRCLE'), a = A(e, isC ? 'CIRCLE' : 'ELLIPSE'), F = AX(a[1]), r1 = a[2] * sc, r2 = isC ? r1 : a[3] * sc;
+        const ang = function (p) { const q = V3(p, F.o); return Math.atan2(dt(q, F.y) / r2, dt(q, F.x) / r1); };
+        const t0 = ang(p0); let t1 = ang(p1);
+        if (near(p0, p1)) t1 = t0 + (sense ? 2 : -2) * Math.PI;
+        else if (sense) { while (t1 <= t0 + 1e-9) t1 += 2 * Math.PI; } else { while (t1 >= t0 - 1e-9) t1 -= 2 * Math.PI; }
+        const N = nArc(Math.max(r1, r2), t1 - t0), out = [p0];
+        for (let k = 1; k < N; k++) { const t = t0 + (t1 - t0) * k / N; out.push(ad(ad(F.o, F.x, r1 * Math.cos(t)), F.y, r2 * Math.sin(t))); }
+        out.push(p1); return out;
+      }
+      if (has(e, 'B_SPLINE_CURVE_WITH_KNOTS') || has(e, 'B_SPLINE_CURVE')) {
+        const C = bsCurve(e), M = Math.max(24, C.n * 6), S = [];
+        for (let k = 0; k <= M; k++) { const t = C.t0 + (C.t1 - C.t0) * k / M; S.push({ t: t, p: C.ev(t) }); }
+        const pr = function (p) { let b = 0, bd = Infinity; S.forEach(function (s, k) { const d = Math.hypot(s.p[0] - p[0], s.p[1] - p[1], s.p[2] - p[2]); if (d < bd) { bd = d; b = k; } }); return b; };
+        let a = pr(p0), b = pr(p1);
+        if (near(p0, p1)) { a = 0; b = M; if (!sense) { a = M; b = 0; } }
+        const out = [p0], st = b > a ? 1 : -1; for (let k = a + st; st > 0 ? k < b : k > b; k += st) out.push(S[k].p); out.push(p1); return out;
+      }
+      if (has(e, 'POLYLINE')) { const L = A(e, 'POLYLINE')[1].map(PT); if (!near(L[0], p0)) L.reverse(); L[0] = p0; L[L.length - 1] = p1; return L; }
+      return [p0, p1];
+    }
+    const vtx = function (r) { const e = get(r); return PT(A(e, 'VERTEX_POINT')[1]); };
+    const edgeCache = new Map(), edgeSegs = [];
+    function edgePts(r) {
+      if (edgeCache.has(r.r)) return edgeCache.get(r.r);
+      const e = get(r), a = A(e, 'EDGE_CURVE'), p0 = vtx(a[1]), p1 = vtx(a[2]), sense = !(a[4] && a[4].e === 'F');
+      const L = curvePts(a[3], p0, p1, sense), c = get(a[3]); L.seam = !!(c && has(c, 'SEAM_CURVE')); edgeCache.set(r.r, L); return L;
+    }
+    function loopPts(bound) {
+      const b = get(bound), ba = A(b, b.t === '*' ? Object.keys(b.p)[0] : b.t), lp = get(ba[1]), flip = ba[2] && ba[2].e === 'F';
+      let out = []; const ed = [];
+      if (has(lp, 'EDGE_LOOP')) {
+        A(lp, 'EDGE_LOOP')[1].forEach(function (oe) {
+          const o = get(oe), oa = A(o, 'ORIENTED_EDGE'); let L = edgePts(oa[3]); if (!L.seam) ed.push(L); if (oa[4] && oa[4].e === 'F') L = L.slice().reverse();
+          L.forEach(function (p) { if (!out.length || !near(out[out.length - 1], p)) out.push(p); });
+        });
+        if (out.length > 1 && near(out[0], out[out.length - 1])) out.pop();
+      } else if (has(lp, 'POLY_LOOP')) { out = A(lp, 'POLY_LOOP')[1].map(PT); out.forEach(function (p, k) { ed.push([p, out[(k + 1) % out.length]]); }); }
+      else if (has(lp, 'VERTEX_LOOP')) out = [vtx(A(lp, 'VERTEX_LOOP')[1])];
+      if (flip) out.reverse();
+      return { pts: out, outer: has(b, 'FACE_OUTER_BOUND'), ed: ed };
+    }
+    /* surface : passage 3D -> (u,v) et (u,v) -> 3D */
+    function surfMap(r) {
+      const e = get(r);
+      if (has(e, 'PLANE')) { const F = AX(A(e, 'PLANE')[1]); return { k: 'plane', uv: function (p) { const q = V3(p, F.o); return [dt(q, F.x), dt(q, F.y)]; } }; }
+      const rev = function (F, rad, toP, per) { return { k: 'rev', F: F, per: per, uv: function (p) { const q = V3(p, F.o), x = dt(q, F.x), y = dt(q, F.y); return [Math.atan2(y, x), rad(q, x, y)]; }, P: toP }; };
+      if (has(e, 'CYLINDRICAL_SURFACE')) { const a = A(e, 'CYLINDRICAL_SURFACE'), F = AX(a[1]), R = a[2] * sc; return Object.assign(rev(F, function (q) { return dt(q, F.z); }, function (t, z) { return ad(ad(ad(F.o, F.x, R * Math.cos(t)), F.y, R * Math.sin(t)), F.z, z); }, R), { sU: R, sV: 1 }); }
+      if (has(e, 'CONICAL_SURFACE')) { const a = A(e, 'CONICAL_SURFACE'), F = AX(a[1]), R = a[2] * sc, ta = Math.tan(a[3] * angK); return Object.assign(rev(F, function (q) { return dt(q, F.z); }, function (t, z) { const rr = R + z * ta; return ad(ad(ad(F.o, F.x, rr * Math.cos(t)), F.y, rr * Math.sin(t)), F.z, z); }, R), { sU: Math.max(R, 1), sV: 1, poleV: Math.abs(ta) > 1e-9 ? -R / ta : null }); }
+      if (has(e, 'SPHERICAL_SURFACE')) { const a = A(e, 'SPHERICAL_SURFACE'), F = AX(a[1]), R = a[2] * sc; return Object.assign(rev(F, function (q, x, y) { return Math.atan2(dt(q, F.z), Math.hypot(x, y)); }, function (t, f) { return ad(ad(ad(F.o, F.x, R * Math.cos(f) * Math.cos(t)), F.y, R * Math.cos(f) * Math.sin(t)), F.z, R * Math.sin(f)); }, R), { sU: R, sV: R, angV: true, sph: true }); }
+      if (has(e, 'TOROIDAL_SURFACE')) { const a = A(e, 'TOROIDAL_SURFACE'), F = AX(a[1]), Rm = a[2] * sc, rm = a[3] * sc; return Object.assign(rev(F, function (q, x, y) { return Math.atan2(dt(q, F.z), Math.hypot(x, y) - Rm); }, function (t, f) { const rr = Rm + rm * Math.cos(f); return ad(ad(ad(F.o, F.x, rr * Math.cos(t)), F.y, rr * Math.sin(t)), F.z, rm * Math.sin(f)); }, Rm + rm), { sU: Rm + rm, sV: rm, angV: true }); }
+      if (has(e, 'B_SPLINE_SURFACE_WITH_KNOTS') || has(e, 'B_SPLINE_SURFACE')) {
+        const B = bsSurf(e), G = 24, S = [];
+        for (let a = 0; a <= G; a++) for (let b = 0; b <= G; b++) { const u = B.u0 + (B.u1 - B.u0) * a / G, v = B.v0 + (B.v1 - B.v0) * b / G; S.push({ u: u, v: v, p: B.ev(u, v) }); }
+        const d2 = function (p, q) { return (p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]) + (p[2] - q[2]) * (p[2] - q[2]); };
+        const ru = (B.u1 - B.u0) / G, rv = (B.v1 - B.v0) / G;
+        return { k: 'bs', B: B, P: B.ev, uv: function (p) {
+          let best = S[0], bd = Infinity; S.forEach(function (s) { const d = d2(s.p, p); if (d < bd) { bd = d; best = s; } });
+          let u = best.u, v = best.v, hu = ru / 2, hv = rv / 2;
+          for (let it = 0; it < 18; it++) { let moved = false; [[hu, 0], [-hu, 0], [0, hv], [0, -hv]].forEach(function (dd) { const uu = Math.min(B.u1, Math.max(B.u0, u + dd[0])), vv = Math.min(B.v1, Math.max(B.v0, v + dd[1])), d = d2(B.ev(uu, vv), p); if (d < bd) { bd = d; u = uu; v = vv; moved = true; } }); if (!moved) { hu /= 2; hv /= 2; } }
+          return [u, v];
+        } };
+      }
+      return null;
+    }
+    /* --- 4. triangulation d'une face --- */
+    let skipped = 0, nFaces = 0;
+    function faceTris(fr, out) {
+      const f = get(fr), fa = A(f, f.t === '*' ? (f.p.ADVANCED_FACE ? 'ADVANCED_FACE' : 'FACE_SURFACE') : f.t);
+      const loops = fa[1].map(loopPts).filter(function (l) { return l.pts.length > 0; });
+      const sense = !(fa[3] && fa[3].e === 'F'), SM = surfMap(fa[2]);
+      loops.forEach(function (l) { l.ed.forEach(function (L) { for (let k = 1; k < L.length; k++) out.seg(L[k - 1], L[k]); }); });
+      const rings = loops.filter(function (l) { return l.pts.length > 2; }); if (!rings.length) return;
+      nFaces++;
+      const tris = [];
+      const nrm3 = function (L) { let a = [0, 0, 0]; for (let k = 0; k < L.length; k++) { const p = L[k], q = L[(k + 1) % L.length]; a[0] += (p[1] - q[1]) * (p[2] + q[2]); a[1] += (p[2] - q[2]) * (p[0] + q[0]); a[2] += (p[0] - q[0]) * (p[1] + q[1]); } return a; };
+      let UV;
+      if (SM && SM.k === 'plane') UV = rings.map(function (l) { return l.pts.map(SM.uv); });
+      else if (SM && (SM.k === 'rev' || SM.k === 'bs')) {
+        UV = rings.map(function (l) {
+          const q = l.pts.map(SM.uv);
+          if (SM.k === 'rev') { for (let k = 1; k < q.length; k++) { while (q[k][0] - q[k - 1][0] > Math.PI) q[k][0] -= 2 * Math.PI; while (q[k][0] - q[k - 1][0] < -Math.PI) q[k][0] += 2 * Math.PI; } if (SM.angV) for (let k = 1; k < q.length; k++) { while (q[k][1] - q[k - 1][1] > Math.PI) q[k][1] -= 2 * Math.PI; while (q[k][1] - q[k - 1][1] < -Math.PI) q[k][1] += 2 * Math.PI; } }
+          return q;
+        });
+      } else {
+        const out0 = rings.filter(function (l) { return l.outer; })[0] || rings[0], N = nz(nrm3(out0.pts)), X0 = nz(Math.abs(N[0]) < 0.9 ? cx3(N, [1, 0, 0]) : cx3(N, [0, 1, 0])), Y0 = cx3(N, X0);
+        UV = rings.map(function (l) { return l.pts.map(function (p) { return [dt(p, X0), dt(p, Y0)]; }); });
+      }
+      const sU = SM && SM.sU || 1, sV = SM && SM.sV || 1;
+      if (SM && SM.k === 'rev') {
+        /* faces de révolution sans arête de couture : deux boucles qui font le tour complet */
+        const wind = UV.map(function (q) { return q.length > 1 ? Math.round((q[q.length - 1][0] - q[0][0] + (function () { let d = q[0][0] - q[q.length - 1][0]; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; })()) / (2 * Math.PI)) : 0; });
+        const full = []; wind.forEach(function (w, k) { if (w) full.push(k); });
+        if (full.length === 1 && UV.length === 1 && (SM.sph || SM.poleV != null)) {
+          const q = UV[0], vm = q.reduce(function (s, u) { return s + u[1]; }, 0) / q.length, pv = SM.sph ? (vm >= 0 ? 1 : -1) * Math.PI / 2 : SM.poleV, L = rings[0].pts, F = SM.F, nL = L.length;
+          const m = SM.sph ? nArc(sV, pv - vm) : 1, rows = [L];
+          for (let j = 1; j <= m; j++) rows.push(q.map(function (u) { return SM.P(u[0], u[1] + (pv - u[1]) * j / m); }));
+          const put = function (t) { if (near(t[0], t[1]) || near(t[1], t[2]) || near(t[0], t[2])) return; const c = [(t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3, (t[0][2] + t[1][2] + t[2][2]) / 3], w = V3(c, F.o), rad = SM.sph ? w : V3(w, ad([0, 0, 0], F.z, dt(w, F.z))); if ((dt(cx3(V3(t[1], t[0]), V3(t[2], t[0])), rad) < 0) === sense) t = [t[0], t[2], t[1]]; out.tri(t); };
+          for (let j = 0; j < m; j++) for (let k = 0; k < nL; k++) { const a = rows[j][k], b = rows[j][(k + 1) % nL], c = rows[j + 1][(k + 1) % nL], d = rows[j + 1][k]; put([a, b, c]); put([a, c, d]); }
+          return;
+        }
+        if (full.length === 2) {
+          const mk = function (k) { let q = UV[k].map(function (u, j) { return { u: u.slice(), p: rings[k].pts[j] }; }); if (wind[k] < 0) q.reverse(); let m = 0; q.forEach(function (o, j) { if (o.u[0] < q[m].u[0]) m = j; }); q = q.slice(m).concat(q.slice(0, m)); for (let j = 1; j < q.length; j++) { while (q[j].u[0] < q[j - 1].u[0] - 1e-9) q[j].u[0] += 2 * Math.PI; } const s = q[0].u[0]; q.forEach(function (o) { o.u[0] -= s; }); q.push({ u: [q[0].u[0] + 2 * Math.PI, q[0].u[1]], p: q[0].p }); return q; };
+          const a = mk(full[0]), b = mk(full[1]).reverse(), poly = a.concat(b);
+          const others = UV.map(function (q, k) { return k; }).filter(function (k) { return full.indexOf(k) < 0; });
+          rings.splice(0, rings.length, { pts: poly.map(function (o) { return o.p; }) }); UV = [poly.map(function (o) { return o.u; })];
+          others.forEach(function () { skipped++; });
+        }
+      }
+      /* face qui remplit tout son rectangle (u,v) : on la maille en grille, plus fidèle pour les arrondis et les coudes */
+      const P = [], rIdx = [], P3 = [];
+      const RU = [];
+      UV.forEach(function (q, k) { const L = []; q.forEach(function (u, j) { L.push(P3.length); P.push(u[0] * sU, u[1] * sV, 0); P3.push(rings[k].pts[j]); RU.push(u); }); rIdx.push(L); });
+      if (SM && SM.P && rIdx.length === 1) {
+        let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity, ar = 0; const q = UV[0];
+        q.forEach(function (u) { u0 = Math.min(u0, u[0]); u1 = Math.max(u1, u[0]); v0 = Math.min(v0, u[1]); v1 = Math.max(v1, u[1]); });
+        for (let k = 0; k < q.length; k++) { const a = q[k], b = q[(k + 1) % q.length]; ar += a[0] * b[1] - b[0] * a[1]; }
+        const box = (u1 - u0) * (v1 - v0);
+        if (box > 1e-12 && Math.abs(ar / 2) > 0.985 * box) {
+          const nu = SM.k === 'bs' ? 16 : nArc(sU, u1 - u0), nv = SM.k === 'bs' ? 16 : (SM.angV ? nArc(sV, v1 - v0) : 1), G = [];
+          for (let a = 0; a <= nu; a++) { G.push([]); for (let b = 0; b <= nv; b++) G[a].push(SM.P(u0 + (u1 - u0) * a / nu, v0 + (v1 - v0) * b / nv)); }
+          const flip = !sense;
+          for (let a = 0; a < nu; a++) for (let b = 0; b < nv; b++) { const p00 = G[a][b], p10 = G[a + 1][b], p11 = G[a + 1][b + 1], p01 = G[a][b + 1]; tris.push(flip ? [p00, p01, p11] : [p00, p11, p01]); tris.push(flip ? [p00, p11, p10] : [p00, p10, p11]); }
+          tris.forEach(function (t) { out.tri(t); }); return;
+        }
+      }
+      let T = [];
+      try { T = triRings(rIdx, P, true); } catch (er) { T = []; }
+      if (!T.length) { skipped++; return; }
+      if (SM && SM.P && SM.k !== 'plane') {
+        /* surface courbe : on recoupe les grands triangles pour qu'ils collent à la surface */
+        const stU = SM.k === 'bs' ? (SM.B.u1 - SM.B.u0) / 14 : Math.min(Math.PI / 12, Math.max(Math.PI / 60, 2 * Math.acos(Math.max(-1, 1 - TOL / Math.max(sU, 1e-6))))),
+          stV = SM.k === 'bs' ? (SM.B.v1 - SM.B.v0) / 14 : SM.angV ? Math.min(Math.PI / 12, Math.max(Math.PI / 60, 2 * Math.acos(Math.max(-1, 1 - TOL / Math.max(sV, 1e-6))))) : Infinity;
+        const mid = new Map(), need = function (a, b) { return Math.max(Math.abs(RU[a][0] - RU[b][0]) / stU, Math.abs(RU[a][1] - RU[b][1]) / stV); };
+        const midOf = function (a, b) { const key = a < b ? a + '_' + b : b + '_' + a; let m = mid.get(key); if (m === undefined) { const u = [(RU[a][0] + RU[b][0]) / 2, (RU[a][1] + RU[b][1]) / 2]; m = RU.length; RU.push(u); P3.push(SM.P(u[0], u[1])); mid.set(key, m); } return m; };
+        const done = [], st = T.slice(); let guard = 0;
+        while (st.length && guard++ < 60000) {
+          const t = st.pop(), e = [need(t[0], t[1]), need(t[1], t[2]), need(t[2], t[0])], k = e.indexOf(Math.max(e[0], e[1], e[2]));
+          if (e[k] <= 1) { done.push(t); continue; }
+          const a = t[k], b = t[(k + 1) % 3], c = t[(k + 2) % 3], m = midOf(a, b);
+          st.push([a, m, c], [m, b, c]);
+        }
+        T = done.concat(st);
+      }
+      const keep = sense || !SM;
+      T.forEach(function (t) { const tr = [P3[t[0]], P3[t[1]], P3[t[2]]]; out.tri(keep ? tr : [tr[0], tr[2], tr[1]]); });
+    }
+    /* --- 5. pièces et assemblages --- */
+    const repOf = new Map(), reps = [];
+    E.forEach(function (e, id) {
+      let a = null;
+      if (e.t === '*') { if (e.p.REPRESENTATION && (e.p.SHAPE_REPRESENTATION || e.p.ADVANCED_BREP_SHAPE_REPRESENTATION || e.p.MANIFOLD_SURFACE_SHAPE_REPRESENTATION || e.p.FACETED_BREP_SHAPE_REPRESENTATION)) a = e.p.REPRESENTATION; }
+      else if (/SHAPE_REPRESENTATION$/.test(e.t) && Array.isArray(e.a[1])) a = e.a;
+      if (a) { repOf.set(id, a[1] || []); reps.push(id); }
+    });
+    const link = new Map(), addL = function (a, b, T) { if (!link.has(a)) link.set(a, []); link.get(a).push({ c: b, T: T }); };
+    const I4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
+    const mat = function (F) { return [F.x[0], F.y[0], F.z[0], F.o[0], F.x[1], F.y[1], F.z[1], F.o[1], F.x[2], F.y[2], F.z[2], F.o[2]]; };
+    const inv = function (M) { return [M[0], M[4], M[8], -(M[0] * M[3] + M[4] * M[7] + M[8] * M[11]), M[1], M[5], M[9], -(M[1] * M[3] + M[5] * M[7] + M[9] * M[11]), M[2], M[6], M[10], -(M[2] * M[3] + M[6] * M[7] + M[10] * M[11])]; };
+    const mul = function (A1, B1) { const R = []; for (let r = 0; r < 3; r++) { for (let c = 0; c < 4; c++) { let s = c === 3 ? A1[r * 4 + 3] : 0; for (let k = 0; k < 3; k++) s += A1[r * 4 + k] * B1[k * 4 + c]; R.push(s); } } return R; };
+    const apply = function (M, p) { return [M[0] * p[0] + M[1] * p[1] + M[2] * p[2] + M[3], M[4] * p[0] + M[5] * p[1] + M[6] * p[2] + M[7], M[8] * p[0] + M[9] * p[1] + M[10] * p[2] + M[11]]; };
+    const SOLID = /^(MANIFOLD_SOLID_BREP|BREP_WITH_VOIDS|FACETED_BREP|SHELL_BASED_SURFACE_MODEL)$/;
+    const solidsIn = function (id) { return (repOf.get(id) || []).filter(function (r) { const e = get(r); return e && SOLID.test(e.t); }); };
+    const group = new Map(), gfind = function (a) { while (group.has(a) && group.get(a) !== a) a = group.get(a); return a; };
+    E.forEach(function (e) { if (e.t === 'SHAPE_REPRESENTATION_RELATIONSHIP' && e.a[2] && e.a[3]) { const a = gfind(e.a[2].r), b = gfind(e.a[3].r); if (a !== b) group.set(b, a); } });
+    const hasSol = function (id) { const g = gfind(id); return reps.some(function (r) { return gfind(r) === g && solidsIn(r).length; }); };
+    const childSet = new Set();
+    E.forEach(function (e) {
+      if (e.t !== '*' || !e.p.REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION) return;
+      const rr = e.p.REPRESENTATION_RELATIONSHIP, t = get(e.p.REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION[0]);
+      if (!rr || !t || t.t !== 'ITEM_DEFINED_TRANSFORMATION') return;
+      let ch = gfind(rr[2].r), pa = gfind(rr[3].r); if (!hasSol(ch) && hasSol(pa)) { const x = ch; ch = pa; pa = x; }
+      const T = mul(mat(AX(t.a[3])), inv(mat(AX(t.a[2]))));
+      addL(pa, ch, T); childSet.add(ch);
+    });
+    const tris = [], segs = [], solidsDone = []; let nSol = 0;
+    const vol = [];
+    function drawRep(gid, M, depth) {
+      if (depth > 12) return;
+      reps.forEach(function (r) {
+        if (gfind(r) !== gid) return;
+        (repOf.get(r) || []).forEach(function (it) {
+          const e = get(it); if (!e) return;
+          if (SOLID.test(e.t)) {
+            const isSol = e.t !== 'SHELL_BASED_SURFACE_MODEL'; if (isSol) nSol++; let V = 0;
+            const shells = e.t === 'SHELL_BASED_SURFACE_MODEL' ? e.a[1] : [e.a[1]].concat(e.t === 'BREP_WITH_VOIDS' ? e.a[2] || [] : []);
+            const out = { seg: function (a, b) { segs.push([apply(M, a), apply(M, b)]); }, tri: function (t) { const q = t.map(function (p) { return apply(M, p); }); tris.push(q); V += dt(q[0], cx3(q[1], q[2])) / 6; } };
+            shells.forEach(function (sh) { const s = get(sh); if (!s) return; (s.a[1] || []).forEach(function (fr) { try { faceTris(fr, out); } catch (er) { skipped++; } }); });
+            if (isSol) vol.push(Math.abs(V));
+          } else if (e.t === 'MAPPED_ITEM') {
+            const rm = get(e.a[1]), tg = get(e.a[2]); if (!rm) return;
+            const T = mul(tg ? mat(AX(e.a[2])) : I4, inv(mat(AX(rm.a[0]))));
+            drawRep(gfind(rm.a[1].r), mul(M, T), depth + 1);
+          }
+        });
+      });
+      (link.get(gid) || []).forEach(function (L) { drawRep(L.c, mul(M, L.T), depth + 1); });
+    }
+    const roots = []; reps.forEach(function (r) { const g = gfind(r); if (!childSet.has(g) && roots.indexOf(g) < 0) roots.push(g); });
+    const mapped = new Set(); E.forEach(function (e) { if (e.t === 'REPRESENTATION_MAP' && e.a[1]) mapped.add(gfind(e.a[1].r)); });
+    roots.forEach(function (g) { if (!mapped.has(g)) drawRep(g, I4, 0); });
+    if (!tris.length) {
+      /* secours : toutes les faces du fichier, sans assemblage */
+      const out = { seg: function (a, b) { segs.push([a, b]); }, tri: function (t) { tris.push(t); } };
+      E.forEach(function (e, id) { if (has(e, 'ADVANCED_FACE') || e.t === 'FACE_SURFACE') { try { faceTris({ r: id }, out); } catch (er) { skipped++; } } });
+    }
+    if (!tris.length) throw uerr('Aucune face lisible dans ce STEP.');
+    return { tris: tris, segs: segs, unit: unitName, solids: nSol, vol: vol, skipped: skipped, faces: nFaces };
+  }
+
   /* ===================== export DXF du dessin 2D ===================== */
   function dimGeo(e) {
     const a = e.a, b = e.b, p = e.p;
@@ -8312,7 +8608,7 @@ const torchTool = (function () {
     if (!Mo) {
       g.fillStyle = C.mut; g.font = '500 15px ' + cssv('--font-body', 'sans-serif'); g.textAlign = 'center'; g.textBaseline = 'middle';
       if (modeNow === 'asm') { g.fillText('Ajoute une première barre :', W3 / 2, H3 / 2 - 12); g.fillText('elle s\'affiche ici en 3D.', W3 / 2, H3 / 2 + 12); }
-      else { g.fillText('Ouvre un fichier DXF ou STL,', W3 / 2, H3 / 2 - 12); g.fillText('ou touche « Voir un exemple ».', W3 / 2, H3 / 2 + 12); }
+      else { g.fillText('Ouvre un fichier DXF, STL ou STEP,', W3 / 2, H3 / 2 - 12); g.fillText('ou touche « Voir un exemple ».', W3 / 2, H3 / 2 + 12); }
       $('dvRead').textContent = ''; return;
     }
     const B = project(), px = Mo.px, py = Mo.py, pz = Mo.pz, F = Mo.F, E = Mo.E;
@@ -8370,16 +8666,24 @@ const torchTool = (function () {
     setView('iso');
   }
   function openFile3(f) {
-    const nm = f.name || 'fichier', isStl = /\.stl$/i.test(nm);
+    const nm = f.name || 'fichier', isStl = /\.stl$/i.test(nm) && !/\.(step|stp)$/i.test(nm);
     $('dvInfo').innerHTML = '<p class="note">Lecture de ' + esc(nm) + '…</p>';
     readFile(f, false, function (err, buf) {
       if (err) { $('dvInfo').innerHTML = '<p class="note">Lecture du fichier impossible.</p>'; return; }
-      setTimeout(function () { try { load3(buf, nm, isStl); } catch (e) { $('dvInfo').innerHTML = '<p class="note">' + esc(e.user ? e.message : 'Ce fichier n\'est pas un DXF ou un STL lisible.') + '</p>'; S3.M = null; req3(); } }, 20);
+      setTimeout(function () { try { load3(buf, nm, isStl); } catch (e) { $('dvInfo').innerHTML = '<p class="note">' + esc(e.user ? e.message : 'Ce fichier n\'est pas un DXF, un STL ou un STEP lisible.') + '</p>'; S3.M = null; req3(); } }, 20);
     });
   }
   function load3(buf, nm, isStl) {
     const head = new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(buf.byteLength, 400)));
     const looksDxf = /^\s*0\s*[\r\n]+\s*SECTION/.test(head) || /^\s*999/.test(head) || /^AutoCAD Binary DXF/.test(head);
+    if (/\.(step|stp)$/i.test(nm) || /^\s*ISO-10303-21/.test(head)) {
+      const R = stepParse(new TextDecoder('windows-1252').decode(buf)), V = R.vol.reduce(function (a, b) { return a + b; }, 0) / 1000;
+      let warn = 'STEP : ' + R.faces + ' face(s)' + (R.solids ? ', ' + R.solids + ' pièce(s)' : '') + (R.unit !== 'mm' ? ', converti de ' + R.unit + ' en mm' : '') + '.';
+      if (R.solids && V > 0.001) warn += ' Volume ≈ ' + nf(V, V < 10 ? 2 : 0) + ' cm³, soit ≈ ' + nf(V * 7.85 / 1000, 2) + ' kg en acier (' + nf(V * 7.93 / 1000, 2) + ' kg en inox, ' + nf(V * 2.7 / 1000, 2) + ' kg en alu).';
+      if (R.skipped) warn += ' ' + R.skipped + ' face(s) non lue(s) (surface trop complexe).';
+      showModel(R.segs, R.tris.map(function (p) { return { p: p, e: 7 }; }), { name: nm, units: 'mm', warn: warn, empty: 'Aucune face trouvée dans ce STEP.' }, null);
+      return;
+    }
     if (isStl || !(looksDxf || /\.dxf$/i.test(nm))) {
       const T = stlParse(buf);
       if (!T.length) { const e = new Error('Aucune face trouvée : ce fichier n\'est pas un STL ou un DXF lisible.'); e.user = true; throw e; }

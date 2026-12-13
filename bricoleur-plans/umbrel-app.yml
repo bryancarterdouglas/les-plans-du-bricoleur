@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.59"
+version: "1.0.60"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Outils : nouvel outil Tôle pliée (plinthe, U, Z, larmier...). Développé selon DIN 6935, lignes de pliage depuis chaque bord, vé et force de la presse, pliage progressif pour les grands rayons, ourlets écrasés, ordre de pliage, coupes d'onglet pour les angles de mur (rentrants ou sortants) tracées sur le développé avant pliage, avec le tableau des reculs, la vue des 2 pièces assemblées, vue 3D et DXF du développé."
+releaseNotes: "Lecteur 3D : ouverture des fichiers STEP (.step, .stp) de SolidWorks, FreeCAD, Fusion... avec la vraie forme (plans, cylindres, cônes, sphères, tores, surfaces B-spline), les assemblages, le volume et le poids en acier, inox ou alu."
