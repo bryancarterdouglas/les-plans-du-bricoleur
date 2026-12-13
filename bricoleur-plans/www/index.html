@@ -1427,7 +1427,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.60</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.61</span></p>
 </div>
 
 <script>
@@ -7215,8 +7215,14 @@ const torchTool = (function () {
       const a = A(e, 'AXIS2_PLACEMENT_3D') || A(e, e.t); const o = PT(a[1]), z = DIR(a[2], [0, 0, 1]);
       let x = DIR(a[3], Math.abs(z[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0]); x = nz(V3(x, ad([0, 0, 0], z, dt(x, z)))); return { o: o, x: x, y: cx3(z, x), z: z };
     };
-    const TOL = 0.08, near = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1e-6 * Math.max(1, sc) + 1e-9; };
-    const nArc = function (r, da) { const st = r > TOL ? Math.min(Math.PI / 12, 2 * Math.acos(Math.max(-1, 1 - TOL / r))) : Math.PI / 6; return Math.max(1, Math.min(240, Math.ceil(Math.abs(da) / Math.max(st, Math.PI / 90)))); };
+    /* finesse du maillage : adaptée à la taille de la pièce et au nombre de faces (un gros fichier reste fluide) */
+    let nF0 = 0; const bl = [Infinity, Infinity, Infinity], bh = [-Infinity, -Infinity, -Infinity];
+    E.forEach(function (e) { if (has(e, 'ADVANCED_FACE')) nF0++; else if (e.t === 'CARTESIAN_POINT' && e.a[1] && e.a[1].length === 3) for (let c = 0; c < 3; c++) { const v = e.a[1][c]; if (v < bl[c]) bl[c] = v; if (v > bh[c]) bh[c] = v; } });
+    const diag = isFinite(bl[0]) ? Math.hypot(bh[0] - bl[0], bh[1] - bl[1], bh[2] - bl[2]) * sc : 100;
+    const TOL = Math.max(0.08, diag / 4000), stMin = nF0 < 600 ? Math.PI / 60 : nF0 < 2500 ? Math.PI / 24 : nF0 < 8000 ? Math.PI / 12 : Math.PI / 8, bsN = nF0 < 2500 ? 14 : 8;
+    const near = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1e-6 * Math.max(1, sc) + 1e-9; };
+    const stepFor = function (r) { return r > TOL ? Math.min(Math.PI / 6, Math.max(stMin, 2 * Math.acos(Math.max(-1, 1 - TOL / r)))) : Math.PI / 6; };
+    const nArc = function (r, da) { return Math.max(1, Math.min(240, Math.ceil(Math.abs(da) / stepFor(r)))); };
     /* B-splines (NURBS) */
     const knots = function (mult, kn) { const U = []; mult.forEach(function (m, k) { for (let j = 0; j < m; j++) U.push(kn[k]); }); return U; };
     const span = function (U, p, nCtl, t) { if (t >= U[nCtl]) return nCtl - 1; if (t <= U[p]) return p; let lo = p, hi = nCtl; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (t < U[m]) hi = m; else lo = m; } return lo; };
@@ -7255,7 +7261,7 @@ const torchTool = (function () {
         out.push(p1); return out;
       }
       if (has(e, 'B_SPLINE_CURVE_WITH_KNOTS') || has(e, 'B_SPLINE_CURVE')) {
-        const C = bsCurve(e), M = Math.max(24, C.n * 6), S = [];
+        const C = bsCurve(e), M = Math.max(nF0 < 2500 ? 24 : 12, C.n * (nF0 < 2500 ? 6 : 3)), S = [];
         for (let k = 0; k <= M; k++) { const t = C.t0 + (C.t1 - C.t0) * k / M; S.push({ t: t, p: C.ev(t) }); }
         const pr = function (p) { let b = 0, bd = Infinity; S.forEach(function (s, k) { const d = Math.hypot(s.p[0] - p[0], s.p[1] - p[1], s.p[2] - p[2]); if (d < bd) { bd = d; b = k; } }); return b; };
         let a = pr(p0), b = pr(p1);
@@ -7363,7 +7369,7 @@ const torchTool = (function () {
         for (let k = 0; k < q.length; k++) { const a = q[k], b = q[(k + 1) % q.length]; ar += a[0] * b[1] - b[0] * a[1]; }
         const box = (u1 - u0) * (v1 - v0);
         if (box > 1e-12 && Math.abs(ar / 2) > 0.985 * box) {
-          const nu = SM.k === 'bs' ? 16 : nArc(sU, u1 - u0), nv = SM.k === 'bs' ? 16 : (SM.angV ? nArc(sV, v1 - v0) : 1), G = [];
+          const nu = SM.k === 'bs' ? bsN + 2 : nArc(sU, u1 - u0), nv = SM.k === 'bs' ? bsN + 2 : (SM.angV ? nArc(sV, v1 - v0) : 1), G = [];
           for (let a = 0; a <= nu; a++) { G.push([]); for (let b = 0; b <= nv; b++) G[a].push(SM.P(u0 + (u1 - u0) * a / nu, v0 + (v1 - v0) * b / nv)); }
           const flip = !sense;
           for (let a = 0; a < nu; a++) for (let b = 0; b < nv; b++) { const p00 = G[a][b], p10 = G[a + 1][b], p11 = G[a + 1][b + 1], p01 = G[a][b + 1]; tris.push(flip ? [p00, p01, p11] : [p00, p11, p01]); tris.push(flip ? [p00, p11, p10] : [p00, p10, p11]); }
@@ -7375,8 +7381,7 @@ const torchTool = (function () {
       if (!T.length) { skipped++; return; }
       if (SM && SM.P && SM.k !== 'plane') {
         /* surface courbe : on recoupe les grands triangles pour qu'ils collent à la surface */
-        const stU = SM.k === 'bs' ? (SM.B.u1 - SM.B.u0) / 14 : Math.min(Math.PI / 12, Math.max(Math.PI / 60, 2 * Math.acos(Math.max(-1, 1 - TOL / Math.max(sU, 1e-6))))),
-          stV = SM.k === 'bs' ? (SM.B.v1 - SM.B.v0) / 14 : SM.angV ? Math.min(Math.PI / 12, Math.max(Math.PI / 60, 2 * Math.acos(Math.max(-1, 1 - TOL / Math.max(sV, 1e-6))))) : Infinity;
+        const stU = SM.k === 'bs' ? (SM.B.u1 - SM.B.u0) / bsN : stepFor(sU), stV = SM.k === 'bs' ? (SM.B.v1 - SM.B.v0) / bsN : SM.angV ? stepFor(sV) : Infinity;
         const mid = new Map(), need = function (a, b) { return Math.max(Math.abs(RU[a][0] - RU[b][0]) / stU, Math.abs(RU[a][1] - RU[b][1]) / stV); };
         const midOf = function (a, b) { const key = a < b ? a + '_' + b : b + '_' + a; let m = mid.get(key); if (m === undefined) { const u = [(RU[a][0] + RU[b][0]) / 2, (RU[a][1] + RU[b][1]) / 2]; m = RU.length; RU.push(u); P3.push(SM.P(u[0], u[1])); mid.set(key, m); } return m; };
         const done = [], st = T.slice(); let guard = 0;
