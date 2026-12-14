@@ -1427,7 +1427,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.63</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.64</span></p>
 </div>
 
 <script>
@@ -7215,7 +7215,7 @@ const torchTool = (function () {
       const k = kw(); ws(); return { t: k, a: txt[i] === '(' ? val() : [] };
     };
     const skipEnd = function () { for (;;) { const j = txt.indexOf(';', i), q = txt.indexOf("'", i); if (j < 0) { i = n; return; } if (q < 0 || q > j) { i = j + 1; return; } i = q + 1; for (;;) { const z = txt.indexOf("'", i); if (z < 0) { i = n; return; } if (txt[z + 1] === "'") { i = z + 2; continue; } i = z + 1; break; } } };
-    const WANT = /LENGTH_UNIT|PLANE_ANGLE_UNIT|REPRESENTATION_RELATIONSHIP|SHAPE_REPRESENTATION|\bREPRESENTATION\s*\(/;
+    const WANT = /LENGTH_UNIT|PLANE_ANGLE_UNIT|GLOBAL_UNIT_ASSIGNED_CONTEXT|REPRESENTATION_RELATIONSHIP|SHAPE_REPRESENTATION|\bREPRESENTATION\s*\(/;
     while (i < n) {
       ws(); if (txt.startsWith('ENDSEC', i)) break;
       if (txt[i] !== '#') { skipEnd(); continue; }
@@ -7240,8 +7240,12 @@ const torchTool = (function () {
     const A = function (e, T) { return e.t === '*' ? e.p[T] : e.a; };
     /* --- 2. unité de longueur --- */
     let sc = 1, unitName = 'mm';
-    E.forEach(function (e) {
-      if (e.t !== '*' || !e.p.LENGTH_UNIT) return;
+    /* le fichier peut déclarer plusieurs unités de longueur (Inventor : mm pour la géométrie, cm pour d'autres données) :
+       on prend celle que citent les contextes de la géométrie */
+    const uUse = new Map(); E.forEach(function (e) { const g = e.t === '*' && e.p.GLOBAL_UNIT_ASSIGNED_CONTEXT; if (g && Array.isArray(g[0])) g[0].forEach(function (r) { if (r && r.r) uUse.set(r.r, (uUse.get(r.r) || 0) + (e.p.GEOMETRIC_REPRESENTATION_CONTEXT ? 100 : 1)); }); });
+    let uBest = null; E.forEach(function (e, id) { if (e.t === '*' && e.p.LENGTH_UNIT && uUse.get(id) && (uBest === null || uUse.get(id) > uUse.get(uBest))) uBest = id; });
+    E.forEach(function (e, id) {
+      if (e.t !== '*' || !e.p.LENGTH_UNIT || (uBest !== null && id !== uBest)) return;
       if (e.p.SI_UNIT) { const pf = e.p.SI_UNIT[0] && e.p.SI_UNIT[0].e; sc = pf === 'MILLI' ? 1 : pf === 'CENTI' ? 10 : pf === 'DECI' ? 100 : pf === 'KILO' ? 1e6 : pf === 'MICRO' ? 1e-3 : 1000; unitName = pf === 'MILLI' ? 'mm' : pf === 'CENTI' ? 'cm' : 'm'; }
       else if (e.p.CONVERSION_BASED_UNIT) { const nm = String(e.p.CONVERSION_BASED_UNIT[0] || '').toUpperCase(); if (/INCH/.test(nm)) { sc = 25.4; unitName = 'pouce'; } else if (/FOOT/.test(nm)) { sc = 304.8; unitName = 'pied'; } }
     });
@@ -7478,7 +7482,7 @@ const torchTool = (function () {
       const T = mul(mat(AX(t.a[3])), inv(mat(AX(t.a[2]))));
       addL(pa, ch, T); childSet.add(ch);
     });
-    const tris = [], segs = [], wsegs = [], feats = [], solidsDone = []; let nSol = 0;
+    const tris = [], segs = [], wsegs = [], feats = [], bars = []; let nSol = 0;
     const rotv = function (M, v) { return [M[0] * v[0] + M[1] * v[1] + M[2] * v[2], M[4] * v[0] + M[5] * v[1] + M[6] * v[2], M[8] * v[0] + M[9] * v[1] + M[10] * v[2]]; };
     const vol = [];
     function drawRep(gid, M, depth) {
@@ -7488,13 +7492,14 @@ const torchTool = (function () {
         (repOf.get(r) || []).forEach(function (it) {
           const e = get(it); if (!e) return;
           if (SOLID.test(e.t)) {
-            const isSol = e.t !== 'SHELL_BASED_SURFACE_MODEL'; if (isSol) nSol++; let V = 0;
+            const isSol = e.t !== 'SHELL_BASED_SURFACE_MODEL'; if (isSol) nSol++; let V = 0; const ST = isSol && !light ? [] : null, f0 = feats.length;
             const shells = e.t === 'SHELL_BASED_SURFACE_MODEL' ? e.a[1] : [e.a[1]].concat(e.t === 'BREP_WITH_VOIDS' ? e.a[2] || [] : []);
             const out = { done: new Set(), seg: function (a, b) { segs.push([apply(M, a), apply(M, b)]); }, wseg: function (a, b) { wsegs.push([apply(M, a), apply(M, b)]); },
               feat: function (f) { f.o = apply(M, f.o); f.z = rotv(M, f.z); f.x = rotv(M, f.x); feats.push(f); },
-              tri: function (t, hide) { const q = t.map(function (p) { return apply(M, p); }); if (!hide) tris.push(q); V += dt(q[0], cx3(q[1], q[2])) / 6; } };
+              tri: function (t, hide) { const q = t.map(function (p) { return apply(M, p); }); if (!hide) tris.push(q); if (ST) ST.push(q); V += dt(q[0], cx3(q[1], q[2])) / 6; } };
             shells.forEach(function (sh) { const s = get(sh); if (!s) return; (s.a[1] || []).forEach(function (fr) { try { faceTris(fr, out); } catch (er) { skipped++; } }); });
             if (isSol) vol.push(Math.abs(V));
+            if (ST && ST.length) { const b = stepBar(ST, feats.slice(f0), Math.abs(V)); if (b) { bars.push(b); if (b.drop) for (let k = f0; k < feats.length; k++) feats[k].bar = true; } }
           } else if (e.t === 'MAPPED_ITEM') {
             const rm = get(e.a[1]), tg = get(e.a[2]); if (!rm) return;
             const T = mul(tg ? mat(AX(e.a[2])) : I4, inv(mat(AX(rm.a[0]))));
@@ -7520,7 +7525,7 @@ const torchTool = (function () {
         }
       });
       if (!segs.length) throw uerr('Aucune face lisible dans ce STEP.');
-      return { tris: [], segs: segs, wsegs: [], pipe: pipeDebit(feats), unit: unitName, solids: nSol, vol: [], skipped: skipped, faces: nFaces, light: true };
+      return { tris: [], segs: segs, wsegs: [], pipe: pipeDebit(feats), bars: [], unit: unitName, solids: nSol, vol: [], skipped: skipped, faces: nFaces, light: true };
     }
     if (!tris.length) {
       /* secours : toutes les faces du fichier, sans assemblage */
@@ -7528,7 +7533,7 @@ const torchTool = (function () {
       faceIds.forEach(function (id) { try { faceTris({ r: id }, out); } catch (er) { skipped++; } });
     }
     if (!tris.length) throw uerr('Aucune face lisible dans ce STEP.');
-    return { tris: tris, segs: segs, wsegs: wsegs, pipe: pipeDebit(feats), unit: unitName, solids: nSol, vol: vol, skipped: skipped, faces: nFaces, hidden: big };
+    return { tris: tris, segs: segs, wsegs: wsegs, pipe: pipeDebit(feats), bars: bars, unit: unitName, solids: nSol, vol: vol, skipped: skipped, faces: nFaces, hidden: big };
   }
   /* débit de tuyauterie à partir des faces : tubes (cylindres), coudes (tores), réductions (cônes), brides (disque percé).
      Les faces sont rangées par axe (clé arrondie) pour rester rapide sur un gros fichier. */
@@ -7543,7 +7548,7 @@ const torchTool = (function () {
     const push = function (m, k, v) { let L = m.get(k); if (!L) { L = []; m.set(k, L); } L.push(v); };
     /* 1. cylindres : morceaux d'une même surface recollés (faces coupées en deux) */
     const cg = new Map();
-    F.forEach(function (f) { if (f.typ !== 'cyl') return; const a = axis(f), lo = a.off + a.s * f.v0, hi = a.off + a.s * f.v1; push(cg, lk(a) + '|' + rk(f.R, 0.02) + '|' + (f.cvx ? 1 : 0), { a: a, R: f.R, cvx: f.cvx, v0: Math.min(lo, hi), v1: Math.max(lo, hi) }); });
+    F.forEach(function (f) { if (f.typ !== 'cyl' || f.bar) return; const a = axis(f), lo = a.off + a.s * f.v0, hi = a.off + a.s * f.v1; push(cg, lk(a) + '|' + rk(f.R, 0.02) + '|' + (f.cvx ? 1 : 0), { a: a, R: f.R, cvx: f.cvx, v0: Math.min(lo, hi), v1: Math.max(lo, hi) }); });
     const cyl = [];
     cg.forEach(function (L) { L.sort(function (p, q) { return p.v0 - q.v0; }); let c = null; L.forEach(function (q) { if (c && q.v0 <= c.v1 + 0.1) c.v1 = Math.max(c.v1, q.v1); else { c = q; cyl.push(c); } }); });
     const inLine = new Map(), inDir = new Map();
@@ -7570,7 +7575,7 @@ const torchTool = (function () {
     const tb = tubes.filter(function (t) { return !(fl.get(t.line) || []).some(function (f) { return Math.abs(f.bore - t.D) < 0.2 && t.v0 >= f.v0 - 0.1 && t.v1 <= f.v1 + f.e + 0.1; }); });
     /* 2. tores = coudes */
     const tg = new Map();
-    F.forEach(function (f) { if (f.typ !== 'tor') return; const ang = (f.u1 - f.u0) * 180 / Math.PI, k = rk(f.o[0], 0.5) + ',' + rk(f.o[1], 0.5) + ',' + rk(f.o[2], 0.5) + '|' + rk(f.R, 0.02); push(tg, k, { R: f.R, r: f.r, cvx: f.cvx, ang: ang }); });
+    F.forEach(function (f) { if (f.typ !== 'tor' || f.bar) return; const ang = (f.u1 - f.u0) * 180 / Math.PI, k = rk(f.o[0], 0.5) + ',' + rk(f.o[1], 0.5) + ',' + rk(f.o[2], 0.5) + '|' + rk(f.R, 0.02); push(tg, k, { R: f.R, r: f.r, cvx: f.cvx, ang: ang }); });
     const elbows = [];
     tg.forEach(function (L) {
       const seen = new Set();
@@ -7583,13 +7588,128 @@ const torchTool = (function () {
     /* 3. cônes = réductions */
     const kg = new Set(), reducers = [];
     F.forEach(function (f) {
-      if (f.typ !== 'cone' || !f.cvx) return;
+      if (f.typ !== 'cone' || !f.cvx || f.bar) return;
       const a = axis(f), rA = f.R + f.v0 * f.ta, rB = f.R + f.v1 * f.ta, lo = a.off + a.s * f.v0, hi = a.off + a.s * f.v1, k = lk(a) + '|' + rk(Math.min(lo, hi), 0.2) + '|' + rk(Math.max(lo, hi), 0.2);
       if (kg.has(k)) return; kg.add(k);
       if (Math.abs(rA - rB) * 2 > 0.5) reducers.push({ D1: 2 * Math.max(rA, rB), D2: 2 * Math.min(rA, rB), L: Math.abs(hi - lo) });
     });
     return { tubes: tb.map(function (t) { return { D: r1(t.D), t: r1(t.t), L: Math.round(t.L) }; }), elbows: elbows.map(function (e) { return { D: r1(e.D), t: r1(e.t), R: r1(e.R), ang: Math.round(e.ang) }; }),
       reducers: reducers.map(function (e) { return { D1: r1(e.D1), D2: r1(e.D2), L: Math.round(e.L) }; }), flanges: flanges.map(function (f) { return { D: r1(f.D), e: r1(f.e), n: f.n, dh: r1(f.dh), pc: r1(f.pc), bore: r1(f.bore) }; }) };
+  }
+
+  /* débit des profilés lus dans un STEP (cadres en tube carré, plats, cornières, tubes ronds coupés en biais…) :
+     pour chaque pièce, on trouve l'axe de la barre (direction que les faces de côté ne regardent pas), la section,
+     la longueur pointe à pointe et l'angle de coupe de chaque bout. Une pièce plate et mince devient une platine. */
+  function stepBar(T, F, vol) {
+    const dt = function (a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }, sub = function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; };
+    const cx = function (a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }, hyp = function (a) { return Math.hypot(a[0], a[1], a[2]); };
+    const nz = function (a) { const l = hyp(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, sc = function (a, k) { return [a[0] * k, a[1] * k, a[2] * k]; };
+    const r1 = function (v) { return Math.round(v * 10) / 10; }, deg = 180 / Math.PI, f1 = function (v) { return String(r1(v)).replace('.', ','); };
+    const N = [], S = [0, 0, 0, 0, 0, 0, 0, 0, 0]; let At = 0;
+    T.forEach(function (t) {
+      const c = cx(sub(t[1], t[0]), sub(t[2], t[0])), l = hyp(c); if (l < 1e-9) return;
+      const n = [c[0] / l, c[1] / l, c[2] / l], a = l / 2, g = [(t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3, (t[0][2] + t[1][2] + t[2][2]) / 3];
+      N.push({ n: n, a: a, g: g, t: t }); At += a;
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) S[i * 3 + j] += a * n[i] * n[j];
+    });
+    if (!At || N.length < 8) return null;
+    /* axes propres de la matrice des normales (Jacobi 3×3) */
+    const eig = function (S) {
+    const A = S.slice(), Vv = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+    for (let sw = 0; sw < 30; sw++) {
+      let p = 0, q = 1; if (Math.abs(A[2]) > Math.abs(A[p * 3 + q])) { p = 0; q = 2; } if (Math.abs(A[5]) > Math.abs(A[p * 3 + q])) { p = 1; q = 2; }
+      if (Math.abs(A[p * 3 + q]) < 1e-12 * (A[0] + A[4] + A[8] + 1e-30)) break;
+      const th = 0.5 * Math.atan2(2 * A[p * 3 + q], A[q * 3 + q] - A[p * 3 + p]), c = Math.cos(th), s = Math.sin(th);
+      for (let k = 0; k < 3; k++) { const akp = A[k * 3 + p], akq = A[k * 3 + q]; A[k * 3 + p] = c * akp - s * akq; A[k * 3 + q] = s * akp + c * akq; }
+      for (let k = 0; k < 3; k++) { const apk = A[p * 3 + k], aqk = A[q * 3 + k]; A[p * 3 + k] = c * apk - s * aqk; A[q * 3 + k] = s * apk + c * aqk; }
+      for (let k = 0; k < 3; k++) { const vkp = Vv[k * 3 + p], vkq = Vv[k * 3 + q]; Vv[k * 3 + p] = c * vkp - s * vkq; Vv[k * 3 + q] = s * vkp + c * vkq; }
+    }
+    return [0, 1, 2].map(function (k) { return { l: A[k * 4], v: nz([Vv[k], Vv[3 + k], Vv[6 + k]]) }; }).sort(function (a, b) { return a.l - b.l; });
+    };
+    const ev = eig(S);
+    /* axe affiné avec les seules faces de côté (une coupe en biais à un seul bout ferait pencher l'axe) */
+    let d = ev[0].v;
+    for (let it = 0; it < 3; it++) {
+      const S2 = [0, 0, 0, 0, 0, 0, 0, 0, 0]; let w = 0;
+      N.forEach(function (o) { if (Math.abs(dt(o.n, d)) > 0.12) return; w += o.a; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) S2[i * 3 + j] += o.a * o.n[i] * o.n[j]; });
+      if (w < 0.5 * At) break; d = eig(S2)[0].v;
+    }
+    const P = []; T.forEach(function (t) { P.push(t[0], t[1], t[2]); });
+    const rng = function (dir) { let lo = Infinity, hi = -Infinity; P.forEach(function (p) { const x = dt(p, dir); if (x < lo) lo = x; if (x > hi) hi = x; }); return [lo, hi]; };
+    const perp = function (d) { return nz(cx(d, Math.abs(d[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])); };
+    /* plan le plus grand parmi les faces dont la normale est perpendiculaire à dir */
+    const bigPlane = function (dir) {
+      const m = new Map(); N.forEach(function (o) { if (Math.abs(dt(o.n, dir)) > 0.02) return; const k = o.n.map(function (x) { return Math.round(x * 300); }).join(','); const c = m.get(k) || { a: 0, n: o.n }; c.a += o.a; m.set(k, c); });
+      let b = null; m.forEach(function (c) { if (!b || c.a > b.a) b = c; }); return b ? nz(sub(b.n, sc(dir, dt(b.n, dir)))) : perp(dir);
+    };
+    /* plans de côté parallèles à u : positions distinctes le long de u */
+    const offs = function (u) {
+      const L = []; N.forEach(function (o) { if (Math.abs(dt(o.n, u)) > 0.999) L.push([dt(o.g, u), o.a]); }); L.sort(function (a, b) { return a[0] - b[0]; });
+      const O = []; L.forEach(function (x) { const q = O[O.length - 1]; if (!q || x[0] - q.x > 0.15) O.push({ x: x[0], a: x[1] }); else q.a += x[1]; });
+      const mx = O.reduce(function (m, q) { return Math.max(m, q.a); }, 0); return O.filter(function (q) { return q.a > 0.03 * mx; }).map(function (q) { return q.x; });
+    };
+    const holesAlong = function (test) {
+      const m = new Map(); F.forEach(function (f) { if (f.typ !== 'cyl' || f.cvx || !test(f)) return; const z = nz(f.z), o = sub(f.o, sc(z, dt(f.o, z))), k = o.map(function (x) { return Math.round(x * 2); }).join(',') + '|' + Math.round(f.R * 20); if (!m.has(k)) m.set(k, 2 * f.R); });
+      const byD = {}; m.forEach(function (D) { const k = r1(D); byD[k] = (byD[k] || 0) + 1; });
+      return Object.keys(byD).map(function (D) { return { n: byD[D], D: +D }; });
+    };
+    /* ---- barre ---- */
+    let lat = 0; N.forEach(function (o) { if (Math.abs(dt(o.n, d)) < 0.03) lat += o.a; });
+    const [t0, t1] = rng(d), L = t1 - t0;
+    let u = bigPlane(d), v = cx(d, u);
+    let [u0, u1] = rng(u), [v0, v1] = rng(v);
+    if (v1 - v0 > u1 - u0) { const x = u; u = v; v = sc(x, -1); [u0, u1] = rng(u); [v0, v1] = rng(v); }
+    const W = u1 - u0, H = v1 - v0;
+    if (lat / At > 0.8 && L > 2 * W) {
+      let prof, t = 0, round = false, sym = 'all', kind = '';
+      const cyl = F.filter(function (f) { return f.typ === 'cyl' && Math.abs(Math.abs(dt(nz(f.z), d)) - 1) < 1e-3; });
+      const outer = cyl.filter(function (f) { return f.cvx && Math.abs(2 * f.R - W) < Math.max(0.3, W * 0.02); })[0];
+      if (outer && Math.abs(W - H) < 0.3) {
+        round = true; const inner = cyl.filter(function (f) { return !f.cvx && f.R < outer.R; }).sort(function (a, b) { return b.R - a.R; })[0];
+        t = inner ? outer.R - inner.R : 0; prof = (t ? 'Tube rond Ø ' : 'Rond plein Ø ') + f1(W) + (t ? ' × ' + f1(t) : ''); kind = t ? 'TR' : 'RP';
+      } else {
+        const Ou = offs(u), Ov = offs(v), ok = function (O, w) { return O.length && Math.abs(O[O.length - 1] - O[0] - w) < 0.3; };
+        if (Ou.length === 4 && Ov.length === 4 && ok(Ou, W) && ok(Ov, H)) { t = Math.min(Ou[1] - Ou[0], Ov[1] - Ov[0]); kind = 'TC'; prof = (Math.abs(W - H) < 0.3 ? 'Tube carré ' : 'Tube rectangulaire ') + f1(W) + ' × ' + f1(H) + ' × ' + f1(t); }
+        else if (Ou.length === 2 && Ov.length === 2) { kind = 'PL'; prof = Math.abs(W - H) < 0.3 ? 'Carré plein ' + f1(W) : 'Plat ' + f1(W) + ' × ' + f1(H); }
+        else if (Ou.length === 3 && Ov.length === 3) { t = Math.min(Ou[1] - Ou[0], Ou[2] - Ou[1]); kind = 'L'; sym = 'none'; prof = 'Cornière ' + f1(W) + ' × ' + f1(H) + ' × ' + f1(t); }
+        else { kind = 'X'; sym = 'none'; prof = 'Profilé ' + f1(W) + ' × ' + f1(H); }
+      }
+      /* bouts : faces qui regardent le long de l'axe, rangées par côté */
+      const mid = (t0 + t1) / 2, ends = [[], []];
+      N.forEach(function (o) { const c = dt(o.n, d); if (Math.abs(c) < 0.03) return; ends[dt(o.g, d) < mid ? 0 : 1].push({ n: c < 0 ? sc(o.n, -1) : o.n, a: o.a }); });
+      const cut = ends.map(function (E) {
+        if (!E.length) return { a: 0, ok: true, n: d };
+        let s = [0, 0, 0], ar = 0; E.forEach(function (o) { s = [s[0] + o.n[0] * o.a, s[1] + o.n[1] * o.a, s[2] + o.n[2] * o.a]; ar += o.a; });
+        const n = nz(s); let off = 0; E.forEach(function (o) { if (dt(o.n, n) < 0.9997) off += o.a; });
+        const a = Math.acos(Math.min(1, Math.abs(dt(n, d)))) * deg;
+        return { a: a < 0.3 ? 0 : Math.round(a * 2) / 2, ok: off < 0.05 * ar, n: n };
+      });
+      const big = cut[0].a >= cut[1].a ? cut[0] : cut[1];
+      let g = sub(big.n, sc(d, dt(big.n, d))); g = hyp(g) > 1e-6 ? nz(g) : u;
+      const [g0, g1] = rng(g), Wg = g1 - g0;
+      const side = function (c, k) { if (c.a < 0.5 || !c.ok) return ''; const sl = -dt(c.n, g) / dt(c.n, d); return (k ? -sl : sl) > 0 ? 'top' : 'bot'; };
+      let s1 = side(cut[0], 0), s2 = side(cut[1], 1);
+      const dd = function (c) { return c.a >= 0.5 && c.ok ? Wg * Math.tan(c.a / deg) : 0; };
+      const Lmin = L - (s1 && s2 && s1 !== s2 ? Math.max(dd(cut[0]), dd(cut[1])) : dd(cut[0]) + dd(cut[1]));
+      /* même pièce vue dans l'autre sens : écriture unique */
+      let a1 = cut[0].ok ? cut[0].a : -1, a2 = cut[1].ok ? cut[1].a : -1;
+      if (a2 > a1) { let x = a1; a1 = a2; a2 = x; x = s1; s1 = s2; s2 = x; }
+      if (s1 === 'top' || (!s1 && s2 === 'top')) { s1 = s1 === 'top' ? 'bot' : s1 === 'bot' ? 'top' : ''; s2 = s2 === 'top' ? 'bot' : s2 === 'bot' ? 'top' : ''; }
+      const holes = holesAlong(function (f) { return Math.abs(dt(nz(f.z), d)) < 0.05 && f.R < Math.max(W, H) / 2; });
+      const angled = a1 !== 0 || a2 !== 0;
+      return { k: 'bar', kind: kind, prof: prof, W: r1(W), H: r1(H), t: r1(t), L: Math.round(L * 2) / 2, Lmin: Math.round(Lmin * 2) / 2, a1: a1, a2: a2, s1: s1, s2: s2, Wg: r1(Wg),
+        face: angled && Math.abs(W - H) > 0.3 ? (Math.abs(Wg - W) < 0.5 ? r1(W) : Math.abs(Wg - H) < 0.5 ? r1(H) : r1(Wg)) : null, sym: sym, holes: holes,
+        kgm: (kind === 'TC' ? 2 * t * (W + H - 2 * t) : kind === 'TR' ? Math.PI * (W - t) * t : kind === 'RP' ? Math.PI * W * W / 4 : kind === 'PL' ? W * H : kind === 'L' ? t * (W + H - t) : vol / Math.max(1, (L + Lmin) / 2)) * 7.85 / 1000, drop: !round || angled };
+    }
+    /* ---- platine : grande face plane, peu épaisse ---- */
+    const n = ev[2].v; let fl = 0; N.forEach(function (o) { if (Math.abs(dt(o.n, n)) > 0.999) fl += o.a; });
+    const [e0, e1] = rng(n), e = e1 - e0;
+    if (fl / At > 0.55) {
+      let a = bigPlane(n), b = cx(n, a); const [a0, a1] = rng(a), [b0, b1] = rng(b);
+      let A1 = a1 - a0, B1 = b1 - b0; if (B1 > A1) { const x = A1; A1 = B1; B1 = x; }
+      if (e < 0.25 * B1) return { k: 'plate', a: r1(A1), b: r1(B1), t: r1(e), holes: holesAlong(function (f) { return Math.abs(Math.abs(dt(nz(f.z), n)) - 1) < 1e-3; }), drop: true };
+    }
+    return null;
   }
 
   /* ===================== export DXF du dessin 2D ===================== */
@@ -8818,6 +8938,39 @@ const torchTool = (function () {
   const DNS = [[21.3, 15], [26.9, 20], [33.7, 25], [42.4, 32], [48.3, 40], [60.3, 50], [76.1, 65], [88.9, 80], [114.3, 100], [139.7, 125], [168.3, 150], [219.1, 200], [273, 250], [323.9, 300], [355.6, 350], [406.4, 400]];
   const dnOf = function (D) { const d = DNS.filter(function (q) { return Math.abs(q[0] - D) < 0.6; })[0]; return d ? 'DN' + d[1] : ''; };
   const odTxt = function (D, t) { const dn = dnOf(D); return 'Ø ' + nf(D, 1) + (t ? ' × ' + nf(t, 1) : '') + (dn ? ' (' + dn + ')' : ''); };
+  /* feuille de débit des profilés et platines lus dans un STEP (cadres, châssis…) */
+  function barsHtml(B, nm) {
+    if (!B || !B.length) return '';
+    const base = String(nm || 'Pièces').replace(/\.(step|stp)$/i, ''), G = {}, order = [], PL = {}, plOrder = [];
+    const hTxt = function (H) { return H.map(function (h) { return h.n + (h.n > 1 ? ' trous' : ' trou') + ' Ø ' + nf(h.D, h.D % 1 ? 1 : 0); }).join(', '); };
+    let nb = 0, np = 0, prof = 0;
+    B.forEach(function (b) {
+      if (b.k === 'plate') {
+        np++; const k = [b.a, b.b, b.t, hTxt(b.holes)].join('|');
+        if (!PL[k]) { PL[k] = { name: 'Platine', qty: 0, a: b.a, b: b.b, t: b.t, holes: hTxt(b.holes), mat: '' }; plOrder.push(k); }
+        PL[k].qty++; return;
+      }
+      nb++; if (b.a1 < 0 || b.a2 < 0) prof++;
+      if (!G[b.prof]) { G[b.prof] = { prof: b.prof, mat: '', kgm: b.kgm, pcs: [], m: {} }; order.push(b.prof); }
+      const g = G[b.prof], a1 = Math.max(0, b.a1), a2 = Math.max(0, b.a2), ang = a1 >= 0.5 || a2 >= 0.5;
+      const k = [b.L, ang ? b.Lmin : '', a1, a2, b.s1, b.s2, hTxt(b.holes), b.a1 < 0 || b.a2 < 0].join('|');
+      if (!g.m[k]) {
+        const nmx = [hTxt(b.holes), b.a1 < 0 || b.a2 < 0 ? 'bout profilé (gueule de loup) à tracer' : ''].filter(Boolean).join(', ');
+        g.m[k] = { name: nmx, qty: 0, L: b.L, Lmin: ang ? b.Lmin : null, a1: a1, a2: a2, s1: b.s1, s2: b.s2, face: b.face, w: ang ? b.Wg : 0, sym: b.sym };
+        g.pcs.push(g.m[k]);
+      }
+      g.m[k].qty++;
+    });
+    order.sort(function (a, b) { return G[b].kgm - G[a].kgm; });
+    let rep = 0;
+    const groups = order.map(function (k) { const g = G[k]; g.pcs.sort(function (p, q) { return q.L - p.L; }); g.pcs.forEach(function (p) { p.rep = String(++rep); }); delete g.m; return g; });
+    const plates = plOrder.map(function (k) { const p = PL[k]; p.rep = String(++rep); return p; });
+    const S = { file: base + ' debit', title: 'Débit · ' + base, sub: 'Lu dans le fichier STEP · longueur pointe à pointe', sets: 1, bar: 6000, kerf: 3, groups: groups, plates: plates };
+    let h = '<section class="csprint" style="margin-top:14px"><h3 class="sub">Débit des profilés</h3>';
+    h += '<p class="note">Lu sur la forme des pièces : ' + nb + ' barre(s)' + (np ? ', ' + np + ' platine(s)' : '') + '. Longueur : pointe à pointe (la plus grande). Angle : coupe mesurée dans le fichier (droite, 45°…) ; « en trapèze » : les deux pointes du même côté, « parallèles » : coupes dans le même sens.' + (prof ? ' ' + prof + ' barre(s) avec un bout profilé (gueule de loup) : longueur hors tout, à tracer.' : '') + ' Vérifie sur le plan avant de couper.</p>';
+    h += CutSheet.block('sb', S);
+    return h + '</section>';
+  }
   function pipeHtml(P, nm) {
     if (!P || !(P.tubes.length + P.elbows.length + P.reducers.length + P.flanges.length)) return '';
     const base = String(nm || 'Tuyauterie').replace(/\.(step|stp)$/i, ''), gk = {}, order = [];
@@ -8865,6 +9018,7 @@ const torchTool = (function () {
       showModel(R.segs, R.tris.map(function (p) { return { p: p, e: 7 }; }), { name: nm, units: 'mm', warn: warn, wseg: R.wsegs, empty: 'Aucune face trouvée dans ce STEP.' }, null);
       R.tris = null; R.segs = null; R.wsegs = null;
       if (R.light) $('dvInfo').insertAdjacentHTML('beforeend', '<div class="dwacts"><button type="button" id="stFull">Afficher en volume (lent, plutôt sur PC)</button></div>');
+      const bh = barsHtml(R.bars, nm); if (bh) $('dvInfo').insertAdjacentHTML('beforeend', bh);
       const ph = pipeHtml(R.pipe, nm); if (ph) $('dvInfo').insertAdjacentHTML('beforeend', ph);
       return;
     }
