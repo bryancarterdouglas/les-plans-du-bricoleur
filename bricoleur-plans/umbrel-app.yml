@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.65"
+version: "1.0.66"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Assemblage : cadre fermé (la dernière barre se coupe à 45° avec la première), barres soudées en T coupées droites, bouchons au bout des tubes (épaisseur déduite du débit) et manchons taraudés à souder avec tiges filetées creuses et colliers dans les accessoires de la feuille de débit."
+releaseNotes: "Assemblage : un manchon taraudé peut maintenant être soudé au centre d'un bouchon, au bout d'un tube."
