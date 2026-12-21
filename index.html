@@ -295,7 +295,7 @@ td.cheap{color:var(--ok-ink);font-weight:600}
 .chk input{width:22px;height:22px}
 @media (max-width:560px){#dwModes{gap:6px}#dwModes button{padding:8px 3px;min-height:64px}#dwModes button b{font-size:16px;letter-spacing:.02em}#dwModes button span{font-size:9px;letter-spacing:.03em;line-height:1.25}}
 
-.asmtype{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.asmtype{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
 .asmtype button{min-height:44px;font-size:12px;padding:6px}
 .asmtype button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .asmtype button:disabled{opacity:.45}
@@ -1375,6 +1375,8 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
         <div class="asmedit" id="asmEdit"></div>
         <h3 class="sub">Fin</h3>
         <div id="asmP1"></div>
+        <h3 class="sub">Manchons taraudés à souder</h3>
+        <div class="asmedit" id="asmMc"></div>
         <p class="note" id="asmInfo" aria-live="polite"></p>
         <div class="dwacts"><button type="button" id="asmClr">Tout effacer</button></div>
         <div class="dwbar asmmod"><div class="field dwsel"><label for="asmModel">Modèles prêts</label><select id="asmModel"><option value="u">Support en U (UPN, onglets)</option><option value="potence">Potence avec jambe de force</option><option value="presse">Bâti de presse en H</option></select></div><div class="dwacts"><button type="button" id="asmEx">Charger le modèle</button></div></div>
@@ -1427,7 +1429,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.64</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.65</span></p>
 </div>
 
 <script>
@@ -9431,37 +9433,56 @@ const torchTool = (function () {
   function extOf(b, F, dir) { let m = -Infinity; secOf(b).forEach(function (L) { L.forEach(function (p) { m = Math.max(m, dot(add(mul(F.u, p[0]), mul(F.v, p[1])), dir)); }); }); return m; }
   function okBar(b) { return !!(PROF[b.k] && PROF[b.k].d[b.s]); }
   function isX(b) { return b && b.t === 'x'; }
+  function isT(b) { return b && b.t === 't'; }
+  function isC(b) { return b && !b.t; }
+  function hollow(b) { return b && (b.k === 'TC' || b.k === 'TR'); }
+  /* manchons taraudés à souder : diamètre extérieur courant selon le filetage */
+  const MCD = { M24: 30, M6: 10, M8: 13, M10: 16, M12: 18, M14: 21, M16: 24, M20: 30, 'M10×1': 20, 'M13×1': 24, 'M16×1': 28, 'M20×1': 32 };
+  function mcNom(th) { return parseFloat(String(th || '').replace(/^M/i, '').replace(',', '.')) || 12; }
+  function mcDef(th) { return Math.max(30, mcNom(th) + 6); } // manchons pour tiges filetées creuses : Ø 30 en standard à l'atelier
   function asmGeom(A) {
-    const all = A.bars, res = { bars: [], plates: [], err: '', nodes: [], pts: [] };
-    const ci = []; all.forEach(function (b, i) { if (!isX(b) && okBar(b) && b.L > 0) ci.push(i); });
+    const all = A.bars, res = { bars: [], plates: [], err: '', nodes: [], pts: [], mc: [], closed: false, caps: 0 };
+    const ci = []; all.forEach(function (b, i) { if (isC(b) && okBar(b) && b.L > 0) ci.push(i); });
     const bars = ci.map(function (i) { return all[i]; });
     if (!bars.length) return res;
-    const Fr = bars.map(function (b) { return frameOf(dirV(b.dir || 0)); });
-    const t0 = A.p0 && A.p0.on ? A.p0.t : 0, nodes = [mul(Fr[0].d, t0)];
+    const Fr = bars.map(function (b) { return frameOf(dirV(b.dir || 0)); }), n = bars.length;
+    /* cadre fermé : la dernière barre revient au point de départ */
+    let sum = [0, 0, 0]; bars.forEach(function (b, i) { sum = add(sum, mul(Fr[i].d, b.L)); });
+    const closed = n >= 3 && len(sum) < 1; res.closed = closed;
+    const p0 = !closed && A.p0 && A.p0.on, p1 = !closed && A.p1 && A.p1.on;
+    const t0 = p0 ? A.p0.t : 0, nodes = [mul(Fr[0].d, t0)];
     bars.forEach(function (b, i) { nodes.push(add(nodes[i], mul(Fr[i].d, b.L))); });
+    if (closed) nodes[n] = nodes[0];
     res.nodes = nodes;
     const S = [], Ep = [];
-    for (let i = 0; i < bars.length; i++) { S[i] = { p: nodes[i], n: Fr[i].d }; Ep[i] = { p: nodes[i + 1], n: Fr[i].d }; }
-    for (let i = 1; i < bars.length; i++) {
-      const d1 = Fr[i - 1].d, d2 = Fr[i].d, P = nodes[i], s = add(d1, d2);
-      if (len(s) < 1e-6) { res.err = 'La barre ' + (ci[i] + 1) + ' repart en arrière sur la barre ' + (ci[i - 1] + 1) + ' : change sa direction.'; continue; }
-      if (dot(d1, d2) > 1 - 1e-6) continue;
-      const j = bars[i].j || 'o';
-      if (j === 'o') { const m = norm(s); Ep[i - 1] = { p: P, n: m }; S[i] = { p: P, n: m }; }
-      else {
-        const sn = Math.max(0.2, len(cross(d1, d2))), wid = function (k) { return Math.max(extOf(bars[k], Fr[k], Fr[k].u), extOf(bars[k], Fr[k], mul(Fr[k].u, -1))); };
-        if (j === 'p') { // la barre d'avant passe : celle-ci vient se couper contre sa face
-          Ep[i - 1] = { p: add(P, mul(d1, wid(i) / sn)), n: d1 };
-          const sg = dot(d2, Fr[i - 1].u) >= 0 ? 1 : -1, nu = mul(Fr[i - 1].u, sg);
-          S[i] = { p: add(P, mul(nu, extOf(bars[i - 1], Fr[i - 1], nu))), n: nu };
-        } else { // cette barre passe : celle d'avant vient se couper contre sa face
-          S[i] = { p: add(P, mul(d2, -wid(i - 1) / sn)), n: d2 };
-          const sg = dot(mul(d1, -1), Fr[i].u) >= 0 ? 1 : -1, nu = mul(Fr[i].u, sg);
-          Ep[i - 1] = { p: add(P, mul(nu, extOf(bars[i], Fr[i], nu))), n: nu };
-        }
+    for (let i = 0; i < n; i++) { S[i] = { p: nodes[i], n: Fr[i].d }; Ep[i] = { p: nodes[i + 1], n: Fr[i].d }; }
+    const wid = function (k) { return Math.max(extOf(bars[k], Fr[k], Fr[k].u), extOf(bars[k], Fr[k], mul(Fr[k].u, -1))); };
+    /* jonction entre la fin de la barre a et le début de la barre b, au nœud P */
+    function join(a, b, P, j) {
+      const d1 = Fr[a].d, d2 = Fr[b].d, s = add(d1, d2);
+      if (len(s) < 1e-6) { res.err = 'La barre ' + (ci[b] + 1) + ' repart en arrière sur la barre ' + (ci[a] + 1) + ' : change sa direction.'; return; }
+      if (dot(d1, d2) > 1 - 1e-6) return;
+      if (j === 'o') { const m = norm(s); Ep[a] = { p: P, n: m }; S[b] = { p: P, n: m }; return; }
+      const sn = Math.max(0.2, len(cross(d1, d2)));
+      if (j === 'p') { // la barre d'avant passe : celle-ci vient se couper contre sa face
+        Ep[a] = { p: add(P, mul(d1, wid(b) / sn)), n: d1 };
+        const sg = dot(d2, Fr[a].u) >= 0 ? 1 : -1, nu = mul(Fr[a].u, sg);
+        S[b] = { p: add(P, mul(nu, extOf(bars[a], Fr[a], nu))), n: nu };
+      } else { // cette barre passe : celle d'avant vient se couper contre sa face
+        S[b] = { p: add(P, mul(d2, -wid(a) / sn)), n: d2 };
+        const sg = dot(mul(d1, -1), Fr[b].u) >= 0 ? 1 : -1, nu = mul(Fr[b].u, sg);
+        Ep[a] = { p: add(P, mul(nu, extOf(bars[b], Fr[b], nu))), n: nu };
       }
     }
+    for (let i = 1; i < n; i++) join(i - 1, i, nodes[i], bars[i].j || 'o');
+    if (closed) join(n - 1, 0, nodes[0], A.cj || 'o');
+    /* bouchons sur les bouts libres des tubes : la barre est raccourcie de l'épaisseur du bouchon */
+    const caps = [];
+    const ctOf = function (b) { return Math.max(0.5, +b.ct || 3); };
+    if (!closed && !p0 && bars[0].c0 && hollow(bars[0]) && !bars[0].dbl) { const t = ctOf(bars[0]); caps.push({ b: bars[0], F: Fr[0], p: S[0].p, d: mul(Fr[0].d, 1), t: t, w: 0 }); S[0] = { p: add(S[0].p, mul(Fr[0].d, t)), n: Fr[0].d }; }
+    if (!closed && !p1 && bars[n - 1].c1 && hollow(bars[n - 1]) && !bars[n - 1].dbl) { const t = ctOf(bars[n - 1]); caps.push({ b: bars[n - 1], F: Fr[n - 1], p: Ep[n - 1].p, d: mul(Fr[n - 1].d, -1), t: t, w: 1 }); Ep[n - 1] = { p: sub(Ep[n - 1].p, mul(Fr[n - 1].d, t)), n: Fr[n - 1].d }; }
     const cutA = function (pl, d) { return Math.round(Math.acos(Math.min(1, Math.abs(dot(pl.n, d)))) / D2R * 10) / 10; };
+    const info = {};
     function mk(b, ai, F, P, Sp, Epl, P1) {
       const sec = secOf(b), dbl = !!b.dbl, g = Math.max(0, +b.g || 0);
       let vmin = Infinity; sec.forEach(function (L) { L.forEach(function (p) { vmin = Math.min(vmin, p[1]); }); });
@@ -9474,28 +9495,55 @@ const torchTool = (function () {
         return { a: add(o, mul(F.d, ts)), b: add(o, mul(F.d, te)), f: p[2], l: te - ts };
       }); }); });
       const lax = dot(Epl.n, sub(Epl.p, P)) / dot(Epl.n, F.d) - dot(Sp.n, sub(Sp.p, P)) / dot(Sp.n, F.d);
-      res.bars.push({ b: b, i: ai, F: F, parts: P3, loops: P3[0], n: dbl ? 2 : 1, lmax: lmax, lmin: lmin, lax: lax, cs: cutA(Sp, F.d), ce: cutA(Epl, F.d), P0: P, P1: P1, S: Sp, E: Epl });
+      const B = { b: b, i: ai, F: F, parts: P3, loops: P3[0], n: dbl ? 2 : 1, lmax: lmax, lmin: lmin, lax: lax, cs: cutA(Sp, F.d), ce: cutA(Epl, F.d), P0: P, P1: P1, S: Sp, E: Epl };
+      res.bars.push(B); info[ai] = B; return B;
     }
     bars.forEach(function (b, i) { mk(b, ci[i], Fr[i], nodes[i], S[i], Ep[i], nodes[i + 1]); });
-    // renforts / traverses entre deux barres
+    // renforts entre deux barres de la chaîne, barres soudées en T
     const pos = {}; ci.forEach(function (ai, k) { pos[ai] = k; });
     all.forEach(function (b, ai) {
-      if (!isX(b) || !okBar(b)) return;
-      const ka = pos[b.a], kb = pos[b.b];
-      if (ka === undefined || kb === undefined || ka === kb) { res.err = 'Le renfort ' + (ai + 1) + ' doit relier deux barres différentes.'; return; }
-      const PA = add(nodes[ka], mul(Fr[ka].d, +b.pa || 0)), PB = add(nodes[kb], mul(Fr[kb].d, +b.pb || 0)), D = sub(PB, PA);
-      if (len(D) < 1) { res.err = 'Le renfort ' + (ai + 1) + ' a ses deux bouts au même endroit.'; return; }
-      const d = norm(D), F = frameOf(d);
-      const na = mul(Fr[ka].u, dot(d, Fr[ka].u) >= 0 ? 1 : -1), nb = mul(Fr[kb].u, dot(d, Fr[kb].u) <= 0 ? 1 : -1);
-      if (Math.abs(dot(na, d)) < 0.17 || Math.abs(dot(nb, d)) < 0.17) { res.err = 'Le renfort ' + (ai + 1) + ' est presque parallèle à une barre : change ses positions.'; return; }
-      const Sx = { p: add(PA, mul(na, extOf(bars[ka], Fr[ka], na))), n: na }, Ex = { p: add(PB, mul(nb, extOf(bars[kb], Fr[kb], nb))), n: nb };
-      if (dot(sub(Ex.p, Sx.p), d) <= 1) { res.err = 'Le renfort ' + (ai + 1) + ' est trop court : les deux barres se touchent déjà.'; return; }
-      res.pts.push(PA, PB);
-      mk(b, ai, F, PA, Sx, Ex, PB);
+      if (!okBar(b)) return;
+      if (isX(b)) {
+        const ka = pos[b.a], kb = pos[b.b];
+        if (ka === undefined || kb === undefined || ka === kb) { res.err = 'Le renfort ' + (ai + 1) + ' doit relier deux barres différentes.'; return; }
+        const PA = add(nodes[ka], mul(Fr[ka].d, +b.pa || 0)), PB = add(nodes[kb], mul(Fr[kb].d, +b.pb || 0)), D = sub(PB, PA);
+        if (len(D) < 1) { res.err = 'Le renfort ' + (ai + 1) + ' a ses deux bouts au même endroit.'; return; }
+        const d = norm(D), F = frameOf(d);
+        const na = mul(Fr[ka].u, dot(d, Fr[ka].u) >= 0 ? 1 : -1), nb = mul(Fr[kb].u, dot(d, Fr[kb].u) <= 0 ? 1 : -1);
+        if (Math.abs(dot(na, d)) < 0.17 || Math.abs(dot(nb, d)) < 0.17) { res.err = 'Le renfort ' + (ai + 1) + ' est presque parallèle à une barre : change ses positions.'; return; }
+        const Sx = { p: add(PA, mul(na, extOf(bars[ka], Fr[ka], na))), n: na }, Ex = { p: add(PB, mul(nb, extOf(bars[kb], Fr[kb], nb))), n: nb };
+        if (dot(sub(Ex.p, Sx.p), d) <= 1) { res.err = 'Le renfort ' + (ai + 1) + ' est trop court : les deux barres se touchent déjà.'; return; }
+        res.pts.push(PA, PB);
+        mk(b, ai, F, PA, Sx, Ex, PB);
+      } else if (isT(b)) {
+        const H = info[b.a];
+        if (!H || b.a >= ai) { res.err = 'La barre en T ' + (ai + 1) + ' doit partir d\'une barre placée avant elle dans la liste.'; return; }
+        if (!(b.L > 0)) return;
+        const d = norm(dirV(b.dir || 0)), F = frameOf(d), PA = add(H.P0, mul(H.F.d, +b.pa || 0));
+        const na = mul(H.F.u, dot(d, H.F.u) >= 0 ? 1 : -1);
+        if (Math.abs(dot(na, d)) < 0.17) { res.err = 'La barre en T ' + (ai + 1) + ' est presque parallèle à sa barre porteuse : change sa direction.'; return; }
+        const ct = b.c1 && hollow(b) && !b.dbl ? ctOf(b) : 0, PB = add(PA, mul(d, b.L));
+        const Sx = { p: add(PA, mul(na, extOf(H.b, H.F, na))), n: na }, Ex = { p: sub(PB, mul(d, ct)), n: d };
+        if (dot(sub(Ex.p, Sx.p), d) <= 1) { res.err = 'La barre en T ' + (ai + 1) + ' est trop courte : elle ne sort pas de sa barre porteuse.'; return; }
+        res.pts.push(PA);
+        mk(b, ai, F, PA, Sx, Ex, PB);
+        if (ct) caps.push({ b: b, F: F, p: PB, d: mul(d, -1), t: ct, w: 1 });
+      }
     });
-    const n = bars.length;
-    if (A.p0 && A.p0.on) res.plates.push({ pd: A.p0, c: nodes[0], d: mul(Fr[0].d, -1), u: Fr[0].u, v: Fr[0].v, w: 0 });
-    if (A.p1 && A.p1.on) res.plates.push({ pd: A.p1, c: nodes[n], d: Fr[n - 1].d, u: Fr[n - 1].u, v: Fr[n - 1].v, w: 1 });
+    if (p0) res.plates.push({ pd: A.p0, c: nodes[0], d: mul(Fr[0].d, -1), u: Fr[0].u, v: Fr[0].v, w: 0 });
+    if (p1) res.plates.push({ pd: A.p1, c: nodes[n], d: Fr[n - 1].d, u: Fr[n - 1].u, v: Fr[n - 1].v, w: 1 });
+    caps.forEach(function (c) {
+      let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity; secOf(c.b).forEach(function (L) { L.forEach(function (p) { u0 = Math.min(u0, p[0]); u1 = Math.max(u1, p[0]); v0 = Math.min(v0, p[1]); v1 = Math.max(v1, p[1]); }); });
+      res.plates.push({ pd: { cap: 1, a: Math.round((u1 - u0) * 10) / 10, b: Math.round((v1 - v0) * 10) / 10, t: c.t, n: 0, d: 0, m: 0 }, c: add(add(c.p, mul(c.F.u, (u0 + u1) / 2)), mul(c.F.v, (v0 + v1) / 2)), d: c.d, u: c.F.u, v: c.F.v, w: c.w });
+      res.caps++;
+    });
+    /* manchons taraudés soudés sur une face de barre */
+    (A.mc || []).forEach(function (m, k) {
+      const H = info[m.a]; if (!H) { res.err = 'Le manchon ' + (k + 1) + ' est sur une barre qui n\'existe plus.'; return; }
+      const nn = [H.F.u, mul(H.F.u, -1), H.F.v, mul(H.F.v, -1)][m.f || 0], ps = Math.max(0, Math.min(H.lax, +m.pos || 0));
+      const c = add(add(H.P0, mul(H.F.d, ps)), mul(nn, extOf(H.b, H.F, nn)));
+      const D = +m.D > 0 ? +m.D : mcDef(m.th); res.mc.push({ m: m, c: c, n: nn, R: D / 2, r: Math.min(D / 2 - 1, mcNom(m.th) / 2), h: Math.max(5, +m.h || 40) });
+    });
     return res;
   }
   function plateHoles(pd) {
@@ -9526,6 +9574,11 @@ const torchTool = (function () {
       plateHoles(pd).forEach(function (h) { const L = [], r = pd.d / 2; for (let k = 0; k < 32; k++) { const t = 2 * PI * k / 32; L.push([h[0] + r * Math.cos(t), h[1] + r * Math.sin(t), 0]); } loops.push(L); });
       const P3 = function (p, z) { return add(add(add(Pl.c, mul(Pl.u, p[0])), mul(Pl.v, p[1])), mul(Pl.d, z)); };
       prism(loops.map(function (L) { return L.map(function (p) { return { a: P3(p, 0), b: P3(p, pd.t), f: p[2] }; }); }));
+    });
+    (G.mc || []).forEach(function (M) {
+      const e1 = norm(cross(M.n, Math.abs(M.n[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), e2 = cross(M.n, e1), ring = function (r) { const L = []; for (let k = 0; k < 32; k++) { const t = 2 * PI * k / 32; L.push([r * Math.cos(t), r * Math.sin(t)]); } return L; };
+      const P3 = function (p, z) { return add(add(add(M.c, mul(e1, p[0])), mul(e2, p[1])), mul(M.n, z)); };
+      prism([ring(M.R), ring(M.r)].map(function (L) { return L.map(function (p) { return { a: P3(p, 0), b: P3(p, M.h), f: 0 }; }); }));
     });
     const nv = pos.length / 3; if (!nv) return null;
     const P = new Float64Array(pos), bb = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
@@ -9574,7 +9627,7 @@ const torchTool = (function () {
       r.n += B.n || 1; if (r.ids.indexOf(B.i) < 0) r.ids.push(B.i); B.rep = r.rep;
     });
     G.plates.forEach(function (Pl) {
-      const pd = Pl.pd, des = 'Platine ' + dimTxt(pd.a) + '×' + dimTxt(pd.b) + '×' + dimTxt(pd.t), hol = pd.n ? pd.n + ' trous Ø' + dimTxt(pd.d) : 'sans trou', key = 'P|' + des + '|' + hol + '|' + pd.m;
+      const pd = Pl.pd, des = (pd.cap ? 'Bouchon ' : 'Platine ') + dimTxt(pd.a) + '×' + dimTxt(pd.b) + '×' + dimTxt(pd.t), hol = pd.cap ? 'soudé au bout du tube' : pd.n ? pd.n + ' trous Ø' + dimTxt(pd.d) : 'sans trou', key = 'P|' + des + '|' + hol + '|' + pd.m;
       let r = rows.filter(function (x) { return x.key === key; })[0];
       if (!r) { r = { key: key, rep: rows.length + 1, n: 0, des: des, len: '—', cut: hol, plate: pd }; rows.push(r); }
       r.n++; Pl.rep = r.rep;
@@ -9584,12 +9637,13 @@ const torchTool = (function () {
   function asmSheet(G) {
     const rows = asmNomen(G), qty = Math.max(1, Math.round(ASM.qty || 1)), mat = (ASM.mat || '').trim(), groups = {}, order = [], plates = [];
     const idsTxt = function (ids) {
-      const ch = ids.filter(function (i) { return !isX(ASM.bars[i]); }).map(function (i) { return i + 1; }), rf = ids.filter(function (i) { return isX(ASM.bars[i]); }).map(function (i) { return i + 1; });
+      const of = function (fn) { return ids.filter(function (i) { return fn(ASM.bars[i]); }).map(function (i) { return i + 1; }); }, ch = of(isC), rf = of(isX), tb = of(isT);
       const j = function (a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : String(a[0]); };
-      return [ch.length ? (ch.length > 1 ? 'Barres ' : 'Barre ') + j(ch) : '', rf.length ? (rf.length > 1 ? 'renforts ' : 'renfort ') + j(rf) : ''].filter(Boolean).join(', ');
+      const cap = ids.some(function (i) { const b = ASM.bars[i]; return hollow(b) && (b.c0 || b.c1); });
+      return [ch.length ? (ch.length > 1 ? 'Barres ' : 'Barre ') + j(ch) : '', rf.length ? (rf.length > 1 ? 'renforts ' : 'renfort ') + j(rf) : '', tb.length ? (tb.length > 1 ? 'barres en T ' : 'barre en T ') + j(tb) : ''].filter(Boolean).join(', ') + (cap ? ' (longueur sans le bouchon)' : '');
     };
     rows.forEach(function (r) {
-      if (r.plate) { const pd = r.plate; plates.push({ rep: r.rep, name: 'Platine', qty: r.n * qty, a: pd.a, b: pd.b, t: pd.t, holes: pd.n ? pd.n + ' trous Ø' + dimTxt(pd.d) + ', à ' + dimTxt(pd.m) + ' mm des bords' : '', mat: mat }); return; }
+      if (r.plate) { const pd = r.plate; plates.push({ rep: r.rep, name: pd.cap ? 'Bouchon (fermeture du tube)' : 'Platine', qty: r.n * qty, a: pd.a, b: pd.b, t: pd.t, holes: pd.cap ? '' : pd.n ? pd.n + ' trous Ø' + dimTxt(pd.d) + ', à ' + dimTxt(pd.m) + ' mm des bords' : '', mat: mat }); return; }
       const B = r.B, gk = B.b.k + '|' + B.b.s;
       if (!groups[gk]) { groups[gk] = { prof: profFull(B.b), mat: mat, kgm: kgmOf(B.b, mat), pcs: [] }; order.push(gk); }
       const si = secInfo(B.b, r.k.face), ang = B.cs >= 0.5 || B.ce >= 0.5, sh = r.k.s1 && r.k.s2 && r.k.s1 !== r.k.s2 ? '' : (r.k.s1 || r.k.s2);
@@ -9604,8 +9658,15 @@ const torchTool = (function () {
       const sym = B.b.k === 'L' ? 'none' : B.b.k === 'UPN' ? (si && si.view === 'ame' ? 'rot' : 'x') : 'all';
       groups[gk].pcs.push({ rep: r.rep, name: idsTxt(r.ids) + (B.b.dbl ? ' (profilé doublé)' : ''), qty: r.n * qty, L: B.lmax, Lmin: B.lmin, a1: B.cs, a2: B.ce, s1: r.k.s1, s2: r.k.s2, face: face, sec: si, w: r.k.face, sym: sym });
     });
-    const nm = ASM.name || 'Assemblage';
-    return { file: nm + (qty > 1 ? ' (' + qty + ' pcs)' : ''), title: nm, sub: (mat ? mat + ' · ' : '') + 'repères comme sur le plan', sets: qty, bar: 6000, groups: order.map(function (k) { return groups[k]; }), plates: plates };
+    const nm = ASM.name || 'Assemblage', acc = [], am = {};
+    const addA = function (k, name, det) { if (!am[k]) { am[k] = { rep: 'A' + (acc.length + 1), name: name, det: det, qty: 0 }; acc.push(am[k]); } am[k].qty += qty; };
+    (G.mc || []).forEach(function (M) {
+      const m = M.m;
+      addA('m|' + m.th + '|' + M.h + '|' + M.R, 'Manchon taraudé ' + m.th + ' à souder', 'Ø ext. ' + dimTxt(M.R * 2) + ' × ' + dimTxt(M.h) + ' mm');
+      if (+m.tl > 0) addA('t|' + m.th + '|' + m.tl, 'Tige filetée creuse ' + m.th, 'longueur ' + dimTxt(+m.tl) + ' mm');
+      if (+m.col > 0) addA('c|' + m.th + '|' + m.col, 'Collier pour tube Ø ' + dimTxt(+m.col), 'avec manchon taraudé ' + m.th);
+    });
+    return { file: nm + (qty > 1 ? ' (' + qty + ' pcs)' : ''), title: nm, sub: (mat ? mat + ' · ' : '') + 'repères comme sur le plan', sets: qty, bar: 6000, groups: order.map(function (k) { return groups[k]; }), plates: plates, acc: acc };
   }
   function dirTxt(a) { a = ((a % 360) + 360) % 360; return a === 90 ? '↑' : a === 0 ? '→' : a === 270 ? '↓' : a === 180 ? '←' : nf(a, 1) + '°'; }
   const ROTL = { 0: 'âme à gauche', 90: 'âme devant', 180: 'âme à droite', 270: 'âme derrière' };
@@ -9636,81 +9697,125 @@ const torchTool = (function () {
     ['a', 'b', 't', 'd', 'm'].forEach(function (k) { const n = $(id + k); if (n) n.addEventListener('change', function () { const v = rd(id + k); if (v > 0) pd[k] = v; asmUpdate(); }); });
     const s = $(id + 'n'); if (s) s.addEventListener('change', function () { pd.n = parseInt(this.value, 10) || 0; asmUpdate(); });
   }
-  function chainIdx() { const r = []; ASM.bars.forEach(function (b, i) { if (!isX(b)) r.push(i); }); return r; }
+  function chainIdx() { const r = []; ASM.bars.forEach(function (b, i) { if (isC(b)) r.push(i); }); return r; }
   function barLab(i) { const b = ASM.bars[i]; return 'barre ' + (i + 1) + (b ? ' (' + profName({ k: b.k, s: b.s }) + ')' : ''); }
   function dblTxt(b) { return b.dbl ? ' ×2' : ''; }
-  function asmDel(i) { // supprime la barre i et les renforts qui s'appuient dessus
-    const gone = {}; gone[i] = 1;
-    ASM.bars.forEach(function (b, k) { if (isX(b) && (b.a === i || b.b === i)) gone[k] = 1; });
+  function asmDel(i) { // supprime la barre i, les renforts et barres en T qui s'appuient dessus, et ses manchons
+    const gone = {}; gone[i] = 1; let more = true;
+    while (more) { more = false; ASM.bars.forEach(function (b, k) { if (!gone[k] && ((isX(b) && (gone[b.a] || gone[b.b])) || (isT(b) && gone[b.a]))) { gone[k] = 1; more = true; } }); }
     const map = {}; let n = 0; ASM.bars.forEach(function (b, k) { if (!gone[k]) map[k] = n++; });
-    ASM.bars = ASM.bars.filter(function (b, k) { return !gone[k]; }).map(function (b) { if (isX(b)) { b.a = map[b.a]; b.b = map[b.b]; } return b; });
+    ASM.bars = ASM.bars.filter(function (b, k) { return !gone[k]; }).map(function (b) { if (isX(b)) { b.a = map[b.a]; b.b = map[b.b]; } if (isT(b)) b.a = map[b.a]; return b; });
+    ASM.mc = (ASM.mc || []).filter(function (m) { return !gone[m.a]; }).map(function (m) { m.a = map[m.a]; return m; });
     return Object.keys(gone).length - 1;
+  }
+  /* nom d'une face de barre d'après sa direction dans l'espace (vue de face : X à droite, Z en haut, Y vers l'arrière) */
+  function faceLab(nv) {
+    const ax = [0, 1, 2].sort(function (a, b) { return Math.abs(nv[b]) - Math.abs(nv[a]); })[0], s = nv[ax] > 0;
+    return ax === 2 ? (s ? 'dessus' : 'dessous') : ax === 0 ? (s ? 'côté droit' : 'côté gauche') : (s ? 'arrière' : 'devant');
   }
   function asmList(G) {
     const ul = $('asmList'), cutBox = $('asmCut');
     if (cutBox) cutBox.innerHTML = G && G.bars.length ? CutSheet.block('a', asmSheet(G)) : '<p class="note">Ajoute une barre pour voir le débit.</p>';
-    if (!ASM.bars.length) { ul.innerHTML = '<li><div class="s">Aucune barre pour l\'instant.</div></li>'; return; }
+    if (!ASM.bars.length) { ul.innerHTML = '<li><div class="s">Aucune barre pour l\'instant.</div></li>'; asmMcUI(G); return; }
     const info = {}; (G ? G.bars : []).forEach(function (B) { info[B.i] = B; });
+    const C = chainIdx(), last = C[C.length - 1];
     let prevChain = false;
-    ul.innerHTML = ASM.bars.map(function (b, i) {
-      const B = info[i], x = isX(b);
+    let h = ASM.bars.map(function (b, i) {
+      const B = info[i], x = isX(b), tb = isT(b);
       const t = x ? (i + 1) + '. ' + esc(profName({ k: b.k, s: b.s })) + dblTxt(b) + ' · renfort entre barre ' + (b.a + 1) + ' et barre ' + (b.b + 1)
+        : tb ? (i + 1) + '. ' + esc(profName({ k: b.k, s: b.s })) + dblTxt(b) + ' · en T sur la barre ' + (b.a + 1) + ' · ' + nf(b.L, 1) + ' mm · ' + dirTxt(b.dir)
         : (i + 1) + '. ' + esc(profName({ k: b.k, s: b.s })) + dblTxt(b) + ' · ' + nf(b.L, 1) + ' mm · ' + dirTxt(b.dir);
       let sub = x ? 'à ' + nf(b.pa, 1) + ' mm du début de la barre ' + (b.a + 1) + ', à ' + nf(b.pb, 1) + ' mm du début de la barre ' + (b.b + 1)
+        : tb ? 'soudée à ' + nf(b.pa, 1) + ' mm du début de la barre ' + (b.a + 1) + ', coupe droite contre sa face'
         : ROTL[b.rot || 0] + (prevChain ? ' · jonction : ' + JL[b.j || 'o'] : '');
-      if (!x) prevChain = true;
+      if (isC(b)) prevChain = true;
       if (b.dbl) sub += ' · doublé, écart ' + nf(+b.g || 0, 1) + ' mm';
+      if (hollow(b) && !b.dbl) {
+        const c0 = b.c0 && i === C[0] && !(G && G.closed) && !(ASM.p0 && ASM.p0.on), c1 = b.c1 && (tb || (i === last && !(G && G.closed) && !(ASM.p1 && ASM.p1.on)));
+        if (c0 || c1) sub += ' · bouchon ' + nf(+b.ct || 3, 1) + ' mm ' + (c0 && c1 ? 'aux 2 bouts' : c0 ? 'au départ' : 'au bout');
+        else if (b.c0 || b.c1) sub += ' · bouchon ignoré (bout pas libre)';
+      }
       if (B) sub += (x ? ' · longueur à l\'axe ' + nf(B.lax, 1) + ' mm' : '') + ' · débit ' + nf(B.lmax, 1) + ' mm' + (B.n > 1 ? ' (×2)' : '') + ' · coupes ' + cutTxt(B.cs) + ' / ' + cutTxt(B.ce);
       return '<li' + (AU.edit === i ? ' aria-current="true"' : '') + '><div class="t">' + t + '</div><div class="s">' + sub + '</div>' +
         '<div class="b"><button type="button" data-ae="' + i + '">Modifier</button><button type="button" data-ad="' + i + '">Supprimer</button></div></li>';
     }).join('');
+    if (G && G.closed) {
+      const a = last + 1, cj = ASM.cj || 'o';
+      h += '<li><div class="t">Cadre fermé : la barre ' + a + ' rejoint la barre ' + (C[0] + 1) + '</div><div class="s">Les platines de départ et de fin ne servent pas sur un cadre fermé.</div>' +
+        '<div class="field dwsel" style="margin-top:6px"><label for="asCj">Jonction de fermeture</label><select id="asCj">' + [['o', 'Onglet (45° pour un angle droit)'], ['p', 'Coupe droite : la barre ' + a + ' passe'], ['c', 'Coupe droite : la barre ' + (C[0] + 1) + ' passe']].map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === cj ? ' selected' : '') + '>' + q[1] + '</option>'; }).join('') + '</select></div></li>';
+    }
+    ul.innerHTML = h;
+    if ($('asCj')) $('asCj').addEventListener('change', function () { ASM.cj = this.value; asmUpdate(); });
     Array.prototype.forEach.call(ul.querySelectorAll('button[data-ae]'), function (bt) { bt.addEventListener('click', function () { const i = +bt.getAttribute('data-ae'); AU.edit = i; AU.f = JSON.parse(JSON.stringify(ASM.bars[i])); asmEditUI(); asmList(asmGeom(ASM)); $('asmEdit').scrollIntoView({ block: 'nearest' }); }); });
     Array.prototype.forEach.call(ul.querySelectorAll('button[data-ad]'), function (bt) { bt.addEventListener('click', function () {
-      const i = +bt.getAttribute('data-ad'), nx = asmDel(i); AU.edit = -1; if (isX(AU.f)) AU.f = defBar(); asmEditUI(); asmUpdate();
-      if (nx) $('asmInfo').textContent = nx + ' renfort(s) appuyé(s) sur cette barre supprimé(s) aussi. ' + $('asmInfo').textContent;
+      const i = +bt.getAttribute('data-ad'), nx = asmDel(i); AU.edit = -1; if (AU.f.t) AU.f = defBar(); asmEditUI(); asmUpdate();
+      if (nx) $('asmInfo').textContent = nx + ' renfort(s) ou barre(s) en T appuyé(s) sur cette barre supprimé(s) aussi. ' + $('asmInfo').textContent;
     }); });
+    asmMcUI(G);
   }
   function defBar() { return { k: 'UPN', s: '120', rot: 0, L: 1000, dir: 90, j: 'o' }; }
   function defX(f) {
     const C = chainIdx(), a = C[0], b = C[C.length - 1];
     return { t: 'x', k: f.k, s: f.s, rot: f.rot || 0, dbl: f.dbl, g: f.g, a: a, pa: Math.round((ASM.bars[a].L || 0) / 2), b: b, pb: Math.round((ASM.bars[b].L || 0) / 2) };
   }
+  function defT(f) {
+    const lim = AU.edit >= 0 ? AU.edit : ASM.bars.length, hs = ASM.bars.map(function (b, i) { return i; }).filter(function (i) { return i < lim && !isX(ASM.bars[i]); }), a = hs[hs.length - 1], H = ASM.bars[a];
+    return { t: 't', k: f.k, s: f.s, rot: f.rot || 0, dbl: f.dbl, g: f.g, a: a, pa: Math.round((H.L || 0) / 2), dir: (((H.dir || 0) + 90) % 360 + 360) % 360, L: 500, c1: hollow(f) ? 1 : 0, ct: 3 };
+  }
   function asmEditUI() {
-    const f = AU.f, ed = AU.edit >= 0, x = isX(f), C = chainIdx();
+    const f = AU.f, ed = AU.edit >= 0, x = isX(f), tb = isT(f), C = chainIdx();
     const first = ed ? !C.some(function (k) { return k < AU.edit; }) : C.length === 0;
     const canX = C.filter(function (k) { return k !== AU.edit; }).length >= 2;
+    const lim = ed ? AU.edit : ASM.bars.length, hosts = ASM.bars.map(function (b, i) { return i; }).filter(function (i) { return i < lim && !isX(ASM.bars[i]); }), canT = hosts.length >= 1;
+    const isLast = !tb && !x && (ed ? !C.some(function (k) { return k > AU.edit; }) : true);
     const ks = Object.keys(PROF).map(function (q) { return '<option value="' + q + '"' + (q === f.k ? ' selected' : '') + '>' + PROF[q].lab + '</option>'; }).join('');
     const ss = Object.keys(PROF[f.k].d).map(function (q) { return '<option value="' + esc(q) + '"' + (q === f.s ? ' selected' : '') + '>' + esc(q) + '</option>'; }).join('');
     const rs = [0, 90, 180, 270].map(function (q) { return '<option value="' + q + '"' + ((f.rot || 0) === q ? ' selected' : '') + '>' + q + '° (' + ROTL[q] + ')</option>'; }).join('');
     let h = '<div class="t" style="font-weight:700;margin-bottom:6px">' + (ed ? 'Modifier la barre ' + (AU.edit + 1) : 'Ajouter la barre ' + (ASM.bars.length + 1)) + '</div>';
-    if (canX || x) h += '<div class="asmtype" role="group" aria-label="Type de barre"><button type="button" data-at="c" aria-pressed="' + !x + '">À la suite</button><button type="button" data-at="x" aria-pressed="' + x + '"' + (canX ? '' : ' disabled') + '>Renfort entre 2 barres</button></div>';
-    h += '<div class="dwbar"><div class="field dwsel"><label for="asK">Profilé</label><select id="asK">' + ks + '</select></div><div class="field dwsel"><label for="asS">Taille</label><select id="asS">' + ss + '</select></div><div class="field dwsel"><label for="asR">Sens</label><select id="asR">' + rs + '</select></div>' + (x ? '' : fld('asL', 'Longueur à l\'axe (mm)', f.L)) + '</div>';
+    if (canX || canT || x || tb) h += '<div class="asmtype" role="group" aria-label="Type de barre"><button type="button" data-at="c" aria-pressed="' + (!x && !tb) + '">À la suite</button><button type="button" data-at="t" aria-pressed="' + tb + '"' + (canT ? '' : ' disabled') + '>Soudée en T</button><button type="button" data-at="x" aria-pressed="' + x + '"' + (canX ? '' : ' disabled') + '>Renfort entre 2 barres</button></div>';
+    h += '<div class="dwbar"><div class="field dwsel"><label for="asK">Profilé</label><select id="asK">' + ks + '</select></div><div class="field dwsel"><label for="asS">Taille</label><select id="asS">' + ss + '</select></div><div class="field dwsel"><label for="asR">Sens</label><select id="asR">' + rs + '</select></div>' + (x ? '' : fld('asL', tb ? 'Longueur depuis l\'axe de la barre porteuse (mm)' : 'Longueur à l\'axe (mm)', f.L)) + '</div>';
+    const dirs = '<div class="asmdirs" role="group" aria-label="Direction">' + [[90, '↑'], [0, '→'], [270, '↓'], [180, '←']].map(function (q) { return '<button type="button" data-dir="' + q[0] + '" aria-pressed="' + ((((f.dir % 360) + 360) % 360) === q[0]) + '" aria-label="' + ['vers le haut', 'vers la droite', 'vers le bas', 'vers la gauche'][[90, 0, 270, 180].indexOf(q[0])] + '">' + q[1] + '</button>'; }).join('') + fld('asA', 'ou angle (°)', f.dir) + '</div>';
     if (x) {
       const opts = function (sel) { return C.filter(function (k) { return k !== AU.edit; }).map(function (k) { return '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + esc(barLab(k)) + '</option>'; }).join(''); };
       h += '<div class="dwbar"><div class="field dwsel"><label for="asXa">Part de la</label><select id="asXa">' + opts(f.a) + '</select></div>' + fld('asPa', 'à … mm de son début', f.pa) + '</div>';
       h += '<div class="dwbar"><div class="field dwsel"><label for="asXb">Arrive sur la</label><select id="asXb">' + opts(f.b) + '</select></div>' + fld('asPb', 'à … mm de son début', f.pb) + '</div>';
       h += '<p class="note" style="margin:0 0 8px">Les positions se mesurent à l\'axe, depuis le début de chaque barre. L\'appli calcule la longueur et coupe le renfort contre les faces des deux barres.</p>';
+    } else if (tb) {
+      h += '<div class="dwbar"><div class="field dwsel"><label for="asXa">Soudée sur la</label><select id="asXa">' + hosts.map(function (k) { return '<option value="' + k + '"' + (k === f.a ? ' selected' : '') + '>' + esc(barLab(k)) + '</option>'; }).join('') + '</select></div>' + fld('asPa', 'à … mm de son début', f.pa) + '</div>';
+      h += dirs;
+      h += '<p class="note" style="margin:0 0 8px">Barre coupée droite, soudée contre la face de la barre porteuse. La longueur se mesure depuis l\'axe de la barre porteuse jusqu\'au bout (bouchon compris) : l\'appli enlève la demi-largeur de la barre porteuse et l\'épaisseur du bouchon pour le débit.</p>';
     } else {
-      h += '<div class="asmdirs" role="group" aria-label="Direction">' + [[90, '↑'], [0, '→'], [270, '↓'], [180, '←']].map(function (q) { return '<button type="button" data-dir="' + q[0] + '" aria-pressed="' + ((((f.dir % 360) + 360) % 360) === q[0]) + '" aria-label="' + ['vers le haut', 'vers la droite', 'vers le bas', 'vers la gauche'][[90, 0, 270, 180].indexOf(q[0])] + '">' + q[1] + '</button>'; }).join('') + fld('asA', 'ou angle (°)', f.dir) + '</div>';
+      h += dirs;
       if (!first) h += '<div class="dwbar"><div class="field dwsel" style="flex:1 1 100%"><label for="asJ">Jonction avec la barre d\'avant</label><select id="asJ">' + ['o', 'p', 'c'].map(function (q) { return '<option value="' + q + '"' + ((f.j || 'o') === q ? ' selected' : '') + '>' + (q === 'o' ? 'Onglet (coupe d\'angle, 45° pour un angle droit)' : q === 'p' ? 'Coupe droite : la barre d\'avant passe' : 'Coupe droite : cette barre passe') + '</option>'; }).join('') + '</select></div></div>';
     }
+    if (hollow(f) && !x && !f.dbl) {
+      h += '<div class="dwbar asdbl">' + (first && !tb ? '<label class="chk"><input type="checkbox" id="asC0"' + (f.c0 ? ' checked' : '') + '> Bouchon au départ</label>' : '') +
+        (tb || isLast ? '<label class="chk"><input type="checkbox" id="asC1"' + (f.c1 ? ' checked' : '') + '> Bouchon au bout</label>' : '') +
+        ((first && !tb) || tb || isLast ? fld('asCt', 'Épaisseur du bouchon (mm)', +f.ct || 3) : '') + '</div>';
+      if ((first && !tb) || tb || isLast) h += '<p class="note" style="margin:0 0 8px">Le bouchon ferme le bout libre du tube : la barre est débitée plus courte de son épaisseur, et le bouchon est ajouté à la feuille de débit.</p>';
+    }
     h += '<div class="dwbar asdbl"><label class="chk"><input type="checkbox" id="asD"' + (f.dbl ? ' checked' : '') + '> Profilé doublé (2 pièces côte à côte en profondeur)</label>' + (f.dbl ? fld('asG', 'Écart entre les 2 (mm)', +f.g || 0) : '') + '</div>';
-    h += '<div class="dwacts"><button type="button" id="asGo" class="primary">' + (ed ? 'Enregistrer la barre' : x ? 'Ajouter le renfort' : 'Ajouter la barre') + '</button>' + (ed ? '<button type="button" id="asNo">Annuler</button>' : '') + '</div>';
+    h += '<div class="dwacts"><button type="button" id="asGo" class="primary">' + (ed ? 'Enregistrer la barre' : x ? 'Ajouter le renfort' : tb ? 'Ajouter la barre en T' : 'Ajouter la barre') + '</button>' + (ed ? '<button type="button" id="asNo">Annuler</button>' : '') + '</div>';
     $('asmEdit').innerHTML = h;
     Array.prototype.forEach.call(document.querySelectorAll('.asmtype button'), function (b) { b.addEventListener('click', function () {
-      const want = b.getAttribute('data-at') === 'x'; if (want === isX(AU.f)) return;
-      AU.f = want ? defX(AU.f) : Object.assign(defBar(), { k: AU.f.k, s: AU.f.s, rot: AU.f.rot || 0, dbl: AU.f.dbl, g: AU.f.g }); asmEditUI();
+      const want = b.getAttribute('data-at'), cur = isX(AU.f) ? 'x' : isT(AU.f) ? 't' : 'c'; if (want === cur) return;
+      const base = { k: AU.f.k, s: AU.f.s, rot: AU.f.rot || 0, dbl: AU.f.dbl, g: AU.f.g };
+      AU.f = want === 'x' ? defX(AU.f) : want === 't' ? defT(AU.f) : Object.assign(defBar(), base); asmEditUI();
     }); });
     $('asK').addEventListener('change', function () { f.k = this.value; f.s = firstSize(f.k, f.s); asmEditUI(); });
     $('asS').addEventListener('change', function () { f.s = this.value; });
     $('asR').addEventListener('change', function () { f.rot = parseInt(this.value, 10) || 0; });
     $('asD').addEventListener('change', function () { f.dbl = this.checked ? 1 : 0; if (f.dbl && !(+f.g >= 0)) f.g = 0; asmEditUI(); });
     if ($('asG')) $('asG').addEventListener('input', function () { const v = rd('asG'); if (v >= 0) f.g = v; });
-    if (x) {
+    if ($('asC0')) $('asC0').addEventListener('change', function () { f.c0 = this.checked ? 1 : 0; });
+    if ($('asC1')) $('asC1').addEventListener('change', function () { f.c1 = this.checked ? 1 : 0; });
+    if ($('asCt')) $('asCt').addEventListener('input', function () { const v = rd('asCt'); if (v > 0) f.ct = v; });
+    if (x || tb) {
       $('asXa').addEventListener('change', function () { f.a = +this.value; });
-      $('asXb').addEventListener('change', function () { f.b = +this.value; });
-      ['asPa', 'asPb'].forEach(function (id) { $(id).addEventListener('input', function () { const v = rd(id); if (isFinite(v)) f[id === 'asPa' ? 'pa' : 'pb'] = v; }); });
-    } else {
+      if (x) $('asXb').addEventListener('change', function () { f.b = +this.value; });
+      (x ? ['asPa', 'asPb'] : ['asPa']).forEach(function (id) { $(id).addEventListener('input', function () { const v = rd(id); if (isFinite(v)) f[id === 'asPa' ? 'pa' : 'pb'] = v; }); });
+    }
+    if (!x) {
       $('asL').addEventListener('input', function () { const v = rd('asL'); if (v > 0) f.L = v; });
       $('asA').addEventListener('input', function () { const v = rd('asA'); if (isFinite(v)) { f.dir = v; Array.prototype.forEach.call(document.querySelectorAll('.asmdirs button'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-dir') === (((v % 360) + 360) % 360))); }); } });
       Array.prototype.forEach.call(document.querySelectorAll('.asmdirs button'), function (b) { b.addEventListener('click', function () { f.dir = +b.getAttribute('data-dir'); $('asA').value = f.dir; Array.prototype.forEach.call(document.querySelectorAll('.asmdirs button'), function (q) { q.setAttribute('aria-pressed', String(q === b)); }); }); });
@@ -9719,6 +9824,7 @@ const torchTool = (function () {
     $('asGo').addEventListener('click', function () {
       let bar;
       const dd = f.dbl ? { dbl: 1, g: Math.max(0, $('asG') ? (rd('asG') >= 0 ? rd('asG') : 0) : (+f.g || 0)) } : {};
+      const cp = hollow(f) && !f.dbl ? { c0: $('asC0') && $('asC0').checked ? 1 : 0, c1: $('asC1') && $('asC1').checked ? 1 : 0, ct: rd('asCt') > 0 ? rd('asCt') : (+f.ct || 3) } : {};
       if (x) {
         const pa = rd('asPa'), pb = rd('asPb'); if (!isFinite(pa)) { $('asPa').focus(); return; } if (!isFinite(pb)) { $('asPb').focus(); return; }
         f.a = +$('asXa').value; f.b = +$('asXb').value;
@@ -9727,14 +9833,49 @@ const torchTool = (function () {
       } else {
         const v = rd('asL'); if (!(v > 0)) { $('asL').focus(); return; } f.L = v;
         const a = rd('asA'); if (isFinite(a)) f.dir = a;
-        bar = Object.assign({ k: f.k, s: f.s, rot: f.rot || 0, L: f.L, dir: f.dir, j: f.j || 'o' }, dd);
+        if (tb) {
+          const pa = rd('asPa'); if (!isFinite(pa)) { $('asPa').focus(); return; }
+          bar = Object.assign({ t: 't', k: f.k, s: f.s, rot: f.rot || 0, a: +$('asXa').value, pa: pa, L: f.L, dir: f.dir }, dd, cp);
+        } else bar = Object.assign({ k: f.k, s: f.s, rot: f.rot || 0, L: f.L, dir: f.dir, j: f.j || 'o' }, dd, cp);
       }
       if (AU.edit >= 0) ASM.bars[AU.edit] = bar; else ASM.bars.push(bar);
       const was = AU.edit; AU.edit = -1;
-      AU.f = x ? Object.assign(defBar(), { k: bar.k, s: bar.s, rot: bar.rot }) : JSON.parse(JSON.stringify(bar)); if (!x) AU.f.j = 'o';
+      AU.f = x ? Object.assign(defBar(), { k: bar.k, s: bar.s, rot: bar.rot }) : JSON.parse(JSON.stringify(bar));
+      if (!x && !tb) { AU.f.j = 'o'; delete AU.f.c0; }
       asmEditUI(); asmUpdate(was < 0 && ASM.bars.length === 1);
     });
-    if ($('asNo')) $('asNo').addEventListener('click', function () { AU.edit = -1; if (isX(AU.f)) AU.f = defBar(); asmEditUI(); asmList(asmGeom(ASM)); });
+    if ($('asNo')) $('asNo').addEventListener('click', function () { AU.edit = -1; if (AU.f.t) AU.f = defBar(); asmEditUI(); asmList(asmGeom(ASM)); });
+  }
+  /* manchons taraudés à souder (tiges filetées creuses et colliers pour tenir des tubes) */
+  const MU = { f: { a: 0, pos: 100, f: 0, th: 'M24', D: 30, h: 40, col: 0, tl: 0 } };
+  function asmMcUI(G) {
+    const box = $('asmMc'); if (!box) return;
+    if (!ASM.mc) ASM.mc = [];
+    if (!ASM.bars.length) { box.innerHTML = '<p class="note">Ajoute d\'abord une barre.</p>'; return; }
+    const info = {}; (G ? G.bars : []).forEach(function (B) { info[B.i] = B; });
+    const m = MU.f; if (!info[m.a]) m.a = +Object.keys(info)[0] || 0;
+    const H = info[m.a], faces = H ? [H.F.u, mul(H.F.u, -1), H.F.v, mul(H.F.v, -1)].map(faceLab) : ['face 1', 'face 2', 'face 3', 'face 4'];
+    let h = '';
+    if (ASM.mc.length) h += '<ol class="asmlist">' + ASM.mc.map(function (q, k) {
+      const B = info[q.a], fl = B ? faceLab([B.F.u, mul(B.F.u, -1), B.F.v, mul(B.F.v, -1)][q.f || 0]) : '';
+      return '<li><div class="t">Manchon ' + esc(q.th) + ' Ø ' + nf(+q.D > 0 ? +q.D : mcDef(q.th), 1) + ' · barre ' + (q.a + 1) + ' à ' + nf(+q.pos || 0, 1) + ' mm de son début, ' + fl + '</div><div class="s">hauteur ' + nf(+q.h || 40, 1) + ' mm' + (+q.tl > 0 ? ' · tige filetée creuse ' + nf(+q.tl, 1) + ' mm' : '') + (+q.col > 0 ? ' · collier pour tube Ø ' + nf(+q.col, 1) : '') + '</div><div class="b"><button type="button" data-md="' + k + '">Supprimer</button></div></li>';
+    }).join('') + '</ol>';
+    h += '<div class="dwbar"><div class="field dwsel"><label for="mcA">Sur la</label><select id="mcA">' + Object.keys(info).map(function (k) { return '<option value="' + k + '"' + (+k === m.a ? ' selected' : '') + '>' + esc(barLab(+k)) + '</option>'; }).join('') + '</select></div>' + fld('mcP', 'à … mm de son début', m.pos) +
+      '<div class="field dwsel"><label for="mcF">Face</label><select id="mcF">' + faces.map(function (l, k) { return '<option value="' + k + '"' + (k === (m.f || 0) ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select></div></div>';
+    h += '<div class="dwbar"><div class="field"><label for="mcT">Filetage</label><input id="mcT" class="dwtxt" type="text" list="mcTL" maxlength="12" value="' + esc(m.th) + '"><datalist id="mcTL">' + Object.keys(MCD).map(function (k) { return '<option value="' + k + '">'; }).join('') + '</datalist></div>' + fld('mcD', 'Ø extérieur du manchon (mm)', +m.D > 0 ? m.D : mcDef(m.th)) + fld('mcH', 'Hauteur du manchon (mm)', m.h) + '</div>';
+    h += '<div class="dwbar">' + fld('mcL', 'Tige filetée creuse (longueur, 0 = aucune)', m.tl) + fld('mcC', 'Collier pour tube Ø (0 = aucun)', m.col) + '</div>';
+    h += '<div class="dwacts"><button type="button" id="mcGo">Ajouter le manchon</button></div>';
+    h += '<p class="note" style="margin:0">Le manchon est soudé debout sur la face choisie. La tige filetée creuse se visse dedans et dans le manchon du collier : manchons, tiges et colliers sont comptés dans les accessoires de la feuille de débit.</p>';
+    box.innerHTML = h;
+    $('mcA').addEventListener('change', function () { m.a = +this.value; m.f = 0; asmMcUI(asmGeom(ASM)); });
+    $('mcF').addEventListener('change', function () { m.f = +this.value; });
+    $('mcT').addEventListener('change', function () { m.th = this.value.trim() || 'M12'; m.D = 0; $('mcD').value = mcDef(m.th); });
+    $('mcGo').addEventListener('click', function () {
+      const pos = rd('mcP'); if (!isFinite(pos)) { $('mcP').focus(); return; }
+      m.pos = pos; m.h = rd('mcH') > 0 ? rd('mcH') : 40; m.tl = rd('mcL') > 0 ? rd('mcL') : 0; m.col = rd('mcC') > 0 ? rd('mcC') : 0; m.f = +$('mcF').value; m.th = $('mcT').value.trim() || 'M24'; m.D = rd('mcD') > 0 ? rd('mcD') : mcDef(m.th); m.a = +$('mcA').value;
+      ASM.mc.push(JSON.parse(JSON.stringify(m))); asmUpdate();
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('button[data-md]'), function (b) { b.addEventListener('click', function () { ASM.mc.splice(+b.getAttribute('data-md'), 1); asmUpdate(); }); });
   }
   function asmModel(id) {
     const P = function (o) { return Object.assign(plateDef(), o || {}); };
@@ -9758,7 +9899,7 @@ const torchTool = (function () {
     const b = this;
     if (Date.now() - clrArm > 4000) { clrArm = Date.now(); b.textContent = 'Sûr ? Tout effacer'; setTimeout(function () { b.textContent = 'Tout effacer'; }, 4000); return; }
     clrArm = 0; b.textContent = 'Tout effacer';
-    ASM.bars = []; AU.edit = -1; asmEditUI(); asmUpdate(true);
+    ASM.bars = []; ASM.mc = []; ASM.cj = 'o'; AU.edit = -1; asmEditUI(); asmUpdate(true);
   });
   $('asmPdf').addEventListener('click', function () {
     asmSave();
@@ -9946,7 +10087,7 @@ const torchTool = (function () {
       return H;
     }
     function plateDetail(x0, y0, w0, h0) { // détail de la première platine, à son échelle
-      const r = rows.filter(function (x) { return x.plate; })[0]; if (!r) return false;
+      const r = rows.filter(function (x) { return x.plate && !x.plate.cap; })[0]; if (!r) return false;
       const pd = r.plate, DS = [1, 2, 5, 10, 20];
       let Nd = 0; for (let i = 0; i < DS.length; i++) if (pd.a / DS[i] + 46 <= w0 && pd.b / DS[i] + 46 <= h0) { Nd = DS[i]; break; }
       if (!Nd) return false;
@@ -9990,7 +10131,7 @@ const torchTool = (function () {
       if (dw > 60 && dh > 50) plateDetail(dx0, dy0, dw, dh);
       cartouche(1, 1 + debP.length);
     } else {
-      const areaW = FX1 - FX0, areaH = FY1 - FY0 - TBH - 4, hasP = rows.some(function (x) { return x.plate; }), np = 4 + debP.length;
+      const areaW = FX1 - FX0, areaH = FY1 - FY0 - TBH - 4, hasP = rows.some(function (x) { return x.plate && !x.plate.cap; }), np = 4 + debP.length;
       [['VUE DE FACE', 'f', Rf, Lp, Hp], ['VUE DE DESSUS', 't', Rt, Lp, Wp], ['VUE DE GAUCHE', 's', Rs, Wp, Hp]].forEach(function (V, i) {
         o = []; pages.push(o);
         const w = V[3], h = V[4], bot = V[1] === 'f' ? 26 : V[1] === 't' ? 16 : 6;
