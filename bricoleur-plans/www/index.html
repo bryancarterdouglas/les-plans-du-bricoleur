@@ -233,6 +233,9 @@ td.cheap{color:var(--ok-ink);font-weight:600}
 #pl3v[hidden]{display:none}
 .pltab small{font-weight:400;color:var(--muted)}
 .pltab th,.pltab td{padding-left:5px;padding-right:5px}.pltab th{letter-spacing:0}.pltab th:first-child,.pltab td:first-child{padding-left:0}
+#genLayout[hidden],#fixedPlan[hidden],#mine[hidden]{display:none!important}
+.fximgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}.fximgs figure{margin:0}.fximgs img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}.fximgs figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+.fxg{margin:14px 0 4px;font-size:14px}.fxtab td{white-space:normal;vertical-align:top}.fxtab td small{display:block;margin-top:2px}.fxtab td.n{white-space:nowrap}.fxspecs{color:var(--ink)}
 .plord{margin:6px 0 8px;padding-left:20px;font-size:14px;line-height:1.45}.plord li{margin-bottom:6px}
 .plnotes{margin:8px 0;padding-left:18px;font-size:13px;color:var(--muted);line-height:1.4}.plnotes li{margin-bottom:5px}.plnotes li.w{color:var(--warn-ink)}
 /*DW-CSS-START*/
@@ -685,7 +688,8 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   <nav class="cats" id="cats" aria-label="Pièces"></nav>
   <div class="models" id="models" aria-label="Modèles"></div>
 
-  <div class="layout">
+  <div class="panel fixedplan" id="fixedPlan" hidden></div>
+  <div class="layout" id="genLayout">
     <aside class="panel form" aria-label="Réglages">
       <h2>Dimensions</h2>
       <div class="row3">
@@ -1429,7 +1433,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.66</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.67</span></p>
 </div>
 
 <script>
@@ -2306,7 +2310,8 @@ const CATS = [
   { id: 'cuisine', name: 'Cuisine' },
   { id: 'chambre', name: 'Chambre' },
   { id: 'cellier', name: 'Cellier' },
-  { id: 'garage', name: 'Garage' }
+  { id: 'garage', name: 'Garage' },
+  { id: 'servante', name: 'Servantes' }
 ];
 
 // v = valeurs par défaut ; hint = hauteur usuelle (mm) ; norms = références affichées
@@ -2394,9 +2399,150 @@ const MODELS = [
     desc: 'Colonne de tiroirs type servante, plateau dessus.',
     v: { L: 700, W: 500, H: 1000, e: 30, d: 20, sec: '40:3', levels: 2, shelves: false, shelfE: 22, zb: 100, mat: 'bois', fill: 'drawers', fillN: 5 },
     norms: ['s14749', 's16122'] },
-  { id: 'servante', cat: 'garage', name: 'Servante d\'atelier', soon: true },
-  { id: 'pneus', cat: 'garage', name: 'Support de pneus', soon: true }
+  { id: 'pneus', cat: 'garage', name: 'Support de pneus', soon: true },
+
+  { id: 'caisse-modulable', cat: 'servante', name: 'Caisse à outils modulable lourde', fixed: 'caisse' }
 ];
+
+/* --- Plans figés : modèles dessinés à part (débit et accessoires fournis, pas de réglage) --- */
+const FIXED_PLANS = {
+  caisse: {
+    title: 'Caisse à outils modulable lourde',
+    desc: 'Caisse de chantier en aluminium soudé, sur châssis à roulettes, au format d\'une palette EPAL (1200 × 800). Couvercle étanche à panneau d\'outils, abattant avant, grand tiroir à consommables, râtelier, places pour une valise Beta et un sac Hilti, rack pour la bouteille de gaz et l\'extincteur, enrouleur et prises pour recharger les batteries.',
+    imgs: [['plans/caisse-modulable-ouverte.webp', 'Caisse ouverte : couvercle, abattant et tiroir ouverts'], ['plans/caisse-modulable-fermee.webp', 'Caisse fermée, prête au transport']],
+    specs: [
+      ['Encombrement', '1600 × 950 mm environ (poignées et rack compris), hauteur 1,2 m à la poignée'],
+      ['Caisse', '1200 × 800 × 750 mm (tiroir de 150 mm compris), couvercle 100 mm en plus'],
+      ['Matière', 'Aluminium 5754-H111 en tôle de 4 mm, tout en tôles soudées quart sur quart (sans pliage) ; châssis en tube 6060-T6 60 × 60 × 4'],
+      ['Poids', 'environ 214 kg vide, sans les outils'],
+      ['Roulettes', '4 roulettes pivotantes Ø160 de 250 kg (2 à frein), prévues pour une caisse chargée à 500 kg'],
+      ['Couvercle', 'étanche (joint EPDM, bavette, presse-étoupe IP68), ouvert à 105° et retenu par 2 sangles'],
+      ['Levage', '4 anneaux pivotants femelles M16 sur 2 tiges filetées M16 traversantes']
+    ],
+    groups: [
+      { name: 'A · Caisse (tôle alu 5754 ép. 4)', rows: [
+        ['A1', 'Fond', '1200 × 800, 8 trous Ø10 d\'évacuation', 1],
+        ['A2', 'Dos', '1200 × 750, 6 trous Ø10 au ras du plancher', 1],
+        ['A3', 'Côtés', '800 × 750, angles soudés quart sur quart puis meulés en arrondi', 2],
+        ['A4', 'Bandeau avant (bas fixe)', '1200 × 100, 6 trous Ø10 au ras du plancher', 1],
+        ['A5', 'Montants avant', '12 × 500, de chaque côté de l\'ouverture', 2],
+        ['A6', 'Plancher intermédiaire', '1192 × 792, sans trou (l\'eau ne coule pas dans le tiroir)', 1],
+        ['A7', 'Rail perforé arrière', '1188 × 40, 45 trous Ø6,5 au pas de 25', 1],
+        ['A8', 'Rails perforés des côtés', '752 × 40, 29 trous Ø6,5 au pas de 25', 2],
+        ['A9', 'Butées de fond (valise et sac)', '400 × 30, 340 × 30 et 140 × 30', 3],
+        ['A10', 'Supports des tubes d\'apport (ép. 5)', '70 × 195, 3 trous Ø52', 3],
+        ['A11', 'Pattes à sangle', '12 × 30, trou Ø8', 2],
+        ['A12', 'Cornières d\'angle arrière (cornière alu du commerce 40 × 40 × 4)', '710, arêtes meulées', 2]
+      ] },
+      { name: 'B · Couvercle (tôle alu ép. 4)', rows: [
+        ['B1', 'Dessus', '1214 × 805', 1],
+        ['B2', 'Face avant (bavette comprise)', '1214 × 125', 1],
+        ['B3', 'Côtés (bavette comprise)', '805 × 125, bavette arrêtée 15 mm avant l\'arrière', 2],
+        ['B4', 'Dos', '1214 × 100, trou Ø20 du presse-étoupe à gauche', 1],
+        ['B5', 'Panneau perforé intérieur (alu 2 mm)', '1120 × 700, 286 trous Ø6,5 au pas de 50', 1],
+        ['B6', 'Entretoises du panneau', 'rond Ø16 × 21', 6],
+        ['B7', 'Rebord du dessus (plat 30 × 4)', '1186 + 2 × 726', 3],
+        ['B8', 'Entretoises du rebord (15 mm de jour)', 'rond Ø12 × 15', 11],
+        ['B9', 'Poignée avant', 'rond Ø22 × 340 + 2 pattes 20 × 30 × 40', 1],
+        ['B10', 'Pattes à sangle', '12 × 30, trou Ø8', 2]
+      ] },
+      { name: 'C · Abattant (tôle alu ép. 4)', rows: [
+        ['C1', 'Porte', '1180 × 500, angles R10', 1],
+        ['C2', 'Rebord haut (plat 20 × 4 soudé à 90°)', '1168', 1],
+        ['C3', 'Panneau perforé intérieur (alu 2 mm)', '1100 × 420, 176 trous Ø6,5 au pas de 50', 1],
+        ['C4', 'Entretoises du panneau', 'rond Ø16 × 14,5', 6]
+      ] },
+      { name: 'D · Tiroir à consommables (tôle alu ép. 4)', rows: [
+        ['D1', 'Fond du bac', '1167 × 760, 8 trous Ø10 (un par case)', 1],
+        ['D2', 'Côtés du bac (hauteur 128)', '2 × 1167 et 2 × 760', 4],
+        ['D3', 'Cloisons des cases (alu 2 mm, hauteur 100)', '3 × 752 et 1 × 1159', 4],
+        ['D4', 'Façade (ép. 3)', '1190 × 136, angles R15', 1],
+        ['D5', 'Poignée', 'rond Ø22 × 840 + 3 pattes 20 × 24 × 32', 1]
+      ] },
+      { name: 'E · Aménagement intérieur (alu)', rows: [
+        ['E1', 'Râtelier à gradins (bandes de tôle 3 mm soudées à 90°)', 'longueur 1178 : 2 bandes de 90 (29 trous Ø13 dans l\'une, 22 trous Ø20 dans l\'autre), 1 bande de 55, 2 bandes de 18', 5],
+        ['E2', 'Joues du râtelier (ép. 3)', '190 × 153, 2 trous Ø6,5', 2],
+        ['E3', 'Bac à cases amovible (tôle 2 mm soudée)', 'fond 560 × 170, côtés 2 × 560 × 110 et 2 × 170 × 110, 3 cloisons 166 × 95', 1],
+        ['E4', 'Cloisons amovibles (ép. 3)', 'tôle 540 × 420 + patte 40 × 111, trou Ø6,5', 2]
+      ] },
+      { name: 'F · Châssis (tube alu 6060-T6 60 × 60 × 4)', rows: [
+        ['F1', 'Longerons', '1450, coupes à 45°', 2],
+        ['F2', 'Abouts', '800, coupes à 45°, traversés par la tige de levage', 2],
+        ['F3', 'Traverses intermédiaires', '680, coupes droites', 2],
+        ['F4', 'Plancher du rack (alu 3 mm)', '249 × 800, angles R15', 1],
+        ['F5', 'Poignée de poussée (tube Ø30 × 3, angles coupés à 45° et soudés)', '2 montants 990, 1 barre 600, 2 pieds 70', 5],
+        ['F6', 'Poignées de portage (tube Ø30 × 3, angles coupés à 45° et soudés)', 'gauche : 2 × 102 + 740 ; droite : 2 × 72 + 740', 6],
+        ['F7', 'Platines de renfort de levage (ép. 10)', '120 × 56, trou Ø17', 4]
+      ] },
+      { name: 'G · Rack bouteille et extincteur (alu)', rows: [
+        ['G1', 'Dosseret (ép. 5)', '680 × 680, angles R15', 1],
+        ['G2', 'Berceau bas fermé (ép. 5)', '240 × 780, angles R15, trous Ø146 et Ø166', 1],
+        ['G3', 'Berceau haut en U (ép. 5)', '240 × 780, angles R15, découpes en U + 4 trous Ø17', 1],
+        ['G4', 'Semelle (ép. 3)', '240 × 780', 1],
+        ['G5', 'Coupelles au sol (tronçons de tube alu, hauteur 25)', 'environ Ø160 × 5 et Ø180 × 5, à adapter au fond de la bouteille et de l\'extincteur', 2],
+        ['G6', 'Cage de la bouteille (ép. 5)', 'face 190 × 153, demi-anneau et toit ≈ 111 × 190 (2 oreilles Ø17)', 1],
+        ['G7', 'Cage de l\'extincteur (ép. 5)', 'face 210 × 100, demi-anneau et toit ≈ 121 × 210 (2 oreilles Ø17)', 1]
+      ] }
+    ],
+    acc: [
+      ['Roulettes pivotantes Ø160 caoutchouc 250 kg, platine 135 × 110', '4', '2 avec frein'],
+      ['Coulisses à billes sortie totale 750 mm, 120 kg la paire', '1 paire', 'pour le tiroir'],
+      ['Charnière piano alu ou inox', '2', '≈ 1200 mm (couvercle) et ≈ 1180 mm (abattant)'],
+      ['Joint EPDM à clipser sur tôle 1 à 4 mm, avec bourrelet', '≈ 4,2 m', 'tout autour du haut de la caisse'],
+      ['Grenouillères inox cadenassables', '2', 'fermeture de l\'abattant'],
+      ['Sangles polyester avec œillets, ≥ 100 kg', '2', '≈ 290 mm entre œillets, retiennent le couvercle ouvert'],
+      ['Anneaux de levage pivotants et inclinables femelles M16', '4', 'CMU selon le modèle choisi'],
+      ['Tige filetée M16 acier classe 8.8', '2 × 870 mm', 'traverse les abouts du châssis ; frein filet fort aux 2 bouts'],
+      ['Tige filetée M16 inox (axes des cages)', '4 × ≈ 180 mm', 'avec écrous Nylstop M16 et 2 goupilles bêta'],
+      ['Enrouleur 25 m H07RN-F 3G2,5 IP44 avec différentiel 30 mA', '1', 'fixé sur le côté gauche'],
+      ['Bloc 4 prises 230 V IP44 à clapets', '1', 'sous le panneau du couvercle'],
+      ['Presse-étoupe IP68 M20', '1', 'passage du câble dans le couvercle'],
+      ['Tubes porte-baguettes PVC Ø50 × 1050 avec bouchons', '3', 'au dos de la caisse'],
+      ['Patins caoutchouc', '2', 'sous le toit de chaque cage'],
+      ['Bouchons plastique pour tube 60 × 60 et Ø30', 'selon besoin', 'bouts de tubes du châssis et des poignées'],
+      ['Vis M6 inox + écrous Nylstop', '≈ 20', 'modules boulonnés sur les rails perforés']
+    ],
+    own: 'Rangés dans la caisse : valise Beta BW 2054E-128 (400 × 300 × 140, debout), grand sac à outils Hilti (560 × 360 × 370), bouteille Arcal 1 B5 (Ø140 × 650), extincteur 6 kg (Ø160), chargeurs de batteries.',
+    order: [
+      'Faire découper les tôles au laser, perçages compris : aucune pièce n\'est pliée, tout est en tôles et profilés soudés. Couper les tubes et les cornières à la scie. Les tôles de la caisse, du couvercle et du tiroir s\'assemblent quart sur quart dans les angles (cotes extérieures données sur chaque tôle).',
+      'Caisse : souder le fond, les côtés et le dos, puis le plancher intermédiaire, le bandeau et les montants avant.',
+      'Souder dedans les rails perforés, les butées, les pattes à sangle ; dehors, les supports des tubes d\'apport et les cornières arrière.',
+      'Couvercle : souder le dessus et la ceinture, puis le rebord sur ses entretoises, la poignée avant et les pattes à sangle ; boulonner le panneau perforé.',
+      'Abattant et tiroir : souder la porte et son rebord, le bac du tiroir, ses cloisons et sa façade avec la poignée.',
+      'Châssis : souder le cadre à 45°, les traverses, le plancher du rack, les poignées et les platines de renfort (laisser l\'intérieur des abouts libre pour les tiges).',
+      'Rack : souder le dosseret, les berceaux, la semelle et les coupelles ; souder les deux cages.',
+      'Montage : boulonner la caisse sur le châssis, poser les coulisses et le tiroir, les charnières, le joint, les grenouillères, les sangles, les tiges et les anneaux, l\'enrouleur.',
+      'Meuler en arrondi les angles soudés de la caisse et du couvercle, casser toutes les arêtes à la lime ou à la meuleuse, et poser les bouchons des tubes.'
+    ],
+    warn: [
+      'Souder l\'aluminium : la zone autour du cordon perd environ la moitié de sa résistance. Les points de levage (platines, tiges, anneaux) et les axes des cages n\'ont pas été calculés : à faire valider par une personne qualifiée avant le premier levage.',
+      'Caisse lourde : environ 214 kg vide. Porter à deux reste au-dessus des limites conseillées : utiliser les roues dès que possible, et une rampe ou un monte-escalier quand c\'est possible.',
+      'Électricité : enrouleur avec différentiel 30 mA, branchements faits par un électricien. Recharger les batteries couvercle ouvert, jamais caisse fermée sans surveillance.',
+      'Couvercle d\'environ 23 kg avec les chargeurs : l\'accompagner avec la poignée jusqu\'en bas, ne pas le lâcher.',
+      'Mesurer ses propres bouteille, extincteur, valise et sac avant de couper : les places sont faites pour les tailles indiquées.'
+    ]
+  }
+};
+
+function renderFixed(m) {
+  const P = FIXED_PLANS[m.fixed];
+  const esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+  let h = '<h2>' + esc(P.title) + '</h2><p>' + esc(P.desc) + '</p>';
+  h += '<div class="fximgs">' + P.imgs.map(function (i) { return '<figure><img src="' + i[0] + '" alt="' + esc(i[1]) + '"><figcaption>' + esc(i[1]) + '</figcaption></figure>'; }).join('') + '</div>';
+  h += '<h3 class="sub">Caractéristiques</h3><ul class="plnotes fxspecs">' + P.specs.map(function (s) { return '<li><b>' + esc(s[0]) + ' :</b> ' + esc(s[1]) + '</li>'; }).join('') + '</ul>';
+  h += '<h3 class="sub">Débit</h3>';
+  P.groups.forEach(function (g) {
+    h += '<h4 class="fxg">' + esc(g.name) + '</h4><div class="tablewrap"><table class="pltab fxtab"><thead><tr><th>Rep.</th><th>Pièce <small>et dimensions (mm)</small></th><th class="n">Qté</th></tr></thead><tbody>' +
+      g.rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + esc(r[1]) + '<br><small>' + esc(r[2]) + '</small></td><td class="n">' + r[3] + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  });
+  h += '<h3 class="sub">Accessoires à acheter</h3><div class="tablewrap"><table class="pltab fxtab"><thead><tr><th>Article <small>et usage</small></th><th class="n">Qté</th></tr></thead><tbody>' +
+    P.acc.map(function (a) { return '<tr><td>' + esc(a[0]) + '<br><small>' + esc(a[2]) + '</small></td><td class="n">' + esc(a[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  h += '<p class="note">' + esc(P.own) + '</p>';
+  h += '<h3 class="sub">Ordre de fabrication</h3><ol class="plord">' + P.order.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ol>';
+  h += '<h3 class="sub">Sécurité</h3><ul class="plnotes">' + P.warn.map(function (w) { return '<li class="w">' + esc(w) + '</li>'; }).join('') + '</ul>';
+  return h;
+}
+
 
 const NORMS = {
   t12521: { ref: 'NF EN 12521 (2023)', title: 'Tables à usage domestique : sécurité, résistance et durabilité',
@@ -2527,6 +2673,13 @@ function selectModel(id) {
   if (!m || m.soon) return;
   current = m;
   currentCat = m.cat;
+  el('genLayout').hidden = !!m.fixed; el('fixedPlan').hidden = !m.fixed; el('mine').hidden = !!m.fixed;
+  if (m.fixed) {
+    el('fixedPlan').innerHTML = renderFixed(m);
+    try { location.hash = m.id; } catch (err) { /* sans effet dans certains cadres */ }
+    renderNav();
+    return;
+  }
   const v = m.v;
   el('L').value = v.L; el('W').value = v.W; el('H').value = v.H;
   el('e').value = v.e; el('d').value = v.d; setTubes(v.sec);
@@ -2972,7 +3125,7 @@ function render() {
     if (el('fill').value !== 'none' || el('upOn').checked) el('advFill').open = true;
     if (el('metal').value === 'custom') el('advStruct').open = true;
   } catch (err) { /* ignore */ }
-  if (!current) return;
+  if (!current || current.fixed) return;
   const p = computePlan(readInputs());
   const box = el('results');
   (function tint() {   // teinte de l'aperçu 3D selon la matière du cadre et du plateau
