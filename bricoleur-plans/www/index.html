@@ -1434,7 +1434,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.70</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.71</span></p>
 </div>
 
 <script>
@@ -2287,7 +2287,7 @@ const CutSheet = (function () {
     if (!S) return;
     if (b.getAttribute('data-cs') === 'pdf') save(S, m); else copy(S, m);
   });
-  return { html: html, text: text, pages: pages, pdf: pdf, save: save, copy: copy, prep: prep, block: block, set: function (k, S) { REG[k] = S; } };
+  return { html: html, text: text, pages: pages, pdf: pdf, save: save, copy: copy, prep: prep, block: block, pstr: pstr, tw: tw, wrap: wrap, set: function (k, S) { REG[k] = S; } };
 })();
 
 /* feuille de débit des meubles : tubes regroupés par profil, plateau et tablettes en tôle */
@@ -2962,6 +2962,7 @@ function chkFurn(p) {
 const FDL_HINT = {
   pdf: 'Dans la fenêtre d\'impression, choisis « Enregistrer au format PDF ». Le PDF contient la page de garde, l\'aperçu 3D, les vues cotées, les pièces cotées, le débit, le plan de coupe et les contrôles.',
   step: 'Le STEP contient le meuble en 3D, pièce par pièce (tubes creux à leur épaisseur, coupes à 45°, plateau et panneaux), en mm. Ouvre-le dans Inventor, SolidWorks, Fusion ou FreeCAD pour le modifier comme tu veux.',
+  dossier: 'Un ZIP avec le dossier de fabrication en PDF (cartouche, vue d\'ensemble cotée, feuille de débit, étapes cotées, plan de chaque pièce, contrôles) et le DXF de chaque pièce plate à découper au laser, au plasma ou en CNC.',
   dxf: 'Le DXF contient la vue de face, la vue de dessus et chaque pièce à découper, à l\'échelle 1:1, avec toutes les cotes en mm. Il s\'ouvre dans LibreCAD, QCAD, AutoCAD, Fusion, etc. Les panneaux ont leur propre DXF plus bas.'
 };
 let fDlSel = 'pdf';   // type de fichier choisi pour les meubles
@@ -3208,6 +3209,392 @@ function downloadFurnStep() {
   }
 }
 
+/* ---------- Dossier de fabrication des meubles : PDF aux normes (cartouche, vues, étapes cotées, plan de chaque pièce)
+   et DXF de chaque pièce plate (découpe laser, plasma ou CNC), regroupés dans un ZIP ---------- */
+const FabDoc = (function () {
+  const MM = 72 / 25.4, f = function (v) { return (Math.round(v * 100) / 100).toString(); };
+  const PW = 297, PH = 210, FX0 = 20, FY0 = 10, FX1 = 287, FY1 = 200;   // A4 paysage, cadre (marge de reliure à gauche)
+  const CW = 180, CH = 30, CX = FX1 - CW, CY = FY0;                     // cartouche en bas à droite
+  const SCALES = [5, 2, 1, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01];
+  const scTxt = function (s) { return s >= 1 ? s + ':1' : '1:' + Math.round(1 / s); };
+  const n1 = function (v) { return fmt(v, Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1); };
+  const asc = function (t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/×/g, 'x').replace(/[^A-Za-z0-9 .,_-]/g, ' ').replace(/\s+/g, ' ').trim(); };
+
+  /* ---- page : liste d'ordres PDF, unités en mm ---- */
+  function Page(portrait) {
+    const o = [];
+    const P = {
+      o: o, portrait: !!portrait,
+      T: function (t, x, y, size, bold, align, gray, rot) {
+        const w = CutSheet.tw(t, size, bold), dx = align === 'c' ? -w / 2 : align === 'r' ? -w : 0;
+        if (rot) o.push((gray != null ? gray + ' g ' : '0 g ') + 'BT /' + (bold ? 'F2' : 'F1') + ' ' + f(size) + ' Tf 0 1 -1 0 ' + f(x * MM) + ' ' + f((y + dx) * MM) + ' Tm (' + CutSheet.pstr(t) + ') Tj ET');
+        else o.push((gray != null ? gray + ' g ' : '0 g ') + 'BT /' + (bold ? 'F2' : 'F1') + ' ' + f(size) + ' Tf ' + f((x + dx) * MM) + ' ' + f(y * MM) + ' Td (' + CutSheet.pstr(t) + ') Tj ET');
+      },
+      L: function (x1, y1, x2, y2, w, gray, dash) { o.push((dash ? '[' + dash + '] 0 d ' : '') + (gray != null ? gray : 0) + ' G ' + f((w || 0.25) * MM) + ' w ' + f(x1 * MM) + ' ' + f(y1 * MM) + ' m ' + f(x2 * MM) + ' ' + f(y2 * MM) + ' l S' + (dash ? ' [] 0 d' : '')); },
+      R: function (x, y, w, h, fill, lw) { o.push((fill != null ? fill + ' g ' : '') + '0 G ' + f((lw || 0.25) * MM) + ' w ' + f(x * MM) + ' ' + f(y * MM) + ' ' + f(w * MM) + ' ' + f(h * MM) + ' re ' + (fill != null ? (lw === 0 ? 'f' : 'B') : 'S')); },
+      poly: function (pts, fill, lw, gray, dash) {
+        if (pts.length < 2) return;
+        o.push((dash ? '[' + dash + '] 0 d ' : '') + (fill != null ? fill + ' g ' : '') + (gray != null ? gray : 0) + ' G ' + f((lw || 0.35) * MM) + ' w ' + pts.map(function (q, i) { return f(q[0] * MM) + ' ' + f(q[1] * MM) + (i ? ' l' : ' m'); }).join(' ') + ' h ' + (fill != null ? 'B' : 'S') + (dash ? ' [] 0 d' : ''));
+      },
+      circ: function (cx, cy, r, w, fill) { const k = 0.5523 * r, c = function (x, y) { return f(x * MM) + ' ' + f(y * MM); }; o.push((fill != null ? fill + ' g ' : '') + '0 G ' + f((w || 0.25) * MM) + ' w ' + c(cx + r, cy) + ' m ' + c(cx + r, cy + k) + ' ' + c(cx + k, cy + r) + ' ' + c(cx, cy + r) + ' c ' + c(cx - k, cy + r) + ' ' + c(cx - r, cy + k) + ' ' + c(cx - r, cy) + ' c ' + c(cx - r, cy - k) + ' ' + c(cx - k, cy - r) + ' ' + c(cx, cy - r) + ' c ' + c(cx + k, cy - r) + ' ' + c(cx + r, cy - k) + ' ' + c(cx + r, cy) + ' c ' + (fill != null ? 'B' : 'S')); },
+      arrow: function (x, y, dx, dy) { const l = 2.6, w = 0.75, n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n; P.poly([[x, y], [x - ux * l - uy * w, y - uy * l + ux * w], [x - ux * l + uy * w, y - uy * l - ux * w]], 0, 0.1); },
+      /* cote horizontale : ligne de cote à hauteur y, lignes d'attache depuis ya (bord de la pièce) */
+      dimH: function (x1, x2, y, txt, ya) {
+        if (Math.abs(x2 - x1) < 0.3) return;
+        if (ya != null) { const s = ya < y ? 1 : -1; P.L(x1, ya + s * 1, x1, y + s * 1.5, 0.18); P.L(x2, ya + s * 1, x2, y + s * 1.5, 0.18); }
+        P.L(x1, y, x2, y, 0.18); const out = Math.abs(x2 - x1) < 7;
+        if (out) { P.arrow(x1, y, 1, 0); P.arrow(x2, y, -1, 0); } else { P.arrow(x1, y, -1, 0); P.arrow(x2, y, 1, 0); }
+        const w = CutSheet.tw(txt, 7, false), xm = (x1 + x2) / 2;
+        P.T(txt, w + 2 > Math.abs(x2 - x1) ? Math.max(x1, x2) + 2 + w / 2 : xm, y + 0.9, 7, false, 'c');
+      },
+      dimV: function (y1, y2, x, txt, xa) {
+        if (Math.abs(y2 - y1) < 0.3) return;
+        if (xa != null) { const s = xa < x ? 1 : -1; P.L(xa + s * 1, y1, x + s * 1.5, y1, 0.18); P.L(xa + s * 1, y2, x + s * 1.5, y2, 0.18); }
+        P.L(x, y1, x, y2, 0.18); const out = Math.abs(y2 - y1) < 7;
+        if (out) { P.arrow(x, y1, 0, 1); P.arrow(x, y2, 0, -1); } else { P.arrow(x, y1, 0, -1); P.arrow(x, y2, 0, 1); }
+        const w = CutSheet.tw(txt, 7, false), ym = (y1 + y2) / 2;
+        P.T(txt, x - 0.9, w + 2 > Math.abs(y2 - y1) ? Math.max(y1, y2) + 2 + w / 2 : ym, 7, false, 'c', null, true);
+      },
+      wrapT: function (t, x, y, size, w, bold, gray, lh) { CutSheet.wrap(t, size, w, bold).forEach(function (ln) { P.T(ln, x, y, size, bold, '', gray); y -= lh || size * 0.45; }); return y; }
+    };
+    return P;
+  }
+
+  /* ---- cadre et cartouche (ISO 5457 / ISO 7200) ---- */
+  function frame(P, C) {
+    P.R(FX0, FY0, FX1 - FX0, FY1 - FY0, null, 0.6);
+    [[PW / 2, FY1, PW / 2, PH - 4], [PW / 2, FY0, PW / 2, 4], [FX0, PH / 2, 6, PH / 2], [FX1, PH / 2, PW - 4, PH / 2]].forEach(function (q) { P.L(q[0], q[1], q[2], q[3], 0.5); });
+    P.T(C.title, FX0 + 3, FY1 - 7, 13, true);
+    const cols = [24, 74, 30, 30, 22], rows = [10, 10, 10];
+    P.R(CX, CY, CW, CH, 1, 0.5);
+    const cell = function (ci, ri, lab, val, big) {
+      let x = CX; for (let k = 0; k < ci; k++) x += cols[k];
+      const y = CY + CH - (ri + 1) * 10;
+      P.R(x, y, cols[ci], 10, null, 0.3);
+      P.T(lab, x + 1.2, y + 7.4, 5.2, false, '', 0.35);
+      const lines = CutSheet.wrap(String(val), big ? 8.5 : 7.5, cols[ci] - 2.4, !!big).slice(0, 2);
+      lines.forEach(function (ln, i) { P.T(ln, x + 1.2, y + (lines.length > 1 ? 4.2 - i * 3 : 2.6), lines.length > 1 ? 6.5 : (big ? 8.5 : 7.5), !!big); });
+    };
+    cell(0, 0, 'Repère', C.rep, true); cell(1, 0, 'Désignation', C.name, true); cell(2, 0, 'Format', 'A4'); cell(3, 0, 'Feuille', C.sheet);
+    cell(0, 1, 'Quantité', C.qty); cell(1, 1, 'Matière', C.mat); cell(2, 1, 'Unités', 'mm'); cell(3, 1, 'Date', new Date().toLocaleDateString('fr-FR'));
+    cell(0, 2, 'Échelle', C.scale); cell(1, 2, 'Ensemble', C.set); cell(2, 2, 'Tolérances', 'ISO 2768-mK'); cell(3, 2, 'Soudage', 'ISO 5817-C');
+    /* dernière colonne : dessinateur et symbole de projection (méthode européenne, 1er dièdre) */
+    const xs = CX + CW - cols[4];
+    P.R(xs, CY, cols[4], CH, null, 0.3);
+    P.T('Les plans', xs + cols[4] / 2, CY + CH - 5, 6.5, true, 'c'); P.T('du bricoleur', xs + cols[4] / 2, CY + CH - 8.2, 6.5, true, 'c');
+    const sx = xs + 4, sy = CY + 9;
+    P.poly([[sx, sy - 2.5], [sx + 6, sy - 4], [sx + 6, sy + 4], [sx, sy + 2.5]], null, 0.25);
+    P.circ(sx + 12, sy, 4, 0.25); P.circ(sx + 12, sy, 2.5, 0.25);
+    P.L(sx - 1, sy, sx + 17, sy, 0.15, 0, '2 0.6 0.4 0.6');
+    P.T('Projection européenne', xs + cols[4] / 2, CY + 2, 4.6, false, 'c', 0.35);
+  }
+  /* boîte de notes en bas à gauche, à côté du cartouche */
+  function notesBL(P, title, lines) {
+    let y = CY + CH - 3.5, x = FX0 + 3, w = CX - FX0 - 6;
+    P.L(CX - 1.5, CY, CX - 1.5, CY + CH, 0.2, 0.6);
+    if (title) { P.T(title, x, y, 8, true); y -= 3.8; }
+    lines.forEach(function (t) { CutSheet.wrap(t, 6.5, w - 3).forEach(function (ln, i) { if (y < CY + 1.5) return; P.T((i ? '   ' : '• ') + ln, x, y, 6.5, false); y -= 2.9; }); });
+  }
+  /* boîte de texte (notes, consignes) */
+  function notes(P, x, y, w, title, lines) {
+    if (title) { P.T(title, x, y, 9, true); y -= 4.5; }
+    lines.forEach(function (t) { const L = CutSheet.wrap(t, 7.5, w - 3); L.forEach(function (ln, i) { P.T((i ? '   ' : '• ') + ln, x, y, 7.5, false); y -= 3.5; }); y -= 0.6; });
+    return y;
+  }
+
+  /* ---- géométrie : boîtes du meuble en prismes (contour en plan, z0, z1) ---- */
+  function prisms(p) {
+    return buildBoxes(p).map(function (b, i) {
+      let poly = b.poly || [[b.x, b.y], [b.x + b.dx, b.y], [b.x + b.dx, b.y + b.dy], [b.x, b.y + b.dy]];
+      let a = 0; for (let k = 0; k < poly.length; k++) { const q = poly[k], r = poly[(k + 1) % poly.length]; a += q[0] * r[1] - r[0] * q[1]; }
+      if (a < 0) poly = poly.slice().reverse();
+      return { i: i, poly: poly, z0: b.z, z1: b.z + b.dz, b: b, role: b.role, top: b.top };
+    });
+  }
+  /* vue orthogonale : 'front' (x, z), 'top' (x, y vers le bas), 'left' (W - y, z) ; rectangles remplis du plus loin au plus près */
+  function viewRects(P, prs, view, X, Y, hi, ghost) {
+    const W = function (pr) { const xs = pr.poly.map(function (q) { return q[0]; }), ys = pr.poly.map(function (q) { return q[1]; }); return { x0: Math.min.apply(null, xs), x1: Math.max.apply(null, xs), y0: Math.min.apply(null, ys), y1: Math.max.apply(null, ys) }; };
+    const L = prs.map(function (pr) { const w = W(pr); return { pr: pr, w: w, d: view === 'front' ? -w.y0 : view === 'top' ? pr.z1 : -w.x0 }; }).sort(function (a, b) { return a.d - b.d; });
+    L.forEach(function (it) {
+      const pr = it.pr, w = it.w, fill = hi && hi(pr) ? 0.72 : pr.role === 'plate' ? 0.96 : pr.role === 'slide' ? 0.88 : 1;
+      const isGhost = ghost && ghost(pr);
+      if (view === 'top') {
+        if (isGhost) { P.poly(pr.poly.map(function (q) { return [X(q[0]), Y(q[1])]; }), null, 0.25, 0, '3 1.5'); return; }
+        P.poly(pr.poly.map(function (q) { return [X(q[0]), Y(q[1])]; }), fill, 0.35);
+      } else {
+        const a0 = view === 'front' ? w.x0 : w.y0, a1 = view === 'front' ? w.x1 : w.y1;
+        const pts = [[X(a0), Y(pr.z0)], [X(a1), Y(pr.z0)], [X(a1), Y(pr.z1)], [X(a0), Y(pr.z1)]];
+        if (isGhost) P.poly(pts, null, 0.25, 0, '3 1.5'); else P.poly(pts, fill, 0.35);
+      }
+    });
+  }
+  function fitScale(wMod, hMod, wPap, hPap) { for (let k = 0; k < SCALES.length; k++) if (wMod * SCALES[k] <= wPap && hMod * SCALES[k] <= hPap) return SCALES[k]; return SCALES[SCALES.length - 1]; }
+
+  /* ---- pages ---- */
+  function build(p) {
+    const nm = current ? current.name : 'Meuble', HT = p.H + (p.sub ? p.sub.H : 0);
+    const set = nm + ' ' + fmt(p.L) + ' × ' + fmt(p.W) + ' × ' + fmt(HT);
+    const mat = p.metal.label, prs = prisms(p);
+    const pages = [], C0 = { title: '', rep: '', name: '', qty: '', mat: mat, scale: '', set: set, sheet: '' };
+    const add = function (P, C) { pages.push({ P: P, C: C }); return P; };
+    const flats = sheetItems(p), laser = isMetalPlate(p.matType);
+    const legH = p.Hl - p.fh;
+
+    /* 1. page de garde */
+    {
+      const P = Page(false), C = Object.assign({}, C0, { title: 'Dossier de fabrication', rep: 'GARDE', name: set, qty: '1', scale: '—' });
+      P.T(nm, FX0 + 6, FY1 - 22, 22, true);
+      P.T(fmt(p.L) + ' × ' + fmt(p.W) + ' × ' + fmt(HT) + ' mm', FX0 + 6, FY1 - 31, 14, false);
+      let y = FY1 - 42;
+      y = notes(P, FX0 + 6, y, 120, 'Composition', [tubesText(p) + ', ' + mat, (p.hasPlate ? 'Plateau : ' + p.matLabel.toLowerCase() + ', ép. ' + fmt(p.e) + ' mm' : 'Sans plateau'), (p.shelves && p.m ? p.m + ' tablette(s), ép. ' + fmt(p.shelfE) + ' mm' : 'Sans tablette'), 'Poids estimé : ' + fmt(p.totalKg, 1) + ' kg', p.joints + ' joints soudés, environ ' + fmt(p.weldM, 1) + ' m de cordon']);
+      y = notes(P, FX0 + 6, y - 3, 120, 'Contenu du dossier', ['Vue d\'ensemble cotée (face, dessus, côté gauche)', 'Feuille de débit : tubes, plan de coupe des barres' + (flats.length ? ', tôles et panneaux' : ''), 'Étapes de montage cotées', 'Plan de chaque pièce avec cartouche', flats.length ? 'DXF de chaque pièce plate dans le ZIP fourni avec ce dossier' : 'Pas de pièce plate à découper : tout se coupe à la scie', 'Contrôles de conception']);
+      notes(P, FX0 + 6, y - 3, 120, 'À lire', ['Cotes en mm. Tolérances générales ISO 2768-mK, soudures classe C (ISO 5817). Projection européenne.', 'Les contrôles du site sont des règles de prudence : ils ne remplacent pas un calcul de structure. Fais vérifier le plan par une personne qualifiée avant usage.']);
+      /* perspective */
+      isoDraw(P, prs, 150, 50, 128, 120);
+      add(P, C);
+    }
+
+    /* 2. vue d'ensemble : face (haut gauche), côté gauche (à droite de la face), dessus (sous la face, à droite si repérée, ou sur sa propre page) */
+    {
+      const sA = fitScale(p.L + p.W, HT + p.W, 200, 92), sB = fitScale(2 * p.L + p.W, Math.max(HT, p.W), 160, 112), sC = fitScale(p.L + p.W, HT, 200, 130);
+      const lay = sC > Math.max(sA, sB) ? 'C' : sB > sA ? 'B' : 'A', s = lay === 'C' ? sC : lay === 'B' ? sB : sA, st = 6.5 / s;
+      const D = furnDims(p, st), ghostTop = function (pr) { return pr.top; };
+      const topView = function (P, Xt, Yt) {
+        viewRects(P, prs, 'top', Xt, Yt, null, ghostTop);
+        D.top.forEach(function (d) { if (d.k === 'v') P.dimV(Yt(d.a), Yt(d.b), Xt(d.x), d.s, d.x < 0 ? Xt(0) : Xt(p.L)); else P.dimH(Xt(d.a), Xt(d.b), Yt(d.y), d.s, Yt(p.W)); });
+      };
+      const P = Page(false), ox = FX0 + 26, oyF = FY1 - 16 - HT * s;
+      const Xf = function (x) { return ox + x * s; }, Yf = function (z) { return oyF + z * s; };
+      viewRects(P, prs, 'front', Xf, Yf);
+      const oxL = ox + p.L * s + 30, XL = function (y) { return oxL + (p.W - y) * s; };
+      viewRects(P, prs, 'left', XL, Yf);
+      D.front.forEach(function (d) { if (d.k === 'v') P.dimV(Yf(d.a), Yf(d.b), Xf(d.x), d.s, d.x < 0 ? Xf(0) : Xf(p.L)); else P.dimH(Xf(d.a), Xf(d.b), Yf(d.y), d.s, Yf(0)); });
+      P.dimH(XL(p.W), XL(0), Yf(0) - 6.5, 'profondeur ' + fmt(p.W), Yf(0));
+      P.T('VUE DE FACE', Xf(0), Yf(HT) + 3, 7.5, true); P.T('VUE DE GAUCHE', XL(p.W), Yf(HT) + 3, 7.5, true);
+      if (lay !== 'C') {
+        const oxT = lay === 'B' ? (p.L + p.W) * s + 64 : 0, oyT = lay === 'B' ? FY1 - 16 - p.W * s : oyF - 30 - p.W * s;
+        const Yt = function (y) { return oyT + (p.W - y) * s; }, Xt = function (x) { return ox + oxT + x * s; };
+        topView(P, Xt, Yt);
+        P.T(lay === 'B' ? 'VUE DE DESSUS (vue repérée, plateau en pointillé)' : 'VUE DE DESSUS (plateau en pointillé)', Xt(0), Yt(0) + 3, 7.5, true);
+      }
+      notesBL(P, 'Ensemble', ['Échelle ' + scTxt(s) + '. Pièces grisées : tôles et panneaux.', lay === 'C' ? 'Vue de dessus sur la feuille suivante.' : '', 'Repères des pièces : voir la feuille de débit et les plans de pièces.'].filter(Boolean));
+      add(P, Object.assign({}, C0, { title: 'Vue d\'ensemble', rep: 'ENS', name: set, qty: '1', scale: scTxt(s) }));
+      if (lay === 'C') {
+        const P2 = Page(false), s2 = fitScale(p.L, p.W, 210, 112), st2 = 6.5 / s2, D2 = furnDims(p, st2);
+        const Xt = function (x) { return FX0 + 34 + x * s2; }, oyT = FY1 - 20 - p.W * s2, Yt = function (y) { return oyT + (p.W - y) * s2; };
+        viewRects(P2, prs, 'top', Xt, Yt, null, ghostTop);
+        D2.top.forEach(function (d) { if (d.k === 'v') P2.dimV(Yt(d.a), Yt(d.b), Xt(d.x), d.s, d.x < 0 ? Xt(0) : Xt(p.L)); else P2.dimH(Xt(d.a), Xt(d.b), Yt(d.y), d.s, Yt(p.W)); });
+        P2.T('VUE DE DESSUS (plateau en pointillé)', Xt(0), Yt(0) + 3, 7.5, true);
+        notesBL(P2, 'Ensemble, vue de dessus', ['Échelle ' + scTxt(s2) + '. Le plateau est dessiné en pointillé pour montrer le cadre.']);
+        add(P2, Object.assign({}, C0, { title: 'Vue d\'ensemble · dessus', rep: 'ENS-2', name: set, qty: '1', scale: scTxt(s2) }));
+      }
+    }
+
+    /* 3. feuille de débit (pages A4 portrait de la feuille existante) */
+    CutSheet.pages(furnSheet(p)).forEach(function (c) { pages.push({ raw: c, portrait: true }); });
+
+    /* 4. étapes cotées */
+    const isTopFrame = function (pr) { return pr.role === 'rail' && Math.abs(pr.z0 - (p.Hl - p.fh)) < 0.5 && pr.z1 <= p.Hl + 0.5 && !(p.sub && pr.z0 >= p.H); };
+    const isLeg = function (pr) { return pr.role === 'leg' && pr.z0 < p.H; };
+    const isLow = function (pr) { return pr.role === 'rail' && pr.z1 < p.Hl - p.fh + 0.5 && (!p.fillInfo || !p.fillInfo.railZ || !p.fillInfo.railZ.some(function (z) { return Math.abs(z - pr.z0) < 0.5; })); };
+    const isDrawerRail = function (pr) { return pr.role === 'rail' && p.fill === 'drawers' && p.fillInfo.railZ.some(function (z) { return Math.abs(z - pr.z0) < 0.5; }); };
+    const steps = [];
+    steps.push({ t: 'Étape 1 · Cadre haut', show: isTopFrame, hi: isTopFrame, views: ['top'],
+      txt: ['Couper les grands et petits côtés à 45° aux deux bouts (repères de la feuille de débit).', 'Assembler à plat sur une table plane, pointer les 4 angles.', 'Contrôler les diagonales : ' + fmt(Math.hypot(p.Lc, p.Wc)) + ' mm chacune, égales à 2 mm près.', 'Souder tout le tour des joints, meuler à ras dessus et dessous.'] });
+    steps.push({ t: 'Étape 2 · Pieds', show: function (pr) { return isTopFrame(pr) || isLeg(pr); }, hi: isLeg, views: ['front', 'left'],
+      txt: ['Retourner le cadre haut, poser un pied sous chaque angle, aligné sur les coins extérieurs.', 'Pieds de ' + fmt(legH) + ' mm' + (p.adj ? ' (coupe ' + fmt(p.legCut) + ', pied réglable en plus)' : '') + '.', 'Pointer, contrôler l\'aplomb dans les deux sens.'] });
+    if (p.m > 0 || p.nCross) steps.push({ t: 'Étape 3 · Cadres bas' + (p.nCross ? ' et traverses' : ''), show: function (pr) { return isTopFrame(pr) || isLeg(pr) || isLow(pr); }, hi: function (pr) { return isLow(pr) || (p.nCross && isTopFrame(pr) && pr.b.dy > pr.b.dx && !pr.b.poly); }, views: ['front', 'left'],
+      txt: [p.m ? 'Placer les cadres bas entre les pieds, dessous du tube à ' + p.zs.map(function (z) { return fmt(z); }).join(', ') + ' mm du sol.' : '', p.nCross ? 'Pointer la ou les traverses centrales entre les grands côtés du cadre haut.' : '', 'Contrôler l\'équerrage, puis souder en alternant les côtés.'].filter(Boolean), low: true });
+    if (p.fill === 'drawers') steps.push({ t: 'Étape ' + (steps.length + 1) + ' · Rails de coulisses', show: function (pr) { return pr.role !== 'plate' && pr.role !== 'slide' && !(p.sub && pr.z0 >= p.H); }, hi: isDrawerRail, views: ['front', 'left'],
+      txt: ['Souder 2 rails par tiroir, entre le pied avant et le pied arrière, de chaque côté.', 'Dessous des rails à ' + p.fillInfo.railZ.map(function (z) { return fmt(z); }).join(', ') + ' mm du sol, à comparer au niveau.', 'Visser les coulisses sur la face intérieure des rails.'], rails: true });
+    steps.push({ t: 'Étape ' + (steps.length + 1) + ' · Finition et montage', show: function () { return true; }, hi: function (pr) { return pr.role === 'plate' || pr.role === 'slide' || (p.sub && pr.z0 >= p.H); }, views: ['front', 'left'],
+      txt: ['Meuler les soudures, dégraisser, primaire antirouille puis finition.', p.shelves && p.m ? 'Poser les tablettes sur les cadres bas, encoches autour des pieds.' : '', p.hasPlate ? 'Fixer le plateau' + (p.d > 0 ? ', débord de ' + fmt(p.d) + ' mm tout autour.' : ', aligné sur le cadre.') : '', p.sub ? 'Souder le module haut à part, puis le fixer en fond de plateau et au mur.' : '', p.wall ? 'Fixer le meuble au mur avant de le charger.' : ''].filter(Boolean), fin: true });
+    steps.forEach(function (S, si) {
+      const P = Page(false), sub = prs.filter(S.show);
+      const topOnly = S.views.length === 1;
+      const vw = topOnly ? p.L : p.L + p.W, vh = topOnly ? p.W : HT;
+      const s = fitScale(vw, vh, topOnly ? 220 : 190, topOnly ? 110 : 116), st = 6.5 / s;
+      const ox = FX0 + 34, X = function (x) { return ox + x * s; };
+      if (topOnly) {
+        const oy = FY1 - 22 - p.W * s, Y = function (y) { return oy + (p.W - y) * s; };
+        viewRects(P, sub, 'top', X, Y, S.hi);
+        const yb = p.d + p.Wc, xr = p.d + p.Lc;
+        P.dimH(X(p.d), X(xr), Y(yb) - 6.5, 'cadre ' + fmt(p.Lc), Y(yb));
+        P.dimV(Y(yb), Y(p.d), X(xr) + 6.5, 'cadre ' + fmt(p.Wc), X(xr));
+        P.dimH(X(p.d), X(p.d + p.fw), Y(p.d) + 6.5, 'tube ' + fmt(p.fw), Y(p.d));
+        if (p.nCross) { const stp = p.Lc / (p.nCross + 1); for (let n = 0; n <= p.nCross; n++) P.dimH(X(p.d + n * stp), X(p.d + (n + 1) * stp), Y(yb) - 13, (n ? '' : 'axes ') + fmt(stp, 1), Y(yb)); }
+        P.L(X(p.d + p.fw), Y(p.d + p.fw), X(p.d + p.Lc - p.fw), Y(p.d + p.Wc - p.fw), 0.18, 0.45, '2 1');
+        P.T('diagonale ' + fmt(Math.hypot(p.Lc, p.Wc)), X(p.d + p.Lc / 2) + 2, Y(p.d + p.Wc / 2) + 2, 7, false, '', 0.3);
+        P.T('VUE DE DESSUS', FX0 + 3, FY1 - 12.5, 7.5, true);
+      } else {
+        const oy = FY1 - 18 - HT * s, Y = function (z) { return oy + z * s; };
+        const oxL = ox + p.L * s + 30, XL = function (y) { return oxL + (p.W - y) * s; };
+        viewRects(P, sub, 'front', X, Y, S.hi); viewRects(P, sub, 'left', XL, Y, S.hi);
+        P.T('VUE DE FACE', X(0), Y(HT) + 3, 7.5, true); P.T('VUE DE GAUCHE', XL(p.W), Y(HT) + 3, 7.5, true);
+        let r = 0;
+        const vL = function (a, b, t) { P.dimV(Y(a), Y(b), X(0) - st * s * (r + 0.9), t, X(0)); };
+        if (si === 1) { vL(0, legH, 'pied ' + fmt(legH)); r++; vL(0, p.Hl, 'cadre haut ' + fmt(p.Hl)); P.dimH(X(p.d), X(p.d + p.Lc), Y(0) - st * s * 0.9, 'cadre ' + fmt(p.Lc), Y(0)); P.dimH(X(p.d + p.lx), X(p.d + p.Lc - p.lx), Y(0) - st * s * 1.9, 'entre pieds ' + fmt(p.Lc - 2 * p.lx), Y(0)); }
+        if (S.low) { p.zs.forEach(function (z) { vL(0, z, fmt(z)); r++; }); P.dimH(X(p.d + p.lx), X(p.d + p.Lc - p.lx), Y(0) - st * s * 0.9, 'cadre bas ' + fmt(p.Lc - 2 * p.lx), Y(0)); P.dimH(XL(p.W - p.d - p.ly), XL(p.d + p.ly), Y(0) - st * s * 0.9, fmt(p.Wc - 2 * p.ly), Y(0)); }
+        if (S.rails) p.fillInfo.railZ.forEach(function (z) { P.dimV(Y(0), Y(z), XL(0) + st * s * (r + 0.9), fmt(z), XL(0)); r++; });
+        if (S.fin) { vL(0, HT, 'hauteur ' + fmt(HT)); if (p.hasPlate) { r++; vL(p.H - p.e, p.H, 'plateau ' + fmt(p.e)); } P.dimH(X(0), X(p.L), Y(0) - st * s * 0.9, 'longueur ' + fmt(p.L), Y(0)); P.dimH(XL(p.W), XL(0), Y(0) - st * s * 0.9, 'profondeur ' + fmt(p.W), Y(0)); }
+      }
+      notesBL(P, S.t, S.txt.concat(['Pièces foncées : celles de cette étape. Échelle ' + scTxt(s) + '.']));
+      add(P, Object.assign({}, C0, { title: S.t, rep: 'ET' + (si + 1), name: S.t.replace(/^Étape \d+ · /, ''), qty: '—', scale: scTxt(s) }));
+    });
+
+    /* 5. un plan par pièce : tubes */
+    p.pieces.forEach(function (q) {
+      const P = Page(false), sp = q.prof === 'leg' ? p.leg : p.fr, sec = q.prof === 'leg' ? p.lx : p.fw;
+      const s = fitScale(q.len, sec * 3, 200, 60), x0 = FX0 + 18, y0 = 128;
+      const X = function (x) { return x0 + x * s; }, h = sec * s;
+      const pts = q.miter ? [[X(0), y0], [X(q.len), y0], [X(q.len - sec), y0 + h], [X(sec), y0 + h]] : [[X(0), y0], [X(q.len), y0], [X(q.len), y0 + h], [X(0), y0 + h]];
+      P.poly(pts, 0.94, 0.5);
+      const wall = sp.t * s; if (wall > 0.6) { if (!q.miter) { P.L(X(0), y0 + wall, X(q.len), y0 + wall, 0.18, 0, '2 1'); P.L(X(0), y0 + h - wall, X(q.len), y0 + h - wall, 0.18, 0, '2 1'); } }
+      P.L(X(-4 / s), y0 + h / 2, X(q.len + 4 / s), y0 + h / 2, 0.15, 0, '5 1 0.6 1');
+      P.dimH(X(0), X(q.len), y0 - 9, (q.miter ? 'grand côté ' : 'longueur ') + n1(q.len), y0);
+      if (q.miter) { P.dimH(X(sec), X(q.len - sec), y0 + h + 9, 'petit côté ' + n1(q.inner), y0 + h); P.T('45°', X(sec) - 7, y0 + h / 2 - 1, 7.5, true); P.T('45°', X(q.len - sec) + 3, y0 + h / 2 - 1, 7.5, true); }
+      P.dimV(y0, y0 + h, X(q.len) + 8 + (q.miter ? 0 : 0), fmt(sec), X(q.len));
+      /* coupe A-A : section du tube */
+      const ss = fitScale(sp.hi, sp.lo, 46, 46), bx = FX0 + 40, by = 56, ow = sp.hi, oh = sp.lo;
+      P.R(bx, by, ow * ss, oh * ss, 0.8, 0.4); P.R(bx + sp.t * ss, by + sp.t * ss, (ow - 2 * sp.t) * ss, (oh - 2 * sp.t) * ss, 1, 0.3);
+      P.dimH(bx, bx + ow * ss, by - 7, fmt(ow), by); P.dimV(by, by + oh * ss, bx - 7, fmt(oh), bx);
+      P.T('ép. ' + fmt(sp.t), bx + ow * ss + 3, by + oh * ss / 2, 7.5, false);
+      P.T('COUPE A-A  ' + scTxt(ss), bx, by + oh * ss + 4, 7.5, true);
+      notesBL(P, q.ref + ' · ' + q.name, [q.qty + ' pièce' + (q.qty > 1 ? 's' : '') + ' · ' + sp.label + ' · ' + mat, q.miter ? 'Coupe à 45° aux deux bouts, en trapèze (les deux coupes raccourcissent la même face).' : 'Coupe droite aux deux bouts.', 'Ébavurer, contrôler la longueur au mètre, repérer la pièce au marqueur.']);
+      add(P, Object.assign({}, C0, { title: 'Pièce ' + q.ref, rep: q.ref, name: q.name, qty: String(q.qty), mat: sp.label + ' · ' + mat, scale: scTxt(s) }));
+    });
+
+    /* 6. un plan par pièce plate */
+    flats.forEach(function (q) {
+      const P = Page(false), notch = q.ref === 'TB' ? [p.lx, p.ly] : null, pts = flatContour(q, notch);
+      const s = fitScale(q.a, q.b, 190, 110), x0 = FX0 + 30, y0 = FY1 - 30 - q.b * s;
+      const X = function (x) { return x0 + x * s; }, Y = function (y) { return y0 + y * s; };
+      P.poly(pts.map(function (r) { return [X(r[0]), Y(r[1])]; }), 0.95, 0.5);
+      P.dimH(X(0), X(q.a), Y(0) - 10, n1(q.a), Y(0)); P.dimV(Y(0), Y(q.b), X(q.a) + 10, n1(q.b), X(q.a));
+      if (notch) { P.dimH(X(0), X(notch[0]), Y(q.b) + 8, fmt(notch[0]), Y(q.b)); P.dimV(Y(q.b - notch[1]), Y(q.b), X(0) - 8, fmt(notch[1]), X(0)); }
+      P.L(X(q.a / 2), Y(-4 / s), X(q.a / 2), Y(q.b + 4 / s), 0.15, 0, '5 1 0.6 1'); P.L(X(-4 / s), Y(q.b / 2), X(q.a + 4 / s), Y(q.b / 2), 0.15, 0, '5 1 0.6 1');
+      const how = isMetalPlate(p.matType) ? 'Découpe laser, plasma ou cisaille. DXF du même repère dans le ZIP.' : 'Découpe à la scie ou CNC. DXF du même repère dans le ZIP.';
+      notesBL(P, q.ref + ' · ' + q.name, [q.qty + ' pièce' + (q.qty > 1 ? 's' : '') + ' · ép. ' + fmt(q.e) + ' mm · ' + p.matLabel, notch ? 'Encoche de ' + fmt(notch[0]) + ' × ' + fmt(notch[1]) + ' mm à chaque angle, pour passer les pieds.' : 'Sans perçage : fixation au montage.', how, 'Casser les arêtes (0,5 × 45°).']);
+      add(P, Object.assign({}, C0, { title: 'Pièce ' + q.ref, rep: q.ref, name: q.name, qty: String(q.qty), mat: 'ép. ' + fmt(q.e) + ' · ' + p.matLabel, scale: scTxt(s) }));
+    });
+
+    /* 7. contrôles */
+    {
+      const P = Page(false);
+      const order = { err: 0, warn: 1, ok: 2, info: 3 }, lab = { err: 'À corriger', warn: 'À vérifier', ok: 'Conforme', info: 'Info' };
+      const items = p.red.map(function (t) { return { l: 'err', t: t }; }).concat(p.warn.map(function (t) { return { l: 'warn', t: t }; })).concat(p.checks.map(function (c) { return { l: c.level, t: c.text }; })).sort(function (a, b) { return order[a.l] - order[b.l]; });
+      let y = FY1 - 18;
+      items.forEach(function (it) { if (y < CY + CH + 8) return; P.T(lab[it.l], FX0 + 4, y, 7.5, true); CutSheet.wrap(it.t, 7.5, 210).forEach(function (ln) { P.T(ln, FX0 + 28, y, 7.5, false); y -= 3.6; }); y -= 1.2; });
+      notesBL(P, '', ['Règles de prudence du site : elles ne remplacent ni les essais d\'une norme ni un calcul de structure.']);
+      add(P, Object.assign({}, C0, { title: 'Contrôles de conception', rep: 'CTRL', name: 'Contrôles', qty: '—', scale: '—' }));
+    }
+    const N = pages.length;
+    pages.forEach(function (pg, i) { if (pg.P) { pg.C.sheet = (i + 1) + ' / ' + N; frame(pg.P, pg.C); } });
+    return pages;
+  }
+
+  /* perspective isométrique simple : prismes remplis du plus loin au plus près */
+  function isoDraw(P, prs, x0, y0, w, h) {
+    const V = [0.62, -0.62, 0.48], n = Math.hypot(V[0], V[1], V[2]); V[0] /= n; V[1] /= n; V[2] /= n;
+    const R = [-V[1], V[0], 0], rn = Math.hypot(R[0], R[1]); R[0] /= rn; R[1] /= rn;
+    const U = [V[1] * R[2] - V[2] * R[1], V[2] * R[0] - V[0] * R[2], V[0] * R[1] - V[1] * R[0]];
+    const pr = function (q) { return [q[0] * R[0] + q[1] * R[1] + q[2] * R[2], q[0] * U[0] + q[1] * U[1] + q[2] * U[2]]; };
+    let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+    prs.forEach(function (o) { o.poly.forEach(function (q) { [o.z0, o.z1].forEach(function (z) { const r = pr([q[0], q[1], z]); a0 = Math.min(a0, r[0]); a1 = Math.max(a1, r[0]); b0 = Math.min(b0, r[1]); b1 = Math.max(b1, r[1]); }); }); });
+    const s = Math.min(w / (a1 - a0), h / (b1 - b0)), M = function (q) { const r = pr(q); return [x0 + (r[0] - a0) * s + (w - (a1 - a0) * s) / 2, y0 + (r[1] - b0) * s]; };
+    const depth = function (o) { let c = [0, 0, 0]; o.poly.forEach(function (q) { c[0] += q[0]; c[1] += q[1]; }); c[0] /= o.poly.length; c[1] /= o.poly.length; c[2] = (o.z0 + o.z1) / 2; return c[0] * V[0] + c[1] * V[1] + c[2] * V[2]; };
+    prs.slice().sort(function (a, b) { return depth(a) - depth(b); }).forEach(function (o) {
+      const g = o.role === 'plate' ? (o.top ? 0.9 : 0.86) : o.role === 'slide' ? 0.8 : 0.7;
+      for (let k = 0; k < o.poly.length; k++) {
+        const q = o.poly[k], r = o.poly[(k + 1) % o.poly.length], nx = r[1] - q[1], ny = -(r[0] - q[0]);
+        if (nx * V[0] + ny * V[1] <= 0) continue;
+        const lit = Math.abs(nx) > Math.abs(ny) ? g - 0.12 : g;
+        P.poly([M([q[0], q[1], o.z0]), M([r[0], r[1], o.z0]), M([r[0], r[1], o.z1]), M([q[0], q[1], o.z1])], lit, 0.2, 0.15);
+      }
+      P.poly(o.poly.map(function (q) { return M([q[0], q[1], o.z1]); }), Math.min(0.97, g + 0.12), 0.2, 0.15);
+    });
+  }
+
+  /* contour d'une pièce plate (sens trigo), encoches aux angles pour les tablettes */
+  function flatContour(q, notch) {
+    const a = q.a, b = q.b;
+    if (!notch) return [[0, 0], [a, 0], [a, b], [0, b]];
+    const nx = notch[0], ny = notch[1];
+    return [[nx, 0], [a - nx, 0], [a - nx, ny], [a, ny], [a, b - ny], [a - nx, b - ny], [a - nx, b], [nx, b], [nx, b - ny], [0, b - ny], [0, ny], [nx, ny]];
+  }
+
+  /* ---- PDF : pages paysage du dossier et pages portrait de la feuille de débit ---- */
+  function pdf(pages) {
+    const objs = ['<< /Type /Catalog /Pages 2 0 R >>', null, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'], kids = [];
+    pages.forEach(function (pg) {
+      const c = pg.raw != null ? pg.raw : pg.P.o.join('\n'), portrait = pg.raw != null, pi = objs.length + 1;
+      objs.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + f((portrait ? 210 : PW) * MM) + ' ' + f((portrait ? 297 : PH) * MM) + '] /Contents ' + (pi + 1) + ' 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>');
+      objs.push('<< /Length ' + c.length + ' >>\nstream\n' + c + '\nendstream'); kids.push(pi + ' 0 R');
+    });
+    objs[1] = '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + kids.length + ' >>';
+    let s = '%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n'; const off = [];
+    objs.forEach(function (ob, i) { off.push(s.length); s += (i + 1) + ' 0 obj\n' + ob + '\nendobj\n'; });
+    const xr = s.length;
+    s += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' + off.map(function (v) { return ('000000000' + v).slice(-10) + ' 00000 n \n'; }).join('') + 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF\n';
+    const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 255;
+    return u;
+  }
+
+  /* ---- DXF d'une pièce plate (R12, mm, calques CONTOUR et REPERE) ---- */
+  function flatDxf(q, notch, label) {
+    const pts = flatContour(q, notch), o = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'TABLES', '0', 'TABLE', '2', 'LAYER', '70', '2',
+      '0', 'LAYER', '2', 'CONTOUR', '70', '0', '62', '7', '6', 'CONTINUOUS', '0', 'LAYER', '2', 'REPERE', '70', '0', '62', '3', '6', 'CONTINUOUS', '0', 'ENDTAB', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES',
+      '0', 'POLYLINE', '8', 'CONTOUR', '66', '1', '10', '0', '20', '0', '30', '0', '70', '1'];
+    pts.forEach(function (r) { o.push('0', 'VERTEX', '8', 'CONTOUR', '10', dxfNum(r[0]), '20', dxfNum(r[1]), '30', '0'); });
+    o.push('0', 'SEQEND', '8', 'CONTOUR', '0', 'TEXT', '8', 'REPERE', '10', '0', '20', '-12', '30', '0', '40', '6', '1', dxfAscii(label), '0', 'ENDSEC', '0', 'EOF');
+    return o.join('\n');
+  }
+  function laserFiles(p) {
+    const mat = asc(p.matLabel);
+    return sheetItems(p).map(function (q) {
+      const notch = q.ref === 'TB' ? [p.lx, p.ly] : null;
+      return { name: asc(q.ref + ' ' + q.name) + ' - ' + mat + ' ' + String(q.e).replace('.', ',') + ' mm - x' + q.qty + '.dxf', data: flatDxf(q, notch, q.ref + ' - ' + q.name + ' - ep. ' + q.e + ' mm - x' + q.qty) };
+    });
+  }
+
+  /* ---- ZIP sans compression (méthode « stored ») ---- */
+  const CRC = (function () { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t.push(c >>> 0); } return t; })();
+  function zip(files) {
+    const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+    const u16 = function (v) { return [v & 255, (v >>> 8) & 255]; }, u32 = function (v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; };
+    files.forEach(function (fl) {
+      const name = enc.encode(fl.name), data = typeof fl.data === 'string' ? enc.encode(fl.data) : fl.data;
+      let c = 0xFFFFFFFF; for (let i = 0; i < data.length; i++) c = CRC[(c ^ data[i]) & 255] ^ (c >>> 8); c = (c ^ 0xFFFFFFFF) >>> 0;
+      const head = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0x5421), u32(c), u32(data.length), u32(data.length), u16(name.length), u16(0));
+      parts.push(new Uint8Array(head), name, data);
+      cen.push({ name: name, c: c, n: data.length, off: off });
+      off += head.length + name.length + data.length;
+    });
+    const cstart = off;
+    cen.forEach(function (e) { const h = [].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x5421), u32(e.c), u32(e.n), u32(e.n), u16(e.name.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(e.off)); parts.push(new Uint8Array(h), e.name); off += h.length + e.name.length; });
+    parts.push(new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(cen.length), u16(cen.length), u32(off - cstart), u32(cstart), u16(0))));
+    return new Blob(parts, { type: 'application/zip' });
+  }
+
+  function dl(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  /* un seul fichier : le dossier PDF et les DXF dans un ZIP */
+  function download(p, msg) {
+    const base = asc((current ? current.name : 'Meuble') + ' ' + fmt(p.L) + 'x' + fmt(p.W) + 'x' + fmt(p.H + (p.sub ? p.sub.H : 0)));
+    const pages = build(p), bytes = pdf(pages), L = laserFiles(p);
+    const files = [{ name: base + ' - dossier de fabrication.pdf', data: bytes }].concat(L.map(function (x) { return { name: 'DXF decoupe/' + x.name, data: x.data }; }));
+    try {
+      dl(zip(files), base + ' - dossier de fabrication.zip');
+      if (msg) msg.textContent = 'ZIP prêt (dossier Téléchargements) : dossier PDF de ' + pages.length + ' pages' + (L.length ? ' et ' + L.length + ' DXF de pièces plates.' : '. Pas de pièce plate à découper : tout se coupe à la scie.');
+    } catch (e) { if (msg) msg.textContent = 'Téléchargement impossible ici.'; }
+  }
+  return { build: build, pdf: pdf, laserFiles: laserFiles, zip: zip, download: download };
+})();
+
 /* ---------- Texte des profils ---------- */
 // Un seul tube : « Tube carré 30x30x2 mm » ; deux profils : pieds et cadres, avec le sens du tube
 function tubesText(p, times) {
@@ -3278,7 +3665,7 @@ function render() {
   el('metalCustom').style.display = el('metal').value === 'custom' ? '' : 'none';
   el('upFields').style.display = el('upOn').checked ? '' : 'none';
 
-  let html = '<section class="modelhead"><h2>' + current.name + '</h2><p>' + current.desc + '</p><div class="noprint" style="margin-top:10px"><div class="row2"><div class="field"><label for="fDlType">Fichier à télécharger</label><select id="fDlType"><option value="pdf"' + (fDlSel === 'pdf' ? ' selected' : '') + '>PDF : plan complet avec toutes les cotes</option><option value="dxf"' + (fDlSel === 'dxf' ? ' selected' : '') + '>DXF : vues cotées et pièces à découper (DAO)</option><option value="step"' + (fDlSel === 'step' ? ' selected' : '') + '>STEP : modèle 3D à modifier (Inventor, SolidWorks, FreeCAD)</option></select></div></div><div><button type="button" class="primary" id="pdfBtn">Télécharger le fichier</button> <span class="note" id="fDlMsg"></span></div><p class="hint" id="fDlHint" style="margin:8px 0 0">' + FDL_HINT[fDlSel] + '</p><div id="fDlBox"></div></div></section>';
+  let html = '<section class="modelhead"><h2>' + current.name + '</h2><p>' + current.desc + '</p><div class="noprint" style="margin-top:10px"><div class="row2"><div class="field"><label for="fDlType">Fichier à télécharger</label><select id="fDlType"><option value="pdf"' + (fDlSel === 'pdf' ? ' selected' : '') + '>PDF : plan complet avec toutes les cotes</option><option value="dxf"' + (fDlSel === 'dxf' ? ' selected' : '') + '>DXF : vues cotées et pièces à découper (DAO)</option><option value="step"' + (fDlSel === 'step' ? ' selected' : '') + '>STEP : modèle 3D à modifier (Inventor, SolidWorks, FreeCAD)</option><option value="dossier"' + (fDlSel === 'dossier' ? ' selected' : '') + '>Dossier de fabrication : PDF aux normes + DXF des pièces (ZIP)</option></select></div></div><div><button type="button" class="primary" id="pdfBtn">Télécharger le fichier</button> <span class="note" id="fDlMsg"></span></div><p class="hint" id="fDlHint" style="margin:8px 0 0">' + FDL_HINT[fDlSel] + '</p><div id="fDlBox"></div></div></section>';
 
   if (p.err.length) {
     box.innerHTML = html + '<div class="banners">' + p.err.map(function (m) { return '<div class="banner err">' + m + '</div>'; }).join('') + '</div>';
@@ -5822,12 +6209,13 @@ function updateTubeUI() {
       const sel = el('fDlType');
       if (sel && sel.value === 'dxf') { downloadFurnDxf(); return; }
       if (sel && sel.value === 'step') { downloadFurnStep(); return; }
+      if (sel && sel.value === 'dossier') { if (lastPlan && current) FabDoc.download(lastPlan, el('fDlMsg')); return; }
       try { window.print(); } catch (e) { /* ignore */ }
     }
   });
   document.addEventListener('change', function (ev) {
     if (ev.target && ev.target.id === 'fDlType') {
-      fDlSel = ev.target.value === 'dxf' ? 'dxf' : ev.target.value === 'step' ? 'step' : 'pdf';
+      fDlSel = ev.target.value === 'dxf' ? 'dxf' : ev.target.value === 'step' ? 'step' : ev.target.value === 'dossier' ? 'dossier' : 'pdf';
       el('fDlHint').textContent = FDL_HINT[fDlSel]; el('fDlMsg').textContent = ''; el('fDlBox').innerHTML = '';
     }
   });
