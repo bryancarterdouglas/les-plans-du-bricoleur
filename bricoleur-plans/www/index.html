@@ -1434,7 +1434,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.69</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.70</span></p>
 </div>
 
 <script>
@@ -1920,7 +1920,7 @@ const CutSheet = (function () {
   const esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   const ang = function (a) { return a < 0.5 ? 'droite' : n1(a) + '°'; };
   const angled = function (q) { return q.a1 >= 0.5 || q.a2 >= 0.5; };
-  const sense = function (q) { return q.a1 >= 0.5 && q.a2 >= 0.5 && q.s1 && q.s2 ? (q.s1 === q.s2 ? 'en trapèze' : 'parallèles') : ''; };
+  const sense = function (q) { if (q.tw) return 'coupes tournées de ' + q.tw + '° l\'une par rapport à l\'autre'; return q.a1 >= 0.5 && q.a2 >= 0.5 && q.s1 && q.s2 ? (q.s1 === q.s2 ? 'en trapèze' : 'parallèles') : ''; };
   const faceTxt = function (q, short) { return typeof q.face === 'string' ? q.face : (short ? 'face de ' : 'sur la face de ') + n1(q.face) + (short ? '' : ' mm'); };
   const cutsTxt = function (q) { return angled(q) ? ang(q.a1) + ' / ' + ang(q.a2) : 'droite aux 2 bouts'; };
   const pl = function (n, w) { return n + ' ' + w + (n > 1 ? 's' : ''); };
@@ -2051,7 +2051,7 @@ const CutSheet = (function () {
       if (g.note) h += '<p class="csnote csg-note">' + esc(g.note) + '</p>';
       h += '<div class="csrows">' + g.pcs.map(function (q) {
         const sn = sense(q);
-        const more = [sn, q.Lmin != null && Math.abs(q.Lmin - q.L) > 0.05 ? 'petit côté ' + n1(q.Lmin) : '', angled(q) && q.face ? faceTxt(q) : ''].filter(Boolean);
+        const more = [sn, q.Lmin != null && Math.abs(q.Lmin - q.L) > 0.05 ? (q.tw ? 'à l\'axe ' : 'petit côté ') + n1(q.Lmin) : '', angled(q) && q.face ? faceTxt(q) : ''].filter(Boolean);
         return '<div class="csr"><span class="csrep">' + esc(q.rep) + '</span><span class="csq">' + q.qty + '<small> ×</small></span>' +
           '<span class="csl"><b>' + n1(q.L) + '</b> mm</span>' + svgShape(q) +
           '<span class="csc"><b>' + cutsTxt(q) + '</b>' + (more.length ? ' · ' + esc(more.join(' · ')) : '') + '</span><span class="csn">' + esc(q.name) + '</span></div>';
@@ -2086,7 +2086,7 @@ const CutSheet = (function () {
       if (g.note) L.push(g.note.replace(/ Croquis :.*$/, ''));
       g.pcs.forEach(function (q) {
         const sn = sense(q);
-        L.push('- ' + q.qty + ' x ' + n1(q.L) + ' mm, ' + (angled(q) ? 'coupes ' + ang(q.a1) + ' / ' + ang(q.a2) + (sn ? ' ' + sn : '') + ', longueur sur l\'arête la plus longue' + (q.Lmin != null && Math.abs(q.Lmin - q.L) > 0.05 ? ', petit côté ' + n1(q.Lmin) + ' mm' : '') + (q.face ? ', angle ' + faceTxt(q) : '') : 'coupe droite') + ' (rep. ' + q.rep + ' : ' + q.name + ')');
+        L.push('- ' + q.qty + ' x ' + n1(q.L) + ' mm, ' + (angled(q) ? 'coupes ' + ang(q.a1) + ' / ' + ang(q.a2) + (sn ? ' ' + sn : '') + ', longueur sur l\'arête la plus longue' + (q.Lmin != null && Math.abs(q.Lmin - q.L) > 0.05 ? (q.tw ? ', à l\'axe ' : ', petit côté ') + n1(q.Lmin) + ' mm' : '') + (q.face ? ', angle ' + faceTxt(q) : '') : 'coupe droite') + ' (rep. ' + q.rep + ' : ' + q.name + ')');
       });
     });
     if (P.plates.length) {
@@ -2168,7 +2168,7 @@ const CutSheet = (function () {
         T(String(q.rep), C.rep, yt, 10, true);
         T(String(q.qty) + ' ×', C.q, yt, 10.5, true, 'r');
         T(n1(q.L), C.l, yt, 11.5, true);
-        if (ll) T('petit côté ' + n1(q.Lmin), C.l, yt - 3.8, 7, false, '', 0.3);
+        if (ll) T((q.tw ? 'à l\'axe ' : 'petit côté ') + n1(q.Lmin), C.l, yt - 3.8, 7, false, '', 0.3);
         T(cutsTxt(q), C.c, yt, 9, angled(q));
         sl.forEach(function (ln, i) { T(ln, C.c, yt - 3.8 - i * 3.2, 7, false, '', 0.3); });
         const sh = shape(q, 38, 7), sx = C.s, sy = y - 2.2;
@@ -2410,7 +2410,7 @@ const FIXED_PLANS = {
   caisse: {
     title: 'Caisse à outils modulable lourde',
     desc: 'Caisse de chantier en aluminium soudé, sur châssis à roulettes, au format d\'une palette EPAL (1200 × 800). Couvercle étanche à panneau d\'outils, abattant avant, grand tiroir à consommables, râtelier, places pour une valise Beta et un sac Hilti, rack pour la bouteille de gaz et l\'extincteur, enrouleur et prises pour recharger les batteries.',
-    files: [['plans/caisse-modulable-dossier.pdf', 'Dossier PDF : débit, étapes, plans cotés', 'Caisse a outils modulable lourde - dossier de fabrication.pdf'], ['plans/caisse-modulable-dxf.zip', 'DXF découpe laser (46 pièces)', 'Caisse a outils modulable lourde - DXF decoupe laser.zip'], ['plans/caisse-modulable.step', 'Modèle 3D STEP (Inventor, SolidWorks)', 'Caisse a outils modulable lourde.step']],
+    files: [['plans/caisse-modulable-dossier.pdf', 'Dossier PDF : débit, étapes, plans cotés', 'Caisse a outils modulable lourde - dossier de fabrication.pdf'], ['plans/caisse-modulable-dxf.zip', 'DXF découpe laser (46 pièces)', 'Caisse a outils modulable lourde - DXF decoupe laser.zip'], ['plans/caisse-modulable.step', 'Modèle 3D STEP (Inventor, SolidWorks)', 'Caisse a outils modulable lourde.step'], ['plans/caisse-modulable-fabrication.step', 'STEP de fabrication : une pièce par solide, nommée par son repère', 'Caisse a outils modulable lourde - fabrication.step']],
     imgs: [['plans/caisse-modulable-ouverte.webp', 'Caisse ouverte : couvercle, abattant et tiroir ouverts'], ['plans/caisse-modulable-fermee.webp', 'Caisse fermée, prête au transport']],
     specs: [
       ['Encombrement', '1600 × 950 mm environ (poignées et rack compris), hauteur 1,2 m à la poignée'],
@@ -2430,7 +2430,7 @@ const FIXED_PLANS = {
         ['A5', 'Montants avant', '8 × 500, de chaque côté de l\'ouverture', 2],
         ['A6', 'Plancher intermédiaire', '1192 × 792, sans trou (l\'eau ne coule pas dans le tiroir)', 1],
         ['A7', 'Rail perforé arrière', '1188 × 40, 45 trous Ø6,5 au pas de 25', 1],
-        ['A8', 'Rails perforés des côtés', '752 × 40, 29 trous Ø6,5 au pas de 25', 2],
+        ['A8', 'Rails perforés des côtés', '748 × 40, 29 trous Ø6,5 au pas de 25', 2],
         ['A9', 'Butées de fond (valise et sac)', '400 × 30, 340 × 30 et 140 × 30', 3],
         ['A10', 'Supports des tubes d\'apport (ép. 5)', '70 × 195, 3 trous Ø52', 3],
         ['A11', 'Pattes à sangle', '12 × 30, trou Ø8', 2],
@@ -2451,7 +2451,7 @@ const FIXED_PLANS = {
       { name: 'C · Abattant (tôle alu ép. 4)', rows: [
         ['C1', 'Porte', '1180 × 500, angles R10', 1],
         ['C2', 'Rebord haut (plat 20 × 4 soudé à 90°)', '1168', 1],
-        ['C3', 'Panneau perforé intérieur (alu 2 mm)', '1100 × 420, 176 trous Ø6,5 au pas de 50', 1],
+        ['C3', 'Panneau perforé intérieur (alu 2 mm)', '1100 × 420, 168 trous Ø6,5 au pas de 50', 1],
         ['C4', 'Entretoises du panneau', 'rond Ø16 × 14,5', 6]
       ] },
       { name: 'D · Tiroir à consommables (tôle alu ép. 4)', rows: [
@@ -2477,9 +2477,9 @@ const FIXED_PLANS = {
         ['F7', 'Platines de renfort de levage (ép. 10)', '120 × 56, trou Ø17', 4]
       ] },
       { name: 'G · Rack bouteille et extincteur (alu)', rows: [
-        ['G1', 'Dosseret (ép. 5)', '680 × 680, angles R15', 1],
-        ['G2', 'Berceau bas fermé (ép. 5)', '240 × 780, angles R15, trous Ø146 et Ø166', 1],
-        ['G3', 'Berceau haut en U (ép. 5)', '240 × 780, angles R15, découpes en U + 4 trous Ø17', 1],
+        ['G1', 'Dosseret (ép. 5)', '680 × 677, angles R15', 1],
+        ['G2', 'Berceau bas fermé (ép. 5)', '235 × 780, angles R15, trous Ø146 et Ø166', 1],
+        ['G3', 'Berceau haut en U (ép. 5)', '235 × 780, angles R15, découpes en U + 4 trous Ø17', 1],
         ['G4', 'Semelle (ép. 3)', '240 × 780', 1],
         ['G5', 'Coupelles au sol (tronçons de tube alu, hauteur 25)', 'environ Ø160 × 5 et Ø180 × 5, à adapter au fond de la bouteille et de l\'extincteur', 2],
         ['G6', 'Cage de la bouteille (ép. 5)', 'face 190 × 153, demi-anneau et toit ≈ 111 × 190 (2 oreilles Ø17)', 1],
@@ -7673,6 +7673,7 @@ const torchTool = (function () {
         UV = rings.map(function (l) { return l.pts.map(function (p) { return [dt(p, X0), dt(p, Y0)]; }); });
       }
       const sU = SM && SM.sU || 1, sV = SM && SM.sV || 1;
+      let stripMesh = null;
       if (SM && SM.k === 'rev') {
         /* faces de révolution sans arête de couture : deux boucles qui font le tour complet */
         const wind = UV.map(function (q) { return q.length > 1 ? Math.round((q[q.length - 1][0] - q[0][0] + (function () { let d = q[0][0] - q[q.length - 1][0]; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; })()) / (2 * Math.PI)) : 0; });
@@ -7688,6 +7689,14 @@ const torchTool = (function () {
         if (full.length === 2) {
           const mk = function (k) { let q = UV[k].map(function (u, j) { return { u: u.slice(), p: rings[k].pts[j] }; }); if (wind[k] < 0) q.reverse(); let m = 0; q.forEach(function (o, j) { if (o.u[0] < q[m].u[0]) m = j; }); q = q.slice(m).concat(q.slice(0, m)); for (let j = 1; j < q.length; j++) { while (q[j].u[0] < q[j - 1].u[0] - 1e-9) q[j].u[0] += 2 * Math.PI; } const s = q[0].u[0]; q.forEach(function (o) { o.u[0] -= s; }); q.push({ u: [q[0].u[0] + 2 * Math.PI, q[0].u[1]], p: q[0].p }); return q; };
           const a = mk(full[0]), b = mk(full[1]).reverse(), poly = a.concat(b);
+          if (UV.length === 2 && !SM.angV) {
+            /* tube coupé droit ou en biais aux deux bouts : bande entre les deux bords, maillée colonne par colonne
+               (chaque bord donne v en fonction de u), plus juste qu'un découpage du contour déroulé */
+            const A0 = mk(full[0]), B0 = mk(full[1]);
+            const vAt = function (q, u) { let j = 1; while (j < q.length - 1 && q[j].u[0] < u) j++; const p0 = q[j - 1], p1 = q[j], du = p1.u[0] - p0.u[0]; return du > 1e-12 ? p0.u[1] + (p1.u[1] - p0.u[1]) * (u - p0.u[0]) / du : p1.u[1]; };
+            const sa = UV[full[0]].reduce(function (m, u) { return Math.min(m, u[0]); }, Infinity), sb = UV[full[1]].reduce(function (m, u) { return Math.min(m, u[0]); }, Infinity);
+            stripMesh = { A: A0, B: B0, sa: sa, sb: sb, vAt: vAt, n: Math.max(48, A0.length, B0.length, nArc(sU, 2 * Math.PI)) };
+          }
           const others = UV.map(function (q, k) { return k; }).filter(function (k) { return full.indexOf(k) < 0; });
           rings.splice(0, rings.length, { pts: poly.map(function (o) { return o.p; }) }); UV = [poly.map(function (o) { return o.u; })];
           others.forEach(function () { skipped++; });
@@ -7701,6 +7710,14 @@ const torchTool = (function () {
       if (light) return;
       const hide = big && SM && SM.typ && SM.typ !== 'sph' && !sense;
       if (!hide) loops.forEach(function (l) { l.ed.forEach(function (o) { if (o.id >= 0 && out.done) { if (out.done.has(o.id)) return; out.done.add(o.id); } const L = o.L; for (let k = 1; k < L.length; k++) out.seg(L[k - 1], L[k]); }); });
+      if (stripMesh) {
+        const S = stripMesh, F = SM.F, n = S.n, two = 2 * Math.PI, wrap = function (x) { x %= two; return x < 0 ? x + two : x; };
+        const col = function (k) { const ur = two * k / n, uab = S.sa + ur; return [SM.P(uab, S.vAt(S.A, ur)), SM.P(uab, S.vAt(S.B, wrap(uab - S.sb)))]; };
+        const put = function (t) { if (near(t[0], t[1]) || near(t[1], t[2]) || near(t[0], t[2])) return; const c = [(t[0][0] + t[1][0] + t[2][0]) / 3, (t[0][1] + t[1][1] + t[2][1]) / 3, (t[0][2] + t[1][2] + t[2][2]) / 3], w = V3(c, F.o), rad = V3(w, ad([0, 0, 0], F.z, dt(w, F.z))); if ((dt(cx3(V3(t[1], t[0]), V3(t[2], t[0])), rad) < 0) === sense) t = [t[0], t[2], t[1]]; out.tri(t, hide); };
+        let p = col(0); const c0 = p;
+        for (let k = 1; k <= n; k++) { const q = k === n ? c0 : col(k); put([p[0], q[0], q[1]]); put([p[0], q[1], p[1]]); p = q; }
+        return;
+      }
       /* face qui remplit tout son rectangle (u,v) : on la maille en grille, plus fidèle pour les arrondis et les coudes */
       const P = [], rIdx = [], P3 = [];
       const RU = [];
@@ -7710,7 +7727,9 @@ const torchTool = (function () {
         q.forEach(function (u) { u0 = Math.min(u0, u[0]); u1 = Math.max(u1, u[0]); v0 = Math.min(v0, u[1]); v1 = Math.max(v1, u[1]); });
         for (let k = 0; k < q.length; k++) { const a = q[k], b = q[(k + 1) % q.length]; ar += a[0] * b[1] - b[0] * a[1]; }
         const box = (u1 - u0) * (v1 - v0);
-        if (box > 1e-12 && Math.abs(ar / 2) > 0.985 * box) {
+        const eu = 1e-4 * (u1 - u0) + 1e-9, evv = 1e-4 * (v1 - v0) + 1e-9;
+        const onBox = q.every(function (u) { return Math.abs(u[0] - u0) < eu || Math.abs(u[0] - u1) < eu || Math.abs(u[1] - v0) < evv || Math.abs(u[1] - v1) < evv; });
+        if (box > 1e-12 && Math.abs(ar / 2) > 0.985 * box && onBox) {
           const nu = SM.k === 'bs' ? bsN + 2 : nArc(sU, u1 - u0), nv = SM.k === 'bs' ? bsN + 2 : (SM.angV ? nArc(sV, v1 - v0) : 1), G = [];
           for (let a = 0; a <= nu; a++) { G.push([]); for (let b = 0; b <= nv; b++) G[a].push(SM.P(u0 + (u1 - u0) * a / nu, v0 + (v1 - v0) * b / nv)); }
           const flip = !sense;
@@ -7989,13 +8008,15 @@ const torchTool = (function () {
     let u = bigPlane(d), v = cx(d, u);
     let [u0, u1] = rng(u), [v0, v1] = rng(v);
     if (v1 - v0 > u1 - u0) { const x = u; u = v; v = sc(x, -1); [u0, u1] = rng(u); [v0, v1] = rng(v); }
-    const W = u1 - u0, H = v1 - v0;
-    if (lat / At > 0.8 && L > 2 * W) {
+    let W = u1 - u0, H = v1 - v0;
+    /* barre ronde : un bout de tube court (pied, branche) reste une barre dès 1,5 × son diamètre */
+    const rnd0 = F.some(function (f) { return f.typ === 'cyl' && f.cvx && Math.abs(Math.abs(dt(nz(f.z), d)) - 1) < 1e-3 && Math.abs(2 * f.R - W) < Math.max(0.6, W * 0.04); });
+    if (lat / At > 0.8 && L > (rnd0 ? 1.5 : 2) * W) {
       let prof, t = 0, round = false, sym = 'all', kind = '';
       const cyl = F.filter(function (f) { return f.typ === 'cyl' && Math.abs(Math.abs(dt(nz(f.z), d)) - 1) < 1e-3; });
       const outer = cyl.filter(function (f) { return f.cvx && Math.abs(2 * f.R - W) < Math.max(0.6, W * 0.04); })[0];
       if (outer && Math.abs(W - H) < 0.3) {
-        round = true; const inner = cyl.filter(function (f) { return !f.cvx && f.R < outer.R; }).sort(function (a, b) { return b.R - a.R; })[0];
+        round = true; W = H = 2 * outer.R; const inner = cyl.filter(function (f) { return !f.cvx && f.R < outer.R; }).sort(function (a, b) { return b.R - a.R; })[0];
         t = inner ? outer.R - inner.R : 0; prof = (t ? 'Tube rond Ø ' : 'Rond plein Ø ') + f1(W) + (t ? ' × ' + f1(t) : ''); kind = t ? 'TR' : 'RP';
       } else {
         const Ou = offs(u), Ov = offs(v), ok = function (O, w) { return O.length && Math.abs(O[O.length - 1] - O[0] - w) < 0.3; };
@@ -8020,7 +8041,14 @@ const torchTool = (function () {
       const side = function (c, k) { if (c.a < 0.5 || !c.ok) return ''; const sl = -dt(c.n, g) / dt(c.n, d); return (k ? -sl : sl) > 0 ? 'top' : 'bot'; };
       let s1 = side(cut[0], 0), s2 = side(cut[1], 1);
       const dd = function (c) { return c.a >= 0.5 && c.ok ? Wg * Math.tan(c.a / deg) : 0; };
-      const Lmin = L - (s1 && s2 && s1 !== s2 ? Math.max(dd(cut[0]), dd(cut[1])) : dd(cut[0]) + dd(cut[1]));
+      /* deux coupes en biais qui ne sont pas dans le même plan (ex. montant d'un cadre en 3D) : angle entre elles */
+      let tw = 0;
+      if (cut[0].a >= 0.5 && cut[1].a >= 0.5 && cut[0].ok && cut[1].ok) {
+        const ga = sub(cut[0].n, sc(d, dt(cut[0].n, d))), gb = sub(cut[1].n, sc(d, dt(cut[1].n, d)));
+        if (hyp(ga) > 1e-6 && hyp(gb) > 1e-6) { const c = Math.abs(dt(nz(ga), nz(gb))); if (c < 0.97) tw = Math.round(Math.acos(c) * deg / 5) * 5; }
+      }
+      if (tw) { s1 = 'bot'; s2 = 'bot'; }
+      const Lmin = tw ? L - (dd(cut[0]) + dd(cut[1])) / 2 : L - (s1 && s2 && s1 !== s2 ? Math.max(dd(cut[0]), dd(cut[1])) : dd(cut[0]) + dd(cut[1]));
       /* même pièce vue dans l'autre sens : écriture unique */
       let a1 = cut[0].ok ? cut[0].a : -1, a2 = cut[1].ok ? cut[1].a : -1;
       if (a2 > a1) { let x = a1; a1 = a2; a2 = x; x = s1; s1 = s2; s2 = x; }
@@ -8035,7 +8063,7 @@ const torchTool = (function () {
       if ((kind === 'TR' || kind === 'RP') && (vRatio < 0.75 || vRatio > 1.25)) return null;
       if (kind === 'X' && (!cut[0].ok || !cut[1].ok || vol > 1.02 * W * H * L || lat / At < 0.9)) return null;
       if (cyl.some(function (f) { return f.cvx; }) && !round && kind !== 'X' && (!cut[0].ok || !cut[1].ok)) return null;
-      return { k: 'bar', kind: kind, prof: prof, W: r1(W), H: r1(H), t: r1(t), L: Math.round(L * 2) / 2, Lmin: Math.round(Lmin * 2) / 2, a1: a1, a2: a2, s1: s1, s2: s2, Wg: r1(Wg),
+      return { k: 'bar', kind: kind, prof: prof, W: r1(W), H: r1(H), t: r1(t), L: Math.round(L * 2) / 2, Lmin: Math.round(Lmin * 2) / 2, a1: a1, a2: a2, s1: s1, s2: s2, tw: tw, Wg: r1(Wg),
         face: angled && Math.abs(W - H) > 0.3 ? (Math.abs(Wg - W) < 0.5 ? r1(W) : Math.abs(Wg - H) < 0.5 ? r1(H) : r1(Wg)) : null, sym: sym, holes: holes,
         kgm: (kind === 'TC' ? 2 * t * (W + H - 2 * t) : kind === 'TR' ? Math.PI * (W - t) * t : kind === 'RP' ? Math.PI * W * W / 4 : kind === 'PL' ? W * H : kind === 'L' ? t * (W + H - t) : vol / Math.max(1, (L + Lmin) / 2)) * 7.85 / 1000, drop: !round || angled || kind === 'RP' };
     }
@@ -9292,10 +9320,10 @@ const torchTool = (function () {
       nb++; if (b.a1 < 0 || b.a2 < 0) prof++;
       if (!G[b.prof]) { G[b.prof] = { prof: b.prof, mat: '', kgm: b.kgm, pcs: [], m: {} }; order.push(b.prof); }
       const g = G[b.prof], a1 = Math.max(0, b.a1), a2 = Math.max(0, b.a2), ang = a1 >= 0.5 || a2 >= 0.5;
-      const k = [b.L, ang ? b.Lmin : '', a1, a2, b.s1, b.s2, hTxt(b.holes), b.a1 < 0 || b.a2 < 0].join('|');
+      const k = [b.L, ang ? b.Lmin : '', a1, a2, b.s1, b.s2, b.tw || 0, hTxt(b.holes), b.a1 < 0 || b.a2 < 0].join('|');
       if (!g.m[k]) {
         const nmx = [b.nm, hTxt(b.holes), b.a1 < 0 || b.a2 < 0 ? 'bout profilé (gueule de loup) à tracer' : ''].filter(Boolean).join(', ');
-        g.m[k] = { name: nmx, qty: 0, L: b.L, Lmin: ang ? b.Lmin : null, a1: a1, a2: a2, s1: b.s1, s2: b.s2, face: b.face, w: ang ? b.Wg : 0, sym: b.sym };
+        g.m[k] = { name: nmx, qty: 0, L: b.L, Lmin: ang ? b.Lmin : null, a1: a1, a2: a2, s1: b.s1, s2: b.s2, tw: b.tw || 0, face: b.face, w: ang ? b.Wg : 0, sym: b.sym };
         g.pcs.push(g.m[k]);
       }
       g.m[k].qty++;

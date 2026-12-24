@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.69"
+version: "1.0.70"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Export STEP des meubles (tubes creux, coupes à 45°, panneaux) et lecteur STEP plus complet : noms des pièces, tôles et plateaux, tuyauterie stricte, tableau des autres pièces."
+releaseNotes: "Caisse à outils modulable : STEP de fabrication (une pièce par solide), cotes corrigées dans le dossier PDF et les DXF. Lecteur STEP : tubes ronds coupés en biais aux deux bouts bien lus, coupes tournées signalées."
