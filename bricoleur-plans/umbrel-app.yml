@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.67"
+version: "1.0.68"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Nouvelle section Servantes : plan de la caisse à outils modulable lourde, avec débit, accessoires et ordre de fabrication."
+releaseNotes: "Caisse à outils modulable lourde : débit aux cotes quart sur quart, et téléchargement du dossier PDF, des DXF de découpe laser et du modèle STEP."
