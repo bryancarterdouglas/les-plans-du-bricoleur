@@ -235,6 +235,7 @@ td.cheap{color:var(--ok-ink);font-weight:600}
 .pltab th,.pltab td{padding-left:5px;padding-right:5px}.pltab th{letter-spacing:0}.pltab th:first-child,.pltab td:first-child{padding-left:0}
 #genLayout[hidden],#fixedPlan[hidden],#mine[hidden]{display:none!important}
 .fximgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}.fximgs figure{margin:0}.fximgs img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#fff}.fximgs figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+.fxdl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.fxdl a.btn{display:inline-block;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel,#fff);color:inherit;text-decoration:none;font-weight:600;font-size:14px}
 .fxg{margin:14px 0 4px;font-size:14px}.fxtab td{white-space:normal;vertical-align:top}.fxtab td small{display:block;margin-top:2px}.fxtab td.n{white-space:nowrap}.fxspecs{color:var(--ink)}
 .plord{margin:6px 0 8px;padding-left:20px;font-size:14px;line-height:1.45}.plord li{margin-bottom:6px}
 .plnotes{margin:8px 0;padding-left:18px;font-size:13px;color:var(--muted);line-height:1.4}.plnotes li{margin-bottom:5px}.plnotes li.w{color:var(--warn-ink)}
@@ -1433,7 +1434,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.67</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.68</span></p>
 </div>
 
 <script>
@@ -2409,6 +2410,7 @@ const FIXED_PLANS = {
   caisse: {
     title: 'Caisse à outils modulable lourde',
     desc: 'Caisse de chantier en aluminium soudé, sur châssis à roulettes, au format d\'une palette EPAL (1200 × 800). Couvercle étanche à panneau d\'outils, abattant avant, grand tiroir à consommables, râtelier, places pour une valise Beta et un sac Hilti, rack pour la bouteille de gaz et l\'extincteur, enrouleur et prises pour recharger les batteries.',
+    files: [['plans/caisse-modulable-dossier.pdf', 'Dossier PDF : débit, étapes, plans cotés', 'Caisse a outils modulable lourde - dossier de fabrication.pdf'], ['plans/caisse-modulable-dxf.zip', 'DXF découpe laser (46 pièces)', 'Caisse a outils modulable lourde - DXF decoupe laser.zip'], ['plans/caisse-modulable.step', 'Modèle 3D STEP (Inventor, SolidWorks)', 'Caisse a outils modulable lourde.step']],
     imgs: [['plans/caisse-modulable-ouverte.webp', 'Caisse ouverte : couvercle, abattant et tiroir ouverts'], ['plans/caisse-modulable-fermee.webp', 'Caisse fermée, prête au transport']],
     specs: [
       ['Encombrement', '1600 × 950 mm environ (poignées et rack compris), hauteur 1,2 m à la poignée'],
@@ -2421,11 +2423,11 @@ const FIXED_PLANS = {
     ],
     groups: [
       { name: 'A · Caisse (tôle alu 5754 ép. 4)', rows: [
-        ['A1', 'Fond', '1200 × 800, 8 trous Ø10 d\'évacuation', 1],
-        ['A2', 'Dos', '1200 × 750, 6 trous Ø10 au ras du plancher', 1],
-        ['A3', 'Côtés', '800 × 750, angles soudés quart sur quart puis meulés en arrondi', 2],
-        ['A4', 'Bandeau avant (bas fixe)', '1200 × 100, 6 trous Ø10 au ras du plancher', 1],
-        ['A5', 'Montants avant', '12 × 500, de chaque côté de l\'ouverture', 2],
+        ['A1', 'Fond', '1192 × 792, 8 trous Ø10 d\'évacuation', 1],
+        ['A2', 'Dos', '1192 × 746, 6 trous Ø10 au ras du plancher', 1],
+        ['A3', 'Côtés', '792 × 746, angles soudés quart sur quart puis meulés en arrondi', 2],
+        ['A4', 'Bandeau avant (bas fixe)', '1192 × 100, 6 trous Ø10 au ras du plancher', 1],
+        ['A5', 'Montants avant', '8 × 500, de chaque côté de l\'ouverture', 2],
         ['A6', 'Plancher intermédiaire', '1192 × 792, sans trou (l\'eau ne coule pas dans le tiroir)', 1],
         ['A7', 'Rail perforé arrière', '1188 × 40, 45 trous Ø6,5 au pas de 25', 1],
         ['A8', 'Rails perforés des côtés', '752 × 40, 29 trous Ø6,5 au pas de 25', 2],
@@ -2435,10 +2437,10 @@ const FIXED_PLANS = {
         ['A12', 'Cornières d\'angle arrière (cornière alu du commerce 40 × 40 × 4)', '710, arêtes meulées', 2]
       ] },
       { name: 'B · Couvercle (tôle alu ép. 4)', rows: [
-        ['B1', 'Dessus', '1214 × 805', 1],
-        ['B2', 'Face avant (bavette comprise)', '1214 × 125', 1],
-        ['B3', 'Côtés (bavette comprise)', '805 × 125, bavette arrêtée 15 mm avant l\'arrière', 2],
-        ['B4', 'Dos', '1214 × 100, trou Ø20 du presse-étoupe à gauche', 1],
+        ['B1', 'Dessus', '1206 × 801', 1],
+        ['B2', 'Face avant (bavette comprise)', '1206 × 121', 1],
+        ['B3', 'Côtés (bavette comprise)', '801 × 121, encoche 13,5 × 25 à l\'arrière en bas ; trou Ø20 du presse-étoupe sur le côté gauche', 2],
+        ['B4', 'Dos', '1206 × 96', 1],
         ['B5', 'Panneau perforé intérieur (alu 2 mm)', '1120 × 700, 286 trous Ø6,5 au pas de 50', 1],
         ['B6', 'Entretoises du panneau', 'rond Ø16 × 21', 6],
         ['B7', 'Rebord du dessus (plat 30 × 4)', '1186 + 2 × 726', 3],
@@ -2453,9 +2455,9 @@ const FIXED_PLANS = {
         ['C4', 'Entretoises du panneau', 'rond Ø16 × 14,5', 6]
       ] },
       { name: 'D · Tiroir à consommables (tôle alu ép. 4)', rows: [
-        ['D1', 'Fond du bac', '1167 × 760, 8 trous Ø10 (un par case)', 1],
-        ['D2', 'Côtés du bac (hauteur 128)', '2 × 1167 et 2 × 760', 4],
-        ['D3', 'Cloisons des cases (alu 2 mm, hauteur 100)', '3 × 752 et 1 × 1159', 4],
+        ['D1', 'Fond du bac', '1165,6 × 760, 8 trous Ø10 (un par case)', 1],
+        ['D2', 'Côtés du bac (hauteur 124, posés sur le fond)', '2 × 1165,6 et 2 × 752', 4],
+        ['D3', 'Cloisons des cases (alu 2 mm, hauteur 100)', '3 × 752 et 1 × 1157,6', 4],
         ['D4', 'Façade (ép. 3)', '1190 × 136, angles R15', 1],
         ['D5', 'Poignée', 'rond Ø22 × 840 + 3 pattes 20 × 24 × 32', 1]
       ] },
@@ -2504,7 +2506,7 @@ const FIXED_PLANS = {
     ],
     own: 'Rangés dans la caisse : valise Beta BW 2054E-128 (400 × 300 × 140, debout), grand sac à outils Hilti (560 × 360 × 370), bouteille Arcal 1 B5 (Ø140 × 650), extincteur 6 kg (Ø160), chargeurs de batteries.',
     order: [
-      'Faire découper les tôles au laser, perçages compris : aucune pièce n\'est pliée, tout est en tôles et profilés soudés. Couper les tubes et les cornières à la scie. Les tôles de la caisse, du couvercle et du tiroir s\'assemblent quart sur quart dans les angles (cotes extérieures données sur chaque tôle).',
+      'Faire découper les tôles au laser, perçages compris : aucune pièce n\'est pliée, tout est en tôles et profilés soudés. Couper les tubes et les cornières à la scie. Les tôles de la caisse et du couvercle s\'assemblent quart sur quart dans les angles : chaque tôle s\'arrête à l\'épaisseur de sa voisine (cotes de débit données).',
       'Caisse : souder le fond, les côtés et le dos, puis le plancher intermédiaire, le bandeau et les montants avant.',
       'Souder dedans les rails perforés, les butées, les pattes à sangle ; dehors, les supports des tubes d\'apport et les cornières arrière.',
       'Couvercle : souder le dessus et la ceinture, puis le rebord sur ses entretoises, la poignée avant et les pattes à sangle ; boulonner le panneau perforé.',
@@ -2529,6 +2531,7 @@ function renderFixed(m) {
   const esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
   let h = '<h2>' + esc(P.title) + '</h2><p>' + esc(P.desc) + '</p>';
   h += '<div class="fximgs">' + P.imgs.map(function (i) { return '<figure><img src="' + i[0] + '" alt="' + esc(i[1]) + '"><figcaption>' + esc(i[1]) + '</figcaption></figure>'; }).join('') + '</div>';
+  if (P.files) h += '<div class="fxdl">' + P.files.map(function (f) { return '<a class="btn" href="' + f[0] + '" download="' + esc(f[2]) + '">' + esc(f[1]) + '</a>'; }).join('') + '</div>';
   h += '<h3 class="sub">Caractéristiques</h3><ul class="plnotes fxspecs">' + P.specs.map(function (s) { return '<li><b>' + esc(s[0]) + ' :</b> ' + esc(s[1]) + '</li>'; }).join('') + '</ul>';
   h += '<h3 class="sub">Débit</h3>';
   P.groups.forEach(function (g) {
