@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.72"
+version: "1.0.73"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Caisse à outils modulable : boutons de téléchargement lisibles (orange, en thème clair comme en thème sombre)."
+releaseNotes: "Lecteur 3D : écran de chargement (le logo se colore selon l'avancement) et lecture beaucoup plus rapide des tôles perforées (la caisse à outils s'ouvre en quelques secondes)."
