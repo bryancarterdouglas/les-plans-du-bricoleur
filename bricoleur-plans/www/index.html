@@ -1442,7 +1442,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.73</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.74</span></p>
 </div>
 
 <script>
@@ -1994,7 +1994,8 @@ const CutSheet = (function () {
       let n = 0, mm = 0;
       pcs.forEach(function (q) { n += q.qty; mm += q.qty * q.L; });
       const bins = g.bins ? layBars(g.bins, pcs, BAR, KERF) : packBars(pcs, BAR, KERF);
-      return { prof: g.prof, mat: g.mat, note: g.note || '', pcs: pcs, n: n, m: mm / 1000, kg: g.kgm ? g.kgm * mm / 1000 : 0, nb: bins.length, bins: bins, bar: BAR, kerf: KERF };
+      const need = mm + n * KERF, small = need <= Math.min(1000, BAR * 0.25);
+      return { prof: g.prof, mat: g.mat, note: g.note || '', pcs: pcs, n: n, m: mm / 1000, kg: g.kgm ? g.kgm * mm / 1000 : 0, nb: bins.length, bins: bins, bar: BAR, kerf: KERF, need: need, small: small, mm: mm };
     });
     const plates = (S.plates || []).filter(function (q) { return q.qty > 0; }).slice().sort(natural);
     const acc = (S.acc || []).filter(function (q) { return q.qty > 0; });
@@ -2053,7 +2054,13 @@ const CutSheet = (function () {
     if (!P.groups.length && !P.plates.length && !P.acc.length) return '<p class="note">Aucune pièce à débiter.</p>';
     let h = '<div class="cutsheet">';
     if ((S.sets || 1) > 1) h += '<p class="csnote"><b>Quantités pour ' + S.sets + ' ensembles</b> (déjà multipliées).</p>';
-    if (P.groups.length) h += '<div class="csbuy"><b>Barres de ' + fmt(P.groups[0].bar / 1000) + ' m à commander</b> (si tu achètes en barres) :<ul>' + P.groups.map(function (g) { return '<li><b>' + g.nb + ' ×</b> ' + esc(g.prof) + (g.mat ? ' · ' + esc(g.mat) : '') + '</li>'; }).join('') + '</ul></div>';
+    if (P.groups.length) {
+      const big = P.groups.filter(function (g) { return !g.small; }), sm = P.groups.filter(function (g) { return g.small; });
+      h += '<div class="csbuy">';
+      if (big.length) h += '<b>Barres de ' + fmt(P.groups[0].bar / 1000) + ' m à commander</b> (si tu achètes en barres) :<ul>' + big.map(function (g) { return '<li><b>' + g.nb + ' ×</b> ' + esc(g.prof) + (g.mat ? ' · ' + esc(g.mat) : '') + '</li>'; }).join('') + '</ul>';
+      if (sm.length) h += '<b>Petites longueurs</b> (pas besoin d\'une barre entière : une chute suffit, ou commande à la coupe) :<ul>' + sm.map(function (g) { return '<li><b>' + fmt(g.mm) + ' mm</b> de ' + esc(g.prof) + (g.mat ? ' · ' + esc(g.mat) : '') + '</li>'; }).join('') + '</ul>';
+      h += '</div>';
+    }
     P.groups.forEach(function (g) {
       h += '<div class="csg"><div class="csgh"><b>' + esc(g.prof) + (g.mat ? ' · ' + esc(g.mat) : '') + '</b><span>' + pl(g.n, 'pièce') + ' · ' + fmt(g.m, 2) + ' m' + (g.kg ? ' · ≈ ' + fmt(g.kg, 1) + ' kg' : '') + '</span></div>';
       if (g.note) h += '<p class="csnote csg-note">' + esc(g.note) + '</p>';
@@ -2064,6 +2071,7 @@ const CutSheet = (function () {
           '<span class="csl"><b>' + n1(q.L) + '</b> mm</span>' + svgShape(q) +
           '<span class="csc"><b>' + cutsTxt(q) + '</b>' + (more.length ? ' · ' + esc(more.join(' · ')) : '') + '</span><span class="csn">' + esc(q.name) + '</span></div>';
       }).join('') + '</div>';
+      if (g.small) { h += '<div class="csbars"><div class="csbh">Plan de coupe : <b>' + fmt(g.mm) + ' mm à prendre dans une chute</b> <span>(' + fmt(g.need) + ' mm avec les traits de scie de ' + fmt(g.kerf) + ' mm). Pas besoin d\'acheter une barre entière : prends une chute à l\'atelier, ou commande ce morceau à la coupe.</span></div></div></div>'; return; }
       h += '<div class="csbars"><div class="csbh">Plan de coupe : <b>' + pl(g.nb, 'barre') + ' de ' + fmt(g.bar / 1000) + ' m</b> <span>(traits de scie de ' + fmt(g.kerf) + ' mm compris). Le petit trait au-dessus de la barre marque une coupe en biais et son sens ; deux pièces voisines partagent la même coupe quand c\'est possible.</span></div>' + g.bins.map(function (b, i) {
         return '<div class="csbar"><span class="csbl">' + (i + 1) + '</span>' + barSvg(b, g.bar) + '</div>';
       }).join('') + '</div></div>';
@@ -2088,7 +2096,12 @@ const CutSheet = (function () {
     L.push('COMMANDE À LA COUPE - ' + S.title);
     if (S.sub) L.push(S.sub);
     if ((S.sets || 1) > 1) L.push('Quantités pour ' + S.sets + ' ensembles (déjà multipliées).');
-    if (P.groups.length) { L.push(''); L.push('Si achat en barres de ' + fmt(P.groups[0].bar / 1000) + ' m : ' + P.groups.map(function (g) { return g.nb + ' x ' + g.prof; }).join(', ')); }
+    if (P.groups.length) {
+      const big = P.groups.filter(function (g) { return !g.small; }), sm = P.groups.filter(function (g) { return g.small; });
+      L.push('');
+      if (big.length) L.push('Si achat en barres de ' + fmt(P.groups[0].bar / 1000) + ' m : ' + big.map(function (g) { return g.nb + ' x ' + g.prof; }).join(', '));
+      if (sm.length) L.push('Petites longueurs (chute ou coupe, pas de barre entière) : ' + sm.map(function (g) { return fmt(g.mm) + ' mm de ' + g.prof; }).join(', '));
+    }
     P.groups.forEach(function (g) {
       L.push(''); L.push(g.prof + (g.mat ? ' - ' + g.mat : '') + ' (' + pl(g.n, 'pièce') + ', ' + fmt(g.m, 2) + ' m)');
       if (g.note) L.push(g.note.replace(/ Croquis :.*$/, ''));
@@ -2145,7 +2158,7 @@ const CutSheet = (function () {
         fld.forEach(function (q) { T(q[0], x, yy, 7.5, false, '', 0.35); LN(x, yy - 5.5, x + q[1] + 6, yy - 5.5, 0.25, 0.5); x += q[1] + 12; });
         y = yy - 11;
         if (P.groups.length) {
-          const ln2 = wrap(P.groups.map(function (g) { return g.nb + ' × ' + g.prof + (g.mat ? ' (' + g.mat + ')' : ''); }).join('   ·   '), 9, X1 - X0 - 6, true), bh = 7 + ln2.length * 4.2;
+          const ln2 = wrap(P.groups.map(function (g) { return g.small ? fmt(g.mm) + ' mm de ' + g.prof + ' (chute ou coupe)' : g.nb + ' × ' + g.prof + (g.mat ? ' (' + g.mat + ')' : ''); }).join('   ·   '), 9, X1 - X0 - 6, true), bh = 7 + ln2.length * 4.2;
           RECT(X0, y - bh, X1 - X0, bh, 0.95, 0.6);
           T('Barres de ' + fmt(P.groups[0].bar / 1000) + ' m à commander, si tu achètes en barres :', X0 + 3, y - 4.6, 8, false, '', 0.3);
           ln2.forEach(function (ln, i) { T(ln, X0 + 3, y - 9 - i * 4.2, 9, true); });
@@ -2188,6 +2201,7 @@ const CutSheet = (function () {
       /* plan de coupe : une ligne par barre, pièces à l'échelle */
       const BX = X0 + 14, BW = X1 - BX, BH = 5.5, k = BW / g.bar;
       need(8 + BH + 4); y -= 2;
+      if (g.small) { T('Plan de coupe : ' + fmt(g.mm) + ' mm à prendre dans une chute', X0 + 2, y - 3.5, 8.5, true); T('(' + fmt(g.need) + ' mm avec les traits de scie ; pas besoin d\'une barre entière, ou commande à la coupe)', X0 + 2 + tw('Plan de coupe : ' + fmt(g.mm) + ' mm à prendre dans une chute', 8.5, true) + 2, y - 3.5, 7.5, false, '', 0.35); y -= 8; return; }
       T('Plan de coupe : ' + pl(g.nb, 'barre') + ' de ' + fmt(g.bar / 1000) + ' m', X0 + 2, y - 3.5, 8.5, true); T('(traits de scie de ' + fmt(g.kerf) + ' mm compris ; trait orange au-dessus = coupe en biais et son sens)', X0 + 2 + tw('Plan de coupe : ' + pl(g.nb, 'barre') + ' de ' + fmt(g.bar / 1000) + ' m', 8.5, true) + 2, y - 3.5, 7.5, false, '', 0.35);
       y -= 6;
       g.bins.forEach(function (b, i) {
@@ -2418,7 +2432,7 @@ const FIXED_PLANS = {
   caisse: {
     title: 'Caisse à outils modulable lourde',
     desc: 'Caisse de chantier en aluminium soudé, sur châssis à roulettes, au format d\'une palette EPAL (1200 × 800). Couvercle étanche à panneau d\'outils, abattant avant, grand tiroir à consommables, râtelier, places pour une valise Beta et un sac Hilti, rack pour la bouteille de gaz et l\'extincteur, enrouleur et prises pour recharger les batteries.',
-    files: [['plans/caisse-modulable-dossier.pdf', 'Dossier PDF : débit, étapes, plans cotés', 'Caisse a outils modulable lourde - dossier de fabrication.pdf'], ['plans/caisse-modulable-dxf.zip', 'DXF découpe laser (46 pièces)', 'Caisse a outils modulable lourde - DXF decoupe laser.zip'], ['plans/caisse-modulable.step', 'Modèle 3D STEP (Inventor, SolidWorks)', 'Caisse a outils modulable lourde.step'], ['plans/caisse-modulable-fabrication.step', 'STEP de fabrication : une pièce par solide, nommée par son repère', 'Caisse a outils modulable lourde - fabrication.step']],
+    files: [['plans/caisse-modulable-dossier.pdf', 'Dossier PDF : débit, étapes, plans cotés', 'Caisse a outils modulable lourde - dossier de fabrication.pdf'], ['plans/caisse-modulable-dxf.zip', 'DXF découpe laser (46 pièces)', 'Caisse a outils modulable lourde - DXF decoupe laser.zip'], ['plans/caisse-modulable.step', 'Modèle 3D STEP : pièces à fabriquer et accessoires (Inventor, SolidWorks, FreeCAD)', 'Caisse a outils modulable lourde.step']],
     imgs: [['plans/caisse-modulable-ouverte.webp', 'Caisse ouverte : couvercle, abattant et tiroir ouverts'], ['plans/caisse-modulable-fermee.webp', 'Caisse fermée, prête au transport']],
     specs: [
       ['Encombrement', '1600 × 950 mm environ (poignées et rack compris), hauteur 1,2 m à la poignée'],
@@ -8192,7 +8206,8 @@ const torchTool = (function () {
       const T = mul(mat(AX(t.a[3])), inv(mat(AX(t.a[2]))));
       addL(pa, ch, T); childSet.add(ch);
     });
-    const tris = [], segs = [], wsegs = [], feats = [], bars = [], others = []; let nSol = 0;
+    const tris = [], segs = [], wsegs = [], feats = [], bars = [], others = [], buys = []; let nSol = 0;
+    const BUY = /^\s*(ACHAT|ACHET[EÉ]S?|ACCESSOIRE)\b|\((achat|du commerce|achet[ée])\)/i;
     /* nom de pièce : nom du solide, sinon nom du produit qui porte cette représentation */
     const pname = new Map();
     E.forEach(function (e) {
@@ -8220,7 +8235,12 @@ const torchTool = (function () {
             if (isSol) vol.push(Math.abs(V));
             if (performance.now() - tY > 40) { yield 0.3 + 0.65 * Math.min(1, nFaces / Math.max(1, nF0)); tY = performance.now(); }
             const nmS = cleanName(e.a[0]) || cleanName(pname.get(gid)) || '';
-            if (ST && ST.length) {
+            for (let k = f0; k < feats.length; k++) feats[k].nm = nmS;
+            /* pièce achetée : nom qui commence par ACHAT (ou « (achat) », « du commerce ») : liste d'achats, pas de débit */
+            if (BUY.test(nmS)) {
+              for (let k = f0; k < feats.length; k++) feats[k].bar = true;
+              if (!/fait partie/i.test(nmS)) buys.push(nmS.replace(/^\s*(ACHAT|ACHET[EÉ]S?|ACCESSOIRE)\s*[:\-]?\s*/i, '').replace(/\s*\((achat|du commerce|achet[ée])\)/i, ''));
+            } else if (ST && ST.length) {
               const b = stepBar(ST, feats.slice(f0), Math.abs(V));
               if (b) { b.nm = nmS; bars.push(b); if (b.drop) for (let k = f0; k < feats.length; k++) feats[k].bar = true; }
               else {
@@ -8276,7 +8296,7 @@ const torchTool = (function () {
       faceIds.forEach(function (id) { try { faceTris({ r: id }, out); } catch (er) { skipped++; } });
     }
     if (!tris.length) throw uerr('Aucune face lisible dans ce STEP.');
-    return { tris: tris, segs: segs, wsegs: wsegs, pipe: pipeDebit(feats), bars: bars, others: others, unit: unitName, solids: nSol, vol: vol, skipped: skipped, faces: nFaces, hidden: big };
+    return { tris: tris, segs: segs, wsegs: wsegs, pipe: pipeDebit(feats), bars: bars, others: others, buys: buys, unit: unitName, solids: nSol, vol: vol, skipped: skipped, faces: nFaces, hidden: big };
   }
   /* débit de tuyauterie à partir des faces : tubes (cylindres), coudes (tores), réductions (cônes), brides (disque percé).
      Les faces sont rangées par axe (clé arrondie) pour rester rapide sur un gros fichier. */
@@ -8291,7 +8311,7 @@ const torchTool = (function () {
     const push = function (m, k, v) { let L = m.get(k); if (!L) { L = []; m.set(k, L); } L.push(v); };
     /* 1. cylindres : morceaux d'une même surface recollés (faces coupées en deux) */
     const cg = new Map();
-    F.forEach(function (f) { if (f.typ !== 'cyl' || f.bar) return; const a = axis(f), lo = a.off + a.s * f.v0, hi = a.off + a.s * f.v1; push(cg, lk(a) + '|' + rk(f.R, 0.02) + '|' + (f.cvx ? 1 : 0), { a: a, R: f.R, cvx: f.cvx, v0: Math.min(lo, hi), v1: Math.max(lo, hi) }); });
+    F.forEach(function (f) { if (f.typ !== 'cyl' || f.bar) return; const a = axis(f), lo = a.off + a.s * f.v0, hi = a.off + a.s * f.v1; push(cg, lk(a) + '|' + rk(f.R, 0.02) + '|' + (f.cvx ? 1 : 0), { a: a, R: f.R, cvx: f.cvx, v0: Math.min(lo, hi), v1: Math.max(lo, hi), nm: f.nm || '' }); });
     const cyl = [];
     cg.forEach(function (L) { L.sort(function (p, q) { return p.v0 - q.v0; }); let c = null; L.forEach(function (q) { if (c && q.v0 <= c.v1 + 0.1) c.v1 = Math.max(c.v1, q.v1); else { c = q; cyl.push(c); } }); });
     const inLine = new Map(), inDir = new Map();
@@ -8311,7 +8331,7 @@ const torchTool = (function () {
           return;
         }
       }
-      tubes.push({ D: 2 * c.R, t: wallOf(c), L: L, line: lk(c.a), v0: c.v0, v1: c.v1 });
+      tubes.push({ D: 2 * c.R, t: wallOf(c), L: L, line: lk(c.a), v0: c.v0, v1: c.v1, nm: c.nm || '' });
     });
     /* une partie de bride (collerette) sur l'axe de la bride n'est pas un tube */
     const fl = new Map(); flanges.forEach(function (f) { push(fl, f.line, f); });
@@ -8336,7 +8356,7 @@ const torchTool = (function () {
       if (kg.has(k)) return; kg.add(k);
       if (Math.abs(rA - rB) * 2 > 0.5) reducers.push({ D1: 2 * Math.max(rA, rB), D2: 2 * Math.min(rA, rB), L: Math.abs(hi - lo) });
     });
-    return { tubes: tb.filter(function (t) { return t.L >= 5; }).map(function (t) { return { D: r1(t.D), t: r1(t.t), L: Math.round(t.L) }; }), elbows: elbows.map(function (e) { return { D: r1(e.D), t: r1(e.t), R: r1(e.R), ang: Math.round(e.ang) }; }),
+    return { tubes: tb.filter(function (t) { return t.L >= 5; }).map(function (t) { return { D: r1(t.D), t: r1(t.t), L: Math.round(t.L), nm: t.nm || '' }; }), elbows: elbows.map(function (e) { return { D: r1(e.D), t: r1(e.t), R: r1(e.R), ang: Math.round(e.ang) }; }),
       reducers: reducers.map(function (e) { return { D1: r1(e.D1), D2: r1(e.D2), L: Math.round(e.L) }; }), flanges: flanges.map(function (f) { return { D: r1(f.D), e: r1(f.e), n: f.n, dh: r1(f.dh), pc: r1(f.pc), bore: r1(f.bore) }; }) };
   }
 
@@ -9742,8 +9762,20 @@ const torchTool = (function () {
     return h + '</section>';
   }
   /* pièces qui ne sont ni des barres, ni des tôles, ni de la tuyauterie : achetées, usinées, moulées, ensembles soudés d'un seul bloc */
-  function othersHtml(O) {
-    if (!O || !O.length) return '';
+  function othersHtml(O0) {
+    if (!O0 || !O0.length) return '';
+    /* petites pièces (entretoises, pattes : moins de 80 mm) : à part, à couper dans des chutes */
+    const small = O0.filter(function (o) { return o.dims[0] <= 80; }), O = O0.filter(function (o) { return o.dims[0] > 80; });
+    let hs = '';
+    if (small.length) {
+      const G2 = {}, ord2 = [];
+      small.forEach(function (o) { const k = (o.nm || '') + '|' + o.dims.join('x'); if (!G2[k]) { G2[k] = { nm: o.nm, dims: o.dims, qty: 0, curved: o.curved }; ord2.push(k); } G2[k].qty++; });
+      hs = '<section class="csprint" style="margin-top:14px"><h3 class="sub">Petites pièces à fabriquer</h3><p class="note">Entretoises, pattes et cales de moins de 80 mm : trop courtes pour un débit en barre, elles se coupent dans des chutes. Cotes d\'encombrement, à vérifier sur le plan.</p>';
+      hs += '<div class="tablewrap"><table><thead><tr><th>Rep.</th><th>Pièce</th><th class="n">Qté</th><th>Encombrement (mm)</th></tr></thead><tbody>';
+      ord2.forEach(function (k, i) { const g = G2[k]; hs += '<tr><td>E' + (i + 1) + '</td><td>' + esc(g.nm || (g.curved > 0.5 ? 'Entretoise ronde' : 'Petite pièce')) + '</td><td class="n">' + g.qty + '</td><td>' + g.dims.map(function (v) { return nf(v, 0); }).join(' × ') + '</td></tr>'; });
+      hs += '</tbody></table></div></section>';
+    }
+    if (!O.length) return hs;
     const G = {}, order = [];
     O.forEach(function (o) { const k = (o.nm || '') + '|' + o.dims.join('x'); if (!G[k]) { G[k] = { nm: o.nm, dims: o.dims, vol: o.vol, qty: 0, curved: o.curved }; order.push(k); } G[k].qty++; });
     order.sort(function (a, b) { return G[b].dims[0] - G[a].dims[0]; });
@@ -9753,17 +9785,17 @@ const torchTool = (function () {
       const g = G[k], cm3 = g.vol / 1000;
       h += '<tr><td>P' + (i + 1) + '</td><td>' + esc(g.nm || (g.curved > 0.5 ? 'Pièce ronde (achetée ou usinée)' : 'Pièce ou ensemble soudé')) + '</td><td class="n">' + g.qty + '</td><td>' + g.dims.map(function (v) { return nf(v, 0); }).join(' × ') + '</td><td class="n">' + nf(cm3, cm3 < 10 ? 1 : 0) + ' cm³</td><td class="n">' + nf(cm3 * 7.85 / 1000, 2) + ' / ' + nf(cm3 * 2.7 / 1000, 2) + ' kg</td></tr>';
     });
-    return h + '</tbody></table></div></section>';
+    return hs + h + '</tbody></table></div></section>';
   }
   function pipeHtml(P, nm) {
     if (!P || !(P.tubes.length + P.elbows.length + P.reducers.length + P.flanges.length)) return '';
     const base = String(nm || 'Tuyauterie').replace(/\.(step|stp)$/i, ''), gk = {}, order = [];
-    P.tubes.forEach(function (t) { const k = t.D + '|' + t.t; if (!gk[k]) { gk[k] = { D: t.D, t: t.t, L: {} }; order.push(k); } gk[k].L[t.L] = (gk[k].L[t.L] || 0) + 1; });
+    P.tubes.forEach(function (t) { const k = t.D + '|' + t.t; if (!gk[k]) { gk[k] = { D: t.D, t: t.t, L: {}, N: {} }; order.push(k); } gk[k].L[t.L] = (gk[k].L[t.L] || 0) + 1; if (t.nm && !gk[k].N[t.L]) gk[k].N[t.L] = t.nm; });
     order.sort(function (a, b) { return gk[b].D - gk[a].D || gk[b].t - gk[a].t; });
     let rep = 0;
     const groups = order.map(function (k) {
       const g = gk[k], kgm = g.t ? Math.PI * (g.D - g.t) * g.t * 7.85 / 1000 : Math.PI * g.D * g.D / 4 * 7.85 / 1000;
-      return { prof: (g.t ? 'Tube ' : 'Rond plein ') + odTxt(g.D, g.t), mat: '', kgm: kgm, pcs: Object.keys(g.L).map(Number).sort(function (a, b) { return b - a; }).map(function (L) { rep++; return { rep: 'T' + rep, name: 'Tube', qty: g.L[L], L: L }; }) };
+      return { prof: (g.t ? 'Tube ' : 'Rond plein ') + odTxt(g.D, g.t), mat: '', kgm: kgm, pcs: Object.keys(g.L).map(Number).sort(function (a, b) { return b - a; }).map(function (L) { rep++; return { rep: 'T' + rep, name: g.N[L] || (L < g.D ? 'Bague (tube court)' : 'Tube'), qty: g.L[L], L: L }; }) };
     });
     const cnt = function (arr, key, lab) { const m = {}, o = []; arr.forEach(function (x) { const k = key(x); if (!m[k]) { m[k] = { n: 0, x: x }; o.push(k); } m[k].n++; }); return o.map(function (k) { return { n: m[k].n, t: lab(m[k].x), x: m[k].x }; }).sort(function (a, b) { return (b.x.D || b.x.D1) - (a.x.D || a.x.D1); }); };
     const typ = function (e) { const q = e.R / e.D; return q > 1.3 && q < 1.7 ? ' · type 3D (R ≈ 1,5 × Ø)' : q > 2.3 && q < 2.7 ? ' · type 5D (R ≈ 2,5 × Ø)' : q > 0.9 && q < 1.1 ? ' · rayon court (R ≈ Ø)' : ''; };
@@ -9800,7 +9832,18 @@ const torchTool = (function () {
     if (R.light) $('dvInfo').insertAdjacentHTML('beforeend', '<div class="dwacts"><button type="button" id="stFull">Afficher en volume (lent, plutôt sur PC)</button></div>');
     const bh = barsHtml(R.bars, nm); if (bh) $('dvInfo').insertAdjacentHTML('beforeend', bh);
     const ph = pipeHtml(R.pipe, nm); if (ph) $('dvInfo').insertAdjacentHTML('beforeend', ph);
+    const ah = buysHtml(R.buys); if (ah) $('dvInfo').insertAdjacentHTML('beforeend', ah);
     const oh = othersHtml(R.others); if (oh) $('dvInfo').insertAdjacentHTML('beforeend', oh);
+  }
+  /* pièces achetées repérées par leur nom dans le STEP (ACHAT…) : quantités, hors débit */
+  function buysHtml(B) {
+    if (!B || !B.length) return '';
+    const G = {}, order = [];
+    B.forEach(function (n) { const k = n.toLowerCase(); if (!G[k]) { G[k] = { nm: n, qty: 0 }; order.push(k); } G[k].qty++; });
+    let h = '<section class="csprint" style="margin-top:14px"><h3 class="sub">Accessoires à acheter</h3><p class="note">Pièces du commerce repérées dans le fichier (nom commençant par « ACHAT ») : elles ne sont pas dans le débit. Leur forme dans le STEP est simplifiée, juste pour la place.</p>';
+    h += '<div class="tablewrap"><table><thead><tr><th>Rep.</th><th>Accessoire</th><th class="n">Qté</th></tr></thead><tbody>';
+    order.forEach(function (k, i) { h += '<tr><td>A' + (i + 1) + '</td><td>' + esc(G[k].nm) + '</td><td class="n">' + G[k].qty + '</td></tr>'; });
+    return h + '</tbody></table></div></section>';
   }
   /* écran de chargement : logo en noir et blanc qui se colore de bas en haut */
   function loadShow(nm, p) {
