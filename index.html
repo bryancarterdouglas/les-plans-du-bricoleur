@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Les plans du bricoleur</title>
 <meta name="theme-color" content="#0f1115">
@@ -1442,7 +1443,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.74</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.75</span></p>
 </div>
 
 <script>
@@ -1994,7 +1995,7 @@ const CutSheet = (function () {
       let n = 0, mm = 0;
       pcs.forEach(function (q) { n += q.qty; mm += q.qty * q.L; });
       const bins = g.bins ? layBars(g.bins, pcs, BAR, KERF) : packBars(pcs, BAR, KERF);
-      const need = mm + n * KERF, small = need <= Math.min(1000, BAR * 0.25);
+      const need = mm + n * KERF, small = need <= Math.min(500, BAR * 0.25);
       return { prof: g.prof, mat: g.mat, note: g.note || '', pcs: pcs, n: n, m: mm / 1000, kg: g.kgm ? g.kgm * mm / 1000 : 0, nb: bins.length, bins: bins, bar: BAR, kerf: KERF, need: need, small: small, mm: mm };
     });
     const plates = (S.plates || []).filter(function (q) { return q.qty > 0; }).slice().sort(natural);
@@ -2550,7 +2551,7 @@ const FIXED_PLANS = {
 
 function renderFixed(m) {
   const P = FIXED_PLANS[m.fixed];
-  const esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+  const esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   let h = '<h2>' + esc(P.title) + '</h2><p>' + esc(P.desc) + '</p>';
   h += '<div class="fximgs">' + P.imgs.map(function (i) { return '<figure><img src="' + i[0] + '" alt="' + esc(i[1]) + '"><figcaption>' + esc(i[1]) + '</figcaption></figure>'; }).join('') + '</div>';
   if (P.files) h += '<div class="fxdl">' + P.files.map(function (f) { return '<a class="btn" href="' + f[0] + '" download="' + esc(f[2]) + '">' + esc(f[1]) + '</a>'; }).join('') + '</div>';
@@ -4867,7 +4868,7 @@ function updateTubeUI() {
     fixMit(S);
     const n1 = function (v) { return fmt(v, Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1); };
     const n2 = function (v) { return fmt(v, Math.abs(v * 10 - Math.round(v * 10)) < 0.005 ? 1 : 2); };
-    const esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+    const esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     const nv = function (x) { return parseFloat(String(x).replace(',', '.')); };
     const sens = function (b) { return b.up ? '↑ vers le haut' : '↓ vers le bas'; };
 
@@ -5506,6 +5507,8 @@ function updateTubeUI() {
       const mode = el('gcMode').value, vide = mode !== 'tot', posed = mode === 'pose';
       const Lin = num('gcL'), Hin = num('gcH'), flIn = num('gcFloor') || 0, span = num('gcSpan'), gmax = num('gcGap');
       if (!(Lin > 200 && Hin > 300 && (vide || span > 200) && gmax > 10)) return null;
+      /* valeurs hors de toute réalité : refusées avant de calculer (sinon des millions de barreaux bloquent l'appli) */
+      if (Lin > 100000 || Hin > 10000 || (!vide && span > 20000) || gmax > 2000) return { err: 'Valeur trop grande : longueur 100 m maxi, hauteur 10 m maxi, entraxe 20 m maxi, vide 2 m maxi.' };
       const fillK = el('gcFill').value, genK = el('gcMat').value, gen = MATS[genK], ph = parseFloat(el('gcPl').value) || 0, pt = num('gcPlT') > 0 ? num('gcPlT') : 3;
       const post = prof('Post'), rail = prof('Rail'), br = prof('Bar'), low = fillK === 'v' ? prof('Low') : null;
       const bad0 = [post, rail, br, low].filter(function (x) { return x && x.err; })[0];
