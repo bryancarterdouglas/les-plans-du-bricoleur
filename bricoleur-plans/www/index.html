@@ -1453,7 +1453,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.76</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.77</span></p>
 </div>
 
 <script>
@@ -4505,6 +4505,7 @@ function updateTubeUI() {
         const b = Math.max(0, nv[0] * LIGHT[0] + nv[1] * LIGHT[1] + nv[2] * LIGHT[2]);
         list.push({ z: z / vs.length + (it.bias || 0), s: '<polygon points="' + vs.map(function (q) { return X(q) + ',' + Y(q); }).join(' ') + '" fill="hsl(' + it.hue + ',' + it.sat + '%,' + Math.max(8, 26 + 50 * b + it.lum).toFixed(0) + '%)" stroke="hsl(' + it.hue + ',' + it.sat + '%,' + Math.max(8, 26 + 50 * b + it.lum).toFixed(0) + '%)" stroke-width="0.5" stroke-linejoin="round"/>' });
       } else if (it.k === 'l') {
+        if (it.n && vnorm(it.n)[2] <= 0.02) return;   // trait posé sur une face cachée
         const a = view(it.a), b = view(it.b);
         list.push({ z: (a[2] + b[2]) / 2 - 4 / k + (it.bias || 0), s: '<line x1="' + X(a) + '" y1="' + Y(a) + '" x2="' + X(b) + '" y2="' + Y(b) + '" stroke="' + it.col + '" stroke-width="' + it.w + '" stroke-linecap="round"' + (it.dash ? ' stroke-dasharray="4 3"' : '') + '/>' });
       } else {
@@ -5816,7 +5817,30 @@ function updateTubeUI() {
       return o;
     };
     /* pièce droite : p = dimension dans le plan du garde-corps, q = dimension vers l'extérieur */
-    const member = function (sc, a, b, prof, hue, sat, nf) {
+    /* bout en gueule de loup : chaque point de la section avance le long de la pièce jusqu'à toucher le tube rond qui la reçoit
+       (ea, eb : { c: point de l'axe du tube, d: direction de l'axe, R: rayon }) */
+    const saddleTo = function (P, t, E) {
+      const e = cross(E.d, t), el = len(e); if (el < 1e-6) return P;
+      const y = Math.min(E.R, Math.abs(dot(sub(P, E.c), mul(e, 1 / el))));
+      return add(P, mul(t, dot(sub(E.c, P), t) - Math.sqrt(E.R * E.R - y * y)));
+    };
+    const member = function (sc, a, b, prof, hue, sat, nf, ea, eb) {
+      if (ea || eb) {
+        const t = norm(sub(b, a)), qa = [0, 1, 0], pa = norm(cross(qa, t)), N = nf || 14;
+        let base = [];
+        if (prof.round) base = ring([0, 0, 0], t, prof.p / 2, N);
+        else {
+          const hp = prof.p / 2, hq = prof.q / 2, k = 6, pt = function (u, v) { return add(mul(pa, u), mul(qa, v)); };
+          base.push(pt(-hp, -hq), pt(hp, -hq)); for (let i = 1; i < k; i++) base.push(pt(hp, -hq + 2 * hq * i / k));
+          base.push(pt(hp, hq), pt(-hp, hq)); for (let i = 1; i < k; i++) base.push(pt(-hp, hq - 2 * hq * i / k));
+        }
+        const ra = base.map(function (o) { const P = add(a, o); return ea ? saddleTo(P, mul(t, -1), ea) : P; });
+        const rb = base.map(function (o) { const P = add(b, o); return eb ? saddleTo(P, t, eb) : P; });
+        sc.loft([ra, rb], hue, sat);
+        /* trait orange sur la coupe en gueule de loup (soudure), seulement quand on la voit : zoom ou peu de pièces */
+        if (sc.cutLines) [[ea, ra], [eb, rb]].forEach(function (q) { if (q[0]) q[1].forEach(function (P, i) { const E = q[0], Pn = q[1][(i + 1) % q[1].length], m = mul(add(P, Pn), 0.5), v = sub(m, E.c); sc.items.push({ k: 'l', a: P, b: Pn, col: '#e8590c', w: 1.6, bias: -E.R * 0.6, n: norm(sub(v, mul(E.d, dot(v, E.d)))) }); }); });
+        return;
+      }
       if (prof.round) { const t = norm(sub(b, a)), rr = prof.p / 2; sc.loft([ring(a, t, rr, nf || 14), ring(b, t, rr, nf || 14)], hue, sat); return; }
       if (Math.abs(b[2] - a[2]) > Math.abs(b[0] - a[0])) sc.box([a[0] - prof.p / 2, a[1] - prof.q / 2, Math.min(a[2], b[2])], [a[0] + prof.p / 2, a[1] + prof.q / 2, Math.max(a[2], b[2])], hue, sat);
       else sc.box([Math.min(a[0], b[0]), a[1] - prof.q / 2, a[2] - prof.p / 2], [Math.max(a[0], b[0]), a[1] + prof.q / 2, a[2] + prof.p / 2], hue, sat);
@@ -5841,10 +5865,15 @@ function updateTubeUI() {
       const xf = function (src, f) {
         const P = function (q) { return [f.O[0] + q[0] * f.u[0] + q[1] * f.w[0], f.O[1] + q[0] * f.u[1] + q[1] * f.w[1], q[2]]; };
         const N = function (n) { return [n[0] * f.u[0] + n[1] * f.w[0], n[0] * f.u[1] + n[1] * f.w[1], n[2]]; };
-        src.items.forEach(function (it) { const o = Object.assign({}, it); if (o.pts) { o.pts = o.pts.map(P); o.n = N(o.n); } if (o.a) { o.a = P(o.a); o.b = P(o.b); } if (o.p) o.p = P(o.p); main.items.push(o); });
+        src.items.forEach(function (it) { const o = Object.assign({}, it); if (o.pts) { o.pts = o.pts.map(P); o.n = N(o.n); } if (o.a) { o.a = P(o.a); o.b = P(o.b); if (o.n) o.n = N(o.n); } if (o.p) o.p = P(o.p); main.items.push(o); });
       };
       r.sides.forEach(function (sd, si) {
         const sc = new Scene(), X = function (j) { return pp / 2 + j * sd.s; };
+        sc.cutLines = r.gls.length > 0 && ((RV && RV.zoom >= 2.5) || nPieces <= 60);
+        /* tubes ronds qui reçoivent une pièce en bout : main courante, lisse basse (axe le long du côté), poteaux (axe vertical) */
+        const railE = function () { return r.rail.round ? { c: [0, 0, r.H - r.rail.p / 2], d: [1, 0, 0], R: r.rail.p / 2 } : null; };
+        const lowE = function () { return r.low && r.low.round ? { c: [0, 0, r.zLow + r.low.p / 2], d: [1, 0, 0], R: r.low.p / 2 } : null; };
+        const postE = function (x) { return r.post.round ? { c: [x, 0, 0], d: [0, 0, 1], R: r.post.p / 2 } : null; };
         const offOf = function (j) { const sd2 = r.plSide[sd.g0 + j]; return sd2 === 'g' ? -(pp / 2 + r.plW / 2) : sd2 === 'd' ? (pp / 2 + r.plW / 2) : 0; };
         /* dalle */
         let xs0 = 0, xs1 = sd.L;
@@ -5853,7 +5882,7 @@ function updateTubeUI() {
         else if (r.fix !== 'none') sc.box([sd.c0 ? pp / 2 + 200 : -80, -200, -sl], [sd.c1 ? sd.L - pp / 2 + 200 : sd.L + 80, 200, 0], 30, 6, 1e6);
         /* poteaux et platines (le poteau d'angle est dessiné une fois, avec le côté précédent) */
         for (let j = 0; j < sd.n; j++) {
-          if (j > 0 || si === 0) member(sc, [X(j), 0, r.fix === 'seal' ? 0 : r.zBot], [X(j), 0, r.zTop], r.post, hP, sP, nf);
+          if (j > 0 || si === 0) member(sc, [X(j), 0, r.fix === 'seal' ? 0 : r.zBot], [X(j), 0, r.zTop], r.post, hP, sP, nf, null, railE(X(j)));
           if (r.fix === 'chant' && j === sd.n - 1 && sd.c1) continue;   // platine du poteau d'angle : dessinée avec le côté suivant, contre son chant
           if (r.fix === 'chant') {
             const z0 = -r.plZ - r.plH, face = r.plSide[sd.g0 + j] === 'face';
@@ -5876,13 +5905,13 @@ function updateTubeUI() {
           if (m.side !== si) return;
           const xa = m.xl, xb = m.xl + m.c;
           if (r.fillK === 'v') {
-            member(sc, [xa, 0, r.zLow + r.low.p / 2], [xb, 0, r.zLow + r.low.p / 2], r.low, r.low.m[2], r.low.m[3], nf);
-            for (let k = 0; k < m.nb; k++) { const x = xa + m.g * (k + 1) + r.br.p * k + r.br.p / 2; member(sc, [x, 0, r.zLow + r.low.p], [x, 0, r.zTop], r.br, hB, sB, nf); }
+            member(sc, [xa, 0, r.zLow + r.low.p / 2], [xb, 0, r.zLow + r.low.p / 2], r.low, r.low.m[2], r.low.m[3], nf, postE(xa - pp / 2), postE(xb + pp / 2));
+            for (let k = 0; k < m.nb; k++) { const x = xa + m.g * (k + 1) + r.br.p * k + r.br.p / 2; member(sc, [x, 0, r.zLow + r.low.p], [x, 0, r.zTop], r.br, hB, sB, nf, lowE(), railE()); }
           } else {
-            for (let k = 0; k < r.mL; k++) { const z = r.zLow + r.gV * (k + 1) + r.br.p * k + r.br.p / 2; member(sc, [xa, 0, z], [xb, 0, z], r.br, hB, sB, nf); }
+            for (let k = 0; k < r.mL; k++) { const z = r.zLow + r.gV * (k + 1) + r.br.p * k + r.br.p / 2; member(sc, [xa, 0, z], [xb, 0, z], r.br, hB, sB, nf, postE(xa - pp / 2), postE(xb + pp / 2)); }
             if (r.fillK === 'hp') sc.box([xa, -1, r.fl], [xb, 1, 600], G[2], Math.max(2, G[3] - 4));
           }
-          if (r.ph) sc.box([xa, -r.pt / 2, r.fl], [xb, r.pt / 2, r.fl + r.ph], G[2], G[3]);
+          if (r.ph) member(sc, [xa, 0, r.fl + r.ph / 2], [xb, 0, r.fl + r.ph / 2], { round: false, p: r.ph, q: r.pt }, G[2], G[3], nf, postE(xa - pp / 2), postE(xb + pp / 2));
         });
         /* cote du côté, à l'extérieur */
         const ly = -60 - qh;
@@ -5897,7 +5926,7 @@ function updateTubeUI() {
         for (let k = 0; k <= 8; k++) { const t = k / 8 * Math.PI / 2; rings.push(ring(add(ctr, add(mul(u2, -R * Math.cos(t)), mul(u1, R * Math.sin(t)))), norm(add(mul(u1, Math.cos(t)), mul(u2, Math.sin(t)))), r.rail.p / 2, 16)); }
         main.loft(rings, 28, Math.max(20, sR + 20), false, false);
       });
-      const cap = matLabel(r) + ' · ' + FILLS[r.fillK].toLowerCase() + (r.sides.length > 1 ? ' · en ' + r.shape + (r.useElb ? ', coudes en orange' : '') : '');
+      const cap = matLabel(r) + ' · ' + FILLS[r.fillK].toLowerCase() + (r.gls.length ? ' · gueules de loup en orange' + (nPieces > 60 ? ' (zoome)' : '') : '') + (r.sides.length > 1 ? ' · en ' + r.shape + (r.useElb ? ', coudes en orange' : '') : '');
       return main.render(az, e, 380, 270, cap);
     };
     const redraw = mount('gc3d', st, draw);
