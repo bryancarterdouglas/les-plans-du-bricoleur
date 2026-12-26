@@ -607,7 +607,8 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
 #phForm .row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
 #phList input[type=number]{width:96px}
 #phList select{max-width:170px}
-.fig3{touch-action:none;cursor:grab;margin:8px 0}
+.fig3{touch-action:none;cursor:grab;margin:8px 0 2px}
+.zoombar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.zoombar button{min-width:40px;padding:4px 10px}.zoombar .note{margin:0;font-size:12px}
 .fig3 svg{width:100%;max-width:400px;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:6px;color:var(--ink)}
 .weldgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
 .weldgrid .fig3 svg{max-width:100%}
@@ -847,13 +848,23 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
     <div class="beads" aria-hidden="true"></div>
     <div class="panel" id="gcPanel">
     <div class="sub" style="margin-top:0;border-top:0;padding-top:0" id="gcTitle">Garde-corps complet : remplissage, main courante, matière</div>
+    <div id="gc3d"></div>
     <p class="note" style="margin-top:0">Donne la longueur totale, ou seulement le vide libre entre deux poteaux (à fabriquer avec leurs platines, ou déjà posés). Choisis le remplissage (barreaux verticaux ou lisses horizontales), puis pour chaque pièce son profil (tube rectangulaire, carré ou rond, plat, plein, bois), ses cotes, son sens et sa matière : par exemple 40×10×2 pour les poteaux et la main courante, 30×10×2 pour les barreaux. Tu obtiens la 3D, le débit, le poids et les barres à commander.</p>
+    <div class="row3">
+      <div class="field"><label for="gcNorm">Norme visée</label><select id="gcNorm"><option value="part" selected>Particulier, bâtiment (NF P01-012)</option><option value="ind">Industrie : machines, passerelles (EN ISO 14122-3)</option></select></div>
+      <div class="field" id="gcShapeF"><label for="gcShape">Forme du garde-corps</label><select id="gcShape"><option value="d" selected>Droit</option><option value="L">En L (1 angle)</option><option value="U">En U (2 angles)</option></select></div>
+    </div>
+    <p class="hint" id="gcNormH" style="margin-top:0"></p>
     <div class="rowsel"><div class="field"><label for="gcMode">Longueur que tu donnes</label><select id="gcMode"></select></div><div class="field"><label for="gcHRef">Hauteur que tu donnes</label><select id="gcHRef"><option value="tot" selected>Hauteur totale : du bas du poteau au dessus de la main courante</option><option value="len">Longueur du poteau seul (sans la main courante)</option><option value="top">Dessus de la main courante, au-dessus de la dalle</option><option value="post">Haut des poteaux, au-dessus de la dalle</option></select></div><div class="field"><label for="gcFloorRef">Cote de la lisse basse mesurée depuis</label><select id="gcFloorRef"><option value="slab">Le dessus de la dalle</option><option value="bot">Le bas du poteau, dalle comprise</option><option value="top">Le haut du poteau, vers le bas</option><option value="mc">Le dessus de la main courante, vers le bas</option></select></div></div>
     <div class="row3">
       <div class="field"><label for="gcL" id="gcLL">Longueur totale (mm)</label><input id="gcL" type="number" inputmode="decimal" value="3000" step="10"></div>
       <div class="field"><label for="gcH" id="gcHL">Hauteur totale, bas du poteau à dessus de main courante (mm)</label><input id="gcH" type="number" inputmode="decimal" value="1200" step="10"></div>
       <div class="field"><label for="gcFloor" id="gcFloorL">Jeu sous le garde-corps, au-dessus de la dalle (mm)</label><input id="gcFloor" type="number" inputmode="decimal" value="50" step="5"></div>
     </div>
+    <div id="gcSidesRow"><div class="row3">
+      <div class="field"><label for="gcL2">Côté 2 (mm)</label><input id="gcL2" type="number" inputmode="decimal" value="3000" step="10"></div>
+      <div class="field" id="gcL3F"><label for="gcL3">Côté 3 (mm)</label><input id="gcL3" type="number" inputmode="decimal" value="3000" step="10"></div>
+    </div><p class="hint" style="margin-top:0">Chaque côté se mesure hors tout, à l'extérieur des poteaux : le poteau d'angle compte dans les deux côtés. Les côtés tournent autour de la dalle, qui est à l'intérieur.</p></div>
     <div class="row3">
       <div class="field"><label for="gcFill">Remplissage</label><select id="gcFill"></select></div>
       <div class="field"><label for="gcMat">Matière générale</label><select id="gcMat"></select></div>
@@ -899,7 +910,6 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
       </div>
       <p class="hint">Calcul simplifié : charge horizontale de la norme NF P01-012 (0,6 kN/m en lieu privé, 1 kN/m en lieu public), majorée de 1,5, appliquée en haut de la main courante. Les résistances de cheville sont à prendre sur la notice ou l'évaluation technique du fabricant (valeurs de calcul, pour ton béton et tes distances au bord) ; laisse vide pour voir seulement les efforts.</p>
     </div>
-    <div id="gc3d"></div>
     <div id="gcOut"></div>
     <div style="margin-top:8px"><button type="button" id="gcCopy">Copier le débit</button> <span class="note" id="gcMsg"></span></div>
     <div class="sub" style="margin-top:18px">Télécharger</div>
@@ -1443,7 +1453,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.75</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.76</span></p>
 </div>
 
 <script>
@@ -4439,6 +4449,7 @@ function updateTubeUI() {
   const LIGHT = norm([-0.45, 0.65, 0.62]);
 
   /* petite scène : faces et traits, vue orbitale, ordre du peintre */
+  let RV = null;   // vue en cours (zoom et décalage), posée par mount() le temps du dessin
   function Scene() { this.items = []; }
   Scene.prototype.poly = function (pts, n, hue, sat, lum, bias) { this.items.push({ k: 'p', pts: pts, n: n, hue: hue, sat: sat, lum: lum || 0, bias: bias || 0 }); };
   Scene.prototype.line = function (a, b, col, w, dash) { this.items.push({ k: 'l', a: a, b: b, col: col, w: w, dash: dash }); };
@@ -4482,8 +4493,10 @@ function updateTubeUI() {
     const grow = function (p) { for (let i = 0; i < 3; i++) { if (p[i] < mn[i]) mn[i] = p[i]; if (p[i] > mx[i]) mx[i] = p[i]; } };
     this.items.forEach(function (it) { if (it.pts) it.pts.forEach(grow); else if (it.a) { grow(it.a); grow(it.b); } });
     const C = mul(add(mn, mx), 0.5), R = Math.max(1, len(sub(mx, mn)) / 2), pad = 16;
-    const k = (wide ? (VW / 2 - pad) * 0.92 : Math.min(VW, VH - 18) / 2 - pad) / R, cv = view(C);
-    const X = function (v) { return (VW / 2 + (v[0] - cv[0]) * k).toFixed(1); }, Y = function (v) { return ((VH - 18) / 2 - (v[1] - cv[1]) * k).toFixed(1); };
+    const zm = RV && RV.zoom > 0 ? RV.zoom : 1, ox = RV ? RV.px || 0 : 0, oy = RV ? RV.py || 0 : 0;
+    const k = (wide ? (VW / 2 - pad) * 0.92 : Math.min(VW, VH - 18) / 2 - pad) / R * zm, cv = view(C);
+    if (RV) { RV.vw = VW; RV.cy = (VH - 18) / 2; }
+    const X = function (v) { return (VW / 2 + ox + (v[0] - cv[0]) * k).toFixed(1); }, Y = function (v) { return ((VH - 18) / 2 + oy - (v[1] - cv[1]) * k).toFixed(1); };
     const list = [];
     this.items.forEach(function (it) {
       if (it.k === 'p') {
@@ -4532,12 +4545,54 @@ function updateTubeUI() {
   /* conteneur pivotable */
   function mount(id, state, draw) {
     const box = el(id); if (!box) return function () {};
-    box.classList.add('fig3'); let drag = null, q = false;
-    const redraw = function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; box.innerHTML = draw(state.az, state.el) || ''; }); };
-    box.addEventListener('pointerdown', function (ev) { drag = { x: ev.clientX, y: ev.clientY, az: state.az, el: state.el }; try { box.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } });
-    box.addEventListener('pointermove', function (ev) { if (!drag) return; state.az = drag.az + (ev.clientX - drag.x) * 0.7; state.el = Math.max(-80, Math.min(85, drag.el + (ev.clientY - drag.y) * 0.5)); redraw(); });
-    const end = function () { drag = null; }; box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
-    box.innerHTML = draw(state.az, state.el) || '';
+    box.classList.add('fig3'); let q = false;
+    if (!(state.zoom > 0)) { state.zoom = 1; state.px = 0; state.py = 0; }
+    const paint = function () { RV = state; try { box.innerHTML = draw(state.az, state.el) || ''; } finally { RV = null; } };
+    const redraw = function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; paint(); }); };
+    /* zoom autour d'un point de l'écran (coordonnées de la vue) */
+    const scale = function () { const sv = box.querySelector('svg'); return sv && sv.clientWidth ? (state.vw || 380) / sv.clientWidth : 1; };
+    const at = function (cx, cy) { const sv = box.querySelector('svg'), b = sv ? sv.getBoundingClientRect() : box.getBoundingClientRect(), k = scale(); return [(cx - b.left) * k, (cy - b.top) * k]; };
+    const zoomAt = function (f, sx, sy) {
+      const z0 = state.zoom, z1 = Math.max(0.5, Math.min(25, z0 * f)), mx = (state.vw || 380) / 2, my = state.cy || 126;
+      if (sx == null) { sx = mx; sy = my; }
+      state.px = sx - mx - (sx - mx - state.px) * z1 / z0; state.py = sy - my - (sy - my - state.py) * z1 / z0; state.zoom = z1;
+      if (z1 <= 1.001 && f < 1) { state.px *= z1; state.py *= z1; }
+      redraw();
+    };
+    const pts = {}; let drag = null, pinch = null;
+    const two = function () { const k = Object.keys(pts); return k.length >= 2 ? [pts[k[0]], pts[k[1]]] : null; };
+    box.addEventListener('pointerdown', function (ev) {
+      pts[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+      try { box.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+      const t = two();
+      if (t) { drag = null; pinch = { d: Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y) || 1, mx: (t[0].x + t[1].x) / 2, my: (t[0].y + t[1].y) / 2 }; }
+      else drag = { x: ev.clientX, y: ev.clientY, az: state.az, el: state.el };
+    });
+    box.addEventListener('pointermove', function (ev) {
+      if (!pts[ev.pointerId]) return;
+      pts[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+      const t = two();
+      if (t && pinch) {
+        const d = Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y) || 1, mx = (t[0].x + t[1].x) / 2, my = (t[0].y + t[1].y) / 2, k = scale();
+        state.px += (mx - pinch.mx) * k; state.py += (my - pinch.my) * k;
+        const c = at(mx, my); pinch.mx = mx; pinch.my = my; const f = d / pinch.d; pinch.d = d; zoomAt(f, c[0], c[1]);
+        return;
+      }
+      if (!drag) return;
+      state.az = drag.az + (ev.clientX - drag.x) * 0.7; state.el = Math.max(-80, Math.min(85, drag.el + (ev.clientY - drag.y) * 0.5)); redraw();
+    });
+    const end = function (ev) { delete pts[ev.pointerId]; if (!two()) pinch = null; drag = null; };
+    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+    box.addEventListener('wheel', function (ev) { ev.preventDefault(); const c = at(ev.clientX, ev.clientY); zoomAt(ev.deltaY < 0 ? 1.15 : 1 / 1.15, c[0], c[1]); }, { passive: false });
+    /* boutons de zoom sous la vue */
+    const bar = document.createElement('div'); bar.className = 'zoombar';
+    bar.innerHTML = '<button type="button" data-z="in" aria-label="Zoomer">+</button><button type="button" data-z="out" aria-label="Dézoomer">−</button><button type="button" data-z="0">Vue entière</button><span class="note">Un doigt : tourner · deux doigts ou molette : zoomer et déplacer</span>';
+    bar.addEventListener('click', function (ev) {
+      const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.z === 'in') zoomAt(1.4); else if (b.dataset.z === 'out') zoomAt(1 / 1.4); else { state.zoom = 1; state.px = 0; state.py = 0; redraw(); }
+    });
+    box.insertAdjacentElement('afterend', bar);
+    paint();
     return redraw;
   }
   const onInput = function (ids, fn) { ids.forEach(function (id) { const n = el(id); if (n) { n.addEventListener('input', fn); n.addEventListener('change', fn); } }); };
@@ -5432,7 +5487,7 @@ function updateTubeUI() {
       const o = el(id + 'O').value, sym = round || hi === lo;
       const p = round ? a : (o === 'pl' ? hi : lo), q = round ? a : (o === 'pl' ? lo : hi);
       const Ip = function (pp, qq) { return round ? Math.PI / 64 * (Math.pow(a, 4) - Math.pow(dIn, 4)) : (pp * Math.pow(qq, 3) - (ti ? (pp - 2 * ti) * Math.pow(qq - 2 * ti, 3) : 0)) / 12; };
-      return { k: k, f: fe, m: m, mk: mk, round: round, sym: sym, p: p, q: q, area: area, kgm: area * m[1] * 1e-6, label: lab(fe, hi, lo, ti), ori: sym ? '' : ORI[isHoriz(k) ? 'h' : 'v'][o], ip: Ip(p, q), ipAlt: Ip(q, p), key: fe + '|' + hi + '|' + lo + '|' + ti + '|' + mk, pleinForce: solid && (f === 'tt' || f === 'tr') };
+      return { k: k, f: fe, t: ti, tube: tube, m: m, mk: mk, round: round, sym: sym, p: p, q: q, area: area, kgm: area * m[1] * 1e-6, label: lab(fe, hi, lo, ti), ori: sym ? '' : ORI[isHoriz(k) ? 'h' : 'v'][o], ip: Ip(p, q), ipAlt: Ip(q, p), key: fe + '|' + hi + '|' + lo + '|' + ti + '|' + mk, pleinForce: solid && (f === 'tt' || f === 'tr') };
     }
 
     const PLATE_EDGE = 22, PLATE_HOLE = 14;   // valeurs proposées : trou à 22 mm du bord, Ø14 (cheville Ø12)
@@ -5471,6 +5526,14 @@ function updateTubeUI() {
     const n0 = function (v) { return Math.round(v).toLocaleString('fr-FR'); };
     const f2 = function (x) { return (Math.round(x * 100) / 100).toLocaleString('fr-FR'); };
     const BAR = 6000, KERF = 2;
+    /* coudes à souder 3D à 90° du commerce (EN 10253, DIN 2605) : diamètre du tube → rayon à l'axe (mm) */
+    const ELBOW3D = { '21.3': 29, '26.9': 29, '33.7': 38, '42.4': 48, '48.3': 57, '60.3': 76, '76.1': 95, '88.9': 114 };
+    /* creux de la gueule de loup : pièce de largeur w (vers l'extérieur) posée sur un tube rond R */
+    const sadl = function (R, w) { if (!R || !R.round) return 0; const r0 = R.p / 2, h = w / 2; return h >= r0 ? r0 : r0 - Math.sqrt(r0 * r0 - h * h); };
+    const NORMS = {
+      part: 'NF P01-012 (bâtiment, révisée en 2024) : hauteur d\'au moins 1 m, vide de 110 mm maxi entre barreaux, pas d\'appui pour grimper dans la zone basse, 110 mm maxi sous le garde-corps.',
+      ind: 'EN ISO 14122-3 (machines, passerelles) : main courante à 1 100 mm, sous-lisse avec 500 mm maxi de vide, plinthe d\'au moins 100 mm à 10 mm maxi du sol, poteaux à 1 500 mm maxi d\'entraxe. En choisissant cette norme, ces valeurs sont proposées.'
+    };
     let last = null;
 
     /* charge horizontale sur la main courante : effort sur un poteau, moment, contraintes, efforts par cheville (platine rigide, appui sur son bord) */
@@ -5529,39 +5592,78 @@ function updateTubeUI() {
       /* cote de la lisse basse : ramenée au dessus de la dalle, quelle que soit la référence choisie */
       const fref0 = el('gcFloorRef').value, fref = posed && fref0 === 'bot' ? 'slab' : fref0;
       const flRaw = fref === 'slab' ? flIn : fref === 'bot' ? flIn + zBot : fref === 'top' ? (H - rail.p) - flIn : H - flIn, fl = Math.max(0, flRaw);
-      const L = vide ? Lin + 2 * post.p : Lin;   // en mode « entre poteaux » : vide libre + les deux poteaux
-      const nP = vide ? 2 : Math.max(2, Math.ceil((L - post.p) / span) + 1), s = (L - post.p) / (nP - 1), c = s - post.p, nS = nP - 1;
-      if (!(c > 20)) return null;
+      /* forme : un ou plusieurs côtés, mesurés hors tout ; chaque angle tourne vers l'intérieur (dalle à gauche du sens de marche) */
+      const shape = vide ? 'd' : el('gcShape').value, pp = post.p;
+      const Ls = vide ? [Lin + 2 * pp] : (shape === 'L' ? [Lin, num('gcL2')] : shape === 'U' ? [Lin, num('gcL2'), num('gcL3')] : [Lin]);
+      if (Ls.some(function (x) { return !(x > 200); })) return null;
+      if (Ls.some(function (x) { return x > 100000; }) || Ls.reduce(function (t, x) { return t + x; }, 0) > 150000) return { err: 'Valeur trop grande : 100 m maxi par côté, 150 m en tout.' };
+      const sides = [], postX = [], postAt = [], mods = [], nSd = Ls.length;
+      let off = 0, sMax = 0, cMin = 1e9;
+      for (let i = 0; i < nSd; i++) {
+        const Li = Ls[i], ax = Li - pp;
+        if (!(ax > 20)) return null;
+        const n = vide ? 2 : Math.max(2, Math.ceil(ax / span) + 1), si = ax / (n - 1), ci = si - pp;
+        if (!(ci > 20)) return null;
+        sides.push({ L: Li, n: n, s: si, c: ci, off: off, c0: i > 0, c1: i < nSd - 1, g0: i === 0 ? 0 : postX.length - 1 });
+        for (let j = (i > 0 ? 1 : 0); j < n; j++) { postX.push(off + pp / 2 + j * si); postAt.push({ side: i, j: j, corner: (j === 0 && i > 0) || (j === n - 1 && i < nSd - 1) }); }
+        for (let j = 0; j < n - 1; j++) { const xl = pp + j * si; mods.push({ side: i, j: j, xl: xl, xa: off + xl, xb: off + xl + ci, c: ci }); }
+        sMax = Math.max(sMax, si); cMin = Math.min(cMin, ci); off += Li - pp;
+      }
+      const L = off + pp, nP = postX.length, nS = mods.length, s = sMax, c = vide ? cMin : sMax - pp, corners = nSd - 1;
+      const plSide = postX.map(function (x, i) { const a0 = postAt[i]; if (fix !== 'chant') return 'face'; if (a0.corner) return 'd'; return sideOf(a0.j, sides[a0.side].n, plPos); });
       const lowP = low ? low.p : 0;
       const zTop = H - rail.p, zLow = fillK === 'hp' ? 600 : (ph ? fl + ph : (fillK === 'v' ? fl : 0)), hv = zTop - zLow - lowP, needFl = fillK !== 'h' || ph > 0;
-      const rows = [];
+      const rows = [], acc = [], gls = [];
       const nm = function (role, pr) { return role + ' ' + pr.label + (pr.ori ? ', ' + pr.ori : '') + (pr.mk !== genK ? ' · ' + pr.m[0] : ''); };
-      const push = function (role, pr, qty, len) { rows.push({ name: nm(role, pr), role: role, qty: qty, len: len, kg: qty * kg(pr.area, len, pr.m[1]), pr: pr, mk: pr.mk }); };
+      const push = function (role, pr, qty, len, gl, cut) { rows.push({ name: nm(role, pr) + (gl ? ', ' + gl : ''), role: role, gl: gl || '', cut: cut || null, qty: qty, len: len, kg: qty * kg(pr.area, len, pr.m[1]), pr: pr, mk: pr.mk }); };
       const pushS = function (name, mk, qty, len, area, dim) { rows.push({ name: name, qty: qty, len: len, kg: qty * kg(area, len, MATS[mk][1]), mk: mk, dim: dim }); };
-      if (!posed) push('Poteaux', post, nP, zTop - zBot);
+      /* regroupe les pièces de même longueur (les côtés d'un L ou d'un U ont souvent des modules différents) */
+      const byLen = function (items) { const m = {}, o = []; items.forEach(function (it) { const k = (Math.round(it.len * 10) / 10) + '|' + (it.tag || ''); if (!m[k]) { m[k] = { len: Math.round(it.len * 10) / 10, qty: 0, tag: it.tag || '', cut: it.cut || null }; o.push(m[k]); } m[k].qty += it.qty; }); return o.sort(function (p1, p2) { return p2.len - p1.len; }); };
+      const glTxt = function (R, w, where) { const d = sadl(R, w); if (!(d > 0.05)) return ''; gls.push({ R: R, w: w }); return 'gueule de loup Ø' + d2(R.p) + ' ' + where + ' (creux ' + f1(d) + ' mm), longueur aux pointes'; };
+      const dPost = sadl(rail, post.q);
+      if (!posed) push('Poteaux', post, nP, zTop - zBot + dPost, glTxt(rail, post.q, 'en haut'));
       if (fix !== 'seal' && fix !== 'none') {
         pushS('Platines ' + n0(plW) + '×' + n0(plH) + '×' + d2(plT) + (plPos === 'g' ? ', à chant à gauche du poteau' : plPos === 'd' ? ', à chant à droite du poteau' : plPos === 'in' ? ', à chant côté intérieur' : plPos === 'out' ? ', à chant côté extérieur' : ''), post.mk, nP, plT, plW * plH, n0(plW) + '×' + n0(plH) + '×' + d2(plT));
         const nh = HOLES[plN].length, ent = plN === '4' ? d2(plHx) + ' × ' + d2(plHy) : plN === '2v' ? d2(plHy) : d2(plHx);
         rows[rows.length - 1].plate = { name: 'Platine de poteau', a: plW, b: plH, t: plT, holes: nh + ' trous Ø' + d2(plD) + ', entraxe ' + ent + ' mm' };
         rows.push({ name: 'Trous de platine : ' + nh + ' par platine, Ø' + d2(plD) + ', entraxe ' + ent + ' mm (chevilles à choisir selon le béton)', qty: nP * nh, len: 0, kg: 0, dim: 'Ø' + d2(plD) });
       }
-      if (posed) push('Main courante entre poteaux', rail, 1, c); else push('Main courante', rail, 1, L);
+      /* main courante : coude du commerce sur tube rond (si le diamètre existe), onglet à 45° sinon */
+      const rElb = rail.f === 'tt' ? (ELBOW3D[String(Math.round(rail.p * 10) / 10)] || 0) : 0, useElb = corners > 0 && rElb > 0;
+      if (posed) push('Main courante entre poteaux', rail, 1, c);
+      else {
+        byLen(sides.map(function (sd) {
+          const ax = sd.L - (sd.c0 ? pp / 2 : 0) - (sd.c1 ? pp / 2 : 0), nc = (sd.c0 ? 1 : 0) + (sd.c1 ? 1 : 0);
+          if (!nc) return { len: ax, qty: 1 };
+          if (useElb) return { len: ax - nc * rElb, qty: 1, tag: 'e' + nc };
+          return { len: ax + nc * rail.q / 2, qty: 1, tag: 'm' + nc, cut: { a1: sd.c0 ? 45 : 0, a2: sd.c1 ? 45 : 0, Lmin: ax - nc * rail.q / 2 } };
+        })).forEach(function (g) {
+          const nc = g.tag ? +g.tag.slice(1) : 0;
+          const gl = !g.tag ? '' : g.tag[0] === 'e' ? 'coupe droite, soudée au coude ' + (nc > 1 ? 'aux 2 bouts' : 'côté angle') : 'onglet 45° ' + (nc > 1 ? 'aux 2 bouts' : 'côté angle') + ', longueur à l\'extérieur de l\'angle';
+          push('Main courante', rail, g.qty, g.len, gl, g.cut);
+        });
+        if (useElb) acc.push({ name: 'Coude à souder 3D 90°, Ø' + d2(rail.p) + ' × ' + d2(rail.t || 2) + ', rayon ' + rElb + ' mm', det: rail.m[0] + ', pour les angles de la main courante', qty: corners, kg: corners * kg(rail.area, Math.PI * rElb / 2, rail.m[1]) });
+      }
       let nb = 0, gReal = 0, mL = 0, gV = 0;
       if (fillK === 'v') {
-        const nSp = Math.max(0, Math.ceil((c - gmax) / (gmax + br.p)));
-        gReal = (c - nSp * br.p) / (nSp + 1); nb = nSp * nS;
-        push('Lisse basse', low, nS, c);
-        push('Barreaux', br, nb, Math.max(10, hv));
+        mods.forEach(function (m) { const k0 = Math.max(0, Math.ceil((m.c - gmax) / (gmax + br.p))); m.nb = k0; m.g = (m.c - k0 * br.p) / (k0 + 1); nb += k0; gReal = Math.max(gReal, m.g); });
+        const gL = glTxt(post, low.q, 'aux 2 bouts'), dL = sadl(post, low.q);
+        byLen(mods.map(function (m) { return { len: m.c + 2 * dL, qty: 1 }; })).forEach(function (g) { push('Lisse basse', low, g.qty, g.len, gL); });
+        const gT = glTxt(rail, br.q, 'en haut'), gB = glTxt(low, br.q, 'en bas');
+        push('Barreaux', br, nb, Math.max(10, hv) + sadl(rail, br.q) + sadl(low, br.q), [gT, gB].filter(Boolean).join(' ; ').replace(/, longueur aux pointes ; /, ' ; '));
       } else {
         const hvh = Math.max(10, zTop - zLow);
         mL = Math.max(0, Math.ceil((hvh - gmax) / (gmax + br.p)));
         gV = (hvh - mL * br.p) / (mL + 1);
-        push('Lisses', br, mL * nS, c);
-        if (fillK === 'hp') { pushS('Tôle pleine (2 mm), 600 mm de haut', genK, nS, c, 2 * (600 - fl)); rows[rows.length - 1].plate = { name: 'Tôle pleine', a: c, b: 600 - fl, t: 2, holes: '' }; }
+        mods.forEach(function (m) { m.nb = 0; m.g = 0; });
+        const gH = glTxt(post, br.q, 'aux 2 bouts'), dH = sadl(post, br.q);
+        if (mL) byLen(mods.map(function (m) { return { len: m.c + 2 * dH, qty: mL }; })).forEach(function (g) { push('Lisses', br, g.qty, g.len, gH); });
+        if (fillK === 'hp') byLen(mods.map(function (m) { return { len: m.c, qty: 1 }; })).forEach(function (g) { pushS('Tôle pleine (2 mm), 600 mm de haut', genK, g.qty, g.len, 2 * (600 - fl)); rows[rows.length - 1].plate = { name: 'Tôle pleine', a: g.len, b: 600 - fl, t: 2, holes: '' }; });
       }
-      if (ph) { pushS('Plinthe plat ' + ph + '×' + d2(pt), genK, nS, c, pt * ph); rows[rows.length - 1].flat = { prof: 'Plat ' + ph + '×' + d2(pt), kgm: pt * ph * MATS[genK][1] * 1e-6 }; }
+      if (ph) { const dP = sadl(post, pt); byLen(mods.map(function (m) { return { len: m.c + 2 * dP, qty: 1 }; })).forEach(function (g) { pushS('Plinthe plat ' + ph + '×' + d2(pt) + (dP > 0.05 ? ', bouts en arc Ø' + d2(post.p) : ''), genK, g.qty, g.len, pt * ph); rows[rows.length - 1].flat = { prof: 'Plat ' + ph + '×' + d2(pt), kgm: pt * ph * MATS[genK][1] * 1e-6 }; }); }
       let tot = 0; const used = {};
       rows.forEach(function (r) { tot += r.kg; if (r.kg) used[r.mk] = 1; });
+      acc.forEach(function (x) { tot += x.kg || 0; });
       /* barres à commander : rangement des coupes dans des barres de 6 m (plus gros d'abord) */
       const groups = {};
       rows.forEach(function (x) { if (!x.pr || !(x.qty > 0)) return; const g = groups[x.pr.key] || (groups[x.pr.key] = { pr: x.pr, lens: [], join: false }); for (let i = 0; i < x.qty; i++) { let l = x.len; while (l > BAR) { g.lens.push(BAR); l -= BAR; g.join = true; } g.lens.push(l); } });
@@ -5570,7 +5672,7 @@ function updateTubeUI() {
         g.lens.sort(function (a, b) { return b - a; }).forEach(function (l) { const b = bins.find(function (x) { return x + l + KERF <= BAR + KERF + 1e-9; }); if (b === undefined) bins.push(l + KERF); else bins[bins.indexOf(b)] = b + l + KERF; });
         return { name: g.pr.label + (g.pr.mk !== genK ? ' · ' + g.pr.m[0] : (Object.keys(used).length > 1 ? ' · ' + g.pr.m[0] : '')), bars: bins.length, join: g.join };
       });
-      const res = { vide: vide, posed: posed, L: L, H: H, fl: fl, fillK: fillK, genK: genK, gen: gen, post: post, rail: rail, br: br, low: low, ph: ph, pt: pt, nP: nP, s: s, c: c, nS: nS, zTop: zTop, zLow: zLow, nb: nb, gReal: gReal, mL: mL, gV: gV, gmax: gmax, rows: rows, total: tot, usedK: Object.keys(used), buy: buy, needFl: needFl, fix: fix, chant: chant, drop: drop, plW: plW, plH: plH, plT: plT, plHx: plHx, plHy: plHy, plN: plN, plD: plD, plPos: plPos, plZ: plZ, zBot: zBot, holesBad: holesBad, flRaw: flRaw };
+      const res = { shape: shape, Ls: Ls, sides: sides, postX: postX, postAt: postAt, mods: mods, plSide: plSide, corners: corners, rElb: rElb, useElb: useElb, acc: acc, gls: gls, norm: el('gcNorm').value, vide: vide, posed: posed, L: L, H: H, fl: fl, fillK: fillK, genK: genK, gen: gen, post: post, rail: rail, br: br, low: low, ph: ph, pt: pt, nP: nP, s: s, c: c, nS: nS, zTop: zTop, zLow: zLow, nb: nb, gReal: gReal, mL: mL, gV: gV, gmax: gmax, rows: rows, total: tot, usedK: Object.keys(used), buy: buy, needFl: needFl, fix: fix, chant: chant, drop: drop, plW: plW, plH: plH, plT: plT, plHx: plHx, plHy: plHy, plN: plN, plD: plD, plPos: plPos, plZ: plZ, zBot: zBot, holesBad: holesBad, flRaw: flRaw };
       res.load = loadCalc(res, tot);
       return res;
     }
@@ -5602,13 +5704,48 @@ function updateTubeUI() {
       const out = [];
       /* trois niveaux : ok (vert, conforme), yel (jaune, à vérifier), red (rouge, non conforme à la norme ou impossible) */
       const ok = function (t) { out.push({ l: 'ok', t: t }); }, yel = function (t) { out.push({ l: 'warn', t: t }); }, red = function (t) { out.push({ l: 'err', t: t }); };
-      (r.H >= 1000 ? ok : red)('Hauteur ' + n0(r.H) + ' mm : ' + (r.H >= 1000 ? 'au moins 1 m (cas général pour une chute d\'1 m ou plus)' : 'inférieure à 1 m, à vérifier selon le cas (escalier, allège épaisse…)'));
-      if (r.fillK === 'v') (r.gReal <= r.gmax + 0.01 ? ok : red)('Vide entre barreaux ' + f1(r.gReal) + ' mm pour un maximum de ' + f1(r.gmax) + ' mm');
-      else {
+      const ind = r.norm === 'ind';
+      if (ind) (r.H >= 1100 - 0.01 ? ok : red)('Hauteur ' + n0(r.H) + ' mm : ' + (r.H >= 1100 - 0.01 ? 'au moins 1 100 mm (EN ISO 14122-3)' : 'la norme industrielle EN ISO 14122-3 demande 1 100 mm au moins'));
+      else (r.H >= 1000 ? ok : red)('Hauteur ' + n0(r.H) + ' mm : ' + (r.H >= 1000 ? 'au moins 1 m (cas général pour une chute d\'1 m ou plus)' : 'inférieure à 1 m, à vérifier selon le cas (escalier, allège épaisse…)'));
+      if (r.fillK === 'v') {
+        (r.gReal <= r.gmax + 0.01 ? ok : red)('Vide entre barreaux ' + f1(r.gReal) + ' mm pour un maximum de ' + f1(r.gmax) + ' mm' + (r.sides.length > 1 ? ' (côté le plus défavorable)' : ''));
+        if (!ind && r.gReal > 110.01) red('Vide entre barreaux de ' + f1(r.gReal) + ' mm : la NF P01-012 limite à 110 mm. Mets « Vide maximal » à 110.');
+      } else {
         (r.gV <= r.gmax + 0.01 ? ok : red)('Vide vertical entre lisses ' + f1(r.gV) + ' mm pour un maximum de ' + f1(r.gmax) + ' mm');
-        if (r.fillK === 'h') red('Lisses horizontales jusqu\'en bas : elles peuvent servir d\'échelle. La norme révisée vise une zone basse sans appui, de 600 mm (450 mm avant). Préfère le bas plein ou des barreaux verticaux.');
+        if (ind) (r.gV <= 500.01 ? ok : red)(r.gV <= 500.01 ? 'Lisses horizontales admises en industrie, vide de ' + f1(r.gV) + ' mm (500 mm maxi)' : 'Vide de ' + f1(r.gV) + ' mm entre lisses : la norme EN ISO 14122-3 limite à 500 mm, ajoute une sous-lisse.');
+        else if (r.fillK === 'h') red('Lisses horizontales jusqu\'en bas : elles peuvent servir d\'échelle. La norme révisée vise une zone basse sans appui, de 600 mm (450 mm avant). Préfère le bas plein ou des barreaux verticaux.');
         else ok('Bas plein jusqu\'à 600 mm : pas d\'appui pour grimper dans la zone basse');
       }
+      if (ind) {
+        (r.ph >= 100 ? ok : red)(r.ph >= 100 ? 'Plinthe de ' + n0(r.ph) + ' mm (100 mm au moins)' : 'Plinthe obligatoire en industrie : 100 mm de haut au moins (EN ISO 14122-3). Choisis une plinthe de 100 ou 150 mm.');
+        if (r.ph) (r.fl <= 10.01 ? ok : red)('Jeu sous la plinthe ' + n0(r.fl) + ' mm' + (r.fl <= 10.01 ? ' (10 mm maxi)' : ' : 10 mm maxi en industrie, baisse la plinthe.'));
+        if (!r.posed) (r.s <= 1500.01 ? ok : red)('Entraxe des poteaux ' + n0(r.s) + ' mm' + (r.s <= 1500.01 ? ' (1 500 mm maxi)' : ' : 1 500 mm maxi en industrie, réduis l\'entraxe maxi.'));
+      }
+      /* angles d'un L ou d'un U */
+      if (r.corners > 0) {
+        if (r.useElb) ok(r.corners + ' coude' + (r.corners > 1 ? 's' : '') + ' à souder 3D 90° Ø' + d2(r.rail.p) + ', rayon ' + r.rElb + ' mm, à acheter : la main courante droite s\'arrête à ' + r.rElb + ' mm de l\'axe du poteau d\'angle. Le coude passe à ' + f1(r.rElb * (Math.SQRT2 - 1)) + ' mm de cet axe : ajuste le haut du poteau d\'angle sous le coude.');
+        else if (r.rail.round) yel('Main courante ronde Ø' + d2(r.rail.p) + ' : pas de coude 3D courant à ce diamètre, les angles sont prévus en onglet à 45°. Pour un coude du commerce, prends un tube Ø33,7, 42,4, 48,3 ou 60,3.');
+        else ok('Angles de la main courante en onglet à 45° (longueur donnée à l\'extérieur de l\'angle)');
+        ok('Poteau d\'angle commun aux deux côtés : ' + r.corners + ' en tout, compté' + (r.corners > 1 ? 's' : '') + ' une seule fois');
+        if (r.fix === 'chant') yel('Poteau d\'angle fixé sur chant : sa platine est soudée à chant sur le côté du poteau, vers le côté suivant, contre le chant de ce côté ; vérifie la distance des chevilles au bord dans l\'angle de la dalle.');
+      }
+      /* assemblages : chaque pièce soudée en bout sur une autre, selon les profils */
+      const J = [];
+      if (!r.posed) J.push({ a: 'Poteaux', P: r.post, b: 'main courante', R: r.rail, cap: true });
+      if (r.fillK === 'v') { J.push({ a: 'Barreaux', P: r.br, b: 'main courante', R: r.rail }, { a: 'Barreaux', P: r.br, b: 'lisse basse', R: r.low }, { a: 'Lisse basse', P: r.low, b: 'poteaux', R: r.post }); }
+      else if (r.mL) J.push({ a: 'Lisses', P: r.br, b: 'poteaux', R: r.post });
+      if (r.ph) J.push({ a: 'Plinthe', P: { q: r.pt, label: 'plat ' + r.ph + '×' + d2(r.pt) }, b: 'poteaux', R: r.post });
+      J.forEach(function (j) {
+        const w = j.P.q, R = j.R, nP2 = j.a + ' ' + j.P.label, nR = j.b + ' ' + R.label;
+        if (R.round) {
+          if (w > R.p + 0.01) red(nP2 + ' : ' + f1(w) + ' mm de large, plus que le tube ' + nR + ' : soudure en bout impossible. Prends un profil plus étroit ou un tube plus gros.');
+          else ok(nP2 + ' sur ' + nR + ' : gueule de loup Ø' + d2(R.p) + ', creux ' + f1(sadl(R, w)) + ' mm' + (w > 0.85 * R.p ? ' (presque le même diamètre : coupe au gabarit)' : ''));
+        } else if (w > R.q + 0.01) (j.cap ? yel : red)(j.cap ? 'Poteaux ' + j.P.label + ' plus larges (' + f1(w) + ' mm) que la main courante ' + R.label + ' (' + f1(R.q) + ' mm) : le haut du poteau reste ouvert de chaque côté, soude un bouchon ou une platine de tête.' : nP2 + ' : ' + f1(w) + ' mm de large, plus que la face de ' + f1(R.q) + ' mm de ' + nR + ' : la pièce dépasse, soudure impossible proprement. Prends un profil plus étroit ou tourne le profil qui reçoit.');
+        else ok(nP2 + ' sur ' + nR + ' : coupe droite, ' + f1(w) + ' mm posés sur une face de ' + f1(R.q) + ' mm');
+      });
+      const thin = {}; [r.post, r.rail, r.br, r.low].forEach(function (pr) { if (pr && pr.tube && pr.t > 0 && pr.t < 1.5) thin[pr.label] = pr.t; });
+      Object.keys(thin).forEach(function (k) { yel(k + ' : paroi de ' + d2(thin[k]) + ' mm, soudure délicate (risque de percer). Soude en TIG ou en MIG fil fin, ou prends 2 mm.'); });
+      if (r.gls.some(function (g) { return g.R.round && g.w > 0.85 * g.R.p; })) yel('Gueules de loup presque à diamètre égal : imprime le gabarit (bouton plus bas) pour tracer la coupe.');
       (r.posed ? [['Main courante', r.rail]] : [['Poteaux', r.post], ['Main courante', r.rail]]).forEach(function (x) {
         const pr = x[1], ratio = pr.ipAlt / pr.ip;
         if (!pr.sym && ratio >= 3) yel(x[0] + ' ' + pr.label + ', ' + pr.ori + ' : environ ' + n0(ratio) + ' fois moins rigide face à la poussée que tourné de 90°. La poussée sur la main courante est la charge principale : change le sens ou valide par un essai de charge.');
@@ -5626,7 +5763,7 @@ function updateTubeUI() {
         if (Math.min(dTop, dBot) < 30) yel('Un trou est à ' + n0(Math.max(0, Math.min(dTop, dBot))) + ' mm du bord de la dalle (dessus ou dessous) : très près du bord, vérifie la distance minimale au bord dans la notice de la cheville.');
         else ok('Trous à ' + n0(dTop) + ' mm sous le dessus de la dalle et à ' + n0(dBot) + ' mm du dessous : à comparer à la distance au bord de la notice de la cheville');
         for (let i = 0; i < r.nP - 1; i++) {
-          const iv = function (k) { const sd = r.fix === 'chant' ? sideOf(k, r.nP, r.plPos) : 'face', X0 = k * r.s + r.post.p / 2; return sd === 'g' ? [X0 - r.post.p / 2 - r.plW, X0 - r.post.p / 2] : sd === 'd' ? [X0 + r.post.p / 2, X0 + r.post.p / 2 + r.plW] : [X0 - r.plW / 2, X0 + r.plW / 2]; };
+          const iv = function (k) { const sd = r.plSide[k], X0 = r.postX[k]; return sd === 'g' ? [X0 - r.post.p / 2 - r.plW, X0 - r.post.p / 2] : sd === 'd' ? [X0 + r.post.p / 2, X0 + r.post.p / 2 + r.plW] : [X0 - r.plW / 2, X0 + r.plW / 2]; };
           if (iv(i)[1] > iv(i + 1)[0] - 1) { red('Les platines de deux poteaux voisins se touchent ou se chevauchent (poteaux espacés de ' + n0(r.s) + ' mm) : réduis la largeur de platine ou change leur position.'); break; }
         }
         if (r.plPos !== 'face' && r.plT > r.post.q) yel('Platine soudée à chant plus épaisse (' + d2(r.plT) + ' mm) que le poteau n\'est profond (' + f1(r.post.q) + ' mm) : elle dépasse devant le poteau.');
@@ -5646,9 +5783,9 @@ function updateTubeUI() {
         if (gap < 8) yel('Trou à ' + n0(Math.max(0, gap)) + ' mm du poteau : pas assez de place pour le cordon de soudure, la rondelle et la clé (viser 10 mm ou plus).');
       }
       else if (r.fix === 'seal') { yel('Scellement : la profondeur ' + n0(r.drop) + ' mm doit être validée selon l\'effort et le béton.'); if (r.drop > r.chant - 20) yel('Scellement sur ' + n0(r.drop) + ' mm : presque ou plus que l\'épaisseur de la dalle (' + n0(r.chant) + ' mm).'); }
-      if (r.s > 1500) yel('Entraxe de poteaux de ' + n0(r.s) + ' mm : grand, la tenue à l\'effort sur main courante est à vérifier par essai (NF P01-013)');
+      if (r.s > 1500 && r.norm !== 'ind') yel('Entraxe de poteaux de ' + n0(r.s) + ' mm : grand, la tenue à l\'effort sur main courante est à vérifier par essai (NF P01-013)');
       if (r.needFl && r.flRaw < -0.01) red('La lisse basse serait ' + n0(-r.flRaw) + ' mm sous le dessus de la dalle : vérifie la cote de la lisse et la référence choisie.');
-      if (r.needFl && r.fl > 110) red('Jeu sous le garde-corps de ' + n0(r.fl) + ' mm : supérieur à 110 mm, un enfant peut passer dessous');
+      if (r.needFl && r.fl > 110 && r.norm !== 'ind') red('Jeu sous le garde-corps de ' + n0(r.fl) + ' mm : supérieur à 110 mm, un enfant peut passer dessous');
       const fam = {}; r.usedK.forEach(function (k) { if (FAMILY[k]) fam[FAMILY[k]] = 1; });
       const fams = Object.keys(fam);
       if (fams.length > 1) yel('Métaux différents assemblés (' + fams.join(', ') + ') : risque de corrosion de contact autour des soudures et de la boulonnerie ; isole ou peins les jonctions, et choisis le fil ou l\'électrode adapté pour souder inox sur acier (type 309L).');
@@ -5679,56 +5816,89 @@ function updateTubeUI() {
       return o;
     };
     /* pièce droite : p = dimension dans le plan du garde-corps, q = dimension vers l'extérieur */
-    const member = function (sc, a, b, prof, hue, sat) {
-      if (prof.round) { const t = norm(sub(b, a)), rr = prof.p / 2; sc.loft([ring(a, t, rr, 14), ring(b, t, rr, 14)], hue, sat); return; }
+    const member = function (sc, a, b, prof, hue, sat, nf) {
+      if (prof.round) { const t = norm(sub(b, a)), rr = prof.p / 2; sc.loft([ring(a, t, rr, nf || 14), ring(b, t, rr, nf || 14)], hue, sat); return; }
       if (Math.abs(b[2] - a[2]) > Math.abs(b[0] - a[0])) sc.box([a[0] - prof.p / 2, a[1] - prof.q / 2, Math.min(a[2], b[2])], [a[0] + prof.p / 2, a[1] + prof.q / 2, Math.max(a[2], b[2])], hue, sat);
       else sc.box([Math.min(a[0], b[0]), a[1] - prof.q / 2, a[2] - prof.p / 2], [Math.max(a[0], b[0]), a[1] + prof.q / 2, a[2] + prof.p / 2], hue, sat);
     };
-    const st = { az: -22, el: 12 };
+    /* repère de chaque côté : origine, sens de marche u, intérieur w (dalle) ; on tourne à gauche à chaque angle */
+    const frames = function (r) {
+      const out = []; let O = [0, 0, 0], u = [1, 0, 0];
+      r.sides.forEach(function (sd, i) {
+        const w = [-u[1], u[0], 0]; out.push({ O: O, u: u, w: w });
+        const C = add(O, mul(u, sd.L - r.post.p / 2)), u2 = w;
+        if (i < r.sides.length - 1) { out[i].C = C; O = sub(C, mul(u2, r.post.p / 2)); u = u2; }
+      });
+      return out;
+    };
+    const st = { az: -28, el: 22 };
     const draw = function (az, e) {
       const r = compute(); if (!r || r.err) return '';
-      const sc = new Scene(), G = r.gen, maxS = Math.min(r.nS, r.fix === 'seal' ? 2 : 1), x0 = r.post.p / 2;
+      const main = new Scene(), G = r.gen, pp = r.post.p, qh = r.post.q / 2, F = frames(r);
       const hP = r.post.m[2], sP = r.post.m[3], hR = r.rail.m[2], sR = r.rail.m[3], hB = r.br.m[2], sB = r.br.m[3];
-      const X = function (i) { return x0 + i * r.s; };
-      const xe0 = X(maxS) + r.post.p / 2, qh = r.post.q / 2, edgeY = qh + (r.fix === 'chant' && r.plPos === 'face' ? r.plT : 0), sl = Math.max(120, r.chant);
-      const offOf = function (i) { const sd = r.fix === 'chant' ? sideOf(i, r.nP, r.plPos) : 'face'; return sd === 'g' ? -(r.post.p / 2 + r.plW / 2) : sd === 'd' ? (r.post.p / 2 + r.plW / 2) : 0; };
-      let slabL = 0, slabR = xe0;
-      for (let i = 0; i <= maxS; i++) { slabL = Math.min(slabL, X(i) + offOf(i) - r.plW / 2); slabR = Math.max(slabR, X(i) + offOf(i) + r.plW / 2); }
-      slabL -= 80; slabR += 80;
-      if (r.fix === 'chant') sc.box([slabL, edgeY, -sl], [slabR, edgeY + 350, 0], 30, 6, 1e6);
-      else if (r.fix === 'top') sc.box([-80, -200, -sl], [xe0 + 80, 200, 0], 30, 6, 1e6);
-      else if (r.fix !== 'none') sc.box([-80, -200, -sl], [xe0 + 80, 200, 0], 30, 6, 1e6);   // scellement : la partie enterrée n'est pas dessinée
-      for (let i = 0; i <= maxS; i++) {
-        member(sc, [X(i), 0, r.fix === 'seal' ? 0 : r.zBot], [X(i), 0, r.zTop], r.post, hP, sP);
-        if (r.fix === 'chant') {
-          const z0 = -r.plZ - r.plH;
-          const cx = X(i) + offOf(i), yb = r.plPos === 'face' ? qh : qh - r.plT, yf = r.plPos === 'face' ? qh + r.plT : qh;
-          if (i === 0) sc.text([cx - r.plW / 2 - 10, yf, z0 + r.plH / 2], 'platine', '#e8590c', 'end');
-          sc.box([cx - r.plW / 2, yb, z0], [cx + r.plW / 2, yf, z0 + r.plH], hP, sP);
-          HOLES[r.plN].forEach(function (q) { const bx = cx + q[0] * r.plHx / 2, bz = z0 + r.plH / 2 + q[1] * r.plHy / 2; member(sc, [bx, yb - 8, bz], [bx, yb, bz], { round: true, p: r.plD, q: r.plD }, 40, 8); });
-        } else if (r.fix === 'top') {
-          sc.box([X(i) - r.plW / 2, -r.plH / 2, 0], [X(i) + r.plW / 2, r.plH / 2, r.plT], hP, sP);
-          HOLES[r.plN].forEach(function (q) { const bx = X(i) + q[0] * r.plHx / 2, by = q[1] * r.plHy / 2; member(sc, [bx, by, r.plT], [bx, by, r.plT + 8], { round: true, p: r.plD, q: r.plD }, 40, 8); });
+      const nPieces = r.fillK === 'v' ? r.nb : r.mL * r.nS, nf = nPieces > 500 ? 6 : nPieces > 200 ? 8 : 14;
+      const edgeY = qh + (r.fix === 'chant' && r.plPos === 'face' ? r.plT : 0), sl = Math.max(120, r.chant);
+      const xf = function (src, f) {
+        const P = function (q) { return [f.O[0] + q[0] * f.u[0] + q[1] * f.w[0], f.O[1] + q[0] * f.u[1] + q[1] * f.w[1], q[2]]; };
+        const N = function (n) { return [n[0] * f.u[0] + n[1] * f.w[0], n[0] * f.u[1] + n[1] * f.w[1], n[2]]; };
+        src.items.forEach(function (it) { const o = Object.assign({}, it); if (o.pts) { o.pts = o.pts.map(P); o.n = N(o.n); } if (o.a) { o.a = P(o.a); o.b = P(o.b); } if (o.p) o.p = P(o.p); main.items.push(o); });
+      };
+      r.sides.forEach(function (sd, si) {
+        const sc = new Scene(), X = function (j) { return pp / 2 + j * sd.s; };
+        const offOf = function (j) { const sd2 = r.plSide[sd.g0 + j]; return sd2 === 'g' ? -(pp / 2 + r.plW / 2) : sd2 === 'd' ? (pp / 2 + r.plW / 2) : 0; };
+        /* dalle */
+        let xs0 = 0, xs1 = sd.L;
+        for (let j = 0; j < sd.n; j++) { xs0 = Math.min(xs0, X(j) + offOf(j) - r.plW / 2); xs1 = Math.max(xs1, X(j) + offOf(j) + r.plW / 2); }
+        if (r.fix === 'chant') sc.box([sd.c0 ? pp / 2 + edgeY : xs0 - 80, edgeY, -sl], [sd.c1 ? sd.L - pp / 2 - edgeY : xs1 + 80, edgeY + 350, 0], 30, 6, 1e6);
+        else if (r.fix !== 'none') sc.box([sd.c0 ? pp / 2 + 200 : -80, -200, -sl], [sd.c1 ? sd.L - pp / 2 + 200 : sd.L + 80, 200, 0], 30, 6, 1e6);
+        /* poteaux et platines (le poteau d'angle est dessiné une fois, avec le côté précédent) */
+        for (let j = 0; j < sd.n; j++) {
+          if (j > 0 || si === 0) member(sc, [X(j), 0, r.fix === 'seal' ? 0 : r.zBot], [X(j), 0, r.zTop], r.post, hP, sP, nf);
+          if (r.fix === 'chant' && j === sd.n - 1 && sd.c1) continue;   // platine du poteau d'angle : dessinée avec le côté suivant, contre son chant
+          if (r.fix === 'chant') {
+            const z0 = -r.plZ - r.plH, face = r.plSide[sd.g0 + j] === 'face';
+            const cx = X(j) + offOf(j), yb = face ? qh : qh - r.plT, yf = face ? qh + r.plT : qh;
+            if (si === 0 && j === 0) sc.text([cx - r.plW / 2 - 10, yf, z0 + r.plH / 2], 'platine', '#e8590c', 'end');
+            sc.box([cx - r.plW / 2, yb, z0], [cx + r.plW / 2, yf, z0 + r.plH], hP, sP);
+            HOLES[r.plN].forEach(function (q) { const bx = cx + q[0] * r.plHx / 2, bz = z0 + r.plH / 2 + q[1] * r.plHy / 2; member(sc, [bx, yb - 8, bz], [bx, yb, bz], { round: true, p: r.plD, q: r.plD }, 40, 8, 8); });
+          } else if (r.fix === 'top') {
+            if (j === 0 && si > 0) continue;
+            sc.box([X(j) - r.plW / 2, -r.plH / 2, 0], [X(j) + r.plW / 2, r.plH / 2, r.plT], hP, sP);
+            HOLES[r.plN].forEach(function (q) { const bx = X(j) + q[0] * r.plHx / 2, by = q[1] * r.plHy / 2; member(sc, [bx, by, r.plT], [bx, by, r.plT + 8], { round: true, p: r.plD, q: r.plD }, 40, 8, 8); });
+          }
         }
-      }
-      const xe = X(maxS) + r.post.p / 2;
-      member(sc, [0, 0, r.H - r.rail.p / 2], [xe, 0, r.H - r.rail.p / 2], r.rail, hR, sR);
-      for (let i = 0; i < maxS; i++) {
-        const xa = X(i) + r.post.p / 2, xb = X(i + 1) - r.post.p / 2;
-        if (r.fillK === 'v') {
-          member(sc, [xa, 0, r.zLow + r.low.p / 2], [xb, 0, r.zLow + r.low.p / 2], r.low, r.low.m[2], r.low.m[3]);
-          const nSp = Math.round(r.nb / r.nS), g = (r.c - nSp * r.br.p) / (nSp + 1);
-          for (let k = 0; k < nSp; k++) { const x = xa + g * (k + 1) + r.br.p * k + r.br.p / 2; member(sc, [x, 0, r.zLow + r.low.p], [x, 0, r.zTop], r.br, hB, sB); }
-        } else {
-          const lo = r.zLow;
-          for (let k = 0; k < r.mL; k++) { const z = lo + r.gV * (k + 1) + r.br.p * k + r.br.p / 2; member(sc, [xa, 0, z], [xb, 0, z], r.br, hB, sB); }
-          if (r.fillK === 'hp') sc.box([xa, -1, r.fl], [xb, 1, 600], G[2], Math.max(2, G[3] - 4));
-        }
-        if (r.ph) sc.box([xa, -r.pt / 2, r.fl], [xb, r.pt / 2, r.fl + r.ph], G[2], G[3]);
-      }
-      if (r.vide) { sc.line([r.post.p, -60, r.H + 60], [xe - r.post.p, -60, r.H + 60], '#e8590c', 1.6); sc.text([xe / 2, -60, r.H + 95], 'vide libre ' + n0(r.c) + ' mm', '#e8590c'); }
-      else { sc.line([0, -60, r.H + 60], [xe, -60, r.H + 60], '#e8590c', 1.6); sc.text([xe / 2, -60, r.H + 95], n0(maxS < r.nS ? xe : r.L) + ' mm' + (maxS < r.nS ? ' (' + maxS + ' module' + (maxS > 1 ? 's' : '') + ' sur ' + r.nS + ')' : ''), '#e8590c'); }
-      return sc.render(az, e, 380, 270, matLabel(r) + ' · ' + FILLS[r.fillK].toLowerCase() + ' · glisse');
+        /* main courante : droite, puis coude ou onglet dans les angles */
+        const zr = r.H - r.rail.p / 2, ext = r.useElb ? -r.rElb : (r.rail.round ? 0 : r.rail.q / 2);
+        const x0 = sd.c0 ? pp / 2 + (r.useElb ? r.rElb : (r.rail.round ? 0 : r.rail.q / 2)) : (r.posed ? pp : 0), x1 = sd.c1 ? sd.L - pp / 2 + ext : (r.posed ? sd.L - pp : sd.L);
+        member(sc, [x0, 0, zr], [x1, 0, zr], r.rail, hR, sR, 16);
+        /* remplissage, module par module */
+        r.mods.forEach(function (m) {
+          if (m.side !== si) return;
+          const xa = m.xl, xb = m.xl + m.c;
+          if (r.fillK === 'v') {
+            member(sc, [xa, 0, r.zLow + r.low.p / 2], [xb, 0, r.zLow + r.low.p / 2], r.low, r.low.m[2], r.low.m[3], nf);
+            for (let k = 0; k < m.nb; k++) { const x = xa + m.g * (k + 1) + r.br.p * k + r.br.p / 2; member(sc, [x, 0, r.zLow + r.low.p], [x, 0, r.zTop], r.br, hB, sB, nf); }
+          } else {
+            for (let k = 0; k < r.mL; k++) { const z = r.zLow + r.gV * (k + 1) + r.br.p * k + r.br.p / 2; member(sc, [xa, 0, z], [xb, 0, z], r.br, hB, sB, nf); }
+            if (r.fillK === 'hp') sc.box([xa, -1, r.fl], [xb, 1, 600], G[2], Math.max(2, G[3] - 4));
+          }
+          if (r.ph) sc.box([xa, -r.pt / 2, r.fl], [xb, r.pt / 2, r.fl + r.ph], G[2], G[3]);
+        });
+        /* cote du côté, à l'extérieur */
+        const ly = -60 - qh;
+        if (r.vide) { sc.line([pp, ly, r.H + 60], [sd.L - pp, ly, r.H + 60], '#e8590c', 1.6); sc.text([sd.L / 2, ly, r.H + 95], 'vide libre ' + n0(r.c) + ' mm', '#e8590c'); }
+        else { sc.line([0, ly, r.H + 60], [sd.L, ly, r.H + 60], '#e8590c', 1.6); sc.text([sd.L / 2, ly, r.H + 95], (r.sides.length > 1 ? 'côté ' + (si + 1) + ' : ' : '') + n0(sd.L) + ' mm', '#e8590c'); }
+        xf(sc, F[si]);
+      });
+      /* coudes du commerce dans les angles */
+      if (r.useElb) F.forEach(function (f, i) {
+        if (!f.C) return;
+        const u1 = f.u, u2 = F[i + 1].u, R = r.rElb, C = [f.C[0], f.C[1], r.H - r.rail.p / 2], ctr = add(add(C, mul(u1, -R)), mul(u2, R)), rings = [];
+        for (let k = 0; k <= 8; k++) { const t = k / 8 * Math.PI / 2; rings.push(ring(add(ctr, add(mul(u2, -R * Math.cos(t)), mul(u1, R * Math.sin(t)))), norm(add(mul(u1, Math.cos(t)), mul(u2, Math.sin(t)))), r.rail.p / 2, 16)); }
+        main.loft(rings, 28, Math.max(20, sR + 20), false, false);
+      });
+      const cap = matLabel(r) + ' · ' + FILLS[r.fillK].toLowerCase() + (r.sides.length > 1 ? ' · en ' + r.shape + (r.useElb ? ', coudes en orange' : '') : '');
+      return main.render(az, e, 380, 270, cap);
     };
     const redraw = mount('gc3d', st, draw);
 
@@ -5736,13 +5906,18 @@ function updateTubeUI() {
       const r = compute(), box = el('gcOut'); last = r;
       if (!r) { box.innerHTML = '<p class="note">Vérifie les cotes : longueur, hauteur et entraxe.</p>'; return; }
       if (r.err) { box.innerHTML = '<p class="note" style="color:var(--ink)">⚠ ' + r.err + '</p>'; return; }
-      const nSp = r.nS ? Math.round(r.nb / r.nS) : 0;
-      const fillTxt = r.fillK === 'v' ? '<b>' + r.nb + ' barreaux</b>' + (r.nS > 1 ? ' (' + nSp + ' par module)' : '') + ', vide réel ' + f1(r.gReal) + ' mm, entraxe des barreaux ' + f1(r.gReal + r.br.p) + ' mm' : '<b>' + r.mL * r.nS + ' lisses</b>' + (r.nS > 1 ? ' (' + r.mL + ' par module)' : '') + ', vide vertical ' + f1(r.gV) + ' mm, entraxe des lisses ' + f1(r.gV + r.br.p) + ' mm';
-      let h = '<p class="note" style="color:var(--ink)">' + (r.posed ? '<b>Entre deux poteaux déjà posés</b>, vide libre ' + n0(r.c) + ' mm : ' : '<b>' + r.nP + ' poteaux</b> de ' + n0(r.zTop - r.zBot) + ' mm (' + (r.fix === 'chant' ? 'fixés sur le chant de la dalle de ' + n0(r.chant) + ' mm d\'épaisseur, bas du poteau à ' + n0(r.drop) + ' mm sous le dessus, haut de la platine à ' + n0(r.plZ) + ' mm' : r.fix === 'top' ? 'platine sur le dessus' : 'scellés sur ' + n0(r.drop) + ' mm') + '), entraxe ' + n0(r.s) + ' mm (vide libre entre poteaux ' + n0(r.c) + ' mm), ') + fillTxt + '</p>';
+      const nbs = r.mods.map(function (m) { return m.nb; }), nMin = Math.min.apply(null, nbs), nMax = Math.max.apply(null, nbs);
+      const fillTxt = r.fillK === 'v' ? '<b>' + r.nb + ' barreaux</b>' + (r.nS > 1 ? ' (' + (nMin === nMax ? nMin : 'de ' + nMin + ' à ' + nMax) + ' par module)' : '') + ', vide réel ' + f1(r.gReal) + ' mm, entraxe des barreaux ' + f1(r.gReal + r.br.p) + ' mm' : '<b>' + r.mL * r.nS + ' lisses</b>' + (r.nS > 1 ? ' (' + r.mL + ' par module)' : '') + ', vide vertical ' + f1(r.gV) + ' mm, entraxe des lisses ' + f1(r.gV + r.br.p) + ' mm';
+      let h = '<p class="note" style="color:var(--ink)">' + (r.posed ? '<b>Entre deux poteaux déjà posés</b>, vide libre ' + n0(r.c) + ' mm : ' : '<b>' + r.nP + ' poteaux</b> de ' + n0(r.zTop - r.zBot) + ' mm (' + (r.fix === 'chant' ? 'fixés sur le chant de la dalle de ' + n0(r.chant) + ' mm d\'épaisseur, bas du poteau à ' + n0(r.drop) + ' mm sous le dessus, haut de la platine à ' + n0(r.plZ) + ' mm' : r.fix === 'top' ? 'platine sur le dessus' : 'scellés sur ' + n0(r.drop) + ' mm') + '), entraxe ' + (r.sides.length > 1 && r.sides.some(function (sd) { return Math.abs(sd.s - r.s) > 0.5; }) ? 'jusqu\'à ' : '') + n0(r.s) + ' mm (vide libre entre poteaux ' + n0(r.c) + ' mm), ') + fillTxt + '</p>';
+      if (r.sides.length > 1) h += '<p class="note" style="color:var(--ink)"><b>Garde-corps en ' + r.shape + '</b> : ' + r.sides.map(function (sd, i) { return 'côté ' + (i + 1) + ' ' + n0(sd.L) + ' mm (' + sd.n + ' poteaux, entraxe ' + n0(sd.s) + ')'; }).join(', ') + '. Cotes hors tout à l\'extérieur des poteaux ; les ' + r.corners + ' poteau' + (r.corners > 1 ? 'x' : '') + ' d\'angle comptent dans les deux côtés. Longueur développée ' + n0(r.L) + ' mm.</p>';
       if (!r.posed) h += '<p class="note" style="color:var(--ink)"><b>Hors tout, du bas du poteau au dessus de la main courante : ' + n0(r.H - r.zBot) + ' mm</b> (poteau ' + n0(r.zTop - r.zBot) + ' mm + main courante ' + n0(r.rail.p) + ' mm). <b>Cotes de pose</b> (0 = dessus de dalle) : ' + (r.fillK === 'v' ? 'dessous de la lisse basse à ' + n0(r.zLow) + ' mm, ' : '') + 'haut des poteaux à ' + n0(r.zTop) + ' mm, dessus de main courante à ' + n0(r.H) + ' mm. <b>Sur un poteau de ' + n0(r.zTop - r.zBot) + ' mm, mesuré depuis son bas</b> : ' + (r.fillK === 'v' ? 'dessous de la lisse basse à ' + n0(r.zLow - r.zBot) + ' mm (soit ' + n0(r.zTop - r.zLow) + ' mm sous le haut du poteau), ' : '') + 'dessus du poteau à ' + n0(r.zTop - r.zBot) + ' mm, dessus de la main courante à ' + n0(r.H - r.zBot) + ' mm.</p>';
       h += '<div class="tablewrap"><table><thead><tr><th>Pièce</th><th>Qté</th><th>Longueur (mm)</th><th>Poids (kg)</th></tr></thead><tbody>' + r.rows.map(function (x) { return '<tr><td>' + x.name + '</td><td>' + x.qty + '</td><td>' + (x.dim || n0(x.len)) + '</td><td>' + (x.kg ? f1(x.kg) : '—') + '</td></tr>'; }).join('') +
+        r.acc.map(function (x) { return '<tr><td>À acheter : ' + x.name + ' (' + x.det + ')</td><td>' + x.qty + '</td><td>—</td><td>' + (x.kg ? f1(x.kg) : '—') + '</td></tr>'; }).join('') +
         '</tbody><tfoot><tr><th colspan="3">Total (' + matLabel(r) + ')</th><th>' + f1(r.total) + ' kg</th></tr></tfoot></table></div>';
       h += '<p class="note" style="color:var(--ink);margin-top:10px"><b>Barres de 6 m à commander</b> (traits de scie de 2 mm, chutes non réutilisées) :</p><ul class="clean">' + r.buy.map(function (x) { return '<li>' + x.bars + ' × ' + x.name + (x.join ? ' (une pièce dépasse 6 m : à raccorder)' : '') + '</li>'; }).join('') + '</ul>';
+      const tpl = {}; r.gls.forEach(function (g) { if (g.R.round && g.w > 0) tpl[d2(g.w) + '|' + d2(g.R.p)] = [g.w, g.R.p]; });
+      const tk = Object.keys(tpl);
+      if (tk.length) h += '<p class="note" style="color:var(--ink);margin-top:10px"><b>Gueules de loup</b> : la longueur donnée est prise aux pointes. Gabarit à enrouler sur le tube, à imprimer à l\'échelle 1 :</p><p>' + tk.map(function (k) { const v = tpl[k]; return '<a class="btn gcTpl" href="#outils" data-site="outils" data-tcat="tuyau" data-d="' + v[0] + '" data-dd="' + v[1] + '">Gabarit ' + d2(v[0]) + ' mm sur Ø' + d2(v[1]) + '</a>'; }).join(' ') + '</p><p class="hint" style="margin-top:0">Le bouton ouvre l\'outil Piquage (Outils d\'atelier) déjà rempli : pour une pièce carrée ou plate, le gabarit d\'un tube rond de même largeur donne la bonne courbe.</p>';
       h += loadHtml(r) + chkHtml(checks(r));
       const notes = r.usedK.map(function (k) { return MNOTE[k]; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
       h += '<p class="note">' + notes.join(' ') + (notes.length ? ' ' : '') + 'Poids calculés d\'après la masse volumique de chaque matière, sans les soudures. Plan indicatif : la conformité se démontre par les essais de la norme NF P01-013 sur l\'ouvrage fini.</p>';
@@ -5751,25 +5926,27 @@ function updateTubeUI() {
     }
 
     /* ---- Fichiers à télécharger : PDF (plan complet) et DXF (vue de face, platines) ---- */
-    const sideX = function (r, i) { const sd = r.fix === 'chant' ? sideOf(i, r.nP, r.plPos) : 'face'; return sd === 'g' ? -(r.post.p / 2 + r.plW / 2) : sd === 'd' ? (r.post.p / 2 + r.plW / 2) : 0; };
+    const sideX = function (r, i) { const sd = r.plSide[i] || 'face'; return sd === 'g' ? -(r.post.p / 2 + r.plW / 2) : sd === 'd' ? (r.post.p / 2 + r.plW / 2) : 0; };
     const hasPlate = function (r) { return r && !r.err && (r.fix === 'chant' || r.fix === 'top'); };
     /* vue de face en mm : x vers la droite, y vers le haut, y = 0 au niveau du dessus de dalle */
     const elev = function (r) {
-      const R = [], C = [], p = r.post.p, X = function (i) { return p / 2 + i * r.s; };
+      const R = [], C = [], p = r.post.p, X = function (i) { return r.postX[i]; };
       for (let i = 0; i < r.nP; i++) R.push({ l: r.posed ? 'POTEAUX_POSES' : 'POTEAUX', x0: X(i) - p / 2, x1: X(i) + p / 2, y0: r.zBot, y1: r.zTop });
       R.push({ l: 'MAIN_COURANTE', x0: r.posed ? p : 0, x1: r.posed ? r.L - p : r.L, y0: r.H - r.rail.p, y1: r.H });
-      for (let i = 0; i < r.nS; i++) {
-        const xa = X(i) + p / 2, xb = X(i + 1) - p / 2;
+      r.mods.forEach(function (m) {
+        const xa = m.xa, xb = m.xb;
         if (r.fillK === 'v') {
           R.push({ l: 'LISSE_BASSE', x0: xa, x1: xb, y0: r.zLow, y1: r.zLow + r.low.p });
-          const nSp = Math.round(r.nb / r.nS), g = (r.c - nSp * r.br.p) / (nSp + 1);
+          const nSp = m.nb, g = m.g;
           for (let k = 0; k < nSp; k++) { const x = xa + g * (k + 1) + r.br.p * k; R.push({ l: 'BARREAUX', x0: x, x1: x + r.br.p, y0: r.zLow + r.low.p, y1: r.zTop }); }
         } else {
           for (let k = 0; k < r.mL; k++) { const z = r.zLow + r.gV * (k + 1) + r.br.p * k; R.push({ l: 'LISSES', x0: xa, x1: xb, y0: z, y1: z + r.br.p }); }
           if (r.fillK === 'hp') R.push({ l: 'TOLE', x0: xa, x1: xb, y0: r.fl, y1: 600 });
         }
         if (r.ph) R.push({ l: 'PLINTHE', x0: xa, x1: xb, y0: r.fl, y1: r.fl + r.ph });
-      }
+      });
+      /* angles d'un L ou d'un U : vue développée, trait mixte à l'axe du poteau d'angle */
+      r.postAt.forEach(function (a0, i) { if (a0.corner) R.push({ l: 'ANGLES', x0: X(i) - 0.5, x1: X(i) + 0.5, y0: r.H + 20, y1: r.H + 140 }); });
       if (r.fix === 'chant') for (let i = 0; i < r.nP; i++) {
         const cx = X(i) + sideX(r, i);
         R.push({ l: 'PLATINES', x0: cx - r.plW / 2, x1: cx + r.plW / 2, y0: -r.plZ - r.plH, y1: -r.plZ });
@@ -5796,12 +5973,12 @@ function updateTubeUI() {
         v(xr[2], -r.chant, 0, 'dalle ' + n0(r.chant));
       } else if (r.fix === 'seal') v(xr[2], -r.drop, 0, 'scellement ' + n0(r.drop));
       const yb = Math.min(0, r.zBot, r.fix === 'chant' ? -r.chant : 0) - 45;
-      if (r.nP > 1 && !r.posed) hz(yb, g.X(0), g.X(1), 'entraxe ' + n0(r.s));
-      if (r.nP > 1) hz(yb - 42, g.X(0) + p / 2, g.X(1) - p / 2, 'vide libre ' + n0(r.c));
-      if (r.fillK === 'v' && r.nb > 0) {
-        const nSp = Math.round(r.nb / r.nS), xa = g.X(0) + p / 2, b1 = xa + r.gReal;
-        hz(yb - 84, xa, b1, 'vide ' + f1(r.gReal));
-        if (nSp >= 2) hz(yb - 126, b1, b1 + r.gReal + r.br.p, 'pas ' + f1(r.gReal + r.br.p));
+      if (r.nP > 1 && !r.posed) hz(yb, g.X(0), g.X(1), 'entraxe ' + n0(g.X(1) - g.X(0)));
+      if (r.nP > 1) hz(yb - 42, g.X(0) + p / 2, g.X(1) - p / 2, 'vide libre ' + n0(g.X(1) - g.X(0) - p));
+      if (r.fillK === 'v' && r.mods[0].nb > 0) {
+        const nSp = r.mods[0].nb, xa = g.X(0) + p / 2, b1 = xa + r.mods[0].g;
+        hz(yb - 84, xa, b1, 'vide ' + f1(r.mods[0].g));
+        if (nSp >= 2) hz(yb - 126, b1, b1 + r.mods[0].g + r.br.p, 'pas ' + f1(r.mods[0].g + r.br.p));
       }
       return D;
     };
@@ -5848,7 +6025,7 @@ function updateTubeUI() {
     const elevSvg = function (r) {
       const g = elev(r), D = elevDims(r), yMin = Math.min(0, r.zBot, r.fix === 'chant' ? -r.chant : 0) - 175, yMax = r.H + 90, xMin = -250, xMax = r.L + 200, W = 700, k = Math.min((W - 20) / (xMax - xMin), 470 / (yMax - yMin)), Hh = (yMax - yMin) * k + 10;
       const X = function (x) { return ((x - xMin) * k + 10).toFixed(1); }, Y = function (y) { return ((yMax - y) * k + 5).toFixed(1); };
-      const col = { POTEAUX: '#16202c', POTEAUX_POSES: '#7b8794', MAIN_COURANTE: '#16202c', LISSE_BASSE: '#16202c', BARREAUX: '#16202c', LISSES: '#16202c', TOLE: '#9aa5b1', PLINTHE: '#9aa5b1', PLATINES: '#e8590c' };
+      const col = { ANGLES: '#e8590c', POTEAUX: '#16202c', POTEAUX_POSES: '#7b8794', MAIN_COURANTE: '#16202c', LISSE_BASSE: '#16202c', BARREAUX: '#16202c', LISSES: '#16202c', TOLE: '#9aa5b1', PLINTHE: '#9aa5b1', PLATINES: '#e8590c' };
       let h = '<svg viewBox="0 0 ' + W + ' ' + Hh.toFixed(0) + '" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif">';
       h += '<line x1="' + X(xMin) + '" y1="' + Y(0) + '" x2="' + X(xMax) + '" y2="' + Y(0) + '" stroke="#5d6877" stroke-width="0.8" stroke-dasharray="5 3"/>';
       if (r.fix === 'chant') h += '<line x1="' + X(xMin) + '" y1="' + Y(-r.chant) + '" x2="' + X(xMax) + '" y2="' + Y(-r.chant) + '" stroke="#5d6877" stroke-width="0.8" stroke-dasharray="5 3"/>';
@@ -5856,7 +6033,7 @@ function updateTubeUI() {
       g.C.forEach(function (c) { h += '<circle cx="' + X(c.x) + '" cy="' + Y(c.y) + '" r="' + Math.max(1, c.r * k).toFixed(1) + '" fill="none" stroke="#e8590c" stroke-width="0.8"/>'; });
       /* cotes */
       const tx = function (x, y, t, a) { return '<text x="' + x + '" y="' + y + '" font-size="10" text-anchor="' + (a || 'middle') + '" fill="#16202c">' + t + '</text>'; };
-      h += '<line x1="' + X(0) + '" y1="' + Y(r.H + 45) + '" x2="' + X(r.L) + '" y2="' + Y(r.H + 45) + '" stroke="#e8590c" stroke-width="1"/>' + tx(((+X(0) + +X(r.L)) / 2).toFixed(1), (+Y(r.H + 45) - 4).toFixed(1), r.posed ? 'vide libre ' + n0(r.c) + ' mm' : 'longueur ' + n0(r.L) + ' mm', 'middle');
+      h += '<line x1="' + X(0) + '" y1="' + Y(r.H + 45) + '" x2="' + X(r.L) + '" y2="' + Y(r.H + 45) + '" stroke="#e8590c" stroke-width="1"/>' + tx(((+X(0) + +X(r.L)) / 2).toFixed(1), (+Y(r.H + 45) - 4).toFixed(1), r.posed ? 'vide libre ' + n0(r.c) + ' mm' : (r.sides.length > 1 ? 'longueur développée ' + n0(r.L) + ' mm (côtés ' + r.Ls.map(n0).join(' + ') + ', poteaux d\'angle comptés une fois)' : 'longueur ' + n0(r.L) + ' mm'), 'middle');
       D.forEach(function (d) {
         if (d.k === 'v') { const x = +X(d.x), y1 = +Y(d.a), y2 = +Y(d.b); h += '<line x1="' + x + '" y1="' + y1 + '" x2="' + x + '" y2="' + y2 + '" stroke="#e8590c" stroke-width="0.9"/><line x1="' + (x - 3) + '" y1="' + y1 + '" x2="' + (x + 3) + '" y2="' + y1 + '" stroke="#e8590c" stroke-width="0.9"/><line x1="' + (x - 3) + '" y1="' + y2 + '" x2="' + (x + 3) + '" y2="' + y2 + '" stroke="#e8590c" stroke-width="0.9"/>' + (d.ht ? '<text x="' + (x - 6).toFixed(1) + '" y="' + ((y1 + y2) / 2 + 3).toFixed(1) + '" font-size="8.5" text-anchor="end" fill="#16202c">' + d.s + '</text>' : '<text transform="translate(' + (x - 3).toFixed(1) + ',' + ((y1 + y2) / 2).toFixed(1) + ') rotate(-90)" font-size="8.5" text-anchor="middle" fill="#16202c">' + d.s + '</text>'); }
         else { const y = +Y(d.y), x1 = +X(d.a), x2 = +X(d.b); h += '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" stroke="#e8590c" stroke-width="0.9"/><line x1="' + x1 + '" y1="' + (y - 3) + '" x2="' + x1 + '" y2="' + (y + 3) + '" stroke="#e8590c" stroke-width="0.9"/><line x1="' + x2 + '" y1="' + (y - 3) + '" x2="' + x2 + '" y2="' + (y + 3) + '" stroke="#e8590c" stroke-width="0.9"/><text x="' + ((x1 + x2) / 2).toFixed(1) + '" y="' + (y - 3).toFixed(1) + '" font-size="8.5" text-anchor="middle" fill="#16202c">' + d.s + '</text>'; }
@@ -5889,11 +6066,14 @@ function updateTubeUI() {
         else return;
         if (!G[key]) { G[key] = Object.assign(g0, { pcs: [] }); order.push(key); }
         const role = x.role || (x.flat ? 'Plinthe' : x.name);
-        G[key].pcs.push({ rep: letter(), name: role + (x.pr && x.pr.ori ? ' (' + x.pr.ori + ')' : '') + (x.len > BAR ? ' : plus de ' + n0(BAR / 1000) + ' m, à commander en 2 morceaux à raccorder' : ''), qty: x.qty, L: x.len, Lmin: null, a1: 0, a2: 0, s1: '', s2: '', face: null });
+        const ct = x.cut;
+        G[key].pcs.push({ rep: letter(), name: role + (x.pr && x.pr.ori ? ' (' + x.pr.ori + ')' : '') + (x.gl ? ' : ' + x.gl : '') + (x.len > BAR ? ' : plus de ' + n0(BAR / 1000) + ' m, à commander en 2 morceaux à raccorder' : ''), qty: x.qty, L: x.len, Lmin: ct ? ct.Lmin : null, a1: ct ? ct.a1 : 0, a2: ct ? ct.a2 : 0, s1: ct && ct.a1 ? 'bot' : '', s2: ct && ct.a2 ? 'bot' : '', face: ct ? x.pr.q : null });
       });
       r.rows.forEach(function (x) { if (x.qty > 0 && x.plate) plates.push({ rep: letter(), name: x.plate.name, qty: x.qty, a: x.plate.a, b: x.plate.b, t: x.plate.t, holes: x.plate.holes, mat: MATS[x.mk][0] }); });
-      const tt = 'Garde-corps ' + (r.posed ? 'vide libre ' + n0(r.c) : 'longueur ' + n0(r.L)) + ' × hauteur ' + n0(r.H) + ' mm';
-      return { kerf: KERF, file: 'Garde-corps ' + (r.posed ? 'vide ' + Math.round(r.c) : Math.round(r.L)) + 'x' + Math.round(r.H), title: tt, sub: matLabel(r) + ' · ' + FILLS[r.fillK].toLowerCase() + ' · toutes les coupes sont droites', sets: 1, bar: BAR, groups: order.map(function (k) { return G[k]; }), plates: plates };
+      const tt = 'Garde-corps ' + (r.posed ? 'vide libre ' + n0(r.c) : r.sides.length > 1 ? 'en ' + r.shape + ' ' + r.Ls.map(n0).join(' + ') : 'longueur ' + n0(r.L)) + ' × hauteur ' + n0(r.H) + ' mm';
+      const special = r.gls.length || r.rows.some(function (x) { return x.cut; });
+      const acc = r.acc.map(function (x) { return { rep: letter(), name: x.name, det: x.det, qty: x.qty }; });
+      return { kerf: KERF, file: 'Garde-corps ' + (r.posed ? 'vide ' + Math.round(r.c) : r.sides.length > 1 ? r.shape + ' ' + r.Ls.map(Math.round).join('-') : Math.round(r.L)) + 'x' + Math.round(r.H), title: tt, sub: matLabel(r) + ' · ' + FILLS[r.fillK].toLowerCase() + (special ? ' · coupes droites sauf indication (onglets, gueules de loup)' : ' · toutes les coupes sont droites'), sets: 1, bar: BAR, groups: order.map(function (k) { return G[k]; }), plates: plates, acc: acc };
     };
     const pdfDoc = function (r) {
       const svg3 = el('gc3d').querySelector('svg'), d = new Date().toLocaleDateString('fr-FR');
@@ -5923,6 +6103,10 @@ function updateTubeUI() {
         box.innerHTML = '<textarea class="fallback" id="gcDlTa" readonly></textarea>'; el('gcDlTa').value = text;
       }
     };
+    el('gcOut').addEventListener('click', function (ev) {
+      const a = ev.target.closest && ev.target.closest('.gcTpl'); if (!a) return;
+      [['pD', a.dataset.dd], ['pd', a.dataset.d], ['pA', 90]].forEach(function (q) { const n = el(q[0]); if (n) { n.value = q[1]; n.dispatchEvent(new Event('input', { bubbles: true })); } });
+    });
     el('gcDlType').addEventListener('change', function () { el('gcDlHint').textContent = DLHINT[this.value] || ''; });
     el('gcDl').onclick = function () {
       const r = last; el('gcDlMsg').textContent = ''; el('gcDlBox').innerHTML = '';
@@ -5974,7 +6158,10 @@ function updateTubeUI() {
     const showFix = function () {
       const mode = el('gcMode').value, vide = mode !== 'tot', posed = mode === 'pose', f = el('gcFix').value;
       el('gcFixRow').style.display = posed ? 'none' : ''; el('gcLoadF').style.display = posed ? 'none' : ''; el('gcQxF').style.display = el('gcQcat').value === 'x' ? '' : 'none'; el('gcSpanF').style.display = vide ? 'none' : ''; el('gcPlateRow').style.display = posed ? 'none' : '';
-      el('gcLL').textContent = vide ? 'Vide libre entre poteaux (mm)' : 'Longueur totale (mm)';
+      const shp = el('gcShape').value;
+      el('gcShapeF').style.display = vide ? 'none' : ''; el('gcSidesRow').style.display = !vide && shp !== 'd' ? '' : 'none'; el('gcL3F').style.display = shp === 'U' ? '' : 'none';
+      el('gcLL').textContent = vide ? 'Vide libre entre poteaux (mm)' : shp === 'd' ? 'Longueur totale (mm)' : 'Côté 1 (mm)';
+      el('gcNormH').textContent = NORMS[el('gcNorm').value];
       const hr = el('gcHRef'), fr = el('gcFloorRef');
       ['len', 'tot'].forEach(function (v) { const o = hr.querySelector('option[value="' + v + '"]'); o.disabled = posed; o.hidden = posed; });
       const ob = fr.querySelector('option[value="bot"]'); ob.disabled = posed; ob.hidden = posed;
@@ -6011,13 +6198,22 @@ function updateTubeUI() {
       showFix(); refreshAll();
     });
     showFix();
+    el('gcNorm').addEventListener('change', function () {
+      /* valeurs proposées par la norme choisie : l'utilisateur peut les changer ensuite */
+      const ind = this.value === 'ind', set = function (id, v) { el(id).value = v; };
+      set('gcHRef', 'top'); set('gcH', ind ? 1100 : 1000);
+      if (ind) { set('gcFill', 'h'); set('gcGap', 500); set('gcPl', '100'); set('gcFloor', 10); set('gcFloorRef', 'slab'); if (num('gcSpan') > 1500) set('gcSpan', 1500); }
+      else { set('gcFill', 'v'); set('gcGap', 110); set('gcPl', '0'); set('gcFloor', 50); set('gcFloorRef', 'slab'); }
+      refreshAll();
+    });
+    ['gcShape', 'gcL2', 'gcL3'].forEach(function (id) { const n = el(id); n.addEventListener('input', refreshAll); n.addEventListener('change', refreshAll); });
     ['gcL', 'gcH', 'gcFloor', 'gcMode', 'gcFill', 'gcMat', 'gcGap', 'gcSpan', 'gcPl', 'gcPlT', 'gcFix', 'gcChant', 'gcDrop', 'gcPlPos', 'gcPlZ', 'gcQcat', 'gcQx', 'gcAncT', 'gcAncV'].forEach(function (id) { const n = el(id); n.addEventListener('input', refreshAll); n.addEventListener('change', refreshAll); });
     let modeWas = 'tot';
     el('gcMode').addEventListener('change', function () { if ((this.value === 'tot') !== (modeWas === 'tot')) el('gcL').value = this.value === 'tot' ? 3000 : 1200; modeWas = this.value; refreshAll(); });
     el('gcFill').addEventListener('change', function () { const v = this.value === 'v' ? 110 : 180; el('gcGap').value = v; refreshAll(); });
     el('gcCopy').onclick = function () {
       if (!last || last.err) return;
-      const r = last, lines = ['Garde-corps ' + matLabel(r) + ' : ' + (r.vide ? 'vide libre entre poteaux ' + n0(r.c) : n0(r.L)) + ' × ' + n0(r.H) + ' mm, ' + FILLS[r.fillK].toLowerCase()].concat(r.rows.map(function (x) { return x.qty + ' × ' + x.name + ' : ' + (x.dim || n0(x.len) + ' mm') + (x.kg ? ' (' + f1(x.kg) + ' kg)' : ''); }), ['Total ' + f1(r.total) + ' kg', 'Barres de 6 m à commander :'], r.buy.map(function (x) { return x.bars + ' × ' + x.name + (x.join ? ' (à raccorder)' : ''); }));
+      const r = last, lines = ['Garde-corps ' + matLabel(r) + ' : ' + (r.vide ? 'vide libre entre poteaux ' + n0(r.c) : r.sides.length > 1 ? 'en ' + r.shape + ', côtés ' + r.Ls.map(n0).join(' + ') : n0(r.L)) + ' × ' + n0(r.H) + ' mm, ' + FILLS[r.fillK].toLowerCase()].concat(r.rows.map(function (x) { return x.qty + ' × ' + x.name + ' : ' + (x.dim || n0(x.len) + ' mm') + (x.kg ? ' (' + f1(x.kg) + ' kg)' : ''); }), r.acc.map(function (x) { return x.qty + ' × à acheter : ' + x.name; }), ['Total ' + f1(r.total) + ' kg', 'Barres de 6 m à commander :'], r.buy.map(function (x) { return x.bars + ' × ' + x.name + (x.join ? ' (à raccorder)' : ''); }));
       const txt = lines.join('\n');
       try { navigator.clipboard.writeText(txt).then(function () { el('gcMsg').textContent = 'Débit copié.'; }, function () { el('gcMsg').textContent = 'Copie impossible ici.'; }); } catch (e) { el('gcMsg').textContent = 'Copie impossible ici.'; }
     };

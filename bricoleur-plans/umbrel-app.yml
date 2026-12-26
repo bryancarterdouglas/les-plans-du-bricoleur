@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.75"
+version: "1.0.76"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Sécurité : limite d'envois impossible à contourner, plafond de stockage, valeurs piégées refusées, mot de passe admin protégé contre les essais en rafale, connexions muettes coupées. Appli : garde-corps protégé contre les valeurs absurdes, copie hors ligne corrigée."
+releaseNotes: "Garde-corps : formes droite, en L ou en U, 3D complète en haut de la page avec zoom, coudes du commerce sur tube rond, gueules de loup avec gabarit, contrôle de chaque assemblage et choix de la norme particulier ou industrie."
