@@ -1,6 +1,6 @@
 /* Les plans du bricoleur : mise en cache pour l'utilisation hors ligne.
    Changer VERSION à chaque mise à jour du site pour forcer le rafraîchissement. */
-const VERSION = 'lpb-v75';
+const VERSION = 'lpb-v76';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'hero-icon.webp', 'confidentialite.html', 'plans/caisse-modulable-ouverte.webp', 'plans/caisse-modulable-fermee.webp'];
 
 self.addEventListener('install', function (e) {
@@ -19,7 +19,8 @@ self.addEventListener('fetch', function (e) {
   // Page : réseau d'abord (pour recevoir les mises à jour), sinon la copie gardée
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(function (r) {
-      const copy = r.clone(); caches.open(VERSION).then(function (c) { c.put('index.html', copy); });
+      /* seule la page de l'appli est gardée (pas /admin, ni une page d'erreur) */
+      if (r.ok && /\/(index\.html)?$/.test(url.pathname)) { const copy = r.clone(); caches.open(VERSION).then(function (c) { c.put('index.html', copy); }); }
       return r;
     }).catch(function () { return caches.match('index.html'); }));
     return;
