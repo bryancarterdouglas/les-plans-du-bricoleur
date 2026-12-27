@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.89"
+version: "1.0.90"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Fichier STEP (modèle 3D pour Inventor, SolidWorks, Fusion ou FreeCAD) dans le bouton Télécharger du garde-corps, de l'escalier et du colimaçon : une pièce par élément, sans les marches ni la dalle."
+releaseNotes: "Garde-corps : nouveau choix du type à l'étape 02 (Droit, Escalier ou Colimaçon). Les étapes 01 à 06 s'adaptent : prise de cotes, forme, profils et norme, fixation, charge, résultat. La 3D du haut, la vue plein écran, le bouton Options et le bouton Télécharger suivent le type choisi. Nouveau fichier STEP (modèle 3D) pour les trois types."
