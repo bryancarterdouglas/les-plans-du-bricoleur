@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Garde-corps : coude de 180° recoupé pour les virages de 90 à 150° avec poteaux écartés (plus de main courante qui se touche dans un angle aigu), alerte quand une cheville tombe trop près de la pointe d'une dalle, dalle 3D coupée proprement dans les angles, étiquettes 3D et vue de dessus plus lisibles, mise en page du PDF corrigée, petites pièces nommées sur les plans de coupe."
+releaseNotes: "Garde-corps : coude de 180° recoupé pour les virages de 90 à 150° avec poteaux écartés (plus de main courante qui se touche dans un angle aigu), alerte quand une cheville tombe trop près de la pointe d'une dalle, dalle 3D coupée proprement dans les angles, étiquettes 3D et vue de dessus plus lisibles, mise en page du PDF corrigée, petites pièces nommées sur les plans de coupe. Prise de cotes : repères d'angle à 1 000, 500 ou 300 mm du coin, et ajout ou retrait d'un côté directement dans le relevé."
