@@ -1180,7 +1180,7 @@ body.split3d:not(.opts) :is(#gc3d,#isoFig,.fig3,.fig3+.zoombar,.fig3 *,#isoFig *
         <p class="hint" id="esStepTxt" style="margin:0"></p>
         <div id="es3d"></div>
         <div id="esOut"></div>
-        <div class="dlbar2"><div class="field"><label for="esDlType" class="vh">Fichier à télécharger</label><select id="esDlType"><option value="pdf" selected>PDF : plan complet</option><option value="debit">PDF : feuille de débit (commande à la coupe)</option><option value="dxf">DXF : vue de côté</option></select></div><button type="button" class="primary" id="esPrint">Télécharger</button></div>
+        <div class="dlbar2"><div class="field"><label for="esDlType" class="vh">Fichier à télécharger</label><select id="esDlType"><option value="pdf" selected>PDF : plan complet</option><option value="debit">PDF : feuille de débit (commande à la coupe)</option><option value="dxf">DXF : vue de côté</option><option value="step">STEP : modèle 3D (Inventor, SolidWorks, Fusion, FreeCAD)</option></select></div><button type="button" class="primary" id="esPrint">Télécharger</button></div>
         <p class="note" id="esPMsg" style="margin:4px 0 0"></p>
 </div></details>
 <details class="step" id="csStep"><summary><span class="num">08</span><span class="st">Garde-corps de colimaçon<small>Prise de cotes · extérieur, intérieur ou les deux</small></span></summary><div class="in">
@@ -1213,7 +1213,7 @@ body.split3d:not(.opts) :is(#gc3d,#isoFig,.fig3,.fig3+.zoombar,.fig3 *,#isoFig *
         <p class="hint" id="csInfo" style="margin:4px 0 0"></p>
         <div id="cs3d"></div>
         <div id="csOut"></div>
-        <div class="dlbar2"><div class="field"><label for="csDlType" class="vh">Fichier à télécharger</label><select id="csDlType"><option value="pdf" selected>PDF : plan complet</option><option value="debit">PDF : feuille de débit (commande à la coupe)</option><option value="dxf">DXF : vue de dessus</option></select></div><button type="button" class="primary" id="csPrint">Télécharger</button></div>
+        <div class="dlbar2"><div class="field"><label for="csDlType" class="vh">Fichier à télécharger</label><select id="csDlType"><option value="pdf" selected>PDF : plan complet</option><option value="debit">PDF : feuille de débit (commande à la coupe)</option><option value="dxf">DXF : vue de dessus</option><option value="step">STEP : modèle 3D (Inventor, SolidWorks, Fusion, FreeCAD)</option></select></div><button type="button" class="primary" id="csPrint">Télécharger</button></div>
         <p class="note" id="csPMsg" style="margin:4px 0 0"></p>
 </div></details>
     <div class="dlbar noprint">
@@ -1752,7 +1752,7 @@ body.split3d:not(.opts) :is(#gc3d,#isoFig,.fig3,.fig3+.zoombar,.fig3 *,#isoFig *
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.88</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.89</span></p>
 </div>
 
 <script>
@@ -3619,6 +3619,99 @@ function stepFurn(p, name) {
   const iso = new Date().toISOString().slice(0, 19);
   return 'ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((\'Les plans du bricoleur\'),\'2;1\');\nFILE_NAME(\'' + nm + '.step\',\'' + iso + '\',(\'Les plans du bricoleur\'),(\'\'),\'Les plans du bricoleur\',\'Les plans du bricoleur\',\'\');\nFILE_SCHEMA((\'AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }\'));\nENDSEC;\nDATA;\n' + L.join('\n') + '\nENDSEC;\nEND-ISO-10303-21;\n';
 }
+
+/* ---------- Export STEP (AP214) d'une vue 3D : chaque pièce (loft ou boîte) devient un solide fermé à faces planes ---------- */
+function stepScene(sc, name) {
+  const L = []; let n = 0;
+  const E = function (s) { n++; L.push('#' + n + '=' + s + ';'); return '#' + n; };
+  const f6 = function (v) { const r = Math.round(v * 1e6) / 1e6; let s = String(r === 0 ? 0 : r); if (s.indexOf('.') < 0 && s.indexOf('e') < 0) s += '.'; return s; };
+  const pt3 = function (q) { return '(' + f6(q[0]) + ',' + f6(q[1]) + ',' + f6(q[2]) + ')'; };
+  const vsub = function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; };
+  const vdot = function (a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
+  const vnrm = function (v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+  const newell = function (P) { const r = [0, 0, 0]; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; r[0] += (a[1] - b[1]) * (a[2] + b[2]); r[1] += (a[2] - b[2]) * (a[0] + b[0]); r[2] += (a[0] - b[0]) * (a[1] + b[1]); } return r; };
+  const key = function (q) { return Math.round(q[0] * 1000) + ',' + Math.round(q[1] * 1000) + ',' + Math.round(q[2] * 1000); };
+  /* pièces : faces groupées par numéro */
+  const G = {}, order = [];
+  sc.items.forEach(function (it) { if ((it.k !== 'p' && it.k !== 'c') || !it.g || !it.pts) return; if (!G[it.g]) { G[it.g] = []; order.push(it.g); } G[it.g].push(it); });
+  const solidsIn = [];
+  let skipped = 0;
+  order.forEach(function (g) {
+    const faces = [];
+    G[g].forEach(function (it) {
+      /* points doublés retirés */
+      const P = []; it.pts.forEach(function (q) { if (!P.length || key(P[P.length - 1]) !== key(q)) P.push(q); });
+      while (P.length > 1 && key(P[0]) === key(P[P.length - 1])) P.pop();
+      if (P.length < 3) return;
+      const nw = newell(P), ar = Math.hypot(nw[0], nw[1], nw[2]) / 2; if (ar < 1e-4) return;
+      const nn = vnrm(nw), flat = P.every(function (q) { return Math.abs(vdot(vsub(q, P[0]), nn)) < 2e-3; });
+      if (flat) faces.push({ pts: P, out: it.n });
+      else for (let i = 1; i < P.length - 1; i++) { const T = [P[0], P[i], P[i + 1]], tw = newell(T); if (Math.hypot(tw[0], tw[1], tw[2]) > 2e-4) faces.push({ pts: T, out: it.n }); }
+    });
+    /* solide fermé : chaque arête partagée par deux faces exactement */
+    const cntE = {}; let ok = faces.length >= 4;
+    faces.forEach(function (F) { F.pts.forEach(function (a, i) { const b = F.pts[(i + 1) % F.pts.length], ka = key(a), kb = key(b), k = ka < kb ? ka + '|' + kb : kb + '|' + ka; cntE[k] = (cntE[k] || 0) + 1; }); });
+    for (const k in cntE) if (cntE[k] !== 2) { ok = false; break; }
+    if (!ok) { skipped++; return; }
+    /* sens des faces : on propage d'une face à ses voisines (une arête est parcourue dans les deux sens), puis volume positif */
+    const K = faces.map(function (F) { return F.pts.map(key); }), byE = {};
+    K.forEach(function (ks, fi) { ks.forEach(function (a, i) { const b = ks[(i + 1) % ks.length], k = a < b ? a + '|' + b : b + '|' + a; (byE[k] = byE[k] || []).push(fi); }); });
+    const flip = faces.map(function () { return null; }), dirOf = function (fi, a, b) { const ks = K[fi]; for (let i = 0; i < ks.length; i++) { const x = ks[i], y = ks[(i + 1) % ks.length]; if (x === a && y === b) return 1; if (x === b && y === a) return -1; } return 0; };
+    for (let s0 = 0; s0 < faces.length; s0++) {
+      if (flip[s0] !== null) continue; flip[s0] = false; const Q = [s0];
+      while (Q.length) {
+        const fi = Q.pop(), ks = K[fi];
+        ks.forEach(function (a, i) { const b = ks[(i + 1) % ks.length], k = a < b ? a + '|' + b : b + '|' + a, d = dirOf(fi, a, b) * (flip[fi] ? -1 : 1);
+          byE[k].forEach(function (fj) { if (fj === fi || flip[fj] !== null) return; flip[fj] = dirOf(fj, a, b) === d; Q.push(fj); }); });
+      }
+    }
+    faces.forEach(function (F, fi) { if (flip[fi]) F.pts = F.pts.slice().reverse(); });
+    let vol = 0; faces.forEach(function (F) { const P = F.pts; for (let i = 1; i < P.length - 1; i++) { const a = P[0], b = P[i], c = P[i + 1]; vol += a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0]); } });
+    if (vol < 0) faces.forEach(function (F) { F.pts = F.pts.slice().reverse(); });
+    solidsIn.push(faces);
+  });
+  const ac = E("APPLICATION_CONTEXT('automotive design')");
+  E("APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2000," + ac + ')');
+  const pc = E("PRODUCT_CONTEXT(''," + ac + ",'mechanical')");
+  const nm = String(name || 'piece').replace(/'/g, ' ').replace(/[^\x20-\x7e]/g, function (ch) { const m = { 'é': 'e', 'è': 'e', 'ê': 'e', 'à': 'a', 'â': 'a', 'ô': 'o', 'û': 'u', 'ù': 'u', 'î': 'i', 'ç': 'c', 'É': 'E', '×': 'x' }; return m[ch] || '_'; });
+  const pr = E("PRODUCT('" + nm + "','" + nm + "',''," + '(' + pc + '))');
+  const pdf_ = E("PRODUCT_DEFINITION_FORMATION('',''," + pr + ')');
+  const pdc = E("PRODUCT_DEFINITION_CONTEXT('part definition'," + ac + ",'design')");
+  const pd = E("PRODUCT_DEFINITION('design',''," + pdf_ + ',' + pdc + ')');
+  const pds = E("PRODUCT_DEFINITION_SHAPE(''," + "''," + pd + ')');
+  E("PRODUCT_RELATED_PRODUCT_CATEGORY('part',$,(" + pr + '))');
+  const u1 = E('(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT(.MILLI.,.METRE.))');
+  const u2 = E('(NAMED_UNIT(*)PLANE_ANGLE_UNIT()SI_UNIT($,.RADIAN.))');
+  const u3 = E('(NAMED_UNIT(*)SI_UNIT($,.STERADIAN.)SOLID_ANGLE_UNIT())');
+  const unc = E("UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-03)," + u1 + ",'distance_accuracy_value','')");
+  const ctx = E('(GEOMETRIC_REPRESENTATION_CONTEXT(3)GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((' + unc + '))GLOBAL_UNIT_ASSIGNED_CONTEXT((' + u1 + ',' + u2 + ',' + u3 + "))REPRESENTATION_CONTEXT('',''))");
+  const ax0 = E("AXIS2_PLACEMENT_3D(''," + E("CARTESIAN_POINT('',(0.,0.,0.))") + ',' + E("DIRECTION('',(0.,0.,1.))") + ',' + E("DIRECTION('',(1.,0.,0.))") + ')');
+  const solids = [];
+  solidsIn.forEach(function (faces, si) {
+    const V = {}, Ed = {};
+    const vert = function (q) { const k = key(q); if (!V[k]) V[k] = E("VERTEX_POINT(''," + E("CARTESIAN_POINT(''," + pt3(q) + ')') + ')'); return V[k]; };
+    const edge = function (a, b) {
+      const va = vert(a), vb = vert(b), k1 = va + '>' + vb, k2 = vb + '>' + va;
+      if (Ed[k2]) return { id: Ed[k2], o: '.F.' };
+      if (!Ed[k1]) { const d = vsub(b, a), l = Math.hypot(d[0], d[1], d[2]); Ed[k1] = E("EDGE_CURVE(''," + va + ',' + vb + ',' + E("LINE(''," + E("CARTESIAN_POINT(''," + pt3(a) + ')') + ',' + E("VECTOR(''," + E("DIRECTION(''," + pt3(vnrm(d)) + ')') + ',' + f6(l) + ')') + ')') + ',.T.)'); }
+      return { id: Ed[k1], o: '.T.' };
+    };
+    const fids = faces.map(function (F) {
+      const P = F.pts, out = vnrm(newell(P));
+      const oes = P.map(function (a, i) { const r = edge(a, P[(i + 1) % P.length]); return E("ORIENTED_EDGE('',*,*," + r.id + ',' + r.o + ')'); });
+      const bound = E("FACE_OUTER_BOUND(''," + E("EDGE_LOOP('',(" + oes.join(',') + '))') + ',.T.)');
+      let ref = vnrm(vsub(P[1], P[0])); ref = vnrm(vsub(ref, out.map(function (v) { return v * vdot(ref, out); })));
+      const pl = E("PLANE(''," + E("AXIS2_PLACEMENT_3D(''," + E("CARTESIAN_POINT(''," + pt3(P[0]) + ')') + ',' + E("DIRECTION(''," + pt3(out) + ')') + ',' + E("DIRECTION(''," + pt3(ref) + ')') + ')') + ')');
+      return E("ADVANCED_FACE(''," + '(' + bound + '),' + pl + ',.T.)');
+    });
+    solids.push(E("MANIFOLD_SOLID_BREP('Piece " + (si + 1) + "'," + E("CLOSED_SHELL(''," + '(' + fids.join(',') + '))') + ')'));
+  });
+  const rep_ = E("ADVANCED_BREP_SHAPE_REPRESENTATION('" + nm + "',(" + [ax0].concat(solids).join(',') + '),' + ctx + ')');
+  E('SHAPE_DEFINITION_REPRESENTATION(' + pds + ',' + rep_ + ')');
+  const iso = new Date().toISOString().slice(0, 19);
+  const txt = 'ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((\'Les plans du bricoleur\'),\'2;1\');\nFILE_NAME(\'' + nm + '.step\',\'' + iso + '\',(\'Les plans du bricoleur\'),(\'\'),\'Les plans du bricoleur\',\'Les plans du bricoleur\',\'\');\nFILE_SCHEMA((\'AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }\'));\nENDSEC;\nDATA;\n' + L.join('\n') + '\nENDSEC;\nEND-ISO-10303-21;\n';
+  return { text: txt, n: solids.length, skipped: skipped };
+}
 function downloadFurnStep() {
   const p = lastPlan, msg = el('fDlMsg'), box = el('fDlBox');
   if (!p || !current) return;
@@ -4839,12 +4932,13 @@ function updateTubeUI() {
   /* petite scène : faces et traits, vue orbitale, ordre du peintre */
   let RV = null;   // vue en cours (zoom et décalage), posée par mount() le temps du dessin
   function Scene() { this.items = []; }
+  let SGID = 0; const S3D = {};   /* dernière scène 3D de chaque calcul (export STEP) */   /* numéro de pièce : chaque loft ou boîte est un solide fermé (export STEP) ; noStep = décor (marches, dalle, fût) */
   Scene.prototype.poly = function (pts, n, hue, sat, lum, bias) { this.items.push({ k: 'p', pts: pts, n: n, hue: hue, sat: sat, lum: lum || 0, bias: bias || 0 }); };
   Scene.prototype.line = function (a, b, col, w, dash) { this.items.push({ k: 'l', a: a, b: b, col: col, w: w, dash: dash }); };
   Scene.prototype.text = function (p, t, col, anchor) { this.items.push({ k: 't', p: p, t: t, col: col || 'var(--ink)', anchor: anchor || 'middle' }); };
   /* solide balayé : anneaux de même nombre de points */
   Scene.prototype.loft = function (rings, hueOf, sat, inward, caps) {
-    const self = this, N = rings[0].length;
+    const self = this, N = rings[0].length, i0 = this.items.length;
     const ctr = rings.map(function (r) { let c = [0, 0, 0]; r.forEach(function (q) { c = add(c, q); }); return mul(c, 1 / N); });
     for (let i = 0; i < rings.length - 1; i++) {
       for (let j = 0; j < N; j++) {
@@ -4862,6 +4956,11 @@ function updateTubeUI() {
       self.poly(rings[0], norm(sub(ctr[0], ctr[1])), h0, sat, -6);
       self.poly(rings[rings.length - 1].slice().reverse(), norm(sub(ctr[rings.length - 1], ctr[rings.length - 2])), h1, sat, -6);
     }
+    if (!this.noStep && rings.length > 1) {
+      const g = ++SGID; for (let i = i0; i < this.items.length; i++) this.items[i].g = g;
+      /* bouts ouverts (coudes) : bouchons invisibles, seulement pour fermer le solide du STEP */
+      if (caps === false) { this.items.push({ k: 'c', g: g, pts: rings[0].slice(), n: norm(sub(ctr[0], ctr[1])) }); this.items.push({ k: 'c', g: g, pts: rings[rings.length - 1].slice(), n: norm(sub(ctr[rings.length - 1], ctr[rings.length - 2])) }); }
+    }
   };
   /* boîte alignée sur les axes */
   Scene.prototype.box = function (a, b, hue, sat, bias) {
@@ -4871,7 +4970,8 @@ function updateTubeUI() {
       [[P(x0, y0, z0), P(x1, y0, z0), P(x1, y0, z1), P(x0, y0, z1)], [0, -1, 0]], [[P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], [0, 1, 0]],
       [[P(x0, y0, z0), P(x1, y0, z0), P(x1, y1, z0), P(x0, y1, z0)], [0, 0, -1]], [[P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], [0, 0, 1]]
     ];
-    const self = this; F.forEach(function (f) { self.poly(f[0], f[1], hue, sat, 0, bias); });
+    const self = this, i0 = this.items.length; F.forEach(function (f) { self.poly(f[0], f[1], hue, sat, 0, bias); });
+    if (!this.noStep) { const g = ++SGID; for (let i = i0; i < this.items.length; i++) this.items[i].g = g; }
   };
   Scene.prototype.render = function (az, el_, VW, VH, caption, wide) {
     if (RV && RV.tall > 0 && RV.bw > 0) VH = Math.max(VH, Math.round(VW * RV.tall / RV.bw));   // vue à 50 % de l'écran
@@ -4897,7 +4997,7 @@ function updateTubeUI() {
         if (it.n && vnorm(it.n)[2] <= 0.02) return;   // trait posé sur une face cachée
         const a = view(it.a), b = view(it.b);
         list.push({ z: (a[2] + b[2]) / 2 - 4 / k + (it.bias || 0), s: '<line x1="' + X(a) + '" y1="' + Y(a) + '" x2="' + X(b) + '" y2="' + Y(b) + '" stroke="' + it.col + '" stroke-width="' + it.w + '" stroke-linecap="round"' + (it.dash ? ' stroke-dasharray="4 3"' : '') + '/>' });
-      } else {
+      } else if (it.k === 't') {
         const p = view(it.p); list.push({ z: -1e9, s: '<text x="' + X(p) + '" y="' + Y(p) + '" font-size="10" font-weight="700" text-anchor="' + it.anchor + '" fill="' + it.col + '" stroke="var(--card)" stroke-width="2.6" paint-order="stroke" stroke-linejoin="round">' + it.t + '</text>' });
       }
     });
@@ -6401,7 +6501,7 @@ function updateTubeUI() {
           sc.poly(Q.map(function (q) { return [q[0], q[1], -sl]; }).reverse(), [0, 0, -1], 30, 6, 0, 1e6);
           for (let i2 = 0; i2 < 4; i2++) { const qa = Q[i2], qb = Q[(i2 + 1) % 4], ex = qb[0] - qa[0], ey = qb[1] - qa[1], le = Math.hypot(ex, ey); if (le < 0.5) continue; sc.poly([[qa[0], qa[1], 0], [qb[0], qb[1], 0], [qb[0], qb[1], -sl], [qa[0], qa[1], -sl]], [ey / le, -ex / le, 0], 30, 6, 0, 1e6); }
         }
-        else if (r.fix !== 'none') sc.box([sd.c0 ? -200 : -80, -200, -sl], [sd.c1 ? sd.L + 200 : sd.L + 80, 200, 0], 30, 6, 1e6);
+        else if (r.fix !== 'none') { sc.noStep = true; sc.box([sd.c0 ? -200 : -80, -200, -sl], [sd.c1 ? sd.L + 200 : sd.L + 80, 200, 0], 30, 6, 1e6); sc.noStep = false; }
         /* poteaux et platines (le poteau d'angle est dessiné une fois, avec le côté précédent) */
         for (let j = 0; j < sd.n; j++) {
           if (!(j === 0 && sd.skip0) && !(sd.last && j === sd.n - 1)) {
@@ -6481,6 +6581,7 @@ function updateTubeUI() {
         main.loft(rings, 28, Math.max(20, sR + 20), false, false);
       });
       const cap = matLabel(r) + ' · ' + FILLS[r.fillK].toLowerCase() + (r.gls.length ? ' · gueules de loup en orange' : '');
+      S3D.gc = main;
       return main.render(az, e, 380, 270, cap);
     };
     const redraw = mount('gc3d', st, draw);
@@ -6690,10 +6791,10 @@ function updateTubeUI() {
       h += '<h2>Débit, poids et barres à commander</h2>' + el('gcOut').innerHTML;
       return h;
     };
-    const DL = { pdf: 'PDF : plan complet', debit: 'PDF : feuille de débit (commande à la coupe)', dxfface: 'DXF : vue de face', dxfplat: 'DXF : platines à découper' };
-    const DLHINT = { pdf: 'Une page à imprimer ou à enregistrer en PDF : vue de face, 3D, platine avec ses cotes, débit et barres à commander.', debit: 'Une feuille A4 à part : pièces regroupées par profil, quantités, longueurs, platines et tôles, avec une case à cocher par pièce. Pour commander à la coupe et pour vérifier.', dxfface: 'Dessin à l\'échelle 1:1 en mm (un calque par type de pièce) pour un logiciel de DAO.', dxfplat: 'Contour et trous des platines, à l\'échelle 1:1 en mm, pour une découpe laser ou plasma (un calque PLATINES et un calque TROUS).' };
+    const DL = { pdf: 'PDF : plan complet', debit: 'PDF : feuille de débit (commande à la coupe)', dxfface: 'DXF : vue de face', dxfplat: 'DXF : platines à découper', step: 'STEP : modèle 3D (Inventor, SolidWorks, Fusion, FreeCAD)' };
+    const DLHINT = { pdf: 'Une page à imprimer ou à enregistrer en PDF : vue de face, 3D, platine avec ses cotes, débit et barres à commander.', debit: 'Une feuille A4 à part : pièces regroupées par profil, quantités, longueurs, platines et tôles, avec une case à cocher par pièce. Pour commander à la coupe et pour vérifier.', dxfface: 'Dessin à l\'échelle 1:1 en mm (un calque par type de pièce) pour un logiciel de DAO.', dxfplat: 'Contour et trous des platines, à l\'échelle 1:1 en mm, pour une découpe laser ou plasma (un calque PLATINES et un calque TROUS).' , step: 'Le garde-corps en 3D, une pièce par élément (poteaux, main courante, barreaux, platines), à ouvrir dans ton logiciel de CAO. Les tubes sont pleins (forme extérieure), les ronds en facettes.' };
     const refreshDl = function (r) {
-      const sel = el('gcDlType'), ids = ['pdf', 'debit', 'dxfface'].concat(hasPlate(r) ? ['dxfplat'] : []), key = ids.join(',');
+      const sel = el('gcDlType'), ids = ['pdf', 'debit', 'dxfface'].concat(hasPlate(r) ? ['dxfplat'] : []).concat(['step']), key = ids.join(',');
       if (sel.dataset.k !== key) { const cur = sel.value; sel.innerHTML = ids.map(function (k) { return '<option value="' + k + '">' + DL[k] + '</option>'; }).join(''); sel.dataset.k = key; sel.value = ids.indexOf(cur) >= 0 ? cur : 'pdf'; }
       el('gcDlHint').textContent = DLHINT[sel.value] || '';
     };
@@ -6721,6 +6822,10 @@ function updateTubeUI() {
       if (t === 'debit') CutSheet.save(gcSheet(r), el('gcDlMsg'));
       else if (t === 'dxfface') saveFile('garde-corps-vue-de-face.dxf', dxfFace(r), 'application/dxf');
       else if (t === 'dxfplat' && hasPlate(r)) saveFile('garde-corps-platines.dxf', dxfPlates(r), 'application/dxf');
+      else if (t === 'step') {
+        draw(st.az, st.el); const nm = 'garde-corps-' + (r.posed ? 'vide-' + Math.round(r.c) : Math.round(r.L)) + 'x' + Math.round(r.H), res = stepScene(S3D.gc, nm);
+        saveFile(nm + '.step', res.text, 'application/step'); el('gcDlMsg').textContent = (function (res, name) { return 'Fichier ' + name + ' prêt (dossier Téléchargements) : ' + res.n + ' pièces, à ouvrir dans Inventor, SolidWorks, Fusion ou FreeCAD. Les tubes sont dessinés pleins (forme extérieure) et les ronds en facettes : pour le poids, prends celui du débit.' + (res.skipped ? ' ' + res.skipped + ' pièce(s) non exportée(s).' : ''); })(res, nm + '.step');
+      }
       else {
         let doc = el('gcPrintDoc'); if (!doc) { doc = document.createElement('div'); doc.id = 'gcPrintDoc'; document.body.appendChild(doc); }
         doc.innerHTML = pdfDoc(r);
@@ -7183,13 +7288,15 @@ function updateTubeUI() {
       const r = esLast; if (!r) return '';
       const sc = new Scene(), hP = r.post.m[2], sP = r.post.m[3], hR = r.rail.m[2], sR = r.rail.m[3], hB = r.br.m[2], sB = r.br.m[3];
       /* marches et palier, y de 0 à W ; en montant vers +x, la gauche est du côté y = W */
+      sc.noStep = true;
       for (let k = 1; k <= r.nT; k++) sc.box([(k - 1) * r.g, 0, 0], [k * r.g, r.W, k * r.h], 30, 8);
       sc.box([r.Lh, 0, r.H - 40], [r.Lh + 700, r.W, r.H], 30, 8);
+      sc.noStep = false;
       const sides = r.sideK === '2' ? ['d', 'g'] : [r.sideK];
       sides.forEach(function (sd) {
         const out = sd === 'd' ? -1 : 1, yEdge = sd === 'd' ? 0 : r.W;
         const y = r.fixK === 'marche' ? yEdge - out * r.edge : yEdge + out * (40 + r.plT + r.post.q / 2);
-        if (r.fixK === 'limon') { const yl = yEdge + out * 20, a0 = [0, yl, r.nez(0) - r.drop - 80], b0 = [r.Lh + r.g * 0.3, yl, r.nez(r.Lh + r.g * 0.3) - r.drop - 80]; beam(sc, add(a0, [0, 0, 0]), b0, { round: false, p: r.drop + 260, q: 40 }, 30, 14); }
+        if (r.fixK === 'limon') { const yl = yEdge + out * 20, a0 = [0, yl, r.nez(0) - r.drop - 80], b0 = [r.Lh + r.g * 0.3, yl, r.nez(r.Lh + r.g * 0.3) - r.drop - 80]; sc.noStep = true; beam(sc, add(a0, [0, 0, 0]), b0, { round: false, p: r.drop + 260, q: 40 }, 30, 14);  sc.noStep = false; }
         r.P.forEach(function (q) {
           member(sc, [q.x, y, q.base], [q.x, y, q.top], r.post, hP, sP, 12);
           if (r.fixK === 'marche') sc.box([q.x - r.plH / 2, y - r.plW / 2, q.zb], [q.x + r.plH / 2, y + r.plW / 2, q.zb + r.plT], 40, 8);
@@ -7214,6 +7321,7 @@ function updateTubeUI() {
         });
       });
       sc.line([r.Lh + 700, -60, 0], [r.Lh + 700, -60, r.H], '#e8590c', 1.6, false); sc.text([r.Lh + 700, -60, r.H / 2], n0(r.H), '#e8590c', 'start');
+      S3D.es = sc;
       return sc.render(az, e, 380, 270, 'Pente ' + f1(r.aDeg) + '° · ' + r.nT + ' marches · ' + (r.sideK === '2' ? 'deux côtés' : r.sideK === 'd' ? 'à droite' : 'à gauche') + ' · glisse pour tourner');
     };
     const esRedraw = mount('es3d', es3st, esDraw);
@@ -7269,6 +7377,7 @@ function updateTubeUI() {
       const t = el('esDlType').value;
       if (t === 'debit') { CutSheet.save(esSheet(r), msg); return; }
       if (t === 'dxf') { stSave('garde-corps-escalier-vue-de-cote.dxf', esDxf(r), 'application/dxf', msg); return; }
+      if (t === 'step') { esDraw(es3st.az, es3st.el); const nm = 'garde-corps-escalier-' + r.nT + '-marches', res = stepScene(S3D.es, nm); stSave(nm + '.step', res.text, 'application/step', msg); msg.textContent = (function (res, name) { return 'Fichier ' + name + ' prêt (dossier Téléchargements) : ' + res.n + ' pièces, à ouvrir dans Inventor, SolidWorks, Fusion ou FreeCAD. Les tubes sont dessinés pleins (forme extérieure) et les ronds en facettes : pour le poids, prends celui du débit.' + (res.skipped ? ' ' + res.skipped + ' pièce(s) non exportée(s).' : ''); })(res, nm + '.step'); return; }
       const svg3 = el('es3d').querySelector('svg');
       let h = '<h1>Garde-corps d\'escalier</h1><p class="small">' + new Date().toLocaleDateString('fr-FR') + ' · ' + esTitle(r) + ' · ' + (r.fixK === 'marche' ? 'poteaux sur les marches' : 'poteaux sur le limon') + ' · ' + r.post.m[0] + '</p>';
       h += '<h2>Vue de côté</h2>' + esSide(r);
@@ -7461,12 +7570,14 @@ function updateTubeUI() {
       const sc = new Scene(), sg = r.sense, at = function (R, t, z) { return [R * Math.cos(sg * t), R * Math.sin(sg * t), z]; };
       const hP = r.post.m[2], sP = r.post.m[3], hR = r.rail.m[2], sR = r.rail.m[3], hB = r.br.m[2], sB = r.br.m[3];
       /* fût et marches en secteur (nez à l'angle (k-1)·phi) */
+      sc.noStep = true;
       member(sc, [0, 0, 0], [0, 0, r.H + 900], { round: true, p: r.F, q: r.F }, 210, 10, 16);
       for (let k = 1; k <= r.nT; k++) {
         const t0 = (k - 1) * r.phi, t1 = t0 + r.phi * 1.08, z = k * r.h, ring2 = function (zz) { const o = [at(r.rF, t0, zz)]; for (let i = 0; i <= 4; i++) o.push(at(r.Rx, t0 + (t1 - t0) * i / 4, zz)); o.push(at(r.rF, t1, zz)); return o; };
         sc.loft([ring2(z - 40), ring2(z)], 30, 8, false, true);
       }
       { const t0 = r.nT * r.phi, z = r.H, pr = function (zz) { const o = [at(r.rF, t0, zz)]; for (let i = 0; i <= 6; i++) o.push(at(r.Rx, t0 + (Math.PI / 2) * i / 6, zz)); o.push(at(r.rF, t0 + Math.PI / 2, zz)); return o; }; sc.loft([pr(z - 40), pr(z)], 30, 8, false, true); }
+      sc.noStep = false;
       /* pièce le long d'une hélice : section ronde ou rectangulaire (q vers l'extérieur) */
       const helixLoft = function (R, ta, tb, zf, pr, hue, sat) {
         const N = Math.max(3, Math.ceil(Math.abs(tb - ta) / (6 * Math.PI / 180))), rings = [];
@@ -7500,6 +7611,7 @@ function updateTubeUI() {
           } else for (let k = 0; k < r.mL; k++) { const off = (r.gap0 + r.br.p / 2 + k * (r.br.p + s.gV)) / s.cb; helixLoft(s.R, q.ta, q.tb, function (t) { return s.nez(t) + off; }, r.br, hB, sB); }
         });
       });
+      S3D.cs = sc;
       return sc.render(az, e, 380, 320, 'Colimaçon Ø' + n0(r.D) + ' · ' + r.nT + ' marches à ' + f1(r.phiD) + '° · glisse pour tourner');
     };
     const csRedraw = mount('cs3d', cs3st, csDraw);
@@ -7539,6 +7651,7 @@ function updateTubeUI() {
       const t = el('csDlType').value;
       if (t === 'debit') { CutSheet.save(csSheet(r), msg); return; }
       if (t === 'dxf') { stSave('garde-corps-colimacon-vue-de-dessus.dxf', csDxf(r), 'application/dxf', msg); return; }
+      if (t === 'step') { csDraw(cs3st.az, cs3st.el); const nm = 'garde-corps-colimacon-D' + Math.round(r.D), res = stepScene(S3D.cs, nm); stSave(nm + '.step', res.text, 'application/step', msg); msg.textContent = (function (res, name) { return 'Fichier ' + name + ' prêt (dossier Téléchargements) : ' + res.n + ' pièces, à ouvrir dans Inventor, SolidWorks, Fusion ou FreeCAD. Les tubes sont dessinés pleins (forme extérieure) et les ronds en facettes : pour le poids, prends celui du débit.' + (res.skipped ? ' ' + res.skipped + ' pièce(s) non exportée(s).' : ''); })(res, nm + '.step'); return; }
       const svg3 = el('cs3d').querySelector('svg');
       let h = '<h1>Garde-corps de colimaçon</h1><p class="small">' + new Date().toLocaleDateString('fr-FR') + ' · ' + csTitle(r) + ' · ' + r.post.m[0] + '</p>';
       h += '<div class="two"><div><h2>Vue de dessus</h2>' + csPlan(r) + '</div><div><h2>Vue 3D</h2>' + (svg3 ? svg3.outerHTML : '') + '</div></div>';

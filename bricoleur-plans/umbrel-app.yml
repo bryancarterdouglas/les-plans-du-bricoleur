@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.88"
+version: "1.0.89"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Nouveau bouton d'alertes : quand il y a des contrôles en rouge ou à vérifier, un bouton flottant affiche leur nombre ; un toucher descend directement à la liste des contrôles de la section en cours."
+releaseNotes: "Fichier STEP (modèle 3D pour Inventor, SolidWorks, Fusion ou FreeCAD) dans le bouton Télécharger du garde-corps, de l'escalier et du colimaçon : une pièce par élément, sans les marches ni la dalle."
