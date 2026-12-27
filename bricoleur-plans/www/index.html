@@ -1723,7 +1723,7 @@ body.split3d:not(.opts) :is(#gc3d,#es3d,#cs3d,#isoFig,.fig3,.fig3+.zoombar,.fig3
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.90</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.91</span></p>
 </div>
 
 <script>
@@ -7037,9 +7037,10 @@ function updateTubeUI() {
       const pl = o.pl, pr = { posed: false, fix: o.fix, nP: o.nP, s: o.s, H: o.H, plZ: o.plZ || 0, plT: pl.T, plH: pl.H, plW: pl.W, plN: pl.N, plHx: pl.Hx, plHy: pl.Hy, post: o.post, rail: o.rail, plPos: 'face' };
       return loadCalc(pr, o.tot);
     };
-    const stAnchChk = function (ld, ok, yel, red, nPl) {
+    const stAnchChk = function (ld, ok, yel, red, nPl, bolt) {
       if (!ld || !ld.anch) return;
       const a = ld.anch;
+      if (bolt) { yel('Boulon le plus tiré : ' + f2(a.T) + ' kN (effort de calcul, ' + a.n + ' boulons ou tire-fonds par platine). Compare-le à la résistance de ta fixation dans le limon (boulon traversant ou tire-fond, notice).'); return; }
       if (a.tT > 0) (a.T <= a.tT ? ok : red)('Cheville la plus tirée : ' + f2(a.T) + ' kN pour ' + f2(a.tT) + ' kN de résistance de calcul (' + n0(a.T / a.tT * 100) + ' %), ' + a.n + ' chevilles par platine');
       else yel('Cheville la plus tirée : ' + f2(a.T) + ' kN (effort de calcul, ' + a.n + ' chevilles par platine). Compare-le à la résistance de calcul de ta cheville (notice), à renseigner à l\'étape 05.');
       if (a.tV > 0) (a.V <= a.tV ? ok : red)('Cisaillement par cheville : ' + f2(a.V) + ' kN pour ' + f2(a.tV) + ' kN admis');
@@ -7132,11 +7133,16 @@ function updateTubeUI() {
         else { const dL = post.p / 2 * tanA; push('Poteaux', post, gp.qty, gp.len + dL, glTxt + ', longueur à l\'arête la plus longue (' + n0(gp.len) + ' à l\'axe)' + (fixK === 'marche' ? ' ; en bas : coupe droite sur platine' : ' ; en bas : coupe droite'), { a1: 0, a2: aDeg, Lmin: gp.len - dL, face: post.p }, rail.round ? 'gueule de loup inclinée Ø' + d2(rail.p) + ' en haut' : ''); }
       });
       /* main courante */
-      const rx0 = P[0].x - post.p / 2, rx1 = P[nP - 1].x + post.p / 2, railLen = (rx1 - rx0) / cosA;
-      push('Main courante', rail, 1, railLen, 'coupes droites d\'équerre à la pente, bouchons aux deux bouts');
-      acc.push({ name: 'Bouchons ou embouts de main courante', det: rail.label, qty: 2 * nSides });
+      const rx0 = P[0].x - post.p / 2, rx1 = P[nP - 1].x + post.p / 2, pliLen = (rx1 - rx0) / cosA;
+      /* main courante prolongée dans la pente jusqu'au point où elle atteint la hauteur du palier, puis coude */
+      const HpL = ind ? 1100 : 1000, dzL = HpL - Hr, xcL = dzL > 0 ? dzL / tanA : 0, rxE = dzL > 0 ? Math.max(rx1, Lh + xcL) : rx1, railLen = (rxE - rx0) / cosA;
+      if (rxE > rx1 + 1) push('Main courante', rail, 1, railLen, 'en bas : coupe droite d\'équerre à la pente et bouchon ; en haut : onglet à ' + f1(aDeg / 2) + '° pour le coude vers le palier (prolongée de ' + n0((rxE - rx1) / cosA) + ' mm après le dernier poteau)');
+      else push('Main courante', rail, 1, railLen, 'coupes droites d\'équerre à la pente, bouchons aux deux bouts');
+      acc.push({ name: 'Bouchons ou embouts de main courante', det: rail.label, qty: (rxE > rx1 + 1 ? 1 : 2) * nSides });
       /* remplissage */
-      let gReal = 0, nbTot = 0, mL = 0, gV = 0;
+      let gReal = 0, nbTot = 0, mL = 0, gV = 0, gap0e = gap0;
+      /* plinthe rampante soudée devant les poteaux, côté vide, 10 mm au-dessus de la ligne des nez */
+      const plGap = 10 + finM * cosA;   // 10 mm au-dessus des nez finis
       if (fillK === 'v') {
         const lb = [];
         const barL = Hr - (rail.p + gap0 + low.p) / cosA + sadl(rail, br.q) + sadl(low, br.q);
@@ -7151,16 +7157,20 @@ function updateTubeUI() {
         push('Barreaux', br, nbTot, barL, biais + (rail.round || low.round ? ' ; gueule de loup inclinée sur le tube rond' : '') + ', longueur hors tout', par(barL, br.p), rail.round ? 'gueule de loup inclinée Ø' + d2(rail.p) + ' en haut' : '');
       } else {
         const Sp = Hr * cosA - rail.p;
-        mL = Math.max(1, Math.ceil((Sp - gap0) / (gmax + br.p) - 1e-9));
-        gV = (Sp - gap0 - mL * br.p) / mL;
+        if (pli) {   /* avec plinthe : les lisses commencent au-dessus d'elle (sinon la plus basse est cachée derrière) */
+          const base = plGap + pli.p;
+          mL = Math.max(1, Math.ceil((Sp - base - gmax) / (gmax + br.p) - 1e-9));
+          gV = (Sp - base - mL * br.p) / (mL + 1); gap0e = base + gV;
+        } else {
+          mL = Math.max(1, Math.ceil((Sp - gap0) / (gmax + br.p) - 1e-9));
+          gV = (Sp - gap0 - mL * br.p) / mL;
+        }
         if (!(gV > 0)) return { err: 'Plus de place pour les lisses : augmente la hauteur ou réduis le vide du bas.' };
         gReal = gV;
         const ls = []; mods.forEach(function (m) { const D = m.xb - m.xa; if (D > 0) ls.push({ len: D / cosA, qty: mL }); });
         byLen(ls).forEach(function (gp) { push('Lisses rampantes', br, gp.qty, gp.len, biais + (post.round ? ', gueule de loup sur le poteau' : ''), par(gp.len, br.p)); });
       }
-      /* plinthe rampante soudée devant les poteaux, côté vide, 10 mm au-dessus de la ligne des nez */
-      const plGap = 10 + finM * cosA;   // 10 mm au-dessus des nez finis
-      if (pli) push('Plinthe rampante', pli, 1, railLen, biais + ', soudée devant les poteaux, 10 mm au-dessus des nez finis', par(railLen, pli.p));
+      if (pli) push('Plinthe rampante', pli, 1, pliLen, biais + ', soudée devant les poteaux, 10 mm au-dessus des nez finis', par(pliLen, pli.p));
       /* platines et supports */
       const plKg = plW * plH * plT * 7.85e-6, holes = stPlateHoles(pl);
       if (fixK === 'marche') acc.push({ name: 'Platine ' + n0(plW) + '×' + n0(plH) + '×' + d2(plT) + ' posée sur la marche', det: holes, qty: nP * nSides, kg: plKg * nP * nSides });
@@ -7184,12 +7194,13 @@ function updateTubeUI() {
       /* ---- contrôles ---- */
       const HrF = Hr - finM, gapF = gap0 - finM * cosA, finTxt = finM > 0 ? ' au-dessus du nez fini (' + n0(Hr) + ' mm sur la marche brute, moins ' + n0(finM) + ' mm de revêtement)' : ' au-dessus du nez de marche';
       const M2 = 2 * h + g;
-      (M2 >= 600 && M2 <= 650 ? ok : yel)('Marches : hauteur ' + f1(h) + ' mm, giron ' + n0(g) + ' mm, 2h + g = ' + n0(M2) + ' mm' + (M2 >= 600 && M2 <= 650 ? ' (confortable : entre 600 et 650)' : ' : hors de la zone confortable 600 à 650 mm (formule de Blondel)'));
+      if (ind) (M2 >= 600 && M2 <= 660 ? ok : red)('Marches : hauteur ' + f1(h) + ' mm, giron ' + n0(g) + ' mm, g + 2h = ' + n0(M2) + ' mm' + (M2 >= 600 && M2 <= 660 ? ' (EN ISO 14122-3 : entre 600 et 660)' : ' : EN ISO 14122-3 demande entre 600 et 660 mm. C\'est l\'escalier qui n\'est pas conforme, pas le garde-corps : signale-le au client.'));
+      else (M2 >= 600 && M2 <= 650 ? ok : yel)('Marches : hauteur ' + f1(h) + ' mm, giron ' + n0(g) + ' mm, 2h + g = ' + n0(M2) + ' mm' + (M2 >= 600 && M2 <= 650 ? ' (confortable : entre 600 et 650)' : ' : hors de la zone confortable 600 à 650 mm (formule de Blondel)'));
       if (aDeg > 45) yel('Pente de ' + f1(aDeg) + '° : escalier très raide (plus de 45°).');
       if (ind) (HrF >= 900 && HrF <= 1000 ? ok : red)('Main courante à ' + n0(HrF) + ' mm' + finTxt + (HrF >= 900 && HrF <= 1000 ? ' : entre 900 et 1 000 mm (EN ISO 14122-3)' : ' : la norme EN ISO 14122-3 demande entre 900 et 1 000 mm'));
       else (HrF >= 900 ? ok : red)('Main courante à ' + n0(HrF) + ' mm' + finTxt + (HrF >= 900 ? ' : au moins 900 mm (NF P01-012)' : ' : la norme NF P01-012 demande au moins 900 mm, mesurés à la verticale du nez'));
-      if (gapF < 0) red('Avec ' + n0(finM) + ' mm de revêtement sur les marches, le bas du remplissage descend sous la ligne des nez finis : augmente le vide au nez.');
-      else if (!ind) {
+      if (gapF < 0 && !pli) red('Avec ' + n0(finM) + ' mm de revêtement sur les marches, le bas du remplissage descend sous la ligne des nez finis : augmente le vide au nez.');
+      else if (!ind && !pli) {
         if (fixK === 'marche') (gapF <= 50 ? ok : red)('Vide entre la ligne des nez et le bas du remplissage : ' + n0(gapF) + ' mm' + (finM > 0 ? ' au-dessus des nez finis' : '') + (gapF <= 50 ? ' (50 mm maxi pour un escalier sans limon, mesuré perpendiculairement à la pente)' : ' : un escalier sans limon demande 50 mm maxi, mesuré perpendiculairement à la pente'));
         else (gapF <= 110 ? ok : red)('Vide entre la ligne des nez et le bas du remplissage : ' + n0(gapF) + ' mm' + (gapF <= 110 ? ' (110 mm maxi ; vérifie sur place la distance réelle au-dessus du limon)' : ' : 110 mm maxi'));
       }
@@ -7215,13 +7226,13 @@ function updateTubeUI() {
       if (ld) {
         load = { qk: ld.qk, F: ld.F, M: ld.M, arm: ld.arm, sig: ld.post ? ld.post.sig : 0, fy: ld.post ? ld.post.fy : 0 };
         if (ld.post) (ld.post.sig <= ld.post.fy ? ok : red)('Poteau en flexion : ' + f1(ld.post.sig) + ' MPa pour ' + f1(ld.post.fy) + ' MPa admis (' + n0(ld.post.ratio * 100) + ' %), effort ' + f1(ld.F / 1000) + ' kN à ' + n0(ld.arm) + ' mm de la fixation');
-        if (supOn) { const Ms = ld.F * (SUP.L + SUP.t + rail.p / 2), ss = Ms / (Math.PI * Math.pow(SUP.d, 3) / 32); (ss <= 235 ? ok : red)('Fer rond Ø' + d2(SUP.d) + ' du support en flexion : ' + f1(ss) + ' MPa pour 235 MPa (' + n0(ss / 235 * 100) + ' %)'); }
-        stAnchChk(ld, ok, yel, red);
+        if (supOn) { const fyS = ld.post && ld.post.fy > 0 ? ld.post.fy : 235, Ms = ld.F * (SUP.L + SUP.t + rail.p / 2), ss = Ms / (Math.PI * Math.pow(SUP.d, 3) / 32); (ss <= fyS ? ok : red)('Fer rond Ø' + d2(SUP.d) + ' du support en flexion : ' + f1(ss) + ' MPa pour ' + f1(fyS) + ' MPa admis (' + n0(ss / fyS * 100) + ' %)' + (ss <= fyS ? '' : ' : prends un fer rond plus gros ou plus court (étape 03)')); }
+        stAnchChk(ld, ok, yel, red, 0, fixK === 'limon');
       }
       const rank = { err: 0, warn: 1, ok: 2 };
       chk.forEach(function (x, i) { x.i = i; }); chk.sort(function (a, b) { return rank[a.l] - rank[b.l] || a.i - b.i; });
       const Hp = ind ? 1100 : 1000, dz = Hp - Hr, xc = dz > 0 ? dz / tanA : 0;
-      return { H: H, n: n, h: h, g: g, W: W, Hr: Hr, A: A, aDeg: aDeg, cosA: cosA, tanA: tanA, nT: nT, Lh: Lh, P: P, nP: nP, mods: mods, sMax: sMax, fillK: fillK, mL: mL, gV: gV, gap0: gap0, gReal: gReal, nbTot: nbTot, fixK: fixK, sideK: sideK, nSides: nSides, drop: drop, edge: edge, post: post, rail: rail, br: br, low: low, pli: pli, plGap: plGap, finM: finM, supOn: supOn, SUP: SUP, stack: stack, pl: pl, plW: plW, plH: plH, plT: plT, rows: rows, acc: acc, plates: plates, buy: buy, tot: tot, chk: chk, railLen: railLen, rx0: rx0, rx1: rx1, nez: nez, rUnder: rUnder, Hp: Hp, xc: xc, load: load, ind: ind };
+      return { H: H, n: n, h: h, g: g, W: W, Hr: Hr, A: A, aDeg: aDeg, cosA: cosA, tanA: tanA, nT: nT, Lh: Lh, P: P, nP: nP, mods: mods, sMax: sMax, fillK: fillK, mL: mL, gV: gV, gap0: gap0e, gReal: gReal, nbTot: nbTot, fixK: fixK, sideK: sideK, rxE: rxE, nSides: nSides, drop: drop, edge: edge, post: post, rail: rail, br: br, low: low, pli: pli, plGap: plGap, finM: finM, supOn: supOn, SUP: SUP, stack: stack, pl: pl, plW: plW, plH: plH, plT: plT, rows: rows, acc: acc, plates: plates, buy: buy, tot: tot, chk: chk, railLen: railLen, rx0: rx0, rx1: rx1, nez: nez, rUnder: rUnder, Hp: Hp, xc: xc, load: load, ind: ind };
     }
     let esLast = null;
     function esTable() {
@@ -7245,7 +7256,7 @@ function updateTubeUI() {
         if (tp.length) h += '<p class="note" style="color:var(--ink)"><b>Gueules de loup inclinées</b> sur la main courante Ø' + d2(r.rail.p) + ', angle entre les axes ' + f1(90 - r.aDeg) + '°. Gabarit à enrouler, à imprimer à l\'échelle 1 :</p><p>' + tp.map(function (t) { return '<a class="btn stTpl" href="#outils" data-site="outils" data-tcat="tuyau" data-d="' + t[1] + '" data-dd="' + r.rail.p + '" data-a="' + Math.max(30, Math.round(90 - r.aDeg)) + '">Gabarit ' + t[0] + ' ' + d2(t[1]) + ' mm</a>'; }).join(' ') + '</p>';
       }
       if (r.finM > 0) h += '<p class="note" style="color:var(--ink)"><b>Revêtement des marches</b> : ' + n0(r.finM) + ' mm à venir. Les poteaux sont coupés pour la marche brute ; la main courante sera à ' + n0(r.Hr - r.finM) + ' mm au-dessus des nez finis.</p>';
-      h += '<p class="note" style="color:var(--ink)"><b>Au palier</b> : le garde-corps du palier doit faire ' + n0(r.Hp) + ' mm. ' + (r.xc > 0 ? 'La main courante rampante arrive ' + n0(r.Hp - r.Hr) + ' mm plus bas : prolonge-la dans la pente sur ' + n0(r.xc) + ' mm à l\'horizontale après le dernier nez, puis coude à ' + f1(r.aDeg) + '° (onglet à ' + f1(r.aDeg / 2) + '° ou coude du commerce recoupé). Fais le palier avec le type « Droit » (étape 02).' : 'La main courante rampante est déjà assez haute : raccord par un coude à ' + f1(r.aDeg) + '°.') + '</p>';
+      h += '<p class="note" style="color:var(--ink)"><b>Au palier</b> : le garde-corps du palier doit faire ' + n0(r.Hp) + ' mm. ' + (r.xc > 0 ? 'La main courante rampante arrive ' + n0(r.Hp - r.Hr) + ' mm plus bas : elle est prolongée dans la pente jusqu\'à ' + n0(r.xc) + ' mm à l\'horizontale après le dernier nez (compris dans le débit), puis coude à ' + f1(r.aDeg) + '° (onglet à ' + f1(r.aDeg / 2) + '° ou coude du commerce recoupé). Fais le palier avec le type « Droit » (étape 02).' : 'La main courante rampante est déjà assez haute : raccord par un coude à ' + f1(r.aDeg) + '°.') + '</p>';
       h += chkHtml(r.chk);
       h += '<p class="note">Cotes à reprendre sur place (étape 01). Plan indicatif : la conformité se démontre par les essais de la norme NF P01-013. Fais vérifier les fixations et la résistance par une personne qualifiée.</p>';
       box.innerHTML = h; esRedraw();
@@ -7279,7 +7290,7 @@ function updateTubeUI() {
           if (r.supOn) member(sc, [q.x, y, q.top + r.SUP.cap], [q.x, y, q.top + r.SUP.cap + r.SUP.L], { round: true, p: r.SUP.d, q: r.SUP.d }, hP, sP, 10);
         });
         const zA = function (x) { return r.rUnder(x) + r.rail.p / r.cosA / 2; };
-        beam(sc, [r.rx0, y, zA(r.rx0)], [r.rx1, y, zA(r.rx1)], r.rail, hR, sR);
+        beam(sc, [r.rx0, y, zA(r.rx0)], [r.rxE, y, zA(r.rxE)], r.rail, hR, sR);
         if (r.pli) { const yp = y + out * (r.post.q / 2 + r.pli.q / 2), zp = function (x) { return r.nez(x) + (r.plGap + r.pli.p / 2) / r.cosA; }; beam(sc, [r.rx0, yp, zp(r.rx0)], [r.rx1, yp, zp(r.rx1)], { round: false, p: r.pli.p, q: r.pli.q }, 30, 10); }
         r.mods.forEach(function (m) {
           if (r.fillK === 'v') {
@@ -7313,7 +7324,16 @@ function updateTubeUI() {
       s += '<line x1="' + X(0) + '" y1="' + Z(r.h) + '" x2="' + X(r.Lh) + '" y2="' + Z(r.H) + '" stroke="#e8590c" stroke-dasharray="5 4" stroke-width="1"/>';
       r.P.forEach(function (q) { s += '<line x1="' + X(q.x) + '" y1="' + Z(q.base) + '" x2="' + X(q.x) + '" y2="' + Z(q.top) + '" stroke="#16202c" stroke-width="' + Math.max(2, r.post.p * k).toFixed(1) + '"/>'; });
       const zA = function (x) { return r.rUnder(x) + r.rail.p / r.cosA / 2; };
-      s += '<line x1="' + X(r.rx0) + '" y1="' + Z(zA(r.rx0)) + '" x2="' + X(r.rx1) + '" y2="' + Z(zA(r.rx1)) + '" stroke="#16202c" stroke-width="' + Math.max(2.5, r.rail.p * k).toFixed(1) + '"/>';
+      s += '<line x1="' + X(r.rx0) + '" y1="' + Z(zA(r.rx0)) + '" x2="' + X(r.rxE) + '" y2="' + Z(zA(r.rxE)) + '" stroke="#16202c" stroke-width="' + Math.max(2.5, r.rail.p * k).toFixed(1) + '"/>';
+      const thin = function (xa, xb, za, th, col) { s += '<polygon points="' + [[xa, za(xa)], [xb, za(xb)], [xb, za(xb) + th / r.cosA], [xa, za(xa) + th / r.cosA]].map(function (p2) { return X(p2[0]) + ',' + Z(p2[1]); }).join(' ') + '" fill="' + col + '" stroke="none"/>'; };
+      r.mods.forEach(function (m) {
+        if (r.fillK === 'v') {
+          const zl = function (xx) { return r.nez(xx) + r.gap0 / r.cosA; };
+          thin(m.xa, m.xb, zl, r.low.p, '#16202c');
+          for (let kk = 0; kk < (m.nb || 0); kk++) { const xb2 = m.xa + m.g * (kk + 1) + r.br.p * (kk + 0.5); s += '<line x1="' + X(xb2) + '" y1="' + Z(zl(xb2) + r.low.p / r.cosA) + '" x2="' + X(xb2) + '" y2="' + Z(r.rUnder(xb2)) + '" stroke="#16202c" stroke-width="' + Math.max(1, r.br.p * k).toFixed(1) + '"/>'; }
+        } else for (let kk = 0; kk < r.mL; kk++) { const off = (r.gap0 + kk * (r.br.p + r.gV)) / r.cosA; thin(m.xa, m.xb, function (xx) { return r.nez(xx) + off; }, r.br.p, '#16202c'); }
+      });
+      if (r.pli) thin(r.rx0, r.rx1, function (xx) { return r.nez(xx) + r.plGap / r.cosA; }, r.pli.p, '#7a8796');
       const q0 = r.P[0];
       s += '<text x="' + (+X(q0.x) - 6) + '" y="' + Z(r.nez(q0.x) + r.Hr / 2) + '" font-size="11" text-anchor="end" fill="#e8590c">' + n0(r.Hr) + ' au nez</text>';
       s += '<text x="' + X(r.Lh / 2) + '" y="' + (+Z(r.nez(r.Lh / 2)) + 26) + '" font-size="11" fill="#5d6877">pente ' + f1(r.aDeg) + '° · ' + r.nT + ' × ' + n0(r.g) + ' / ' + f1(r.h) + '</text>';
@@ -7333,7 +7353,7 @@ function updateTubeUI() {
       /* poteaux, main courante, remplissage, plinthe */
       r.P.forEach(function (p) { const w = r.post.p / 2; q('POTEAUX', [[p.x - w, p.base], [p.x + w, p.base], [p.x + w, p.top], [p.x - w, p.top]]); if (r.fixK === 'marche') q('PLATINES', [[p.x - r.plH / 2, p.zb], [p.x + r.plH / 2, p.zb], [p.x + r.plH / 2, p.zb + r.plT], [p.x - r.plH / 2, p.zb + r.plT]]); });
       const band = function (l, xa, xb, za, th) { q(l, [[xa, za(xa)], [xb, za(xb)], [xb, za(xb) + th / r.cosA], [xa, za(xa) + th / r.cosA]]); };
-      band('MAIN_COURANTE', r.rx0, r.rx1, r.rUnder, r.rail.p);
+      band('MAIN_COURANTE', r.rx0, r.rxE, r.rUnder, r.rail.p);
       r.mods.forEach(function (m) {
         if (r.fillK === 'v') {
           const zl = function (xx) { return r.nez(xx) + r.gap0 / r.cosA; };
@@ -7426,7 +7446,7 @@ function updateTubeUI() {
         const T0 = P[0].t - pa / 2, T1 = P[nP - 1].t + pa / 2, railLen = (T1 - T0) * R / cb;
         push('Main courante cintrée en hélice', rail, 1, railLen, 'rayon à l\'axe ' + n0(R) + ' mm, pas ' + n0(pitch) + ' mm, rayon de cintrage ' + n0(rho) + ' mm ; coupes d\'équerre, bouchons');
         acc.push({ name: 'Bouchons de main courante' + tag, det: rail.label, qty: 2 });
-        let gReal = 0, nbTot = 0, mL = 0, gV = 0;
+        let gReal = 0, nbTot = 0, mL = 0, gV = 0, g0s = null;
         if (fillK === 'v') {
           const barL = Hr - (rail.p + gap0 + low.p) / cb + sadl(rail, br.q) + sadl(low, br.q);
           if (!(barL > 30)) return { err: 'Côté ' + lab2 + ' : plus de place pour les barreaux. Augmente la hauteur ou réduis le vide du bas.' };
@@ -7440,7 +7460,9 @@ function updateTubeUI() {
           push('Barreaux', br, nbTot, barL, biais + ', coupes parallèles' + (rail.round || low.round ? ' ; gueule de loup inclinée' : ''), par(barL, br.p), rail.round ? 'gueule de loup inclinée Ø' + d2(rail.p) + ' en haut' : '');
         } else {
           const Sp = Hr * cb - rail.p;
-          mL = Math.max(1, Math.ceil((Sp - gap0) / (gmax + br.p) - 1e-9)); gV = (Sp - gap0 - mL * br.p) / mL; gReal = gV;
+          if (pli) { const base = 10 + finM * cb + pli.p; mL = Math.max(1, Math.ceil((Sp - base - gmax) / (gmax + br.p) - 1e-9)); gV = (Sp - base - mL * br.p) / (mL + 1); g0s = base + gV; }   /* lisses au-dessus de la plinthe */
+          else { mL = Math.max(1, Math.ceil((Sp - gap0) / (gmax + br.p) - 1e-9)); gV = (Sp - gap0 - mL * br.p) / mL; }
+          gReal = gV;
           if (!(gV > 0)) return { err: 'Côté ' + lab2 + ' : plus de place pour les lisses.' };
           let lsLen = 0, lsN = 0; mods.forEach(function (q) { const Dd = (q.tb - q.ta) * R; if (Dd > 0) { lsLen = Math.max(lsLen, Dd / cb); lsN += mL; } });
           push('Lisses cintrées en hélice', br, lsN, lsLen, 'cintrage au rayon ' + n0(rho) + ' mm, ' + biais, par(lsLen, br.p), 'cintrées en hélice, rayon ' + n0(rho) + ' mm');
@@ -7463,8 +7485,8 @@ function updateTubeUI() {
         const HrF = Hr - finM, gapF = gap0 - finM * cb, fT = finM > 0 ? ' au-dessus du nez fini (' + n0(Hr) + ' mm sur la marche brute, moins ' + n0(finM) + ' mm de revêtement)' : ' au-dessus du nez';
         if (ind) (HrF >= 900 && HrF <= 1000 ? ok : red)('Côté ' + lab2 + ' : main courante à ' + n0(HrF) + ' mm' + fT + (HrF >= 900 && HrF <= 1000 ? ' (900 à 1 000 mm, EN ISO 14122-3)' : ' : il faut entre 900 et 1 000 mm (EN ISO 14122-3)'));
         else (HrF >= 900 ? ok : red)('Côté ' + lab2 + ' : main courante à ' + n0(HrF) + ' mm' + fT + (HrF >= 900 ? ' (900 mm mini, NF P01-012)' : ' : la norme demande 900 mm au moins'));
-        if (gapF < 0) red('Côté ' + lab2 + ' : avec ' + n0(finM) + ' mm de revêtement, le bas du remplissage descend sous les nez finis : augmente le vide au nez.');
-        else if (!ind && ext) (gapF <= 50 ? ok : red)('Vide entre la ligne des nez et le bas du remplissage : ' + n0(gapF) + ' mm' + (finM > 0 ? ' au-dessus des nez finis' : '') + (gapF <= 50 ? ' (50 mm maxi, perpendiculaire à la pente)' : ' : 50 mm maxi pour des marches sans limon'));
+        if (gapF < 0 && !pli) red('Côté ' + lab2 + ' : avec ' + n0(finM) + ' mm de revêtement, le bas du remplissage descend sous les nez finis : augmente le vide au nez.');
+        else if (!ind && ext && !pli) (gapF <= 50 ? ok : red)('Vide entre la ligne des nez et le bas du remplissage : ' + n0(gapF) + ' mm' + (finM > 0 ? ' au-dessus des nez finis' : '') + (gapF <= 50 ? ' (50 mm maxi, perpendiculaire à la pente)' : ' : 50 mm maxi pour des marches sans limon'));
         if (!chant) { const dNez = arc / 2 - (pl.N === '2h' ? 0 : pl.Hy / 2), dB = ext ? edge - (pl.N === '2v' ? 0 : pl.Hx / 2) : Ri - rF - (pl.N === '2v' ? 0 : pl.Hx / 2);
           (dNez >= 30 && dB >= 30 ? yel : red)('Côté ' + lab2 + ' : trous de platine à ' + n0(dNez) + ' mm du nez et à ' + n0(dB) + ' mm ' + (ext ? 'du bord de la marche' : 'du fût') + (dNez >= 30 && dB >= 30 ? ' : compare à la notice de ta cheville ou à l\'épaisseur de la marche.' : ' : trop près, la marche peut éclater ou la platine ne tient pas. Prends une platine plus petite.')); }
         else yel('Côté ' + lab2 + ' : platines sur le chant des marches : vérifie l\'épaisseur du chant et la distance des trous au bord de la marche.');
@@ -7476,11 +7498,12 @@ function updateTubeUI() {
         if (!chant && plH > arc * 0.8) yel('Côté ' + lab2 + ' : platine de ' + n0(plH) + ' mm pour ' + n0(arc) + ' mm de marche au rayon des poteaux : elle risque de déborder de la marche.');
         if (railLen > BAR) yel('Côté ' + lab2 + ' : main courante de ' + n0(railLen) + ' mm, plus longue qu\'une barre de 6 m. Raccord sur un poteau (manchon), cintré en deux morceaux.');
         let load = null;
-        S.push({ pliS: pliS, lab2: lab2, sd: sd, ext: ext, chant: chant, R: R, arc: arc, beta: bD, cb: cb, P: P, nP: nP, mods: mods, sMax: sMax, gReal: gReal, nbTot: nbTot, mL: mL, gV: gV, helix: helix, railLen: railLen, T0: T0, T1: T1, nez: nez, rUnder: rUnder, load: load });
+        S.push({ g0: g0s, pliS: pliS, lab2: lab2, sd: sd, ext: ext, chant: chant, R: R, arc: arc, beta: bD, cb: cb, P: P, nP: nP, mods: mods, sMax: sMax, gReal: gReal, nbTot: nbTot, mL: mL, gV: gV, helix: helix, railLen: railLen, T0: T0, T1: T1, nez: nez, rUnder: rUnder, load: load });
       }
       /* contrôles de l'escalier */
       const Rf = (rF + Rx) / 2, gf = Rf * phi, M2 = 2 * h + gf, perTurn = 360 / phiD, ech = perTurn * h - 40;
-      (M2 >= 600 && M2 <= 650 ? ok : yel)('Marches : hauteur ' + f1(h) + ' mm, giron ' + n0(gf) + ' mm sur la ligne de foulée (rayon ' + n0(Rf) + ' mm), 2h + g = ' + n0(M2) + ' mm' + (M2 >= 600 && M2 <= 650 ? '' : ' : hors de la zone confortable 600 à 650 mm'));
+      if (ind) (M2 >= 600 && M2 <= 660 ? ok : red)('Marches : hauteur ' + f1(h) + ' mm, giron ' + n0(g) + ' mm, g + 2h = ' + n0(M2) + ' mm' + (M2 >= 600 && M2 <= 660 ? ' (EN ISO 14122-3 : entre 600 et 660)' : ' : EN ISO 14122-3 demande entre 600 et 660 mm. C\'est l\'escalier qui n\'est pas conforme, pas le garde-corps : signale-le au client.'));
+      else (M2 >= 600 && M2 <= 650 ? ok : yel)('Marches : hauteur ' + f1(h) + ' mm, giron ' + n0(gf) + ' mm sur la ligne de foulée (rayon ' + n0(Rf) + ' mm), 2h + g = ' + n0(M2) + ' mm' + (M2 >= 600 && M2 <= 650 ? '' : ' : hors de la zone confortable 600 à 650 mm'));
       (ech >= 1900 ? ok : yel)('Échappée (hauteur libre sous la marche du tour d\'au-dessus) : ' + n0(ech) + ' mm environ' + (ech >= 1900 ? '' : ' : vise 1 900 à 2 000 mm, mets moins de marches par tour ou des marches plus hautes'));
       if (Rx - rF < 650) yel('Largeur de passage ' + n0(Rx - rF) + ' mm entre le fût et le bord : c\'est étroit (vise 650 mm ou plus).');
       if (el('gcFill').value === 'hp') yel('Bas plein en tôle : non dessiné pour le colimaçon, le calcul est fait avec des lisses.');
@@ -7493,7 +7516,7 @@ function updateTubeUI() {
         if (!ld) return;
         sd.load = { F: ld.F, sig: ld.post ? ld.post.sig : 0, fy: ld.post ? ld.post.fy : 0 };
         if (ld.post) (ld.post.sig <= ld.post.fy ? ok : red)('Côté ' + sd.lab2 + ' : poteau en flexion ' + f1(ld.post.sig) + ' MPa pour ' + f1(ld.post.fy) + ' MPa admis (' + n0(ld.post.ratio * 100) + ' %)');
-        if (supOn) { const Ms = ld.F * (SUP.L + SUP.t + rail.p / 2), ss = Ms / (Math.PI * Math.pow(SUP.d, 3) / 32); (ss <= 235 ? ok : red)('Côté ' + sd.lab2 + ' : fer rond Ø' + d2(SUP.d) + ' du support en flexion ' + f1(ss) + ' MPa pour 235 MPa (' + n0(ss / 235 * 100) + ' %)'); }
+        if (supOn) { const Ms = ld.F * (SUP.L + SUP.t + rail.p / 2), ss = Ms / (Math.PI * Math.pow(SUP.d, 3) / 32); const fyS = ld.post && ld.post.fy > 0 ? ld.post.fy : 235; (ss <= fyS ? ok : red)('Côté ' + sd.lab2 + ' : fer rond Ø' + d2(SUP.d) + ' du support en flexion ' + f1(ss) + ' MPa pour ' + f1(fyS) + ' MPa admis (' + n0(ss / fyS * 100) + ' %)' + (ss <= fyS ? '' : ' : prends un fer rond plus gros ou plus court (étape 03)')); }
         stAnchChk(ld, pre(ok), pre(yel), pre(red));
       });
       const rank = { err: 0, warn: 1, ok: 2 }; chk.forEach(function (x, i) { x.i = i; });
@@ -7582,7 +7605,7 @@ function updateTubeUI() {
             const zl = function (t) { return s.nez(t) + (r.gap0 + r.low.p / 2) / s.cb; };
             helixLoft(s.R, q.ta, q.tb, zl, r.low, r.low.m[2], r.low.m[3]);
             for (let k = 0; k < (q.nb || 0); k++) { const t = q.ta + (q.g * (k + 1) + r.br.p * (k + 0.5)) / s.R; vprism(s.R, t, zl(t) + r.low.p / 2 / s.cb, s.rUnder(t), r.br, hB, sB, 6); }
-          } else for (let k = 0; k < r.mL; k++) { const off = (r.gap0 + r.br.p / 2 + k * (r.br.p + s.gV)) / s.cb; helixLoft(s.R, q.ta, q.tb, function (t) { return s.nez(t) + off; }, r.br, hB, sB); }
+          } else for (let k = 0; k < r.mL; k++) { const off = ((s.g0 != null ? s.g0 : r.gap0) + r.br.p / 2 + k * (r.br.p + s.gV)) / s.cb; helixLoft(s.R, q.ta, q.tb, function (t) { return s.nez(t) + off; }, r.br, hB, sB); }
         });
       });
       S3D.cs = sc;
