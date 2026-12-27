@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.91"
+version: "1.0.92"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Escalier et colimaçon corrigés : avec une plinthe, les lisses commencent au-dessus d'elle ; main courante prolongée jusqu'au coude du palier dans le débit ; fer rond du support contrôlé avec la vraie résistance de la matière (inox) ; formule g + 2h de la norme EN ISO 14122-3 en industrie ; boulons au lieu de chevilles sur le limon ; vue de côté avec lisses, barreaux et plinthe."
+releaseNotes: "Escalier : la pose « à l'anglaise » devient « sur le côté de l'escalier », avec le choix béton (marches nues, chevilles), acier ou bois (limon, boulons). Sur le béton, les poteaux sont placés juste derrière un nez de marche, et l'appli contrôle que les trous restent dans le béton (sous le dessus des marches, au-dessus du dessous de la paillasse) et donne la descente à prévoir."
