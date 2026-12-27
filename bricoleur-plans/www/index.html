@@ -317,6 +317,10 @@ td.cheap{color:var(--ok-ink);font-weight:600}
 .asmmod{align-items:flex-end}.asmmod .field{flex:1 1 200px}.asmmod .dwacts{flex:0 0 auto;margin:0}
 .asdbl .chk{font-size:14px;line-height:1.3}
 /*DW-CSS-END*/
+.alertfab{position:fixed;right:12px;bottom:calc(196px + env(safe-area-inset-bottom));z-index:47;display:none;align-items:center;gap:6px;min-height:46px;padding:0 14px;border-radius:999px;border:2px solid var(--err-ink);background:var(--err-bg);color:var(--err-ink);font-weight:700;font-size:15px;line-height:1;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+.alertfab.warn{border-color:var(--warn-line);background:var(--warn-bg);color:var(--warn-ink)}
+.alertfab.show{display:inline-flex}.alertfab .af-n{display:inline-flex;gap:8px}.alertfab .af-a{font-size:13px;opacity:.85}
+.chkhead.flash{animation:afl 1.2s ease 2}@keyframes afl{50%{background:var(--warn-bg);border-radius:8px}}
 </style>
 <style id="theme">
 /* Thème atelier de nuit : acier noir, soudure orange, étincelles. Sombre par défaut, clair si le système le demande. */
@@ -1748,7 +1752,7 @@ body.split3d:not(.opts) :is(#gc3d,#isoFig,.fig3,.fig3+.zoombar,.fig3 *,#isoFig *
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.87</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.88</span></p>
 </div>
 
 <script>
@@ -12838,5 +12842,39 @@ const torchTool = (function () {
 })();
 /*DW-JS-END*/</script>
 <nav class="menu cattabs" aria-label="Catégories du site"><button type="button" data-site="meubles" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M5 10v9M19 10v9M7 10V5h10v5M5 15h14"/></svg>Meubles</button><button type="button" data-site="garde-corps" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M4 6v14M20 6v14M8 6v12M12 6v12M16 6v12M3 18h18"/></svg>Garde-corps</button><button type="button" data-site="outils" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-3-1-1-3z"/></svg>Outils</button><button type="button" data-site="soudure" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-2 1-3 1.5-4 .5 1.5 1.5 2 1.5 2 0-2.5 1-4 1-6zM6 21h12"/></svg>Soudure</button><button type="button" data-site="dessin" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3M4 20h16"/></svg>Dessin</button></nav>
+<button type="button" id="alertFab" class="alertfab" aria-label="Aller aux alertes"></button>
+<script>
+(function () {
+  var fab = document.getElementById('alertFab'), target = null;
+  function visible(el) { if (!el.offsetParent) return false; for (var d = el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) { if (!d.open) return false; } return true; }
+  function num(h, cls) { var e = h.querySelector('.chkn.' + cls); return e ? parseInt(e.textContent, 10) || 0 : 0; }
+  function update() {
+    var vh = window.innerHeight, best = null, bd = 1e9;
+    document.querySelectorAll('.chkhead').forEach(function (h) {
+      if (!visible(h)) return;
+      var e = num(h, 'err'), w = num(h, 'warn'); if (!e && !w) return;
+      var r = h.getBoundingClientRect(), sec = h.closest('details') || h.parentElement, sr = sec.getBoundingClientRect();
+      var mid = vh * 0.5, d = (sr.top <= mid && sr.bottom >= mid) ? sr.height / 1e6 : 1 + Math.min(Math.abs(sr.top - mid), Math.abs(sr.bottom - mid));
+      if (d < bd) { bd = d; best = { h: h, e: e, w: w, r: r }; }
+    });
+    if (!best || bd > vh) { fab.classList.remove('show'); target = null; return; }
+    var inView = best.r.top >= 0 && best.r.top < vh - 140;
+    target = best.h;
+    fab.className = 'alertfab' + (best.e ? '' : ' warn') + (inView ? '' : ' show');
+    fab.innerHTML = '<span class="af-n">' + (best.e ? '✖ ' + best.e : '') + (best.w ? '<span>⚠ ' + best.w + '</span>' : '') + '</span><span class="af-a">' + (best.r.top < 0 ? '▲' : '▼') + '</span>';
+  }
+  fab.addEventListener('click', function () {
+    if (!target) return;
+    var y = target.getBoundingClientRect().top + window.scrollY - 70;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+    target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash');
+  });
+  var t = 0; function later() { if (!t) t = setTimeout(function () { t = 0; update(); }, 120); }
+  window.addEventListener('scroll', later, { passive: true }); window.addEventListener('resize', later);
+  document.addEventListener('toggle', later, true); document.addEventListener('click', later, true);
+  new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+  later();
+})();
+</script>
 </body>
 </html>

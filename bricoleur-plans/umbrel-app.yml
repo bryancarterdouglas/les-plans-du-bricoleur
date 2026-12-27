@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.87"
+version: "1.0.88"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Escalier et colimaçon au niveau du garde-corps droit : revêtement à venir sur les marches pris en compte (main courante au-dessus du nez fini), feuille de débit complète avec plans de coupe et coupes en biais dessinées, gabarits de gueule de loup inclinée, calcul des chevilles et distance des trous au bord de la marche, plinthe soudée devant les poteaux (rampante ou en hélice), bouton Télécharger (PDF complet, feuille de débit, DXF)."
+releaseNotes: "Nouveau bouton d'alertes : quand il y a des contrôles en rouge ou à vérifier, un bouton flottant affiche leur nombre ; un toucher descend directement à la liste des contrôles de la section en cours."
