@@ -1164,6 +1164,37 @@ body.split3d:not(.opts) :is(#gc3d,#isoFig,.fig3,.fig3+.zoombar,.fig3 *,#isoFig *
         <div class="dwacts"><button type="button" id="esPrint">Feuille de débit de l'escalier à imprimer</button></div>
         <p class="note" id="esPMsg" style="margin:4px 0 0"></p>
 </div></details>
+<details class="step" id="csStep"><summary><span class="num">08</span><span class="st">Garde-corps de colimaçon<small>Extérieur, intérieur ou les deux · main courante en hélice</small></span></summary><div class="in">
+        <p class="hint" style="margin-top:0">Escalier hélicoïdal autour d'un fût. Comme pour l'escalier droit, l'étape reprend la norme, le remplissage, les profils (étape 03), le support de main courante et les platines (étape 04) et l'usage (étape 05). La main courante et la lisse basse sont des hélices : l'appli donne le rayon de cintrage et la longueur développée.</p>
+        <div class="row3">
+          <div class="field"><label for="csSide">Côté</label><select id="csSide"><option value="ext" selected>Extérieur</option><option value="int">Intérieur (côté fût)</option><option value="2">Les deux</option></select></div>
+          <div class="field"><label for="csSense">Sens en montant</label><select id="csSense"><option value="anti" selected>Sens inverse des aiguilles d'une montre</option><option value="hor">Sens des aiguilles d'une montre</option></select></div>
+          <div class="field"><label for="csFix">Pose côté extérieur</label><select id="csFix"><option value="marche" selected>Sur les marches</option><option value="chant">Sur le chant des marches</option></select></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="csH">Hauteur à monter (mm)</label><input id="csH" type="number" inputmode="decimal" value="2700" step="10"></div>
+          <div class="field"><label for="csN">Hauteurs de marche</label><input id="csN" type="number" inputmode="numeric" value="14" step="1" min="3"></div>
+          <div class="field"><label for="csPhi">Angle par marche (°)</label><input id="csPhi" type="number" inputmode="decimal" value="30" step="0.5"></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="csD">Diamètre de l'escalier (mm)</label><input id="csD" type="number" inputmode="decimal" value="1600" step="10"></div>
+          <div class="field"><label for="csF">Diamètre du fût (mm)</label><input id="csF" type="number" inputmode="decimal" value="114.3" step="0.1"></div>
+          <div class="field"><label for="csHr">Main courante au nez (mm)</label><input id="csHr" type="number" inputmode="decimal" value="900" step="10"></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="csSpan">Entraxe maxi (mm)</label><input id="csSpan" type="number" inputmode="decimal" value="1000" step="50"></div>
+          <div class="field"><label for="csLowGap">Vide au nez (mm)</label><input id="csLowGap" type="number" inputmode="decimal" value="40" step="5" min="0"></div>
+          <div class="field" id="csEdgeF"><label for="csEdge">Poteau au bord (mm)</label><input id="csEdge" type="number" inputmode="decimal" value="50" step="5" min="0"></div>
+          <div class="field" id="csDropF" style="display:none"><label for="csDrop">Descente (mm)</label><input id="csDrop" type="number" inputmode="decimal" value="120" step="10" min="0"></div>
+          <div class="field" id="csRiF" style="display:none"><label for="csRi">Rayon intérieur (mm)</label><input id="csRi" type="number" inputmode="decimal" value="220" step="10"></div>
+        </div>
+        <p class="hint" style="margin:0">Angle par marche : de nez à nez, vu de dessus (30° = 12 marches par tour, 22,5° = 16). Entraxe : mesuré sur l'arc, au rayon du garde-corps. Poteau au bord : de l'axe du poteau au bord extérieur des marches. Descente : poteau sous la ligne des nez, posé sur le chant. Rayon intérieur : de l'axe du fût à l'axe des poteaux intérieurs.</p>
+        <p class="hint" id="csInfo" style="margin:4px 0 0"></p>
+        <div id="cs3d"></div>
+        <div id="csOut"></div>
+        <div class="dwacts"><button type="button" id="csPrint">Feuille de débit du colimaçon à imprimer</button></div>
+        <p class="note" id="csPMsg" style="margin:4px 0 0"></p>
+</div></details>
     <div class="dlbar noprint">
     <div class="field"><label for="gcDlType" class="vh">Fichier à télécharger</label><select id="gcDlType"></select></div>
     <button type="button" class="primary" id="gcDl">Télécharger</button>
@@ -1700,7 +1731,7 @@ body.split3d:not(.opts) :is(#gc3d,#isoFig,.fig3,.fig3+.zoombar,.fig3 *,#isoFig *
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.82</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.83</span></p>
 </div>
 
 <script>
@@ -7084,9 +7115,240 @@ function updateTubeUI() {
       setTimeout(function () { try { window.print(); } catch (e) { done(); } }, 80);
     });
     let esQ = false;
-    const esQueue = function () { if (esQ) return; esQ = true; requestAnimationFrame(function () { esQ = false; esTable(); }); };
+    const esQueue = function () { if (!el('esStep').open) { esLast = null; return; } if (esQ) return; esQ = true; requestAnimationFrame(function () { esQ = false; esTable(); }); };
     el('cat-garde').addEventListener('input', esQueue); el('cat-garde').addEventListener('change', esQueue);
-    esTable();
+    el('esStep').addEventListener('toggle', esQueue);   // calcul et 3D seulement quand l'étape est ouverte
+
+    /* ---------- garde-corps de colimaçon : hélices autour du fût, côté extérieur, intérieur ou les deux ---------- */
+    function csCompute() {
+      const H = num('csH'), n = Math.round(num('csN')), phiD = num('csPhi'), D = num('csD'), F = num('csF'), Hr = num('csHr'), span = num('csSpan');
+      const gap0 = Math.max(0, num('csLowGap') || 0), edge = Math.max(0, num('csEdge') || 0), drop = Math.max(0, num('csDrop') || 0), Ri = num('csRi');
+      const sideK = el('csSide').value, fixK = el('csFix').value, sense = el('csSense').value === 'hor' ? -1 : 1;
+      if (!(H > 0 && n > 0 && phiD > 0 && D > 0 && F > 0 && Hr > 0 && span > 0)) return { err: 'Remplis la hauteur, le nombre de marches, l\'angle, les diamètres, la main courante et l\'entraxe.' };
+      if (H > 12000 || n > 80 || D > 5000 || F > 600 || Hr > 2000 || span > 5000 || gap0 > 500 || edge > 500 || drop > 1000) return { err: 'Valeur trop grande : hauteur 12 m, 80 marches, diamètre 5 m, fût 600 mm, main courante 2 m, entraxe 5 m maxi.' };
+      if (n < 3) return { err: 'Il faut au moins 3 hauteurs de marche.' };
+      if (phiD < 10 || phiD > 45) return { err: 'Angle par marche entre 10° et 45° (30° = 12 marches par tour).' };
+      if (D < 800) return { err: 'Diamètre de 800 mm au minimum.' };
+      if (F >= D / 2) return { err: 'Le fût est trop gros pour ce diamètre d\'escalier.' };
+      if (span < 300) return { err: 'Entraxe maxi de ' + n0(span) + ' mm : prends au moins 300 mm.' };
+      const h = H / n, phi = phiD * Math.PI / 180, nT = n - 1, Rx = D / 2, rF = F / 2;
+      const fillK = el('gcFill').value === 'v' ? 'v' : 'h', ind = el('gcNorm').value === 'ind', gmax = num('gcGap') > 10 ? num('gcGap') : 110;
+      const post = prof('Post'), rail = prof('Rail'), br = prof('Bar'), low = fillK === 'v' ? prof('Low') : null;
+      const bad = [post, rail, br, low].filter(function (x) { return x && x.err; })[0]; if (bad) return { err: bad.err + ' (étape 03)' };
+      const supOn = el('gcTop').value === 'sup';
+      const SUP = { d: num('gcSupD') || 16, L: num('gcSupH') || 50, rv: num('gcSupR') || 4.8, w: num('gcSupW') || 30, l: num('gcSupL') || 60, t: num('gcSupT') || 3, cap: 3 };
+      const pd = plateDims(), plW = pd[0] || 150, plH = pd[1] || 150, plT = pd[2] || 8, stack = supOn ? SUP.cap + SUP.L + SUP.t : 0;
+      const sides = sideK === '2' ? ['ext', 'int'] : [sideK];
+      if (sides.indexOf('int') >= 0) {
+        if (!(Ri > 0)) return { err: 'Indique le rayon intérieur (axe du fût à l\'axe des poteaux).' };
+        if (Ri < rF + post.q / 2 + 20) return { err: 'Rayon intérieur trop petit : les poteaux touchent le fût (il faut au moins ' + n0(rF + post.q / 2 + 20) + ' mm).' };
+        if (Ri > Rx - 250) return { err: 'Rayon intérieur trop grand pour ce diamètre d\'escalier.' };
+      }
+      const rows = [], acc = [], chk = [], S = [];
+      const ok = function (t) { chk.push({ l: 'ok', t: t }); }, red = function (t) { chk.push({ l: 'err', t: t }); }, yel = function (t) { chk.push({ l: 'warn', t: t }); };
+      const sel = el('gcQcat').value, qk = sel === 'x' ? num('gcQx') : parseFloat(sel);
+      for (let si = 0; si < sides.length; si++) {
+        const sd = sides[si], ext = sd === 'ext', chant = ext && fixK === 'chant';
+        const R = ext ? (chant ? Rx + plT + post.q / 2 : Rx - edge) : Ri;
+        const arc = R * phi, tb = Math.atan(h / arc), cb = Math.cos(tb), bD = tb * 180 / Math.PI, lab2 = ext ? 'extérieur' : 'intérieur', tag = sides.length > 1 ? ' (' + lab2 + ')' : '';
+        const nez = function (t) { return h + t / phi * h; };    // t : angle depuis le nez de la 1re marche (rad)
+        /* poteaux : au milieu d'une marche, au plus gMax marches entre deux poteaux */
+        const gMax = Math.floor(span / arc + 1e-9);
+        if (gMax < 1) return { err: 'Côté ' + lab2 + ' : entraxe maxi plus petit que l\'arc d\'une marche (' + n0(arc) + ' mm).' };
+        if (nT < 2) return { err: 'Une seule marche : pas la place pour deux poteaux.' };
+        const m = Math.max(1, Math.ceil((nT - 1) / gMax - 1e-9)), ks = [];
+        for (let j = 0; j <= m; j++) { const k = Math.round(1 + j * (nT - 1) / m); if (ks.indexOf(k) < 0) ks.push(k); }
+        const P = ks.map(function (k) { const t = (k - 0.5) * phi, base = chant ? nez(t) - drop : k * h + plT; return { k: k, t: t, zb: chant ? base : k * h, base: base }; });
+        const rUnder = function (t) { return nez(t) + Hr - rail.p / cb; };
+        P.forEach(function (q) { q.top = rUnder(q.t) - stack; q.L = q.top - q.base; });
+        if (P.some(function (q) { return !(q.L > 50); })) return { err: 'Poteau trop court côté ' + lab2 + ' : augmente la hauteur de main courante ou réduis le support.' };
+        const nP = P.length, pa = post.p / R;      // angle occupé par le poteau
+        const mods = []; for (let i = 0; i < nP - 1; i++) mods.push({ ta: P[i].t + pa / 2, tb: P[i + 1].t - pa / 2, s: (P[i + 1].t - P[i].t) * R });
+        const sMax = Math.max.apply(null, mods.map(function (q) { return q.s; }));
+        const push = function (name, pr, qty, len, cut) { if (!(qty > 0) || !(len > 0)) return; rows.push({ name: name + tag, pr: pr, qty: qty, len: len, cut: cut || '', kg: pr.kgm * len / 1000 * qty }); };
+        const biais = 'coupe en biais à ' + f1(bD) + '° aux deux bouts';
+        /* hélice : pas, rayon de courbure (cintrage), longueur développée */
+        const pitch = h * 2 * Math.PI / phi, c = pitch / (2 * Math.PI), rho = R + c * c / R;
+        const helix = { R: R, pitch: pitch, rho: rho, beta: bD };
+        push('Poteaux', post, nP, P[0].L, (supOn ? 'coupes droites, bouchon soudé en haut' : 'en haut : biais à ' + f1(bD) + '°' + (rail.round ? ' et gueule de loup Ø' + d2(rail.p) : '') + ', longueur à l\'axe') + (chant ? ' ; en bas : coupe droite, platine sur le chant' : ' ; en bas : coupe droite sur platine'));
+        const T0 = P[0].t - pa / 2, T1 = P[nP - 1].t + pa / 2, railLen = (T1 - T0) * R / cb;
+        push('Main courante cintrée en hélice', rail, 1, railLen, 'rayon à l\'axe ' + n0(R) + ' mm, pas ' + n0(pitch) + ' mm, rayon de cintrage ' + n0(rho) + ' mm ; coupes d\'équerre, bouchons');
+        acc.push({ name: 'Bouchons de main courante' + tag, det: rail.label, qty: 2 });
+        let gReal = 0, nbTot = 0, mL = 0, gV = 0;
+        if (fillK === 'v') {
+          const barL = Hr - (rail.p + gap0 + low.p) / cb + sadl(rail, br.q) + sadl(low, br.q);
+          if (!(barL > 30)) return { err: 'Côté ' + lab2 + ' : plus de place pour les barreaux. Augmente la hauteur ou réduis le vide du bas.' };
+          let lbLen = 0, lbN = 0;
+          mods.forEach(function (q) {
+            const Dd = (q.tb - q.ta) * R; if (!(Dd > 0)) return;
+            const nb = Math.max(0, Math.ceil((Dd - gmax) / (gmax + br.p) - 1e-9)), gg = (Dd - nb * br.p) / (nb + 1);
+            q.nb = nb; q.g = gg; gReal = Math.max(gReal, gg); nbTot += nb; lbLen = Math.max(lbLen, Dd / cb); lbN++;
+          });
+          push('Lisse basse cintrée en hélice', low, lbN, lbLen, 'même cintrage que la main courante (rayon ' + n0(rho) + ' mm), ' + biais);
+          push('Barreaux', br, nbTot, barL, biais + ', coupes parallèles' + (rail.round || low.round ? ' ; gueule de loup inclinée' : ''));
+        } else {
+          const Sp = Hr * cb - rail.p;
+          mL = Math.max(1, Math.ceil((Sp - gap0) / (gmax + br.p) - 1e-9)); gV = (Sp - gap0 - mL * br.p) / mL; gReal = gV;
+          if (!(gV > 0)) return { err: 'Côté ' + lab2 + ' : plus de place pour les lisses.' };
+          let lsLen = 0, lsN = 0; mods.forEach(function (q) { const Dd = (q.tb - q.ta) * R; if (Dd > 0) { lsLen = Math.max(lsLen, Dd / cb); lsN += mL; } });
+          push('Lisses cintrées en hélice', br, lsN, lsLen, 'cintrage au rayon ' + n0(rho) + ' mm, ' + biais);
+        }
+        acc.push({ name: 'Platine ' + n0(plW) + '×' + n0(plH) + '×' + d2(plT) + (chant ? ' sur le chant des marches' : ' posée sur la marche') + tag, det: 'percée comme à l\'étape 04', qty: nP, kg: plW * plH * plT * 7.85e-6 * nP });
+        if (supOn) {
+          acc.push({ name: 'Support : bouchon 3 mm, fer rond Ø' + d2(SUP.d) + ' × ' + n0(SUP.L) + ', platine ' + n0(SUP.w) + '×' + n0(SUP.l) + '×' + d2(SUP.t) + (rail.round ? ' cintrée' : '') + tag, det: 'un par poteau', qty: nP });
+          acc.push({ name: 'Rivets pop Ø' + d2(SUP.rv) + tag, det: '2 par support', qty: 2 * nP });
+        }
+        /* contrôles du côté */
+        if (ind) (Hr >= 900 && Hr <= 1000 ? ok : red)('Côté ' + lab2 + ' : main courante à ' + n0(Hr) + ' mm au nez' + (Hr >= 900 && Hr <= 1000 ? ' (900 à 1 000 mm, EN ISO 14122-3)' : ' : il faut entre 900 et 1 000 mm (EN ISO 14122-3)'));
+        else (Hr >= 900 ? ok : red)('Côté ' + lab2 + ' : main courante à ' + n0(Hr) + ' mm au-dessus du nez' + (Hr >= 900 ? ' (900 mm mini, NF P01-012)' : ' : la norme demande 900 mm au moins'));
+        if (!ind && ext) (gap0 <= 50 ? ok : red)('Vide entre la ligne des nez et le bas du remplissage : ' + n0(gap0) + ' mm' + (gap0 <= 50 ? ' (50 mm maxi, perpendiculaire à la pente)' : ' : 50 mm maxi pour des marches sans limon'));
+        if (fillK === 'v') (gReal <= gmax + 0.01 ? ok : red)('Côté ' + lab2 + ' : vide entre barreaux ' + f1(gReal) + ' mm sur l\'arc, pour ' + f1(gmax) + ' mm maxi');
+        else (gReal <= gmax + 0.01 ? ok : red)('Côté ' + lab2 + ' : vide entre lisses ' + f1(gReal) + ' mm, pour ' + f1(gmax) + ' mm maxi');
+        (sMax <= span + 0.5 ? ok : red)('Côté ' + lab2 + ' : entraxe des poteaux ' + n0(sMax) + ' mm sur l\'arc (' + (P[1] ? P[1].k - P[0].k : 0) + ' marches au plus entre deux poteaux)');
+        if (bD > 60) yel('Côté ' + lab2 + ' : pente de ' + f1(bD) + '° au rayon ' + n0(R) + ' mm. C\'est très raide : près du fût, une main courante seule (ou le fût lui-même) suffit souvent si le vide est fermé.');
+        if (!ext && Ri - post.q / 2 - rF < 100) yel('Côté intérieur : ' + n0(Ri - post.q / 2 - rF) + ' mm entre le poteau et le fût, on peut s\'y coincer les doigts. Vise 100 mm au moins ou fixe la main courante sur le fût.');
+        if (!chant && plH > arc * 0.8) yel('Côté ' + lab2 + ' : platine de ' + n0(plH) + ' mm pour ' + n0(arc) + ' mm de marche au rayon des poteaux : elle risque de déborder de la marche.');
+        if (railLen > BAR) yel('Côté ' + lab2 + ' : main courante de ' + n0(railLen) + ' mm, plus longue qu\'une barre de 6 m. Raccord sur un poteau (manchon), cintré en deux morceaux.');
+        let load = null;
+        if (qk > 0) {
+          const trib = (nP > 2 ? sMax : sMax / 2) / cb, Fq = 1.5 * qk * trib, arm = Hr + (chant ? drop : h / 2 + plT), M = Fq * arm;
+          const fy0 = YIELD[post.mk], fy = fy0 ? fy0 / (GAMMA_M[post.mk] || 1.1) : 0, sig = M / (post.ip / (post.q / 2));
+          load = { F: Fq, sig: sig, fy: fy };
+          if (fy) (sig <= fy ? ok : red)('Côté ' + lab2 + ' : poteau en flexion ' + f1(sig) + ' MPa pour ' + f1(fy) + ' MPa admis (' + n0(sig / fy * 100) + ' %)');
+        }
+        S.push({ sd: sd, ext: ext, chant: chant, R: R, arc: arc, beta: bD, cb: cb, P: P, nP: nP, mods: mods, sMax: sMax, gReal: gReal, nbTot: nbTot, mL: mL, gV: gV, helix: helix, railLen: railLen, T0: T0, T1: T1, nez: nez, rUnder: rUnder, load: load });
+      }
+      /* contrôles de l'escalier */
+      const Rf = (rF + Rx) / 2, gf = Rf * phi, M2 = 2 * h + gf, perTurn = 360 / phiD, ech = perTurn * h - 40;
+      (M2 >= 600 && M2 <= 650 ? ok : yel)('Marches : hauteur ' + f1(h) + ' mm, giron ' + n0(gf) + ' mm sur la ligne de foulée (rayon ' + n0(Rf) + ' mm), 2h + g = ' + n0(M2) + ' mm' + (M2 >= 600 && M2 <= 650 ? '' : ' : hors de la zone confortable 600 à 650 mm'));
+      (ech >= 1900 ? ok : yel)('Échappée (hauteur libre sous la marche du tour d\'au-dessus) : ' + n0(ech) + ' mm environ' + (ech >= 1900 ? '' : ' : vise 1 900 à 2 000 mm, mets moins de marches par tour ou des marches plus hautes'));
+      if (Rx - rF < 650) yel('Largeur de passage ' + n0(Rx - rF) + ' mm entre le fût et le bord : c\'est étroit (vise 650 mm ou plus).');
+      if (el('gcFill').value === 'hp') yel('Bas plein en tôle : non dessiné pour le colimaçon, le calcul est fait avec des lisses.');
+      if (fillK === 'h' && !ind) yel('Lisses parallèles à la pente : vérifie que le remplissage ne fait pas échelle (NF P01-012 révisée en 2024).');
+      const rank = { err: 0, warn: 1, ok: 2 }; chk.forEach(function (x, i) { x.i = i; });
+      chk.sort(function (a, b) { return rank[a.l] - rank[b.l] || a.i - b.i; });
+      let tot = 0; rows.forEach(function (x) { tot += x.kg; }); acc.forEach(function (x) { tot += x.kg || 0; });
+      const groups = {};
+      rows.forEach(function (x) { const key = x.pr.label + '|' + x.pr.mk, gr = groups[key] || (groups[key] = { pr: x.pr, lens: [], join: false }); for (let i = 0; i < x.qty; i++) { let l = x.len; while (l > BAR) { gr.lens.push(BAR); l -= BAR; gr.join = true; } gr.lens.push(l); } });
+      const buy = Object.keys(groups).map(function (key) {
+        const gr = groups[key], bins = [];
+        gr.lens.sort(function (a, b) { return b - a; }).forEach(function (l) { const i = bins.findIndex(function (x) { return x + l + KERF <= BAR + KERF + 1e-9; }); if (i < 0) bins.push(l + KERF); else bins[i] += l + KERF; });
+        return { name: gr.pr.label + ' · ' + gr.pr.m[0], bars: bins.length, join: gr.join };
+      });
+      return { H: H, n: n, nT: nT, h: h, phi: phi, phiD: phiD, D: D, F: F, Rx: Rx, rF: rF, Hr: Hr, sense: sense, sideK: sideK, fixK: fixK, fillK: fillK, gap0: gap0, post: post, rail: rail, br: br, low: low, supOn: supOn, SUP: SUP, stack: stack, plW: plW, plH: plH, plT: plT, S: S, rows: rows, acc: acc, chk: chk, tot: tot, buy: buy, perTurn: perTurn, ech: ech, rot: nT * phiD, ind: ind };
+    }
+    let csLast = null;
+    function csTable() {
+      const sideK = el('csSide').value, ext = sideK !== 'int';
+      el('csEdgeF').style.display = ext && el('csFix').value === 'marche' ? '' : 'none';
+      el('csDropF').style.display = ext && el('csFix').value === 'chant' ? '' : 'none';
+      el('csRiF').style.display = sideK !== 'ext' ? '' : 'none';
+      el('csFix').disabled = !ext;
+      const r = csCompute(), box = el('csOut'); csLast = r && !r.err ? r : null; box.csLast = csLast;
+      const H = num('csH'), nn = Math.round(num('csN')), ph = num('csPhi');
+      el('csInfo').textContent = H > 0 && nn > 1 && ph > 0 ? 'Hauteur de marche ' + f1(H / nn) + ' mm · ' + (nn - 1) + ' marches + le palier · rotation de ' + f1((nn - 1) * ph) + '° jusqu\'au palier · trémie ronde de Ø ' + n0((num('csD') || 0) + 50) + ' mm au moins (diamètre + 50 mm).' : '';
+      if (!r || r.err) { box.innerHTML = '<p class="note" style="color:var(--ink)">⚠ ' + (r ? r.err : '') + '</p>'; csRedraw(); return; }
+      let h = '<p class="note" style="color:var(--ink)"><b>Colimaçon Ø' + n0(r.D) + '</b>, fût Ø' + d2(r.F) + ' : ' + r.nT + ' marches de ' + f1(r.h) + ' mm à ' + f1(r.phiD) + '°, ' + (r.sense > 0 ? 'en tournant dans le sens inverse des aiguilles d\'une montre' : 'en tournant dans le sens des aiguilles d\'une montre') + ' en montant.</p>';
+      r.S.forEach(function (s) {
+        const hx = s.helix;
+        h += '<p class="note" style="color:var(--ink)"><b>Côté ' + (s.ext ? 'extérieur' : 'intérieur') + '</b> : ' + s.nP + ' poteaux sur les marches ' + s.P.map(function (q) { return q.k; }).join(', ') + ', à ' + n0(s.R) + ' mm de l\'axe du fût' + (s.chant ? ' (sur le chant)' : '') + ' ; ' + (r.fillK === 'v' ? s.nbTot + ' barreaux, vide ' + f1(s.gReal) + ' mm' : s.mL + ' lisses par module, vide ' + f1(s.gReal) + ' mm') + '.<br>' +
+          '<b>Hélice de la main courante</b> : rayon à l\'axe du tube ' + n0(hx.R) + ' mm, pas (montée par tour) ' + n0(hx.pitch) + ' mm, pente ' + f1(hx.beta) + '°, <b>rayon de cintrage ' + n0(hx.rho) + ' mm</b>, longueur développée ' + n0(s.railLen) + ' mm.</p>';
+      });
+      h += '<p class="note" style="color:var(--ink)"><b>Cintrer une hélice</b> : cintre le tube à la rouleuse au rayon de cintrage (un peu plus serré, il s\'ouvre au relâchement), puis écarte les spires en tirant dans l\'axe pour donner le pas. Contrôle sur un gabarit : trace le cercle du rayon à l\'axe au sol et repère la hauteur du dessus de main courante sur chaque poteau. Pour un tube rond, le cintrage est le même quel que soit le sens ; un tube carré se vrille, préfère un tube rond ou un plat cintré.</p>';
+      h += '<div class="tablewrap"><table><thead><tr><th>Pièce</th><th>Qté</th><th>Longueur (mm)</th><th>Poids (kg)</th></tr></thead><tbody>' +
+        r.rows.map(function (x) { return '<tr><td>' + x.name + ' · ' + x.pr.label + '<br><small>' + x.cut + '</small></td><td>' + x.qty + '</td><td>' + n0(x.len) + '</td><td>' + f1(x.kg) + '</td></tr>'; }).join('') +
+        r.acc.map(function (x) { return '<tr><td>À prévoir : ' + x.name + ' (' + x.det + ')</td><td>' + x.qty + '</td><td>—</td><td>' + (x.kg ? f1(x.kg) : '—') + '</td></tr>'; }).join('') +
+        '</tbody><tfoot><tr><th colspan="3">Total</th><th>' + f1(r.tot) + ' kg</th></tr></tfoot></table></div>';
+      h += '<p class="note" style="color:var(--ink);margin-top:10px"><b>Barres de 6 m à commander</b> (avant cintrage, ajoute 200 à 300 mm aux pièces cintrées pour les prises de la rouleuse) :</p><ul class="clean">' + r.buy.map(function (x) { return '<li>' + x.bars + ' × ' + x.name + (x.join ? ' (pièce plus longue que 6 m : raccord)' : '') + '</li>'; }).join('') + '</ul>';
+      h += '<p class="note" style="color:var(--ink)"><b>Au palier</b> : garde-corps droit de ' + (r.ind ? '1 100' : '1 000') + ' mm (étapes 02 à 06), raccordé à la main courante en hélice.</p>';
+      h += chkHtml(r.chk);
+      h += '<p class="note">Cotes à reprendre sur place (étape 01). Plan indicatif : fais vérifier les fixations, la résistance et le cintrage par une personne qualifiée.</p>';
+      box.innerHTML = h; csRedraw();
+    }
+    const cs3st = { az: -30, el: 24 };
+    const csDraw = function (az, e) {
+      const r = csLast; if (!r) return '';
+      const sc = new Scene(), sg = r.sense, at = function (R, t, z) { return [R * Math.cos(sg * t), R * Math.sin(sg * t), z]; };
+      const hP = r.post.m[2], sP = r.post.m[3], hR = r.rail.m[2], sR = r.rail.m[3], hB = r.br.m[2], sB = r.br.m[3];
+      /* fût et marches en secteur (nez à l'angle (k-1)·phi) */
+      member(sc, [0, 0, 0], [0, 0, r.H + 900], { round: true, p: r.F, q: r.F }, 210, 10, 16);
+      for (let k = 1; k <= r.nT; k++) {
+        const t0 = (k - 1) * r.phi, t1 = t0 + r.phi * 1.08, z = k * r.h, ring2 = function (zz) { const o = [at(r.rF, t0, zz)]; for (let i = 0; i <= 4; i++) o.push(at(r.Rx, t0 + (t1 - t0) * i / 4, zz)); o.push(at(r.rF, t1, zz)); return o; };
+        sc.loft([ring2(z - 40), ring2(z)], 30, 8, false, true);
+      }
+      { const t0 = r.nT * r.phi, z = r.H, pr = function (zz) { const o = [at(r.rF, t0, zz)]; for (let i = 0; i <= 6; i++) o.push(at(r.Rx, t0 + (Math.PI / 2) * i / 6, zz)); o.push(at(r.rF, t0 + Math.PI / 2, zz)); return o; }; sc.loft([pr(z - 40), pr(z)], 30, 8, false, true); }
+      /* pièce le long d'une hélice : section ronde ou rectangulaire (q vers l'extérieur) */
+      const helixLoft = function (R, ta, tb, zf, pr, hue, sat) {
+        const N = Math.max(3, Math.ceil(Math.abs(tb - ta) / (6 * Math.PI / 180))), rings = [];
+        for (let i = 0; i <= N; i++) {
+          const t = ta + (tb - ta) * i / N, c = at(R, t, zf(t)), cn = at(R, t + 1e-3, zf(t + 1e-3)), tg = norm(sub(cn, c));
+          if (pr.round) rings.push(ring(c, tg, pr.p / 2, 12));
+          else { const qa = [Math.cos(sg * t), Math.sin(sg * t), 0], pa = norm(cross(qa, tg)), hp = pr.p / 2, hq = pr.q / 2; rings.push([[-hp, -hq], [hp, -hq], [hp, hq], [-hp, hq]].map(function (u) { return add(c, add(mul(pa, u[0]), mul(qa, u[1]))); })); }
+        }
+        sc.loft(rings, hue, sat, false, true);
+      };
+      /* pièce verticale au rayon R : q vers l'extérieur, p le long de l'arc */
+      const vprism = function (R, t, z0, z1, pr, hue, sat, nf) {
+        if (pr.round) { member(sc, at(R, t, z0), at(R, t, z1), pr, hue, sat, nf); return; }
+        const qa = [Math.cos(sg * t), Math.sin(sg * t), 0], pa = [-qa[1], qa[0], 0], hp = pr.p / 2, hq = pr.q / 2;
+        const sec = function (z) { const c = at(R, t, z); return [[-hp, -hq], [hp, -hq], [hp, hq], [-hp, hq]].map(function (u) { return add(c, add(mul(pa, u[0]), mul(qa, u[1]))); }); };
+        sc.loft([sec(z0), sec(z1)], hue, sat, false, true);
+      };
+      r.S.forEach(function (s) {
+        s.P.forEach(function (q) {
+          vprism(s.R, q.t, q.base, q.top, r.post, hP, sP, 10);
+          if (!s.chant) { sc.loft([ring(at(s.R, q.t, q.zb), [0, 0, 1], r.plW / 2, 8), ring(at(s.R, q.t, q.zb + r.plT), [0, 0, 1], r.plW / 2, 8)], 40, 8, false, true); }
+          if (r.supOn) member(sc, at(s.R, q.t, q.top + r.SUP.cap), at(s.R, q.t, q.top + r.SUP.cap + r.SUP.L), { round: true, p: r.SUP.d, q: r.SUP.d }, hP, sP, 8);
+        });
+        helixLoft(s.R, s.T0, s.T1, function (t) { return s.rUnder(t) + r.rail.p / s.cb / 2; }, r.rail, hR, sR);
+        s.mods.forEach(function (q) {
+          if (r.fillK === 'v') {
+            const zl = function (t) { return s.nez(t) + (r.gap0 + r.low.p / 2) / s.cb; };
+            helixLoft(s.R, q.ta, q.tb, zl, r.low, r.low.m[2], r.low.m[3]);
+            for (let k = 0; k < (q.nb || 0); k++) { const t = q.ta + (q.g * (k + 1) + r.br.p * (k + 0.5)) / s.R; vprism(s.R, t, zl(t) + r.low.p / 2 / s.cb, s.rUnder(t), r.br, hB, sB, 6); }
+          } else for (let k = 0; k < r.mL; k++) { const off = (r.gap0 + r.br.p / 2 + k * (r.br.p + s.gV)) / s.cb; helixLoft(s.R, q.ta, q.tb, function (t) { return s.nez(t) + off; }, r.br, hB, sB); }
+        });
+      });
+      return sc.render(az, e, 380, 320, 'Colimaçon Ø' + n0(r.D) + ' · ' + r.nT + ' marches à ' + f1(r.phiD) + '° · glisse pour tourner');
+    };
+    const csRedraw = mount('cs3d', cs3st, csDraw);
+    /* vue de dessus pour la feuille */
+    const csPlan = function (r) {
+      const W0 = 360, c = W0 / 2, k = (W0 / 2 - 24) / r.Rx, sg = r.sense, P = function (R, t) { return [(c + R * k * Math.cos(sg * t)).toFixed(1), (c - R * k * Math.sin(sg * t)).toFixed(1)]; };
+      let s = '<svg viewBox="0 0 ' + W0 + ' ' + W0 + '" xmlns="http://www.w3.org/2000/svg" font-family="Arial,sans-serif" style="display:block;margin:0 auto;width:60%;max-height:300px">';
+      s += '<circle cx="' + c + '" cy="' + c + '" r="' + (r.Rx * k).toFixed(1) + '" fill="none" stroke="#5d6877"/><circle cx="' + c + '" cy="' + c + '" r="' + Math.max(2, r.rF * k).toFixed(1) + '" fill="#cfd6de" stroke="#5d6877"/>';
+      for (let i = 0; i <= r.nT; i++) { const a = P(r.rF, i * r.phi), b = P(r.Rx, i * r.phi); s += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#8a94a3" stroke-width="0.8"/>'; if (i < r.nT && (i % 2 === 0 || r.nT < 12)) { const tx = P(r.Rx * 0.8, (i + 0.5) * r.phi); s += '<text x="' + tx[0] + '" y="' + (+tx[1] + 3) + '" font-size="8" text-anchor="middle" fill="#5d6877">' + (i + 1) + '</text>'; } }
+      r.S.forEach(function (sd) {
+        let d = ''; for (let i = 0; i <= 40; i++) { const q = P(sd.R, sd.T0 + (sd.T1 - sd.T0) * i / 40); d += (i ? ' L' : 'M') + q[0] + ' ' + q[1]; }
+        s += '<path d="' + d + '" fill="none" stroke="#e8590c" stroke-width="2"/>';
+        sd.P.forEach(function (q) { const p = P(sd.R, q.t); s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.5" fill="#16202c"/>'; });
+      });
+      const a = P(r.Rx * 0.55, 0.15); s += '<text x="' + a[0] + '" y="' + a[1] + '" font-size="9" fill="#e8590c">départ</text>';
+      return s + '</svg><p class="small" style="text-align:center">Vue de dessus : marches numérotées en montant, poteaux en noir, main courante en orange.</p>';
+    };
+    el('csPrint').addEventListener('click', function () {
+      const r = csLast; el('csPMsg').textContent = '';
+      if (!r) { el('csPMsg').textContent = 'Corrige d\'abord les cotes du colimaçon.'; return; }
+      let h = '<h1>Garde-corps de colimaçon</h1><p class="small">' + new Date().toLocaleDateString('fr-FR') + ' · Ø' + n0(r.D) + ', fût Ø' + d2(r.F) + ' · ' + r.nT + ' marches de ' + f1(r.h) + ' mm à ' + f1(r.phiD) + '° · ' + r.post.m[0] + '</p>';
+      h += '<h2>Vue de dessus</h2>' + csPlan(r);
+      h += '<h2>Hélices</h2><ul>' + r.S.map(function (s) { return '<li>Côté ' + (s.ext ? 'extérieur' : 'intérieur') + ' : rayon à l\'axe ' + n0(s.R) + ' mm, pas ' + n0(s.helix.pitch) + ' mm, pente ' + f1(s.helix.beta) + '°, rayon de cintrage ' + n0(s.helix.rho) + ' mm, main courante ' + n0(s.railLen) + ' mm, poteaux sur les marches ' + s.P.map(function (q) { return q.k; }).join(', ') + '</li>'; }).join('') + '</ul>';
+      h += '<h2>Débit</h2><table><thead><tr><th>Pièce</th><th>Profil</th><th>Qté</th><th>Longueur (mm)</th><th>Coupe et cintrage</th></tr></thead><tbody>' + r.rows.map(function (x) { return '<tr><td>' + x.name + '</td><td>' + x.pr.label + '</td><td>' + x.qty + '</td><td><b>' + n0(x.len) + '</b></td><td>' + x.cut + '</td></tr>'; }).join('') + r.acc.map(function (x) { return '<tr><td colspan="2">' + x.name + ' (' + x.det + ')</td><td>' + x.qty + '</td><td>—</td><td></td></tr>'; }).join('') + '</tbody></table>';
+      h += '<p class="small">Barres de 6 m : ' + r.buy.map(function (x) { return x.bars + ' × ' + x.name; }).join(' ; ') + ' · poids total ' + f1(r.tot) + ' kg</p>';
+      h += '<h2>Contrôles</h2><ul>' + r.chk.map(function (x) { return '<li>' + ({ ok: '✔', warn: '⚠', err: '✖' })[x.l] + ' ' + x.t + '</li>'; }).join('') + '</ul>';
+      h += '<p class="small">Plan indicatif, cotes à reprendre sur place. À faire vérifier par une personne qualifiée avant fabrication.</p>';
+      let doc = el('gcPrintDoc'); if (!doc) { doc = document.createElement('div'); doc.id = 'gcPrintDoc'; document.body.appendChild(doc); }
+      doc.innerHTML = h;
+      const t0 = document.title; document.title = 'Garde-corps colimacon';
+      document.body.classList.add('gcprint');
+      const done = function () { document.body.classList.remove('gcprint'); doc.innerHTML = ''; document.title = t0; window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done);
+      el('csPMsg').textContent = 'Dans la fenêtre d\'impression, choisis « Enregistrer au format PDF » ou imprime directement.';
+      setTimeout(function () { try { window.print(); } catch (e) { done(); } }, 80);
+    });
+    let csQ = false;
+    const csQueue = function () { if (!el('csStep').open) { csLast = null; return; } if (csQ) return; csQ = true; requestAnimationFrame(function () { csQ = false; csTable(); }); };
+    el('cat-garde').addEventListener('input', csQueue); el('cat-garde').addEventListener('change', csQueue);
+    el('csStep').addEventListener('toggle', csQueue);
  el('gcSidesList').addEventListener('change', refreshAll);
     ['gcL', 'gcH', 'gcFloor', 'gcMode', 'gcFill', 'gcMat', 'gcGap', 'gcSpan', 'gcPl', 'gcPlT', 'gcFix', 'gcChant', 'gcDrop', 'gcPlPos', 'gcPlZ', 'gcQcat', 'gcQx', 'gcAncT', 'gcAncV'].forEach(function (id) { const n = el(id); n.addEventListener('input', refreshAll); n.addEventListener('change', refreshAll); });
     let modeWas = 'tot';
