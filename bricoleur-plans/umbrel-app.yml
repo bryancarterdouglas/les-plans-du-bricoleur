@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.84"
+version: "1.0.85"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Prise de cotes adaptée à chaque ouvrage, avec des dessins qui montrent où mesurer : garde-corps droit (sol fini, mesure au sol et à 1 m, angle avec deux traits à 1 m), escalier (hauteur sol fini à sol fini, marches comptées, 3 hauteurs et 3 girons, cordeau sur les nez, largeur) et colimaçon (marches par tour, diamètre dans 2 sens, fût au mètre ruban, sens de montée). Report automatique dans le calcul et fiche à faire signer pour chacun."
+releaseNotes: "Garde-corps : coude de 180° recoupé pour les virages de 90 à 150° avec poteaux écartés (plus de main courante qui se touche dans un angle aigu), alerte quand une cheville tombe trop près de la pointe d'une dalle, dalle 3D coupée proprement dans les angles, étiquettes 3D et vue de dessus plus lisibles, mise en page du PDF corrigée, petites pièces nommées sur les plans de coupe."
