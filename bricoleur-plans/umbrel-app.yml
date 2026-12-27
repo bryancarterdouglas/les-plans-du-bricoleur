@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Prise de cotes : distance des repères d'angle libre (100 à 5 000 mm), message clair quand une mesure entre repères est impossible, les cases tapées ne disparaissent plus quand on change la distance. Garde-corps : poteaux écartés de 50 à 1 500 mm de l'angle (avec alerte de porte-à-faux), plinthes d'angle dans la feuille de débit et dans les barres à commander."
+releaseNotes: "Prise de cotes : distance des repères d'angle libre (100 à 5 000 mm), message clair quand une mesure entre repères est impossible, les cases tapées ne disparaissent plus quand on change la distance. Garde-corps : poteaux écartés de 50 à 1 500 mm de l'angle (avec alerte de porte-à-faux), plinthes d'angle dans la feuille de débit et dans les barres à commander. Plinthe soudée devant les poteaux en longueur complète (onglet dans les angles), au choix avec la plinthe coupée entre les poteaux ; jeu sous la plinthe mesuré au-dessus du sol fini."
