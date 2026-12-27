@@ -1143,7 +1143,7 @@ body.split3d:not(.opts) :is(#gc3d,#es3d,#cs3d,#isoFig,.fig3,.fig3+.zoombar,.fig3
 </div></details>
 <details class="step"><summary><span class="num">04</span><span class="st">Fixation<small>Sur chant, sur dalle ou scellé · platine et trous</small></span></summary><div class="in">
     <div id="fEs" hidden><div class="row3"><div class="field"><label for="esFix">Pose des poteaux</label><select id="esFix"><option value="marche" selected>Sur le dessus des marches</option><option value="limon">Sur le côté de l'escalier (à l'anglaise)</option></select></div><div class="field"><label for="esMat">Escalier en</label><select id="esMat"><option value="beton" selected>Béton (marches nues)</option><option value="acier">Acier (limon)</option><option value="bois">Bois (limon)</option></select></div><div class="field" id="esEdgeF"><label for="esEdge">Poteau au bord (mm)</label><input id="esEdge" type="number" inputmode="decimal" value="90" step="5" min="0"></div><div class="field" id="esDropF" style="display:none"><label for="esDrop">Descente sous la ligne des nez (mm)</label><input id="esDrop" type="number" inputmode="decimal" value="150" step="10" min="0"></div><div class="field" id="esPaiF" style="display:none"><label for="esPai">Épaisseur de la paillasse béton (mm)</label><input id="esPai" type="number" inputmode="decimal" value="150" step="10" min="50"></div></div><p class="hint" style="margin-top:0">Sur les marches : platine vissée sur la marche, le poteau à la distance « poteau au bord ». Sur le côté (à l'anglaise) : le poteau descend sous la ligne des nez et la platine se fixe sur la face de côté de l'escalier : chevilles dans le béton, ou boulons et tire-fonds dans un limon en bois ou en acier. Paillasse : épaisseur de la dalle en béton sous les marches, mesurée perpendiculairement à la pente. La platine (taille, trous) se règle juste en dessous.</p></div>
-    <div id="fCs" hidden><div class="row3"><div class="field"><label for="csFix">Pose côté extérieur</label><select id="csFix"><option value="marche" selected>Sur les marches</option><option value="chant">Sur le chant des marches</option></select></div><div class="field" id="csEdgeF"><label for="csEdge">Poteau au bord (mm)</label><input id="csEdge" type="number" inputmode="decimal" value="90" step="5" min="0"></div><div class="field" id="csDropF" style="display:none"><label for="csDrop">Descente (mm)</label><input id="csDrop" type="number" inputmode="decimal" value="120" step="10" min="0"></div></div><p class="hint" style="margin-top:0">Côté extérieur : sur les marches ou sur leur chant. Côté intérieur : platine sur la marche, près du fût. La platine (taille, trous) se règle juste en dessous.</p></div>
+    <div id="fCs" hidden><div class="row3"><div class="field"><label for="csFix">Pose côté extérieur</label><select id="csFix"><option value="marche" selected>Sur le dessus des marches</option><option value="chant">Sur le côté de l'escalier (à l'anglaise)</option></select></div><div class="field"><label for="csMat">Escalier en</label><select id="csMat"><option value="acier" selected>Acier (limon en hélice)</option><option value="beton">Béton (hélice coulée, marches nues)</option><option value="bois">Bois (limon en hélice)</option></select></div><div class="field" id="csEdgeF"><label for="csEdge">Poteau au bord (mm)</label><input id="csEdge" type="number" inputmode="decimal" value="90" step="5" min="0"></div><div class="field" id="csDropF" style="display:none"><label for="csDrop">Descente sous la ligne des nez (mm)</label><input id="csDrop" type="number" inputmode="decimal" value="120" step="10" min="0"></div><div class="field" id="csPaiF" style="display:none"><label for="csPai">Épaisseur de la paillasse béton (mm)</label><input id="csPai" type="number" inputmode="decimal" value="150" step="10" min="50"></div></div><p class="hint" style="margin-top:0">Côté extérieur : sur le dessus des marches, ou sur le côté de l'escalier (à l'anglaise) : le poteau descend sous la ligne des nez et la platine se fixe sur le limon en hélice (acier, bois : boulons ou tire-fonds) ou sur la face de côté de l'hélice en béton (chevilles). Côté intérieur : platine sur la marche, près du fût. La platine (taille, trous) se règle juste en dessous.</p></div>
     <div class="row3" id="gcFixRow">
       <div class="field"><label for="gcFix">Fixation du garde-corps</label><select id="gcFix"></select></div>
       <div class="field" id="gcChantF"><label for="gcChant">Épaisseur de la dalle, hauteur du chant (mm)</label><input id="gcChant" type="number" inputmode="decimal" value="200" step="10"></div>
@@ -1723,7 +1723,7 @@ body.split3d:not(.opts) :is(#gc3d,#es3d,#cs3d,#isoFig,.fig3,.fig3+.zoombar,.fig3
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.92</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.93</span></p>
 </div>
 
 <script>
@@ -7412,7 +7412,7 @@ function updateTubeUI() {
     function csCompute() {
       const H = num('csH'), n = Math.round(num('csN')), phiD = num('csPhi'), D = num('csD'), F = num('csF'), Hr = num('csHr'), span = num('csSpan');
       const gap0 = Math.max(0, num('csLowGap') || 0), edge = Math.max(0, num('csEdge') || 0), drop = Math.max(0, num('csDrop') || 0), Ri = num('csRi'), finM = Math.max(0, num('csFinM') || 0);
-      const sideK = el('csSide').value, fixK = el('csFix').value, sense = el('csSense').value === 'hor' ? -1 : 1;
+      const sideK = el('csSide').value, fixK = el('csFix').value, sense = el('csSense').value === 'hor' ? -1 : 1, matC = el('csMat').value, betonC = matC === 'beton', paiC = Math.max(50, num('csPai') || 150);
       if (!(H > 0 && n > 0 && phiD > 0 && D > 0 && F > 0 && Hr > 0 && span > 0)) return { err: 'Remplis la hauteur, le nombre de marches, l\'angle, les diamètres, la main courante et l\'entraxe.' };
       if (H > 12000 || n > 80 || D > 5000 || F > 600 || Hr > 2000 || span > 5000 || gap0 > 500 || edge > 500 || drop > 1000 || finM > 100) return { err: 'Valeur trop grande : hauteur 12 m, 80 marches, diamètre 5 m, fût 600 mm, main courante 2 m, entraxe 5 m maxi.' };
       if (n < 3) return { err: 'Il faut au moins 3 hauteurs de marche.' };
@@ -7438,7 +7438,7 @@ function updateTubeUI() {
       const sel = el('gcQcat').value, qk = sel === 'x' ? num('gcQx') : parseFloat(sel);
       for (let si = 0; si < sides.length; si++) {
         const sd = sides[si], ext = sd === 'ext', chant = ext && fixK === 'chant';
-        const R = ext ? (chant ? Rx + plT + post.q / 2 : Rx - edge) : Ri;
+        const R = ext ? (chant ? Rx + (betonC ? 0 : 40) + plT + post.q / 2 : Rx - edge) : Ri;
         const arc = R * phi, tb = Math.atan(h / arc), cb = Math.cos(tb), bD = tb * 180 / Math.PI, lab2 = ext ? 'extérieur' : 'intérieur', tag = sides.length > 1 ? ' (' + lab2 + ')' : '';
         const nez = function (t) { return h + t / phi * h; };    // t : angle depuis le nez de la 1re marche (rad)
         /* poteaux : au milieu d'une marche, au plus gMax marches entre deux poteaux */
@@ -7447,7 +7447,8 @@ function updateTubeUI() {
         if (nT < 2) return { err: 'Une seule marche : pas la place pour deux poteaux.' };
         const m = Math.max(1, Math.ceil((nT - 1) / gMax - 1e-9)), ks = [];
         for (let j = 0; j <= m; j++) { const k = Math.round(1 + j * (nT - 1) / m); if (ks.indexOf(k) < 0) ks.push(k); }
-        const P = ks.map(function (k) { const t = (k - 0.5) * phi, base = chant ? nez(t) - drop : k * h + plT; return { k: k, t: t, zb: chant ? base : k * h, base: base }; });
+        /* sur le béton (côté) : poteau juste derrière le nez, là où le béton est le plus haut ; sinon au milieu de la marche */
+        const P = ks.map(function (k) { const t = chant && betonC ? (k - 1) * phi + (plW / 2 + 10) / Rx : (k - 0.5) * phi, base = chant ? nez(t) - drop : k * h + plT; return { k: k, t: t, zb: chant ? base : k * h, base: base }; });
         const rUnder = function (t) { return nez(t) + Hr - rail.p / cb; };
         P.forEach(function (q) { q.top = rUnder(q.t) - stack; q.L = q.top - q.base; });
         if (P.some(function (q) { return !(q.L > 50); })) return { err: 'Poteau trop court côté ' + lab2 + ' : augmente la hauteur de main courante ou réduis le support.' };
@@ -7494,8 +7495,8 @@ function updateTubeUI() {
           push('Plinthe en hélice', pli, 1, Lp, 'devant les poteaux, 10 mm au-dessus des nez finis, coupe en biais à ' + f1(bpD) + '° aux deux bouts ; plat cintré sur chant au rayon ' + n0(rhoP) + ' mm (difficile à la rouleuse : sinon tôle découpée au laser en segments)', par(Lp, pli.p, bpD), 'cintrée sur chant en hélice, rayon ' + n0(rhoP) + ' mm');
         }
         const holes = stPlateHoles(pl);
-        acc.push({ name: 'Platine ' + n0(plW) + '×' + n0(plH) + '×' + d2(plT) + (chant ? ' sur le chant des marches' : ' posée sur la marche') + tag, det: holes, qty: nP, kg: plW * plH * plT * 7.85e-6 * nP });
-        plates.push({ name: 'Platine de poteau' + (chant ? ', sur le chant des marches' : ', posée sur la marche') + tag, qty: nP, a: plW, b: plH, t: plT, holes: holes, mat: MATS[post.mk][0] });
+        acc.push({ name: 'Platine ' + n0(plW) + '×' + n0(plH) + '×' + d2(plT) + (chant ? (betonC ? ' sur le côté de l\'hélice en béton' : ' sur le côté du limon') : ' posée sur la marche') + tag, det: (chant ? 'soudée sur le poteau, ' : '') + holes, qty: nP, kg: plW * plH * plT * 7.85e-6 * nP });
+        plates.push({ name: 'Platine de poteau' + (chant ? (betonC ? ', sur le côté de l\'hélice en béton' : ', sur le côté du limon') : ', posée sur la marche') + tag, qty: nP, a: plW, b: plH, t: plT, holes: holes, mat: MATS[post.mk][0] });
         if (supOn) {
           acc.push({ name: 'Support : bouchon 3 mm, fer rond Ø' + d2(SUP.d) + ' × ' + n0(SUP.L) + ', platine ' + n0(SUP.w) + '×' + n0(SUP.l) + '×' + d2(SUP.t) + (rail.round ? ' cintrée' : '') + tag, det: 'un par poteau', qty: nP });
           acc.push({ name: 'Rivets pop Ø' + d2(SUP.rv) + tag, det: '2 par support', qty: 2 * nP });
@@ -7508,7 +7509,13 @@ function updateTubeUI() {
         else if (!ind && ext && !pli) (gapF <= 50 ? ok : red)('Vide entre la ligne des nez et le bas du remplissage : ' + n0(gapF) + ' mm' + (finM > 0 ? ' au-dessus des nez finis' : '') + (gapF <= 50 ? ' (50 mm maxi, perpendiculaire à la pente)' : ' : 50 mm maxi pour des marches sans limon'));
         if (!chant) { const dNez = arc / 2 - (pl.N === '2h' ? 0 : pl.Hy / 2), dB = ext ? edge - (pl.N === '2v' ? 0 : pl.Hx / 2) : Ri - rF - (pl.N === '2v' ? 0 : pl.Hx / 2);
           (dNez >= 30 && dB >= 30 ? yel : red)('Côté ' + lab2 + ' : trous de platine à ' + n0(dNez) + ' mm du nez et à ' + n0(dB) + ' mm ' + (ext ? 'du bord de la marche' : 'du fût') + (dNez >= 30 && dB >= 30 ? ' : compare à la notice de ta cheville ou à l\'épaisseur de la marche.' : ' : trop près, la marche peut éclater ou la platine ne tient pas. Prends une platine plus petite.')); }
-        else yel('Côté ' + lab2 + ' : platines sur le chant des marches : vérifie l\'épaisseur du chant et la distance des trous au bord de la marche.');
+        else if (betonC) {
+          const hy = pl.N === '2h' ? 0 : pl.Hy / 2, top = function (t) { const k = Math.min(nT, Math.max(0, Math.floor(t / phi) + 1)); return k * h; }, dA = plW / 2 / Rx;
+          let dT = 1e9, dBt = 1e9;
+          P.forEach(function (q) { const zc = q.base + plH / 2; dT = Math.min(dT, top(q.t - dA) - (zc + hy)); dBt = Math.min(dBt, (zc - hy) - ((q.t + dA) / phi * h - paiC / cb)); });
+          if (dT < 50 || dBt < 50) red('Côté ' + lab2 + ' : trous de platine dans le béton : ' + (dT < 50 ? 'le trou du haut est à ' + n0(dT) + ' mm sous le dessus de la marche (mets la descente à ' + n0(drop + 50 - dT) + ' mm au moins)' : '') + (dT < 50 && dBt < 50 ? ' ; ' : '') + (dBt < 50 ? 'le trou du bas est à ' + n0(dBt) + ' mm du dessous de la paillasse de ' + n0(paiC) + ' mm (réduis la descente ou l\'entraxe vertical des trous)' : '') + '. Il faut au moins 50 mm, et souvent plus : notice de ta cheville.');
+          else yel('Côté ' + lab2 + ' : trous de platine dans le béton à ' + n0(dT) + ' mm sous le dessus des marches et ' + n0(dBt) + ' mm au-dessus du dessous de la paillasse (pire poteau). Compare à la distance au bord de la notice de ta cheville.');
+        } else yel('Côté ' + lab2 + ' : pose sur le limon en hélice : vérifie sa tenue (acier ou bois sain), la distance des trous à ses bords, et utilise des boulons traversants ou des tire-fonds adaptés.');
         if (fillK === 'v') (gReal <= gmax + 0.01 ? ok : red)('Côté ' + lab2 + ' : vide entre barreaux ' + f1(gReal) + ' mm sur l\'arc, pour ' + f1(gmax) + ' mm maxi');
         else (gReal <= gmax + 0.01 ? ok : red)('Côté ' + lab2 + ' : vide entre lisses ' + f1(gReal) + ' mm, pour ' + f1(gmax) + ' mm maxi');
         (sMax <= span + 0.5 ? ok : red)('Côté ' + lab2 + ' : entraxe des poteaux ' + n0(sMax) + ' mm sur l\'arc (' + (P[1] ? P[1].k - P[0].k : 0) + ' marches au plus entre deux poteaux)');
@@ -7536,7 +7543,7 @@ function updateTubeUI() {
         sd.load = { F: ld.F, sig: ld.post ? ld.post.sig : 0, fy: ld.post ? ld.post.fy : 0 };
         if (ld.post) (ld.post.sig <= ld.post.fy ? ok : red)('Côté ' + sd.lab2 + ' : poteau en flexion ' + f1(ld.post.sig) + ' MPa pour ' + f1(ld.post.fy) + ' MPa admis (' + n0(ld.post.ratio * 100) + ' %)');
         if (supOn) { const Ms = ld.F * (SUP.L + SUP.t + rail.p / 2), ss = Ms / (Math.PI * Math.pow(SUP.d, 3) / 32); const fyS = ld.post && ld.post.fy > 0 ? ld.post.fy : 235; (ss <= fyS ? ok : red)('Côté ' + sd.lab2 + ' : fer rond Ø' + d2(SUP.d) + ' du support en flexion ' + f1(ss) + ' MPa pour ' + f1(fyS) + ' MPa admis (' + n0(ss / fyS * 100) + ' %)' + (ss <= fyS ? '' : ' : prends un fer rond plus gros ou plus court (étape 03)')); }
-        stAnchChk(ld, pre(ok), pre(yel), pre(red));
+        stAnchChk(ld, pre(ok), pre(yel), pre(red), 0, sd.chant && !betonC);
       });
       const rank = { err: 0, warn: 1, ok: 2 }; chk.forEach(function (x, i) { x.i = i; });
       chk.sort(function (a, b) { return rank[a.l] - rank[b.l] || a.i - b.i; });
@@ -7547,13 +7554,14 @@ function updateTubeUI() {
         gr.lens.sort(function (a, b) { return b - a; }).forEach(function (l) { const i = bins.findIndex(function (x) { return x + l + KERF <= BAR + KERF + 1e-9; }); if (i < 0) bins.push(l + KERF); else bins[i] += l + KERF; });
         return { name: gr.pr.label + ' · ' + gr.pr.m[0], bars: bins.length, join: gr.join };
       });
-      return { H: H, n: n, nT: nT, h: h, phi: phi, phiD: phiD, D: D, F: F, Rx: Rx, rF: rF, Hr: Hr, sense: sense, sideK: sideK, fixK: fixK, fillK: fillK, gap0: gap0, post: post, rail: rail, br: br, low: low, supOn: supOn, SUP: SUP, stack: stack, plW: plW, plH: plH, plT: plT, pl: pl, pli: pli, finM: finM, edge: edge, plates: plates, S: S, rows: rows, acc: acc, chk: chk, tot: tot, buy: buy, perTurn: perTurn, ech: ech, rot: nT * phiD, ind: ind };
+      return { betonC: betonC, matC: matC, paiC: paiC, drop: drop, H: H, n: n, nT: nT, h: h, phi: phi, phiD: phiD, D: D, F: F, Rx: Rx, rF: rF, Hr: Hr, sense: sense, sideK: sideK, fixK: fixK, fillK: fillK, gap0: gap0, post: post, rail: rail, br: br, low: low, supOn: supOn, SUP: SUP, stack: stack, plW: plW, plH: plH, plT: plT, pl: pl, pli: pli, finM: finM, edge: edge, plates: plates, S: S, rows: rows, acc: acc, chk: chk, tot: tot, buy: buy, perTurn: perTurn, ech: ech, rot: nT * phiD, ind: ind };
     }
     let csLast = null;
     function csTable() {
       const sideK = el('csSide').value, ext = sideK !== 'int';
       el('csEdgeF').style.display = ext && el('csFix').value === 'marche' ? '' : 'none';
       el('csDropF').style.display = ext && el('csFix').value === 'chant' ? '' : 'none';
+      el('csPaiF').style.display = ext && el('csFix').value === 'chant' && el('csMat').value === 'beton' ? '' : 'none';
       el('csRiF').style.display = sideK !== 'ext' ? '' : 'none';
       el('csFix').disabled = !ext;
       const r = csCompute(), box = el('csOut'); csLast = r && !r.err ? r : null; box.csLast = csLast;
@@ -7615,8 +7623,15 @@ function updateTubeUI() {
         s.P.forEach(function (q) {
           vprism(s.R, q.t, q.base, q.top, r.post, hP, sP, 10);
           if (!s.chant) { sc.loft([ring(at(s.R, q.t, q.zb), [0, 0, 1], r.plW / 2, 8), ring(at(s.R, q.t, q.zb + r.plT), [0, 0, 1], r.plW / 2, 8)], 40, 8, false, true); }
+          else vprism(s.R - r.post.q / 2 - r.plT / 2, q.t, q.base, q.base + r.plH, { round: false, p: r.plW, q: r.plT }, 40, 8);
           if (r.supOn) member(sc, at(s.R, q.t, q.top + r.SUP.cap), at(s.R, q.t, q.top + r.SUP.cap + r.SUP.L), { round: true, p: r.SUP.d, q: r.SUP.d }, hP, sP, 8);
         });
+        if (s.chant) {   /* décor : limon en hélice (acier, bois) ou bord de l'hélice en béton */
+          sc.noStep = true;
+          if (r.betonC) helixLoft(r.Rx - 30, 0, r.nT * r.phi, function (t) { return t / r.phi * r.h - r.paiC / s.cb / 2; }, { round: false, p: r.paiC / s.cb, q: 60 }, 30, 8);
+          else helixLoft(r.Rx + 20, 0, r.nT * r.phi, function (t) { return s.nez(t) - r.drop - 80 + 0; }, { round: false, p: r.drop + 260, q: 40 }, 30, 14);
+          sc.noStep = false;
+        }
         helixLoft(s.R, s.T0, s.T1, function (t) { return s.rUnder(t) + r.rail.p / s.cb / 2; }, r.rail, hR, sR);
         if (s.pliS) { const cbp = Math.cos(Math.atan(r.h / (s.pliS.R * r.phi))); helixLoft(s.pliS.R, s.T0, s.T1, function (t) { return s.nez(t) + (s.pliS.gap + r.pli.p / 2) / cbp; }, { round: false, p: r.pli.p, q: r.pli.q }, 30, 10); }
         s.mods.forEach(function (q) {
@@ -7683,7 +7698,7 @@ function updateTubeUI() {
     const KSUM = {
       d: ['La méthode des pros · relevé · fiche à faire signer', 'Droit ou en angle · longueur, hauteur', 'Sur chant, sur dalle ou scellé · platine et trous', 'Débit, barres à commander, poids, contrôles'],
       es: ['Hauteur, marches, giron, largeur · fiche à faire signer', 'Escalier droit · côté, hauteur, marches, giron', 'Sur les marches ou sur le côté · platine et trous', 'Débit, poteaux, coupes en biais, contrôles'],
-      cs: ['Hauteur, diamètre, fût, sens · fiche à faire signer', 'Colimaçon · côté, sens, diamètre, marches', 'Sur les marches ou sur leur chant · platine et trous', 'Débit, hélices, poteaux, contrôles']
+      cs: ['Hauteur, diamètre, fût, sens · fiche à faire signer', 'Colimaçon · côté, sens, diamètre, marches', 'Sur les marches ou sur le côté · platine et trous', 'Débit, hélices, poteaux, contrôles']
     };
     const DLK = { pdf: 'PDF : plan complet', debit: 'PDF : feuille de débit (commande à la coupe)', step: 'STEP : modèle 3D (Inventor, SolidWorks, Fusion, FreeCAD)' };
     const DLKH = { pdf: 'Le plan à imprimer ou à enregistrer en PDF : vue, 3D, platine, débit, contrôles et feuille de débit.', debit: 'Une feuille A4 à part : pièces regroupées par profil, coupes en biais dessinées, barres de 6 m à commander.', dxf: 'Le dessin en DXF pour ta DAO.', step: 'Le garde-corps en 3D, une pièce par élément, sans les marches. Les tubes sont pleins (forme extérieure), les ronds en facettes.' };

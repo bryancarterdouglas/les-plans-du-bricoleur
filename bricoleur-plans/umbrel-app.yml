@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.92"
+version: "1.0.93"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Escalier : la pose « à l'anglaise » devient « sur le côté de l'escalier », avec le choix béton (marches nues, chevilles), acier ou bois (limon, boulons). Sur le béton, les poteaux sont placés juste derrière un nez de marche, et l'appli contrôle que les trous restent dans le béton (sous le dessus des marches, au-dessus du dessous de la paillasse) et donne la descente à prévoir."
+releaseNotes: "Colimaçon : pose « sur le côté de l'escalier » avec le choix acier ou bois (limon en hélice, boulons) ou béton (hélice coulée, chevilles). Sur le béton, poteaux juste derrière un nez, contrôle des trous dans le béton et descente à prévoir. Platines de côté dessinées en 3D. Même correction pour l'escalier droit dans la version précédente."
