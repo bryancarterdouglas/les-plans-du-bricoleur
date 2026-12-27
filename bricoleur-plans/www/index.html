@@ -1044,7 +1044,7 @@ body.split3d:not(.opts) :is(#gc3d,#isoFig,.fig3,.fig3+.zoombar,.fig3 *,#isoFig *
       <svg class="mcsvg" viewBox="0 0 320 170" role="img" aria-label="Mesure au sol et à 1 mètre" xmlns="http://www.w3.org/2000/svg"><defs><marker id="mA_gc_len" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6b1a"/></marker></defs><line x1="20" y1="150" x2="300" y2="150" stroke="#8fa3bf" stroke-width="4"/><line x1="34" y1="20" x2="34" y2="150" stroke="#8fa3bf" stroke-width="7"/><line x1="270" y1="150" x2="284" y2="20" stroke="#8fa3bf" stroke-width="7"/><line x1="40" y1="138" x2="266" y2="138" stroke="#ff6b1a" stroke-width="2.2" marker-start="url(#mA_gc_len)" marker-end="url(#mA_gc_len)"/><text x="152" y="130" fill="#eaf2ff" font-size="12" font-family="Inter,sans-serif" text-anchor="middle">au sol : 2 012</text><line x1="40" y1="60" x2="275" y2="60" stroke="#ff6b1a" stroke-width="2.2" marker-start="url(#mA_gc_len)" marker-end="url(#mA_gc_len)"/><text x="156" y="52" fill="#eaf2ff" font-size="12" font-family="Inter,sans-serif" text-anchor="middle">à 1 m de haut : 2 005</text><text x="160" y="100" fill="#2ee6d6" font-size="12" font-family="Inter,sans-serif" text-anchor="middle">on garde la plus petite</text></svg>
       <p class="hint" style="margin-top:0">Mesure chaque côté deux fois, au ras du sol et à 1 m de haut : les murs ne sont jamais d'aplomb. On garde la plus petite mesure, moins le jeu de pose si le bout arrive contre un mur. Pour un angle : fais un repère à la même distance du coin sur chaque côté (1 m, ou 500 ou 300 mm s'il n'y a pas la place) et mesure entre les deux repères (<span class="mcRight">1 414</span> mm = angle droit). Plus les repères sont loin du coin, plus c'est précis : à 300 mm, 1 mm d'erreur fait environ 0,2°.</p>
       <svg class="mcsvg" viewBox="0 0 320 190" role="img" aria-label="Angle mesuré avec deux traits à 1 mètre" xmlns="http://www.w3.org/2000/svg"><defs><marker id="mA_gc_ang" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6b1a"/></marker></defs><line x1="50" y1="160" x2="50" y2="20" stroke="#8fa3bf" stroke-width="7"/><line x1="50" y1="160" x2="300" y2="160" stroke="#8fa3bf" stroke-width="7"/><circle cx="50" cy="160" r="6" fill="#ff6b1a"/><text x="22" y="182" fill="#eaf2ff" font-size="12" font-family="Inter,sans-serif" text-anchor="start">coin</text><line x1="40" y1="70" x2="60" y2="70" stroke="#ff6b1a" stroke-width="3"/><line x1="140" y1="150" x2="140" y2="170" stroke="#ff6b1a" stroke-width="3"/><text x="58" y="118" fill="#eaf2ff" font-size="12" font-family="Inter,sans-serif" text-anchor="start" class="mcRepT">1 m</text><text x="84" y="182" fill="#eaf2ff" font-size="12" font-family="Inter,sans-serif" text-anchor="start" class="mcRepT">1 m</text><line x1="58" y1="76" x2="134" y2="152" stroke="#ff6b1a" stroke-width="2.2" stroke-dasharray="6 4" marker-start="url(#mA_gc_ang)" marker-end="url(#mA_gc_ang)"/><text x="150" y="70" fill="#2ee6d6" font-size="12" font-family="Inter,sans-serif" text-anchor="start">mesure ici</text><text x="150" y="88" fill="#eaf2ff" font-size="12" font-family="Inter,sans-serif" text-anchor="start" class="mcRepR">1 414 = angle droit</text><text x="150" y="106" fill="#eaf2ff" font-size="12" font-family="Inter,sans-serif" text-anchor="start">moins = angle fermé</text><text x="150" y="124" fill="#eaf2ff" font-size="12" font-family="Inter,sans-serif" text-anchor="start">plus = angle ouvert</text></svg>
-      <div class="row2"><div class="field"><label for="mcRep">Repères d'angle à (mm du coin)</label><select id="mcRep" class="mcv"><option value="1000" selected>1 000 mm</option><option value="500">500 mm</option><option value="300">300 mm</option></select></div></div>
+      <div class="row2"><div class="field"><label for="mcRep">Repères d'angle à (mm du coin)</label><input id="mcRep" class="mcv" type="number" inputmode="decimal" value="1000" step="50" min="100" max="5000"></div></div>
       <div id="mcRows"></div>
       <div class="dwacts"><button type="button" id="mcAdd">+ Ajouter un côté</button> <button type="button" id="mcDel">− Retirer le dernier côté</button></div>
       <div class="row2"><div class="field"><label for="mcJeu">Jeu de pose contre un mur (mm)</label><input id="mcJeu" class="mcv" type="number" inputmode="decimal" value="10" step="1" min="0"></div></div>
@@ -1070,7 +1070,7 @@ body.split3d:not(.opts) :is(#gc3d,#isoFig,.fig3,.fig3+.zoombar,.fig3 *,#isoFig *
       <div class="field"><label for="gcFloor" id="gcFloorL">Jeu sous le garde-corps, au-dessus de la dalle (mm)</label><input id="gcFloor" type="number" inputmode="decimal" value="50" step="5"></div>
     </div>
     <div id="gcSidesRow"><div id="gcSidesList"></div>
-      <div class="row2" id="gcCornF"><div class="field"><label for="gcCorn">Poteaux dans les angles</label><select id="gcCorn"><option value="0" selected>Un poteau dans l'angle</option><option value="1">Deux poteaux écartés de l'angle</option></select></div><div class="field" id="gcCornDF"><label for="gcCornD">Écart depuis le point d'angle (mm)</label><input id="gcCornD" type="number" inputmode="decimal" value="120" step="5" min="100" max="150"></div></div>
+      <div class="row2" id="gcCornF"><div class="field"><label for="gcCorn">Poteaux dans les angles</label><select id="gcCorn"><option value="0" selected>Un poteau dans l'angle</option><option value="1">Deux poteaux écartés de l'angle</option></select></div><div class="field" id="gcCornDF"><label for="gcCornD">Écart depuis le point d'angle (mm)</label><input id="gcCornD" type="number" inputmode="decimal" value="120" step="10" min="50" max="1500"></div></div>
       <div class="dwacts" style="margin-top:4px"><button type="button" id="gcSideAdd">+ Ajouter un côté</button> <button type="button" id="gcSideDel">Retirer le dernier côté</button></div>
       <p class="hint">Ajoute des côtés pour un garde-corps qui tourne. Chaque côté se mesure sur l'axe des poteaux, d'un angle à l'autre ; au bout libre, jusqu'à l'extérieur du dernier poteau. Le virage dit de combien on tourne vers la gauche, la dalle à gauche : 0° = tout droit, 45° = pan coupé, 90° = angle droit, 270° = angle droit vers la droite.</p></div>
 </div></details>
@@ -1744,7 +1744,7 @@ body.split3d:not(.opts) :is(#gc3d,#isoFig,.fig3,.fig3+.zoombar,.fig3 *,#isoFig *
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.85</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.86</span></p>
 </div>
 
 <script>
@@ -5962,7 +5962,8 @@ function updateTubeUI() {
       const Ls = vide ? [Lin + 2 * pp] : [Lin].concat(extra.map(function (x) { return x.L; }));
       if (Ls.some(function (x) { return !(x > 200); })) return null;
       if (Ls.some(function (x) { return x > 100000; }) || Ls.reduce(function (t, x) { return t + x; }, 0) > 150000) return { err: 'Valeur trop grande : 100 m maxi par côté, 150 m en tout.' };
-      const cornOn = el('gcCorn').value === '1' && Ls.length > 1, cornD = Math.max(100, Math.min(150, num('gcCornD') || 120));
+      const cornOn = el('gcCorn').value === '1' && Ls.length > 1, cornD = num('gcCornD') || 120;
+      if (cornOn && (cornD < 50 || cornD > 1500)) return { err: 'Écart des poteaux depuis l\'angle : entre 50 et 1 500 mm.' };
       if (supOn && (SUP.d > 60 || SUP.h > 500 || SUP.w > 200 || SUP.l > 400 || SUP.t > 20)) return { err: 'Support de main courante : valeurs trop grandes.' };
       const cinfo = extra.map(function (x) { const th = x.a, phi = th <= 180 ? th : 360 - th; return { th: th, phi: phi, left: th <= 180, t: Math.tan(phi / 2 * Math.PI / 180) }; });
       for (let k = 0; k < cinfo.length; k++) {
@@ -6001,9 +6002,9 @@ function updateTubeUI() {
         const Li = Ls[i], c0 = i > 0 || closed, c1 = i < nSd - 1 || closed, ka = c0 ? (i > 0 ? cinfo[i - 1] : cinfo[nSd - 1]) : null, kb = c1 ? cinfo[i] : null;
         /* poteau dans l'angle (partagé) ou deux poteaux écartés de l'angle */
         const s0 = c0 ? (ka.off ? cornD : 0) : pp / 2, e0 = c1 ? (kb.off ? Li - cornD : Li) : Li - pp / 2, ax = e0 - s0;
-        if (!(ax > pp + 20)) return null;
+        if (!(ax > pp + 20)) return cornOn && ((c0 && ka.off) || (c1 && kb.off)) ? { err: 'Côté ' + (i + 1) + ' (' + n0(Li) + ' mm) trop court pour écarter les poteaux de ' + n0(cornD) + ' mm de l\'angle : réduis l\'écart ou allonge le côté.' } : null;
         const n = vide ? 2 : Math.max(2, Math.ceil(ax / span) + 1), si = ax / (n - 1), ci = si - pp;
-        if (!(ci > 20)) return null;
+        if (!(ci > 20)) return cornOn ? { err: 'Côté ' + (i + 1) + ' : plus de place entre les poteaux avec un écart de ' + n0(cornD) + ' mm.' } : null;
         const share0 = i > 0 && c0 && !ka.off, shareEnd = closed && i === nSd - 1 && !kb.off;
         const jEnd = shareEnd ? n - 2 : n - 1;   // fermé : le dernier poteau est le premier du côté 1
         sides.push({ L: Li, n: n, s: si, c: ci, s0: s0, off: off, c0: c0, c1: c1, k0: ka, k1: kb, g0: share0 ? postX.length - 1 : postX.length, skip0: share0, last: shareEnd });
@@ -6100,7 +6101,7 @@ function updateTubeUI() {
             cz.low.push({ len: Lz + low.q / 2 * k.t + sadl(post, low.q), qty: 2, tag: 'a' + Math.round(k.phi), cut: { a1: 0, a2: k.phi / 2, Lmin: Lz - low.q / 2 * k.t + sadl(post, low.q) } });
           } else if (mL) cz.lis.push({ len: Lz + br.q / 2 * k.t + sadl(post, br.q), qty: 2 * mL, tag: 'a' + Math.round(k.phi), cut: { a1: 0, a2: k.phi / 2, Lmin: Lz - br.q / 2 * k.t + sadl(post, br.q) } });
           if (fillK === 'hp') cz.hp.push({ len: Lz, qty: 2 });
-          if (ph) cz.pl.push({ len: Lz + pt / 2 * k.t, qty: 2 });
+          if (ph) cz.pl.push({ len: Lz + pt / 2 * k.t, qty: 2, tag: 'a' + Math.round(k.phi), cut: { a1: 0, a2: k.phi / 2, Lmin: Lz - pt / 2 * k.t } });
           gReal = Math.max(gReal, k.zg);
         });
         const angTxt = function (g) { return 'onglet à ' + f1(+g.tag.slice(1) / 2) + '° côté angle'; };
@@ -6108,7 +6109,7 @@ function updateTubeUI() {
         byLen(cz.lis).forEach(function (g) { push('Lisses d\'angle', br, g.qty, g.len, angTxt(g) + ', longueur à l\'extérieur', g.cut); });
         if (nbC) push('Barreaux d\'angle', br, nbC, Math.max(10, hv) + sadl(rail, br.q) + sadl(low, br.q), 'même coupe que les barreaux, posés près de l\'angle');
         byLen(cz.hp).forEach(function (g) { pushS('Tôle pleine d\'angle (2 mm), 600 mm de haut', genK, g.qty, g.len, 2 * (600 - fl)); });
-        byLen(cz.pl).forEach(function (g) { pushS('Plinthe d\'angle plat ' + ph + '×' + d2(pt) + ', onglet côté angle', genK, g.qty, g.len, pt * ph); });
+        byLen(cz.pl).forEach(function (g) { pushS('Plinthe d\'angle plat ' + ph + '×' + d2(pt) + ', ' + angTxt(g) + ', longueur à l\'extérieur', genK, g.qty, g.len, pt * ph); const rw = rows[rows.length - 1]; rw.flat = { prof: 'Plat ' + ph + '×' + d2(pt), kgm: pt * ph * MATS[genK][1] * 1e-6 }; rw.cut = g.cut; rw.role = 'Plinthe d\'angle'; });
         nb += nbC;
       }
       let tot = 0; const used = {};
@@ -6116,7 +6117,7 @@ function updateTubeUI() {
       acc.forEach(function (x) { tot += x.kg || 0; });
       /* barres à commander : rangement des coupes dans des barres de 6 m (plus gros d'abord) */
       const groups = {};
-      rows.forEach(function (x) { if (!x.pr || !(x.qty > 0)) return; const g = groups[x.pr.key] || (groups[x.pr.key] = { pr: x.pr, lens: [], join: false }); for (let i = 0; i < x.qty; i++) { let l = x.len; while (l > BAR) { g.lens.push(BAR); l -= BAR; g.join = true; } g.lens.push(l); } });
+      rows.forEach(function (x) { if (!(x.qty > 0)) return; const pr0 = x.pr || (x.flat ? { key: 'flat|' + x.flat.prof + '|' + x.mk, label: x.flat.prof, mk: x.mk, m: MATS[x.mk] } : null); if (!pr0) return; const g = groups[pr0.key] || (groups[pr0.key] = { pr: pr0, lens: [], join: false }); for (let i = 0; i < x.qty; i++) { let l = x.len; while (l > BAR) { g.lens.push(BAR); l -= BAR; g.join = true; } g.lens.push(l); } });
       const buy = Object.keys(groups).map(function (key) {
         const g = groups[key], bins = [];
         g.lens.sort(function (a, b) { return b - a; }).forEach(function (l) { const b = bins.find(function (x) { return x + l + KERF <= BAR + KERF + 1e-9; }); if (b === undefined) bins.push(l + KERF); else bins[bins.indexOf(b)] = b + l + KERF; });
@@ -6202,6 +6203,7 @@ function updateTubeUI() {
       if (r.cornOn) r.cinfo.forEach(function (k, i) {
         if (!k.off) return;
         const t = 'Angle ' + (i + 1) + ' : poteaux à ' + n0(r.cornD) + ' mm du point d\'angle, de chaque côté';
+        if (r.cornD > 300) yel('Angle ' + (i + 1) + ' : la main courante dépasse de ' + n0(r.cornD - r.post.p / 2) + ' mm en porte-à-faux de chaque côté de l\'angle. Au-delà de 300 mm, elle doit tenir seule la poussée dans l\'angle : profil costaud et soudures pleines.');
         if (r.fix === 'chant') {   /* béton dans l'angle : distance de la cheville la plus proche à l'autre face de la dalle */
           const alpha = (k.left ? 180 - k.phi : 180 + k.phi) * Math.PI / 180, e0 = r.plT + r.post.q / 2;
           const hole = r.cornD - r.plW / 2 + (r.plW - (r.plN === '2v' ? 0 : r.plHx)) / 2, x0 = hole - (alpha < Math.PI ? e0 / Math.tan(alpha / 2) : 0);
@@ -6642,7 +6644,7 @@ function updateTubeUI() {
         if (!G[key]) { G[key] = Object.assign(g0, { pcs: [] }); order.push(key); }
         const role = x.role || (x.flat ? 'Plinthe' : x.name);
         const ct = x.cut;
-        G[key].pcs.push({ rep: letter(), name: role + (x.pr && x.pr.ori ? ' (' + x.pr.ori + ')' : '') + (x.gl ? ' : ' + x.gl : '') + (x.len > BAR ? ' : plus de ' + n0(BAR / 1000) + ' m, à commander en 2 morceaux à raccorder' : ''), qty: x.qty, L: x.len, Lmin: ct ? ct.Lmin : null, a1: ct ? ct.a1 : 0, a2: ct ? ct.a2 : 0, s1: ct && ct.a1 ? 'bot' : '', s2: ct && ct.a2 ? 'bot' : '', face: ct ? x.pr.q : null });
+        G[key].pcs.push({ rep: letter(), name: role + (x.pr && x.pr.ori ? ' (' + x.pr.ori + ')' : '') + (x.gl ? ' : ' + x.gl : '') + (x.len > BAR ? ' : plus de ' + n0(BAR / 1000) + ' m, à commander en 2 morceaux à raccorder' : ''), qty: x.qty, L: x.len, Lmin: ct ? ct.Lmin : null, a1: ct ? ct.a1 : 0, a2: ct ? ct.a2 : 0, s1: ct && ct.a1 ? 'bot' : '', s2: ct && ct.a2 ? 'bot' : '', face: ct ? (x.pr ? x.pr.q : x.flat ? (parseFloat(String(x.flat.prof).split('×')[1].replace(',', '.')) || null) : null) : null });
       });
       r.rows.forEach(function (x) { if (x.qty > 0 && x.plate) plates.push({ rep: letter(), name: x.plate.name, qty: x.qty, a: x.plate.a, b: x.plate.b, t: x.plate.t, holes: x.plate.holes, mat: MATS[x.mk][0] }); });
       const tt = 'Garde-corps ' + (r.posed ? 'vide libre ' + n0(r.c) : r.sides.length > 1 ? 'à ' + r.shape + ' ' + r.Ls.map(n0).join(' + ') : 'longueur ' + n0(r.L)) + ' × hauteur ' + n0(r.H) + ' mm';
@@ -6802,16 +6804,18 @@ function updateTubeUI() {
     const mcSave = function () { try { localStorage.setItem(MCK, JSON.stringify(MC)); } catch (e) { /* stockage plein ou privé */ } };
     Array.prototype.forEach.call(document.querySelectorAll('#gcMes .mcv'), function (n) {
       if (n.id in MC.v) { if (n.type === 'checkbox') n.checked = !!MC.v[n.id]; else n.value = MC.v[n.id]; }
-      const upd = function () { MC.v[n.id] = n.type === 'checkbox' ? n.checked : n.value; mcSave(); if (n.id === 'mcFin' || n.id === 'mcSup') table(); if (n.id === 'mcRep') { mcRepUI(); el('mcRows').dataset.n = ''; mcSync(); } };
+      const upd = function () { MC.v[n.id] = n.type === 'checkbox' ? n.checked : n.value; mcSave(); if (n.id === 'mcFin' || n.id === 'mcSup') table(); if (n.id === 'mcRep') mcRepUI(); };
       n.addEventListener('input', upd); n.addEventListener('change', upd);
     });
-    const mcRepD = function () { return parseFloat(el('mcRep').value) || 1000; };
-    const mcRepTxt = function () { return mcRepD() >= 1000 ? '1 m' : n0(mcRepD()) + ' mm'; };
+    const mcRepD = function () { const v = parseFloat(String(el('mcRep').value).replace(',', '.')); return v >= 100 && v <= 5000 ? v : 1000; };
+    const mcRepTxt = function () { return mcRepD() === 1000 ? '1 m' : n0(mcRepD()) + ' mm'; };
     const mcRight = function () { return Math.round(mcRepD() * Math.SQRT2); };
     const mcRepUI = function () {
       Array.prototype.forEach.call(document.querySelectorAll('.mcRepT'), function (t) { t.textContent = mcRepTxt(); });
       Array.prototype.forEach.call(document.querySelectorAll('.mcRepR'), function (t) { t.textContent = n0(mcRight()) + ' = angle droit'; });
       Array.prototype.forEach.call(document.querySelectorAll('.mcRight'), function (t) { t.textContent = n0(mcRight()); });
+      /* lignes d'angle déjà affichées : on change le texte sans les refaire (le champ touché reste en place) */
+      Array.prototype.forEach.call(document.querySelectorAll('#mcRows [data-d]'), function (d) { const i = +d.dataset.d, lb = d.querySelector('label'), ip = d.querySelector('input'); if (lb) lb.textContent = 'Angle ' + (i + 1) + ' : entre les repères à ' + mcRepTxt() + ' (mm)'; if (ip) ip.placeholder = n0(mcRight()) + ' = angle droit'; });
     };
     const mcSync = function () {
       const nS = 1 + document.querySelectorAll('#gcSidesList .gcSide').length, box = el('mcRows');
@@ -6846,6 +6850,7 @@ function updateTubeUI() {
         if (el(id)) { el(id).value = Math.round(L); out.push('côté ' + (i + 1) + ' : ' + n0(L) + ' mm' + (ms.length === 2 && Math.abs(b - hh) > 5 ? ' (écart de ' + n0(Math.abs(b - hh)) + ' mm entre le bas et le haut : mur hors d\'aplomb)' : '')); }
         if (i < nS - 1) {
           const dd = parseFloat(String(MC.diag[i] || '').replace(',', '.')), a = mcAngle(dd);
+          if (dd > 0 && !(a > 0)) out.push('⚠ angle ' + (i + 1) + ' non reporté : ' + n0(dd) + ' mm entre les repères, c\'est impossible avec des repères à ' + n0(mcRepD()) + ' mm du coin (il faut moins de ' + n0(2 * mcRepD()) + ' mm). Vérifie la mesure ou la distance des repères');
           if (a > 0 && el('gcSA' + (i + 2))) { const th = Math.round((180 - a) * 10) / 10; el('gcSA' + (i + 2)).value = th; out.push('angle ' + (i + 1) + ' : ' + f1(a) + '° entre les côtés, soit un virage de ' + f1(th) + '°'); }
         }
       }
@@ -6877,7 +6882,7 @@ function updateTubeUI() {
           h += '<text x="' + (+X(b[0]) - bx * 16).toFixed(1) + '" y="' + (+Y(b[1]) + by * 16 + 4 + (by < -0.3 ? 8 : 0)).toFixed(1) + '" font-size="11" text-anchor="' + (bx > 0.3 ? 'end' : bx < -0.3 ? 'start' : 'middle') + '" fill="#16202c">virage ' + f1(r.cinfo[i].th) + '°</text>';
         }
       }
-      h += '<circle cx="' + X(r.pts[0][0]) + '" cy="' + Y(r.pts[0][1]) + '" r="4" fill="#e8590c"/><text x="' + (+X(r.pts[0][0]) + 8) + '" y="' + (+Y(r.pts[0][1]) + 16) + '" font-size="10" fill="#5d6877">départ</text>';
+      h += '<circle cx="' + X(r.pts[0][0]) + '" cy="' + Y(r.pts[0][1]) + '" r="4" fill="#e8590c"/><text x="' + (+X(r.pts[0][0]) - 8) + '" y="' + (+Y(r.pts[0][1]) - 8) + '" font-size="10" text-anchor="end" fill="#5d6877">départ</text>';
       return h + '<text x="' + W / 2 + '" y="' + (Hh - 8) + '" font-size="10" text-anchor="middle" fill="#5d6877">Vue de dessus, à l\'axe des poteaux · la dalle est à gauche du sens de marche · virages vers la gauche</text></svg>';
     };
     el('mcPrint').addEventListener('click', function () {
