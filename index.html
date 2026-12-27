@@ -1104,6 +1104,7 @@ body.split3d:not(.opts) :is(#gc3d,#isoFig,.fig3,.fig3+.zoombar,.fig3 *,#isoFig *
       <div class="field"><label for="gcPl">Plinthe (hauteur)</label><select id="gcPl"></select></div>
       <div class="field"><label for="gcPlT">Épaisseur de plinthe (mm)</label><input id="gcPlT" type="number" inputmode="decimal" value="3" step="0.5"></div>
     </div>
+    <div class="row2" id="gcPliF"><div class="field"><label for="gcPli">Pose de la plinthe</label><select id="gcPli"><option value="face" selected>Soudée devant les poteaux (longueur complète)</option><option value="in">Entre les poteaux (coupée à chaque poteau)</option></select></div></div>
 </div></details>
 <details class="step"><summary><span class="num">04</span><span class="st">Fixation<small>Sur chant, sur dalle ou scellé · platine et trous</small></span></summary><div class="in">
     <div class="row3" id="gcFixRow">
@@ -5934,7 +5935,7 @@ function updateTubeUI() {
       if (!(Lin > 200 && Hin > 300 && (vide || span > 200) && gmax > 10)) return null;
       /* valeurs hors de toute réalité : refusées avant de calculer (sinon des millions de barreaux bloquent l'appli) */
       if (Lin > 100000 || Hin > 10000 || (!vide && span > 20000) || gmax > 2000) return { err: 'Valeur trop grande : longueur 100 m maxi, hauteur 10 m maxi, entraxe 20 m maxi, vide 2 m maxi.' };
-      const fillK = el('gcFill').value, genK = el('gcMat').value, gen = MATS[genK], ph = parseFloat(el('gcPl').value) || 0, pt = num('gcPlT') > 0 ? num('gcPlT') : 3;
+      const fillK = el('gcFill').value, genK = el('gcMat').value, gen = MATS[genK], ph = parseFloat(el('gcPl').value) || 0, pt = num('gcPlT') > 0 ? num('gcPlT') : 3, pliFace = el('gcPli').value === 'face';
       const post = prof('Post'), rail = prof('Rail'), br = prof('Bar'), low = fillK === 'v' ? prof('Low') : null;
       const bad0 = [post, rail, br, low].filter(function (x) { return x && x.err; })[0];
       if (bad0) return { err: bad0.err };
@@ -6080,7 +6081,20 @@ function updateTubeUI() {
         if (mL) byLen(mods.map(function (m) { return { len: m.c + 2 * dH, qty: mL }; })).forEach(function (g) { push('Lisses', br, g.qty, g.len, gH); });
         if (fillK === 'hp') byLen(mods.map(function (m) { return { len: m.c, qty: 1 }; })).forEach(function (g) { pushS('Tôle pleine (2 mm), 600 mm de haut', genK, g.qty, g.len, 2 * (600 - fl)); rows[rows.length - 1].plate = { name: 'Tôle pleine', a: g.len, b: 600 - fl, t: 2, holes: '' }; });
       }
-      if (ph) { const dP = sadl(post, pt); byLen(mods.map(function (m) { return { len: m.c + 2 * dP, qty: 1 }; })).forEach(function (g) { pushS('Plinthe plat ' + ph + '×' + d2(pt) + (dP > 0.05 ? ', bouts en arc Ø' + d2(post.p) : ''), genK, g.qty, g.len, pt * ph); rows[rows.length - 1].flat = { prof: 'Plat ' + ph + '×' + d2(pt), kgm: pt * ph * MATS[genK][1] * 1e-6 }; }); }
+      if (ph && pliFace && !posed) {   /* plinthe soudée devant les poteaux, côté vide : un morceau par côté */
+        const oP = post.q / 2 + pt / 2, pl = [];
+        sides.forEach(function (sd) {
+          const endL = function (k, lng) { if (!k) return 0; return k.left ? (oP + (lng ? pt / 2 : -pt / 2)) * k.t : -(oP + (lng ? -pt / 2 : pt / 2)) * k.t; };
+          const len = sd.L + endL(sd.k0, true) + endL(sd.k1, true), Lmin = sd.L + endL(sd.k0, false) + endL(sd.k1, false);
+          const tag = (sd.k0 ? 'a' + Math.round(sd.k0.phi) : '') + '/' + (sd.k1 ? 'a' + Math.round(sd.k1.phi) : '');
+          pl.push({ len: len, qty: 1, tag: tag, cut: (sd.k0 || sd.k1) ? { a1: sd.k0 ? sd.k0.phi / 2 : 0, a2: sd.k1 ? sd.k1.phi / 2 : 0, Lmin: Lmin } : null });
+        });
+        byLen(pl).forEach(function (g) {
+          const tx = g.cut ? ', ' + [g.cut.a1 ? 'onglet à ' + f1(g.cut.a1) + '°' : 'coupe droite', g.cut.a2 ? 'onglet à ' + f1(g.cut.a2) + '°' : 'coupe droite'].join(' / ') + ', longueur à l\'extérieur' : ', coupes droites';
+          pushS('Plinthe plat ' + ph + '×' + d2(pt) + ', soudée devant les poteaux' + tx, genK, g.qty, g.len, pt * ph);
+          const rw = rows[rows.length - 1]; rw.flat = { prof: 'Plat ' + ph + '×' + d2(pt), kgm: pt * ph * MATS[genK][1] * 1e-6 }; rw.cut = g.cut; rw.role = 'Plinthe';
+        });
+      } else if (ph) { const dP = sadl(post, pt); byLen(mods.map(function (m) { return { len: m.c + 2 * dP, qty: 1 }; })).forEach(function (g) { pushS('Plinthe plat ' + ph + '×' + d2(pt) + (dP > 0.05 ? ', bouts en arc Ø' + d2(post.p) : ''), genK, g.qty, g.len, pt * ph); rows[rows.length - 1].flat = { prof: 'Plat ' + ph + '×' + d2(pt), kgm: pt * ph * MATS[genK][1] * 1e-6 }; }); }
       /* zones d'angle (poteaux écartés) : lisses en onglet jusqu'à l'angle, barreaux au plus près, sous la partie droite de la main courante */
       let nbC = 0;
       if (cornOn && !posed) {
@@ -6101,7 +6115,7 @@ function updateTubeUI() {
             cz.low.push({ len: Lz + low.q / 2 * k.t + sadl(post, low.q), qty: 2, tag: 'a' + Math.round(k.phi), cut: { a1: 0, a2: k.phi / 2, Lmin: Lz - low.q / 2 * k.t + sadl(post, low.q) } });
           } else if (mL) cz.lis.push({ len: Lz + br.q / 2 * k.t + sadl(post, br.q), qty: 2 * mL, tag: 'a' + Math.round(k.phi), cut: { a1: 0, a2: k.phi / 2, Lmin: Lz - br.q / 2 * k.t + sadl(post, br.q) } });
           if (fillK === 'hp') cz.hp.push({ len: Lz, qty: 2 });
-          if (ph) cz.pl.push({ len: Lz + pt / 2 * k.t, qty: 2, tag: 'a' + Math.round(k.phi), cut: { a1: 0, a2: k.phi / 2, Lmin: Lz - pt / 2 * k.t } });
+          if (ph && !pliFace) cz.pl.push({ len: Lz + pt / 2 * k.t, qty: 2, tag: 'a' + Math.round(k.phi), cut: { a1: 0, a2: k.phi / 2, Lmin: Lz - pt / 2 * k.t } });
           gReal = Math.max(gReal, k.zg);
         });
         const angTxt = function (g) { return 'onglet à ' + f1(+g.tag.slice(1) / 2) + '° côté angle'; };
@@ -6123,7 +6137,7 @@ function updateTubeUI() {
         g.lens.sort(function (a, b) { return b - a; }).forEach(function (l) { const b = bins.find(function (x) { return x + l + KERF <= BAR + KERF + 1e-9; }); if (b === undefined) bins.push(l + KERF); else bins[bins.indexOf(b)] = b + l + KERF; });
         return { name: g.pr.label + (g.pr.mk !== genK ? ' · ' + g.pr.m[0] : (Object.keys(used).length > 1 ? ' · ' + g.pr.m[0] : '')), bars: bins.length, join: g.join };
       });
-      const res = { supOn: supOn, SUP: SUP, zPost: zPost, cornOn: cornOn, cornD: cornD, shape: shape, closed: closed, pts: pts, cinfo: cinfo, Ls: Ls, sides: sides, postX: postX, postAt: postAt, mods: mods, plSide: plSide, corners: corners, rElb: rElb, useElb: useElb, acc: acc, gls: gls, norm: el('gcNorm').value, vide: vide, posed: posed, L: L, H: H, fl: fl, fillK: fillK, genK: genK, gen: gen, post: post, rail: rail, br: br, low: low, ph: ph, pt: pt, nP: nP, s: s, c: c, nS: nS, zTop: zTop, zLow: zLow, nb: nb, gReal: gReal, mL: mL, gV: gV, gmax: gmax, rows: rows, total: tot, usedK: Object.keys(used), buy: buy, needFl: needFl, fix: fix, chant: chant, drop: drop, plW: plW, plH: plH, plT: plT, plHx: plHx, plHy: plHy, plN: plN, plD: plD, plPos: plPos, plZ: plZ, zBot: zBot, holesBad: holesBad, flRaw: flRaw };
+      const res = { pliFace: pliFace && !posed && ph > 0, supOn: supOn, SUP: SUP, zPost: zPost, cornOn: cornOn, cornD: cornD, shape: shape, closed: closed, pts: pts, cinfo: cinfo, Ls: Ls, sides: sides, postX: postX, postAt: postAt, mods: mods, plSide: plSide, corners: corners, rElb: rElb, useElb: useElb, acc: acc, gls: gls, norm: el('gcNorm').value, vide: vide, posed: posed, L: L, H: H, fl: fl, fillK: fillK, genK: genK, gen: gen, post: post, rail: rail, br: br, low: low, ph: ph, pt: pt, nP: nP, s: s, c: c, nS: nS, zTop: zTop, zLow: zLow, nb: nb, gReal: gReal, mL: mL, gV: gV, gmax: gmax, rows: rows, total: tot, usedK: Object.keys(used), buy: buy, needFl: needFl, fix: fix, chant: chant, drop: drop, plW: plW, plH: plH, plT: plT, plHx: plHx, plHy: plHy, plN: plN, plD: plD, plPos: plPos, plZ: plZ, zBot: zBot, holesBad: holesBad, flRaw: flRaw };
       res.load = loadCalc(res, tot);
       return res;
     }
@@ -6171,7 +6185,11 @@ function updateTubeUI() {
       }
       if (ind) {
         (r.ph >= 100 ? ok : red)(r.ph >= 100 ? 'Plinthe de ' + n0(r.ph) + ' mm (100 mm au moins)' : 'Plinthe obligatoire en industrie : 100 mm de haut au moins (EN ISO 14122-3). Choisis une plinthe de 100 ou 150 mm.');
-        if (r.ph) (r.fl <= 10.01 ? ok : red)('Jeu sous la plinthe ' + n0(r.fl) + ' mm' + (r.fl <= 10.01 ? ' (10 mm maxi)' : ' : 10 mm maxi en industrie, baisse la plinthe.'));
+        if (r.ph) {   /* jeu mesuré au-dessus du sol fini (revêtement à venir de l'étape 01) */
+          const jf = r.fl - fin, ft = fin > 0 ? ' au-dessus du sol fini (' + n0(r.fl) + ' mm sur la dalle brute, moins ' + n0(fin) + ' mm de revêtement)' : '';
+          if (jf < 0) red('La plinthe descend ' + n0(-jf) + ' mm sous le sol fini (' + n0(fin) + ' mm de revêtement) : remonte-la, ou découpe le revêtement autour.');
+          else (jf <= 10.01 ? ok : red)('Jeu sous la plinthe ' + n0(jf) + ' mm' + ft + (jf <= 10.01 ? ' (10 mm maxi)' : ' : 10 mm maxi en industrie, baisse la plinthe.'));
+        }
         if (!r.posed) (r.s <= 1500.01 ? ok : red)('Entraxe des poteaux ' + n0(r.s) + ' mm' + (r.s <= 1500.01 ? ' (1 500 mm maxi)' : ' : 1 500 mm maxi en industrie, réduis l\'entraxe maxi.'));
       }
       /* angles : un contrôle par angle */
@@ -6217,7 +6235,7 @@ function updateTubeUI() {
       });
       if (r.fillK === 'v') { J.push({ a: 'Barreaux', P: r.br, b: 'main courante', R: r.rail }, { a: 'Barreaux', P: r.br, b: 'lisse basse', R: r.low }, { a: 'Lisse basse', P: r.low, b: 'poteaux', R: r.post }); }
       else if (r.mL) J.push({ a: 'Lisses', P: r.br, b: 'poteaux', R: r.post });
-      if (r.ph) J.push({ a: 'Plinthe', P: { q: r.pt, label: 'plat ' + r.ph + '×' + d2(r.pt) }, b: 'poteaux', R: r.post });
+      if (r.ph && !r.pliFace) J.push({ a: 'Plinthe', P: { q: r.pt, label: 'plat ' + r.ph + '×' + d2(r.pt) }, b: 'poteaux', R: r.post });
       J.forEach(function (j) {
         const w = j.P.q, R = j.R, nP2 = j.a + ' ' + j.P.label, nR = j.b + ' ' + R.label;
         if (R.round) {
@@ -6416,7 +6434,7 @@ function updateTubeUI() {
             for (let k = 0; k < r.mL; k++) { const z = r.zLow + r.gV * (k + 1) + r.br.p * k + r.br.p / 2; member(sc, [xa, 0, z], [xb, 0, z], r.br, hB, sB, nf, postE(xa - pp / 2), postE(xb + pp / 2)); }
             if (r.fillK === 'hp') sc.box([xa, -1, r.fl], [xb, 1, 600], G[2], Math.max(2, G[3] - 4));
           }
-          if (r.ph) member(sc, [xa, 0, r.fl + r.ph / 2], [xb, 0, r.fl + r.ph / 2], { round: false, p: r.ph, q: r.pt }, G[2], G[3], nf, postE(xa - pp / 2), postE(xb + pp / 2));
+          if (r.ph && !r.pliFace) member(sc, [xa, 0, r.fl + r.ph / 2], [xb, 0, r.fl + r.ph / 2], { round: false, p: r.ph, q: r.pt }, G[2], G[3], nf, postE(xa - pp / 2), postE(xb + pp / 2));
         });
         /* zones d'angle (poteaux écartés) : lisses jusqu'à l'angle, barreaux près de l'angle */
         [[sd.k0, 1], [sd.k1, -1]].forEach(function (q) {
@@ -6426,8 +6444,10 @@ function updateTubeUI() {
             member(sc, [lo, 0, r.zLow + r.low.p / 2], [hi, 0, r.zLow + r.low.p / 2], r.low, r.low.m[2], r.low.m[3], nf);
             (k.zb || []).forEach(function (a) { member(sc, [at(a), 0, r.zLow + r.low.p], [at(a), 0, r.zTop], r.br, hB, sB, nf, lowE(), railE()); });
           } else for (let m2 = 0; m2 < r.mL; m2++) { const z = r.zLow + r.gV * (m2 + 1) + r.br.p * m2 + r.br.p / 2; member(sc, [lo, 0, z], [hi, 0, z], r.br, hB, sB, nf); }
-          if (r.ph) member(sc, [Math.min(at(k.Lz), at(0)), 0, r.fl + r.ph / 2], [Math.max(at(k.Lz), at(0)), 0, r.fl + r.ph / 2], { round: false, p: r.ph, q: r.pt }, G[2], G[3], nf);
+          if (r.ph && !r.pliFace) member(sc, [Math.min(at(k.Lz), at(0)), 0, r.fl + r.ph / 2], [Math.max(at(k.Lz), at(0)), 0, r.fl + r.ph / 2], { round: false, p: r.ph, q: r.pt }, G[2], G[3], nf);
         });
+        if (r.pliFace) { const oP = r.post.q / 2 + r.pt / 2, ex = function (k) { return !k ? 0 : (k.left ? 1 : -1) * oP * k.t; };
+          member(sc, [-ex(sd.k0), -oP, r.fl + r.ph / 2], [sd.L + ex(sd.k1), -oP, r.fl + r.ph / 2], { round: false, p: r.ph, q: r.pt }, G[2], G[3], nf); }
         /* cote du côté, à l'extérieur */
         const ly = -60 - qh;
         if (r.vide) { sc.line([pp, ly, r.H + 60], [sd.L - pp, ly, r.H + 60], '#e8590c', 1.6); sc.text([sd.L / 2, ly, r.H + 95], 'vide libre ' + n0(r.c) + ' mm', '#e8590c'); }
@@ -6497,7 +6517,7 @@ function updateTubeUI() {
         const xc = sd.off + sd.L;
         if (r.fillK === 'v') { R.push({ l: 'LISSE_BASSE', x0: xc - k.Lz, x1: xc + k.Lz, y0: r.zLow, y1: r.zLow + r.low.p }); (k.zb || []).forEach(function (a) { [xc - a, xc + a].forEach(function (x) { R.push({ l: 'BARREAUX', x0: x - r.br.p / 2, x1: x + r.br.p / 2, y0: r.zLow + r.low.p, y1: r.zTop }); }); }); }
         else for (let m2 = 0; m2 < r.mL; m2++) { const z = r.zLow + r.gV * (m2 + 1) + r.br.p * m2; R.push({ l: 'LISSES', x0: xc - k.Lz, x1: xc + k.Lz, y0: z, y1: z + r.br.p }); }
-        if (r.ph) R.push({ l: 'PLINTHE', x0: xc - k.Lz, x1: xc + k.Lz, y0: r.fl, y1: r.fl + r.ph });
+        if (r.ph && !r.pliFace) R.push({ l: 'PLINTHE', x0: xc - k.Lz, x1: xc + k.Lz, y0: r.fl, y1: r.fl + r.ph });
       });
       R.push({ l: 'MAIN_COURANTE', x0: r.posed ? p : 0, x1: r.posed ? r.L - p : r.L, y0: r.H - r.rail.p, y1: r.H });
       r.mods.forEach(function (m) {
@@ -6510,8 +6530,9 @@ function updateTubeUI() {
           for (let k = 0; k < r.mL; k++) { const z = r.zLow + r.gV * (k + 1) + r.br.p * k; R.push({ l: 'LISSES', x0: xa, x1: xb, y0: z, y1: z + r.br.p }); }
           if (r.fillK === 'hp') R.push({ l: 'TOLE', x0: xa, x1: xb, y0: r.fl, y1: 600 });
         }
-        if (r.ph) R.push({ l: 'PLINTHE', x0: xa, x1: xb, y0: r.fl, y1: r.fl + r.ph });
+        if (r.ph && !r.pliFace) R.push({ l: 'PLINTHE', x0: xa, x1: xb, y0: r.fl, y1: r.fl + r.ph });
       });
+      if (r.pliFace) R.push({ l: 'PLINTHE', x0: 0, x1: r.L, y0: r.fl, y1: r.fl + r.ph });
       /* angles d'un L ou d'un U : vue développée, trait mixte à l'axe du poteau d'angle */
       r.postAt.forEach(function (a0, i) { if (a0.corner) R.push({ l: 'ANGLES', x0: X(i) - 0.5, x1: X(i) + 0.5, y0: r.H + 5, y1: r.H + 35 }); });
       if (r.fix === 'chant') for (let i = 0; i < r.nP; i++) {
@@ -6738,7 +6759,7 @@ function updateTubeUI() {
       el('gcFixRow').style.display = posed ? 'none' : ''; el('gcLoadF').style.display = posed ? 'none' : ''; el('gcQxF').style.display = el('gcQcat').value === 'x' ? '' : 'none'; el('gcSpanF').style.display = vide ? 'none' : ''; el('gcPlateRow').style.display = posed ? 'none' : '';
       const nSides = document.querySelectorAll('#gcSidesList .gcSide').length;
       el('gcSidesRow').style.display = vide ? 'none' : ''; el('gcSideDel').style.display = nSides ? '' : 'none';
-      el('gcCornF').style.display = nSides ? '' : 'none'; el('gcCornDF').style.display = el('gcCorn').value === '1' ? '' : 'none';
+      el('gcCornF').style.display = nSides ? '' : 'none'; el('gcPliF').style.display = parseFloat(el('gcPl').value) > 0 ? '' : 'none'; el('gcCornDF').style.display = el('gcCorn').value === '1' ? '' : 'none';
       el('gcSupF').style.display = el('gcTop').value === 'sup' ? '' : 'none';
       el('gcLL').textContent = vide ? 'Vide libre entre poteaux (mm)' : !nSides ? 'Longueur totale (mm)' : 'Côté 1 (mm)';
       el('gcNormH').textContent = NORMS[el('gcNorm').value];
@@ -7474,7 +7495,7 @@ function updateTubeUI() {
       ], [['csmK1', 'Nature et épaisseur des marches notées'], ['csmK2', 'Trémie mesurée'], ['csmK3', 'Photos prises']], 'csmMsg');
     });
  el('gcSidesList').addEventListener('change', refreshAll);
-    ['gcL', 'gcH', 'gcFloor', 'gcMode', 'gcFill', 'gcMat', 'gcGap', 'gcSpan', 'gcPl', 'gcPlT', 'gcFix', 'gcChant', 'gcDrop', 'gcPlPos', 'gcPlZ', 'gcQcat', 'gcQx', 'gcAncT', 'gcAncV'].forEach(function (id) { const n = el(id); n.addEventListener('input', refreshAll); n.addEventListener('change', refreshAll); });
+    ['gcL', 'gcH', 'gcFloor', 'gcMode', 'gcFill', 'gcMat', 'gcGap', 'gcSpan', 'gcPl', 'gcPlT', 'gcPli', 'gcFix', 'gcChant', 'gcDrop', 'gcPlPos', 'gcPlZ', 'gcQcat', 'gcQx', 'gcAncT', 'gcAncV'].forEach(function (id) { const n = el(id); n.addEventListener('input', refreshAll); n.addEventListener('change', refreshAll); });
     let modeWas = 'tot';
     el('gcMode').addEventListener('change', function () { if ((this.value === 'tot') !== (modeWas === 'tot')) el('gcL').value = this.value === 'tot' ? 3000 : 1200; modeWas = this.value; refreshAll(); });
     el('gcFill').addEventListener('change', function () { const v = this.value === 'v' ? 110 : 180; el('gcGap').value = v; refreshAll(); });
