@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.82"
+version: "1.0.83"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Garde-corps d'escalier : à droite, à gauche ou des deux côtés, poteaux sur les marches ou sur le limon, mêmes profils et support de main courante que le garde-corps droit, débit, barres de 6 m, contrôles de la norme (900 mm au nez, 50 mm sous le remplissage), 3D et feuille à imprimer. Avant : prise de cotes chez le client avec fiche à faire signer."
+releaseNotes: "Garde-corps de colimaçon : côté extérieur, intérieur ou les deux, main courante et lisse basse en hélice (rayon de cintrage, pas, longueur développée), poteaux répartis sur les marches, débit, contrôles (norme, échappée, confort), 3D et feuille à imprimer. Aussi : garde-corps d'escalier droit (droite, gauche ou les deux) et prise de cotes chez le client."
