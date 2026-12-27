@@ -506,6 +506,7 @@ html{scroll-padding-top:166px}
 .panel h2{font:400 24px/1.1 var(--font-display);letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
 .panel h2::after{content:"";display:block;width:46px;height:4px;border-radius:2px;background:var(--accent);margin-top:8px}
 .modelhead h2{font-size:38px}
+.modelhead h2{font:400 30px/1.05 var(--font-display)!important;letter-spacing:.04em;text-transform:uppercase}
 .modelhead p{color:var(--muted);font-size:16px}
 .sub{font:700 13px var(--font-cond);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line)}
 .tile{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;transition:transform .25s,border-color .25s}
@@ -613,6 +614,7 @@ table{font-size:11px}th,td{white-space:normal;padding:4px 6px}
 .weldgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
 .weldgrid .fig3 svg{max-width:100%}
 #gc3d svg{max-width:560px}
+.fig3 svg{max-width:none!important;margin:0 auto}#isoFig svg{max-height:none}
 #gcPrintDoc,#pqPrintDoc,#wdPrintDoc{display:none}
 @media print{
 #cat-meubles[hidden]{display:block!important}
@@ -658,13 +660,158 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
 #gcPrintDoc ul{margin:4px 0 4px 16px;padding:0}
 }
 </style>
+<style id="refonte">
+/* Refonte 2027 : bleu nuit (60 %), orange (30 %, ce qu'on touche), turquoise (10 %, pour se repérer).
+   Écran seulement : l'impression garde ses propres couleurs. */
+html:root:not([data-nope]){
+  --bg:#0a1220; --card:#111c2e; --surface-2:#16243a; --ink:#f5efe6; --muted:#9fb0c6; --line:#23344d;
+  --accent:#ff6b1a; --accent-ink:#0a1220; --weld:#ff6b1a; --glow:rgba(255,107,26,.30); --teal:#2ee6d6; --cream:#fff4e2;
+  --warn-bg:#3a3212; --warn-ink:#ffe69a; --warn-line:#d9a400; --err-bg:#3d1b1b; --err-ink:#ffb8b8;
+  --ok-bg:#12302a; --ok-ink:#9ff0dd; --info-bg:#132a40; --info-ink:#a8cdf3;
+  --steel-t:#8793a2; --steel-r:#66727f; --steel-f:#46515d; --wood-t:#a68458; --wood-r:#8a6a43; --wood-f:#6c5233;
+  --slide-t:#e09a62; --slide-r:#c07a40; --slide-f:#9a5c2a; color-scheme:dark;
+}
+@media screen{
+body{background:var(--bg);padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+/* lueur chaude en haut et braises qui montent */
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 55% at 50% -12%,rgba(255,107,26,.30),transparent 62%),radial-gradient(80% 40% at 100% 100%,rgba(46,230,214,.07),transparent 70%)}
+.sky i{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#ffc24a;box-shadow:0 0 8px 2px rgba(255,140,40,.8);opacity:0;animation:ember 9s linear infinite}
+.sky i:nth-child(2n){width:2px;height:2px;animation-duration:12s}.sky i:nth-child(3n){background:var(--teal);box-shadow:0 0 8px 2px rgba(46,230,214,.6)}
+@keyframes ember{0%{transform:translate(0,0);opacity:0}10%{opacity:.9}60%{opacity:.6}100%{transform:translate(var(--dx,30px),-105vh);opacity:0}}
+.wrap{position:relative;z-index:1}
+/* en-tête compact */
+header.top{background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+header.top .hbar{min-height:58px;padding:8px 16px}
+.brand{font-size:21px;gap:10px}.brand img{width:38px;height:38px;border-radius:10px;box-shadow:0 0 0 1px var(--line),0 0 18px var(--glow)}
+.brand span small{display:block;font:500 10px/1 var(--font-mono);letter-spacing:.25em;color:var(--muted);margin-top:4px}
+html{scroll-padding-top:70px}
+/* l'ancien accueil et ses boutons en double disparaissent */
+.stage{display:none}
+/* barre d'onglets en bas, comme une appli */
+nav.menu.cattabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;width:min(560px,calc(100% - 20px));margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 4px;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,#0d1828 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+nav.menu.cattabs button{grid-column:auto!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:4px 0;border:0;border-radius:14px;background:transparent;color:var(--muted);font:600 11px/1.1 var(--font-body);letter-spacing:0;text-transform:none;white-space:nowrap;transition:background .2s,color .2s,transform .15s}
+nav.menu.cattabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+nav.menu.cattabs button:hover{background:rgba(255,255,255,.04);color:var(--ink);border:0}
+nav.menu.cattabs button:active{transform:scale(.94)}
+nav.menu.cattabs button[aria-pressed="true"]{background:rgba(46,230,214,.13);color:var(--cream);box-shadow:none}
+nav.menu.cattabs button[aria-pressed="true"] svg{stroke:var(--teal);filter:drop-shadow(0 0 6px rgba(46,230,214,.7));transform:translateY(-2px)}
+/* bannière d'installation en une ligne */
+.installbar{background:linear-gradient(100deg,#13203a,#0d1828);border-bottom:1px solid var(--line)}
+.installbar .ib-in{padding:8px 14px;gap:8px 12px;flex-wrap:nowrap}
+.installbar img{width:34px;height:34px}
+.installbar .ib-txt b{font:400 16px/1.1 var(--font-display);letter-spacing:.04em}
+.installbar .ib-txt span{display:none}
+.installbar #installBtn{flex:0 0 auto!important;min-height:38px;padding:6px 14px;font-size:14px;box-shadow:none}
+.installbar .ib-x{margin-left:0;min-height:38px;padding:4px 10px;font-size:0;width:38px}
+.installbar .ib-x::before{content:"✕";font-size:15px}
+/* titres sur 3 niveaux */
+.sec-head{margin:22px 0 16px;gap:6px}
+.sec-head .eyebrow{color:var(--teal);letter-spacing:.3em}
+.sec-head h2{position:relative;align-self:flex-start;isolation:isolate;color:var(--cream);font-size:clamp(32px,9vw,48px);line-height:1;padding:8px 18px 10px 12px;transform:rotate(-1.6deg);animation:paint .6s cubic-bezier(.2,.8,.2,1) both}
+.sec-head h2::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--accent);clip-path:polygon(1% 8%,8% 0,30% 5%,55% 1%,78% 6%,99% 2%,100% 40%,97% 70%,100% 96%,72% 100%,45% 94%,20% 100%,0 95%,3% 60%);filter:drop-shadow(0 6px 16px rgba(255,107,26,.35))}
+@keyframes paint{from{opacity:0;transform:rotate(-1.6deg) translateX(-18px);clip-path:inset(0 100% 0 0)}to{opacity:1;transform:rotate(-1.6deg);clip-path:inset(0 0 0 0)}}
+.beads{display:none}
+.panel h2,.modelhead h2{color:var(--cream)}
+.panel h2::after{background:var(--teal);width:38px;height:3px}
+.sub{font:500 11.5px/1.3 var(--font-mono);letter-spacing:.25em;color:var(--teal);border-top:0;display:flex;align-items:center;gap:10px}
+.sub::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.eyebrow{color:var(--teal)}
+/* cartes, champs, boutons */
+.panel,.tile,.figure,details.adv{border-color:var(--line)}
+.panel{background:linear-gradient(170deg,#132036,var(--card))}
+input[type=number],input[type=text],select,textarea{background:#0b1526;border-color:var(--line);border-radius:10px}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(46,230,214,.18);outline:0}
+.field label{color:var(--muted)}
+button,.btn{transition:transform .15s,filter .2s,background .2s,border-color .2s,color .2s}
+button:active,.btn:active{transform:scale(.97)}
+button.primary,.btn.main{background:linear-gradient(100deg,#ff7a2a,var(--accent));color:var(--accent-ink);border-color:var(--accent);box-shadow:0 6px 18px rgba(255,107,26,.3)}
+.cats button[aria-pressed="true"],.wdprocs button[aria-pressed="true"]{background:var(--cream);color:#0a1220;border-color:var(--cream);box-shadow:0 0 18px rgba(255,244,226,.18)}
+.cats button,.models button{border-radius:999px}
+.models button[aria-pressed="true"]{background:rgba(46,230,214,.12);color:var(--teal);border-color:var(--teal)}
+details.adv{background:var(--card);border-radius:14px}
+details.adv[open]{border-color:var(--teal);box-shadow:inset 0 0 0 1px rgba(46,230,214,.5)}
+details.adv>summary::before{color:var(--teal)}
+details.fold>summary::before{color:var(--teal)}
+.fig3{background:#0c1424;border:1px solid var(--line);border-radius:16px}
+.zoombar button{border-radius:10px}
+/* étapes numérotées (sections en étapes) */
+details.step{background:linear-gradient(170deg,#132036,var(--card));border:1px solid var(--line);border-radius:16px;margin:0 0 12px;overflow:hidden}
+details.step>summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none}
+details.step>summary::-webkit-details-marker{display:none}
+details.step .num{font:400 30px/1 var(--font-display);color:transparent;-webkit-text-stroke:1.5px var(--teal);min-width:42px}
+details.step[open] .num{color:var(--accent);-webkit-text-stroke:0}
+details.step .st{flex:1;min-width:0;font:400 19px/1.1 var(--font-display);letter-spacing:.05em;text-transform:uppercase;color:var(--cream)}
+details.step .st small{display:block;font:400 12.5px/1.3 var(--font-body);letter-spacing:0;text-transform:none;color:var(--muted);margin-top:3px}
+details.step>summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .25s;margin-right:4px}
+details.step[open]>summary::after{transform:rotate(-135deg)}
+details.step[open]{border-color:var(--teal);box-shadow:inset 0 0 0 1px rgba(46,230,214,.45),0 0 30px rgba(46,230,214,.08)}
+/* barre de téléchargement collée en bas, au-dessus des onglets */
+.dlbar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:8px;align-items:center;margin:14px 0 6px;padding:8px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,#0d1828 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.dlbar .field{flex:1;min-width:0;margin:0}.dlbar select{width:100%;min-height:46px}
+.dlbar button{flex:0 0 auto;min-height:46px;padding:0 16px;font:400 17px/1 var(--font-display);letter-spacing:.06em}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+details.step>.in{padding:2px 14px 14px;border-top:1px dashed var(--line);animation:open .35s ease both}
+@keyframes open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+details.step.res>summary{padding:14px 16px}details.step.res .st{font-size:18px}
+details.step.res{margin:12px 0}
+.two>details.step.res{margin:0}
+/* étiquettes de champ plus courtes à lire : écriture normale */
+.field label{font:600 13.5px/1.3 var(--font-body);letter-spacing:0;text-transform:none;color:var(--muted)}
+.zoombar .note{font-size:11.5px;opacity:.8}
+/* apparition douce des blocs */
+.catpanel:not([hidden]){animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+.chk li,.banner{border-radius:10px}
+}
+
+/* Téléphone à l'horizontale : la 3D prend la gauche de l'écran, les réglages défilent à droite.
+   En revenant à la verticale, tout reprend sa place tout seul. */
+@media screen and (orientation: landscape) and (max-height: 520px){
+  body:has(#cat-garde:not([hidden])),body:has(#cat-meubles:not([hidden]) #isoFig),body:has(#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3){padding-bottom:0}
+  body:has(#cat-garde:not([hidden])) .wrap,body:has(#cat-meubles:not([hidden]) #isoFig) .wrap,body:has(#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3) .wrap{margin-left:60vw;max-width:none;padding:6px 12px 20px}
+  body:has(#cat-garde:not([hidden])) :is(header.top,nav.menu.cattabs,.installbar),
+  body:has(#cat-meubles:not([hidden]) #isoFig) :is(header.top,nav.menu.cattabs,.installbar),
+  body:has(#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3) :is(header.top,nav.menu.cattabs,.installbar){display:none!important}
+  #cat-garde:not([hidden]) #gc3d,#cat-meubles:not([hidden]) #isoFig,#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3{position:fixed!important;left:0;top:0;width:60vw;height:100vh;height:100dvh;margin:0!important;border-radius:0;border:0;border-right:1px solid var(--line);z-index:35;background:#0c1424}
+  #cat-garde:not([hidden]) #gc3d svg,#cat-meubles:not([hidden]) #isoFig svg,#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3 svg{width:100%!important;height:100%!important;max-height:none!important;border:0;border-radius:0}
+  #cat-garde:not([hidden]) #gc3d+.zoombar,#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3+.zoombar{position:fixed;left:10px;top:10px;z-index:36;margin:0}
+  .catpanel,.catpanel *{animation:none!important}   /* une animation en cours empêcherait la 3D de se fixer à l'écran */
+  .zoombar .note{display:none}
+  .dlbar{bottom:8px}
+  .sec-head{margin:6px 0 10px}.sec-head h2{font-size:28px}
+}
+
+/* Bouton « Vue 3D plein écran » (pratique sur ordinateur) : la 3D à gauche, les réglages à droite, comme téléphone tourné */
+.split-btn{position:fixed;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:45;display:none;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--teal);background:color-mix(in srgb,#0d1828 90%,transparent);color:var(--cream);font:400 16px/1 var(--font-display);letter-spacing:.06em;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 18px rgba(46,230,214,.25);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.split-btn svg{width:20px;height:20px;stroke:var(--teal);fill:none;stroke-width:2}
+.split-btn:hover{background:#13203a;color:var(--cream);border-color:var(--teal)}
+@media (hover:hover) and (pointer:fine),(min-width:900px){
+  body:has(#cat-garde:not([hidden])) .split-btn,body:has(#cat-meubles:not([hidden]) #isoFig) .split-btn,body:has(#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3) .split-btn{display:inline-flex}
+}
+@media screen and (orientation: landscape) and (max-height: 520px){.split-btn{display:none!important}}
+body.split3d{padding-bottom:0}
+body.split3d .wrap{margin-left:60vw;max-width:none;padding:10px 18px 30px}
+body.split3d :is(header.top,.installbar){display:none!important}
+body.split3d nav.menu.cattabs{left:auto;right:12px;transform:none;width:min(520px,calc(40vw - 24px))}
+body.split3d .split-btn{right:auto;left:calc(60vw - 12px);top:12px;bottom:auto;transform:translateX(-100%);display:inline-flex;justify-content:center;width:38px;min-height:38px;height:38px;padding:0;border-radius:10px;box-shadow:none;background:rgba(13,24,40,.8)}
+body.split3d .split-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+body.split3d .split-btn svg{width:18px;height:18px}
+body.split3d .layout{display:block}body.split3d .layout>*{width:auto;max-width:none;position:static}
+body.split3d .catpanel,body.split3d .catpanel *{animation:none!important}
+body.split3d #cat-garde:not([hidden]) #gc3d,body.split3d #cat-meubles:not([hidden]) #isoFig,body.split3d #cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3{position:fixed!important;left:0;top:0;width:60vw;height:100vh;height:100dvh;margin:0!important;border-radius:0;border:0;border-right:1px solid var(--line);z-index:35;background:#0c1424}
+body.split3d #cat-garde:not([hidden]) #gc3d svg,body.split3d #cat-meubles:not([hidden]) #isoFig svg,body.split3d #cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3 svg{width:100%!important;height:100%!important;max-height:none!important;border:0;border-radius:0}
+body.split3d #cat-garde:not([hidden]) #gc3d+.zoombar,body.split3d #cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3+.zoombar{position:fixed;left:18px;top:14px;z-index:36;margin:0}
+body.split3d .zoombar .note{display:none}
+@media screen and (min-width:900px){nav.menu.cattabs button{flex-direction:row;gap:8px;font-size:13px}}
+</style>
 
 </head>
 <body>
+<div class="sky noprint" aria-hidden="true"><i style="left:8%;animation-delay:-1.2s;--dx:40px"></i><i style="left:17%;animation-delay:-6.5s;--dx:-30px"></i><i style="left:26%;animation-delay:-3.3s;--dx:25px"></i><i style="left:38%;animation-delay:-8.1s;--dx:-45px"></i><i style="left:47%;animation-delay:-0.4s;--dx:35px"></i><i style="left:58%;animation-delay:-5.6s;--dx:-20px"></i><i style="left:66%;animation-delay:-2.7s;--dx:50px"></i><i style="left:74%;animation-delay:-7.4s;--dx:-35px"></i><i style="left:83%;animation-delay:-4.2s;--dx:30px"></i><i style="left:92%;animation-delay:-9.0s;--dx:-25px"></i><i style="left:33%;animation-delay:-10.5s;--dx:20px"></i><i style="left:70%;animation-delay:-11.3s;--dx:-40px"></i></div>
+<button type="button" class="split-btn noprint" id="splitBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vue 3D plein écran</span></button>
 <header class="top">
   <div class="hbar">
-    <a class="brand" href="#top"><img src="icon-192.png" width="40" height="40" alt="" decoding="async"><span>Les plans du bricoleur</span></a>
-    <nav class="menu cattabs" aria-label="Catégories du site"><button type="button" data-site="meubles" aria-pressed="true">Meubles</button><button type="button" data-site="garde-corps" aria-pressed="false">Garde-corps</button><button type="button" data-site="outils" aria-pressed="false">Outils</button><button type="button" data-site="soudure" aria-pressed="false">Soudure</button><button type="button" data-site="dessin" aria-pressed="false">Dessin</button></nav>
+    <a class="brand" href="#top"><img src="icon-192.png" width="40" height="40" alt="" decoding="async"><span>Les plans du bricoleur<small>Métallerie · atelier</small></span></a>
+
   </div>
   <div class="prog" aria-hidden="true"><i></i></div>
 </header>
@@ -692,7 +839,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
     </section>
   </div>
   <section class="catpanel" id="cat-meubles" data-site="meubles">
-  <div class="sec-head" id="generateur"><div class="eyebrow">Meubles</div><h2>Fabrique ton meuble</h2></div>
+  <div class="sec-head" id="generateur"><div class="eyebrow">Meubles</div><h2>Ton meuble</h2></div>
   <div class="beads" aria-hidden="true"></div>
 
 
@@ -702,14 +849,14 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   <div class="panel fixedplan" id="fixedPlan" hidden></div>
   <div class="layout" id="genLayout">
     <aside class="panel form" aria-label="Réglages">
-      <h2>Dimensions</h2>
+<details class="step" open><summary><span class="num">01</span><span class="st">Dimensions<small>Longueur, profondeur, hauteur</small></span></summary><div class="in">
       <div class="row3">
         <div class="field"><label for="L">Long. (mm)</label><input id="L" type="number" inputmode="decimal" value="1200" step="10"></div>
         <div class="field"><label for="W">Prof. (mm)</label><input id="W" type="number" inputmode="decimal" value="600" step="10"></div>
         <div class="field"><label for="H">Haut. (mm)</label><input id="H" type="number" inputmode="decimal" value="750" step="10"></div>
       </div>
-
-      <div class="sub">Matières</div>
+</div></details>
+<details class="step"><summary><span class="num">02</span><span class="st">Matières et plateau<small>Métal du cadre · plateau bois ou tôle</small></span></summary><div class="in">
       <div class="field">
         <label for="metal">Matière du cadre (tubes)</label>
         <select id="metal">
@@ -763,8 +910,8 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
         <div class="field"><label for="d">Débord (mm)</label><input id="d" type="number" inputmode="decimal" value="40" step="5"></div>
       </div>
       <p class="hint">Le débord est la part du plateau qui dépasse du cadre, de chaque côté.</p>
-
-      <details class="adv" id="advStruct"><summary>Tube, niveaux, tablettes</summary><div class="in">
+</div></details>
+<details class="step" id="advStruct"><summary><span class="num">03</span><span class="st">Tube, niveaux, tablettes<small>Profil des tubes · étages · pieds réglables</small></span></summary><div class="in">
       <div id="tubeEls"></div>
       <p class="hint">Tube carré ou rectangulaire, de la liste ou aux cotes que tu tapes. Le cadre haut reste à 45° ; les cadres bas se soudent entre les pieds.</p>
       <div class="field">
@@ -794,7 +941,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
         </select>
       </div>
 </div></details>
-      <details class="adv" id="advFill"><summary>Tiroirs, portes, module haut</summary><div class="in">
+<details class="step" id="advFill"><summary><span class="num">04</span><span class="st">Tiroirs, portes, module haut<small>Remplissage du cadre</small></span></summary><div class="in">
       <div class="field">
         <label for="fill">Remplissage du cadre</label>
         <select id="fill">
@@ -844,17 +991,10 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 
   <section class="catpanel" id="cat-garde" data-site="garde-corps" hidden>
-    <div class="sec-head" id="gardecorps"><div class="eyebrow">Garde-corps</div><h2>Fabrique ton garde-corps</h2></div>
-    <div class="beads" aria-hidden="true"></div>
-    <div class="panel" id="gcPanel">
-    <div class="sub" style="margin-top:0;border-top:0;padding-top:0" id="gcTitle">Garde-corps complet : remplissage, main courante, matière</div>
+    <div class="sec-head" id="gardecorps"><div class="eyebrow">Garde-corps</div><h2>Ton garde-corps</h2></div>
     <div id="gc3d"></div>
-    <p class="note" style="margin-top:0">Donne la longueur totale, ou seulement le vide libre entre deux poteaux (à fabriquer avec leurs platines, ou déjà posés). Choisis le remplissage (barreaux verticaux ou lisses horizontales), puis pour chaque pièce son profil (tube rectangulaire, carré ou rond, plat, plein, bois), ses cotes, son sens et sa matière : par exemple 40×10×2 pour les poteaux et la main courante, 30×10×2 pour les barreaux. Tu obtiens la 3D, le débit, le poids et les barres à commander.</p>
-    <div class="row3">
-      <div class="field"><label for="gcNorm">Norme visée</label><select id="gcNorm"><option value="part" selected>Particulier, bâtiment (NF P01-012)</option><option value="ind">Industrie : machines, passerelles (EN ISO 14122-3)</option></select></div>
-      <div class="field" id="gcShapeF"><label for="gcShape">Forme du garde-corps</label><select id="gcShape"><option value="d" selected>Droit</option><option value="L">En L (1 angle)</option><option value="U">En U (2 angles)</option></select></div>
-    </div>
-    <p class="hint" id="gcNormH" style="margin-top:0"></p>
+<details class="step" open><summary><span class="num">01</span><span class="st">Forme et dimensions<small>Droit, en L ou en U · longueur, hauteur</small></span></summary><div class="in">
+      <div class="row3"><div class="field" id="gcShapeF"><label for="gcShape">Forme du garde-corps</label><select id="gcShape"><option value="d" selected>Droit</option><option value="L">En L (1 angle)</option><option value="U">En U (2 angles)</option></select></div></div>
     <div class="rowsel"><div class="field"><label for="gcMode">Longueur que tu donnes</label><select id="gcMode"></select></div><div class="field"><label for="gcHRef">Hauteur que tu donnes</label><select id="gcHRef"><option value="tot" selected>Hauteur totale : du bas du poteau au dessus de la main courante</option><option value="len">Longueur du poteau seul (sans la main courante)</option><option value="top">Dessus de la main courante, au-dessus de la dalle</option><option value="post">Haut des poteaux, au-dessus de la dalle</option></select></div><div class="field"><label for="gcFloorRef">Cote de la lisse basse mesurée depuis</label><select id="gcFloorRef"><option value="slab">Le dessus de la dalle</option><option value="bot">Le bas du poteau, dalle comprise</option><option value="top">Le haut du poteau, vers le bas</option><option value="mc">Le dessus de la main courante, vers le bas</option></select></div></div>
     <div class="row3">
       <div class="field"><label for="gcL" id="gcLL">Longueur totale (mm)</label><input id="gcL" type="number" inputmode="decimal" value="3000" step="10"></div>
@@ -865,6 +1005,12 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
       <div class="field"><label for="gcL2">Côté 2 (mm)</label><input id="gcL2" type="number" inputmode="decimal" value="3000" step="10"></div>
       <div class="field" id="gcL3F"><label for="gcL3">Côté 3 (mm)</label><input id="gcL3" type="number" inputmode="decimal" value="3000" step="10"></div>
     </div><p class="hint" style="margin-top:0">Chaque côté se mesure hors tout, à l'extérieur des poteaux : le poteau d'angle compte dans les deux côtés. Les côtés tournent autour de la dalle, qui est à l'intérieur.</p></div>
+</div></details>
+<details class="step"><summary><span class="num">02</span><span class="st">Norme, remplissage et profils<small>Particulier ou industrie · barreaux ou lisses · tubes</small></span></summary><div class="in">
+    <div class="row3">
+      <div class="field"><label for="gcNorm">Norme visée</label><select id="gcNorm"><option value="part" selected>Particulier, bâtiment (NF P01-012)</option><option value="ind">Industrie : machines, passerelles (EN ISO 14122-3)</option></select></div>
+    </div>
+    <p class="hint" id="gcNormH" style="margin-top:0"></p>
     <div class="row3">
       <div class="field"><label for="gcFill">Remplissage</label><select id="gcFill"></select></div>
       <div class="field"><label for="gcMat">Matière générale</label><select id="gcMat"></select></div>
@@ -876,6 +1022,8 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
       <div class="field"><label for="gcPl">Plinthe (hauteur)</label><select id="gcPl"></select></div>
       <div class="field"><label for="gcPlT">Épaisseur de plinthe (mm)</label><input id="gcPlT" type="number" inputmode="decimal" value="3" step="0.5"></div>
     </div>
+</div></details>
+<details class="step"><summary><span class="num">03</span><span class="st">Fixation<small>Sur chant, sur dalle ou scellé · platine et trous</small></span></summary><div class="in">
     <div class="row3" id="gcFixRow">
       <div class="field"><label for="gcFix">Fixation du garde-corps</label><select id="gcFix"></select></div>
       <div class="field" id="gcChantF"><label for="gcChant">Épaisseur de la dalle, hauteur du chant (mm)</label><input id="gcChant" type="number" inputmode="decimal" value="200" step="10"></div>
@@ -900,9 +1048,10 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
       </div>
       <p class="hint">Trous : 4 aux quatre coins du rectangle formé par les entraxes, ou 2 en ligne (verticale ou horizontale, sur l'axe de la platine). Diamètre du trou = diamètre de la cheville ou de la vis + 1 à 2 mm de jeu.</p>
     </div></div>
+</div></details>
+<details class="step"><summary><span class="num">04</span><span class="st">Charge et chevilles<small>Usage · résistance des chevilles</small></span></summary><div class="in">
     <div id="gcLoadF">
-      <div class="sub" style="margin-top:14px">Charge sur la main courante et les fixations</div>
-      <div class="rowsel">
+            <div class="rowsel">
         <div class="field"><label for="gcQcat">Usage (charge horizontale sur la main courante)</label><select id="gcQcat"><option value="0.6">Habitation, bureaux (catégories A et B) : 0,6 kN/m</option><option value="1">Lieu public (catégories C1 à C4) : 1 kN/m</option><option value="x">Autre valeur</option></select></div>
         <div class="field" id="gcQxF"><label for="gcQx">Charge sur la main courante (kN/m)</label><input id="gcQx" type="number" inputmode="decimal" value="0.6" step="0.1" min="0"></div>
         <div class="field"><label for="gcAncT">Cheville : résistance de calcul en traction (kN)</label><input id="gcAncT" type="number" inputmode="decimal" step="0.5" min="0" placeholder="notice de la cheville"></div>
@@ -910,17 +1059,13 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
       </div>
       <p class="hint">Calcul simplifié : charge horizontale de la norme NF P01-012 (0,6 kN/m en lieu privé, 1 kN/m en lieu public), majorée de 1,5, appliquée en haut de la main courante. Les résistances de cheville sont à prendre sur la notice ou l'évaluation technique du fabricant (valeurs de calcul, pour ton béton et tes distances au bord) ; laisse vide pour voir seulement les efforts.</p>
     </div>
+</div></details>
+<details class="step" open id="gcRes"><summary><span class="num">05</span><span class="st">Résultat<small>Débit, barres à commander, poids, contrôles</small></span></summary><div class="in">
     <div id="gcOut"></div>
     <div style="margin-top:8px"><button type="button" id="gcCopy">Copier le débit</button> <span class="note" id="gcMsg"></span></div>
-    <div class="sub" style="margin-top:18px">Télécharger</div>
-    <div class="row2"><div class="field"><label for="gcDlType">Fichier à télécharger</label><select id="gcDlType"></select></div></div>
-    <div><button type="button" class="primary" id="gcDl">Télécharger le fichier</button> <span class="note" id="gcDlMsg"></span></div>
-    <p class="hint" id="gcDlHint" style="margin:8px 0 0"></p>
-    <div id="gcDlBox"></div>
     <p class="note">Pour un garde-corps à barreaudage vertical, le vide maximal est de 11 cm d'après les résumés de la norme NF P01-012, et la hauteur minimale est de 1 m pour une chute de 1 m ou plus. Cette norme a été révisée en novembre 2024 : vérifie la version applicable à ton chantier et ses autres exigences (zone pleine à la base, résistance aux efforts, essais de la NF P01-013), car ces outils ne remplacent pas la lecture de la norme.</p>
-    <div style="margin-top:26px;max-width:560px">
-      <div>
-        <div class="sub">Garde-corps d'escalier : pente et lisse</div>
+</div></details>
+<details class="step"><summary><span class="num">06</span><span class="st">Escalier<small>Pente et longueur de la lisse rampante</small></span></summary><div class="in">
         <div class="row3">
           <div class="field"><label for="sH">Hauteur à monter (mm)</label><input id="sH" type="number" inputmode="decimal" value="2700" step="10"></div>
           <div class="field"><label for="sLh">Longueur à l'horizontale (mm)</label><input id="sLh" type="number" inputmode="decimal" value="3600" step="10"></div>
@@ -928,14 +1073,18 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
         </div>
         <div id="stair3d"></div>
         <div id="sOut" class="note" style="font-size:14px;color:var(--ink)"></div>
-      </div>
+</div></details>
+    <div class="dlbar noprint">
+    <div class="field"><label for="gcDlType" class="vh">Fichier à télécharger</label><select id="gcDlType"></select></div>
+    <button type="button" class="primary" id="gcDl">Télécharger</button>
     </div>
-    </div>
+    <p class="note" id="gcDlMsg" style="margin:0"></p>
+    <p class="hint" id="gcDlHint" style="margin:8px 0 0"></p>
+    <div id="gcDlBox"></div>
     <p class="hint" style="margin-top:12px">Piquage, cintrage et décalage pour une main courante ou un tube rond : voir <a href="#outils" data-site="outils" data-tcat="tuyau">Outils d'atelier</a>.</p>
   </section>
-
   <section class="catpanel" id="cat-outils" data-site="outils" hidden>
-    <div class="sec-head" id="atelier"><div class="eyebrow">Atelier</div><h2>Petits outils d'atelier</h2></div>
+    <div class="sec-head" id="atelier"><div class="eyebrow">Atelier</div><h2>Outils d'atelier</h2></div>
     <div class="beads" aria-hidden="true"></div>
     <nav class="cats" id="toolCats" aria-label="Catégories d'outils">
       <button type="button" data-tcat="onglet" aria-pressed="true">Onglet</button>
@@ -1133,7 +1282,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 
   <section class="catpanel" id="cat-soudure" data-site="soudure" hidden>
-    <div class="sec-head" id="soudure"><div class="eyebrow">Soudure</div><h2>Règle ton poste à souder ou ton chalumeau</h2></div>
+    <div class="sec-head" id="soudure"><div class="eyebrow">Soudure</div><h2>Ton poste à souder</h2></div>
     <div class="beads" aria-hidden="true"></div>
     <div class="field" style="margin:0 0 14px"><span class="wdlbl" id="wdToolL">Que veux-tu régler ?</span>
       <div class="wdprocs chmodes wdtools" role="group" aria-labelledby="wdToolL">
@@ -1321,7 +1470,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-START-->
   <section class="catpanel" id="cat-dessin" data-site="dessin" hidden>
-    <div class="sec-head" id="dessin"><div class="eyebrow">Dessin</div><h2>Dessine ta pièce ou ouvre un fichier 3D</h2></div>
+    <div class="sec-head" id="dessin"><div class="eyebrow">Dessin</div><h2>Dessin et fichiers 3D</h2></div>
     <div class="beads" aria-hidden="true"></div>
     <div class="field" style="margin:0 0 14px"><span class="wdlbl" id="dwModeL">Que veux-tu faire ?</span>
       <div class="wdprocs chmodes" id="dwModes" role="group" aria-labelledby="dwModeL">
@@ -1453,7 +1602,7 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.77</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.78</span></p>
 </div>
 
 <script>
@@ -2672,6 +2821,60 @@ function modelById(id) {
   return null;
 }
 
+
+/* Résultats repliables : chaque bloc à titre devient une étape qu'on ouvre au besoin (l'aperçu 3D reste ouvert).
+   L'état ouvert ou fermé est gardé quand on change une cote. Tout s'ouvre pour l'impression. */
+const RES_OPEN = {};
+function foldResults(box) {
+  Array.prototype.forEach.call(box.querySelectorAll('section.panel'), function (sec) {
+    const h = sec.querySelector(':scope > h2'); if (!h) return;
+    const t = h.textContent.trim(), key = t.replace(/\s*:.*$/, '');
+    const d = document.createElement('details'); d.className = 'step res' + (sec.classList.contains('csprint') ? ' csprint' : '');
+    if (RES_OPEN[key]) d.open = true;
+    d.innerHTML = '<summary><span class="st"></span></summary><div class="in"></div>';
+    d.querySelector('.st').textContent = t;
+    const inn = d.querySelector('.in'); h.remove();
+    while (sec.firstChild) inn.appendChild(sec.firstChild);
+    d.addEventListener('toggle', function () { RES_OPEN[key] = d.open; });
+    sec.replaceWith(d);
+  });
+}
+function foldH3(box) {
+  /* chaque petit titre et ce qui le suit devient un bloc repliable ; les réglages restent ouverts */
+  Array.prototype.slice.call(box.querySelectorAll('h3')).forEach(function (h) {
+    if (h.closest('details')) return;
+    const t = h.textContent.trim(), key = 'h3:' + t, d = document.createElement('details');
+    d.className = 'step res';
+    d.open = key in RES_OPEN ? RES_OPEN[key] : /^Réglages|^Contrôles/.test(t);
+    d.innerHTML = '<summary><span class="st"></span></summary><div class="in"></div>';
+    d.querySelector('.st').textContent = t;
+    const inn = d.querySelector('.in');
+    let n = h.nextSibling;
+    while (n && !(n.nodeType === 1 && n.tagName === 'H3')) { const nx = n.nextSibling; inn.appendChild(n); n = nx; }
+    d.addEventListener('toggle', function () { RES_OPEN[key] = d.open; });
+    h.replaceWith(d);
+  });
+}
+
+/* bouton plein écran : bascule la mise en page, et revient à la normale en changeant d'onglet ou avec Échap */
+(function () {
+  const b = el('splitBtn'); if (!b) return;
+  const set = function (on) {
+    document.body.classList.toggle('split3d', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.querySelector('span').textContent = on ? 'Revenir à la page' : 'Vue 3D plein écran';
+    b.title = on ? 'Revenir à la page (Échap)' : '';
+    b.querySelector('svg').innerHTML = on ? '<path d="M6 6l12 12M18 6L6 18"/>' : '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
+    window.dispatchEvent(new Event('resize'));
+  };
+  b.addEventListener('click', function () { set(!document.body.classList.contains('split3d')); });
+  document.addEventListener('click', function (ev) { if (ev.target.closest && ev.target.closest('.cattabs button') && document.body.classList.contains('split3d')) set(false); }, true);
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && document.body.classList.contains('split3d')) set(false); });
+})();
+/* téléphone tourné : l'aperçu des meubles se redessine à la nouvelle taille */
+let isoRw = 0;
+window.addEventListener('resize', function () { const f = el('isoFig'); if (f && lastPlan && f.clientWidth && f.clientWidth !== isoRw) { isoRw = f.clientWidth; try { f.innerHTML = isoSVG(lastPlan); } catch (err) { /* ignore */ } } });
+window.addEventListener('beforeprint', function () { Array.prototype.forEach.call(document.querySelectorAll('details.step'), function (d) { d.dataset.wasOpen = d.open ? '1' : ''; d.open = true; }); });
+window.addEventListener('afterprint', function () { Array.prototype.forEach.call(document.querySelectorAll('details.step'), function (d) { if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === '1'; delete d.dataset.wasOpen; } }); });
 /* --- Catégories du site : meubles, garde-corps, outils d'atelier, soudure --- */
 const SITE_CATS = { 'meubles': 'cat-meubles', 'garde-corps': 'cat-garde', 'outils': 'cat-outils', 'soudure': 'cat-soudure', 'dessin': 'cat-dessin' };
 const OLD_HASH = { tools: 'outils', generateur: 'meubles', mine: 'meubles', prices: 'meubles', gardecorps: 'garde-corps', atelier: 'outils', soudage: 'soudure', poste: 'soudure', wps: 'soudure', dxf: 'dessin', stl: 'dessin', cao: 'dessin' };
@@ -2848,8 +3051,11 @@ function isoSVG(p, azArg, elArg) {
   let c0 = 1e9, c1 = -1e9, d0 = 1e9, d1 = -1e9;
   corners.forEach(function (q) { const r = proj(q[0], q[1], q[2]); if (r[0] < c0) c0 = r[0]; if (r[0] > c1) c1 = r[0]; if (r[1] < d0) d0 = r[1]; if (r[1] > d1) d1 = r[1]; });
   const pad = 80;
-  const vb = [(c0 + c1) / 2 - wMax / 2 - pad, (d0 + d1) / 2 - hMax / 2 - pad, wMax + 2 * pad, hMax + 2 * pad].map(function (v) { return v.toFixed(1); }).join(' ');
-  return '<svg viewBox="' + vb + '" role="img" aria-label="Aperçu 3D du meuble, pivotable" style="max-height:440px">' + out + '</svg>';
+  /* vue haute : 50 % de la hauteur de l'écran, pour viser facilement avec le doigt */
+  const isoBox = typeof document !== 'undefined' && document.getElementById('isoFig'), isoW = (isoBox && isoBox.clientWidth) || 360;
+  const hTall = Math.max(hMax, (wMax + 2 * pad) * ((document.body.classList.contains('split3d') || (window.matchMedia && matchMedia('(orientation: landscape) and (max-height: 520px)').matches)) ? ((isoBox && isoBox.clientHeight) || window.innerHeight) : Math.min(window.innerHeight * 0.5, 640)) / isoW - 2 * pad);
+  const vb = [(c0 + c1) / 2 - wMax / 2 - pad, (d0 + d1) / 2 - hTall / 2 - pad, wMax + 2 * pad, hTall + 2 * pad].map(function (v) { return v.toFixed(1); }).join(' ');
+  return '<svg viewBox="' + vb + '" role="img" aria-label="Aperçu 3D du meuble, pivotable">' + out + '</svg>';
 }
 
 /* ---------- Schémas 2D cotés (px, échelle k) ---------- */
@@ -3698,7 +3904,7 @@ function render() {
   el('metalCustom').style.display = el('metal').value === 'custom' ? '' : 'none';
   el('upFields').style.display = el('upOn').checked ? '' : 'none';
 
-  let html = '<section class="modelhead"><h2>' + current.name + '</h2><p>' + current.desc + '</p><div class="noprint" style="margin-top:10px"><div class="row2"><div class="field"><label for="fDlType">Fichier à télécharger</label><select id="fDlType"><option value="pdf"' + (fDlSel === 'pdf' ? ' selected' : '') + '>PDF : plan complet avec toutes les cotes</option><option value="dxf"' + (fDlSel === 'dxf' ? ' selected' : '') + '>DXF : vues cotées et pièces à découper (DAO)</option><option value="step"' + (fDlSel === 'step' ? ' selected' : '') + '>STEP : modèle 3D à modifier (Inventor, SolidWorks, FreeCAD)</option><option value="dossier"' + (fDlSel === 'dossier' ? ' selected' : '') + '>Dossier de fabrication : PDF aux normes + DXF des pièces (ZIP)</option></select></div></div><div><button type="button" class="primary" id="pdfBtn">Télécharger le fichier</button> <span class="note" id="fDlMsg"></span></div><p class="hint" id="fDlHint" style="margin:8px 0 0">' + FDL_HINT[fDlSel] + '</p><div id="fDlBox"></div></div></section>';
+  let html = '<section class="modelhead"><h2>' + current.name + '</h2><p>' + current.desc + '</p><div class="noprint" style="margin-top:10px"><div class="dlbar"><div class="field"><label for="fDlType" class="vh">Fichier à télécharger</label><select id="fDlType"><option value="pdf"' + (fDlSel === 'pdf' ? ' selected' : '') + '>PDF : plan complet avec toutes les cotes</option><option value="dxf"' + (fDlSel === 'dxf' ? ' selected' : '') + '>DXF : vues cotées et pièces à découper (DAO)</option><option value="step"' + (fDlSel === 'step' ? ' selected' : '') + '>STEP : modèle 3D à modifier (Inventor, SolidWorks, FreeCAD)</option><option value="dossier"' + (fDlSel === 'dossier' ? ' selected' : '') + '>Dossier de fabrication : PDF aux normes + DXF des pièces (ZIP)</option></select></div><button type="button" class="primary" id="pdfBtn">Télécharger</button></div><p class="note" id="fDlMsg" style="margin:0"></p><p class="hint" id="fDlHint" style="margin:8px 0 0">' + FDL_HINT[fDlSel] + '</p><div id="fDlBox"></div></div></section>';
 
   if (p.err.length) {
     box.innerHTML = html + '<div class="banners">' + p.err.map(function (m) { return '<div class="banner err">' + m + '</div>'; }).join('') + '</div>';
@@ -3840,6 +4046,7 @@ function render() {
     '<p class="note">Les contrôles sont des règles de prudence du site. Ils ne remplacent ni les essais d\'une norme ni un calcul de structure.</p></section></div>';
 
   box.innerHTML = html;
+  try { foldResults(box); } catch (err) { /* ignore */ }
 
   el('toggleTop').onclick = function () { showTop = !showTop; render(); };
   (function rotateFigure() {
@@ -4486,6 +4693,7 @@ function updateTubeUI() {
     const self = this; F.forEach(function (f) { self.poly(f[0], f[1], hue, sat, 0, bias); });
   };
   Scene.prototype.render = function (az, el_, VW, VH, caption, wide) {
+    if (RV && RV.tall > 0 && RV.bw > 0) VH = Math.max(VH, Math.round(VW * RV.tall / RV.bw));   // vue à 50 % de l'écran
     const A = az * D2R, E = el_ * D2R, cA = Math.cos(A), sA = Math.sin(A), cE = Math.cos(E), sE = Math.sin(E);
     const view = function (p) { const x1 = p[0] * cA - p[1] * sA, y1 = p[0] * sA + p[1] * cA; return [x1, p[2] * cE + y1 * sE, y1 * cE - p[2] * sE]; };
     const vnorm = function (n) { const x1 = n[0] * cA - n[1] * sA, y1 = n[0] * sA + n[1] * cA; return [x1, n[2] * cE + y1 * sE, -(y1 * cE - n[2] * sE)]; };
@@ -4548,7 +4756,7 @@ function updateTubeUI() {
     const box = el(id); if (!box) return function () {};
     box.classList.add('fig3'); let q = false;
     if (!(state.zoom > 0)) { state.zoom = 1; state.px = 0; state.py = 0; }
-    const paint = function () { RV = state; try { box.innerHTML = draw(state.az, state.el) || ''; } finally { RV = null; } };
+    const paint = function () { state.bw = box.clientWidth || Math.min(window.innerWidth - 40, 1100); state.tall = (document.body.classList.contains('split3d') || (window.matchMedia && matchMedia('(orientation: landscape) and (max-height: 520px)').matches)) ? (box.clientHeight || window.innerHeight) : Math.min(window.innerHeight * 0.5, 640); RV = state; try { box.innerHTML = draw(state.az, state.el) || ''; } finally { RV = null; } };
     const redraw = function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; paint(); }); };
     /* zoom autour d'un point de l'écran (coordonnées de la vue) */
     const scale = function () { const sv = box.querySelector('svg'); return sv && sv.clientWidth ? (state.vw || 380) / sv.clientWidth : 1; };
@@ -4593,6 +4801,7 @@ function updateTubeUI() {
       if (b.dataset.z === 'in') zoomAt(1.4); else if (b.dataset.z === 'out') zoomAt(1 / 1.4); else { state.zoom = 1; state.px = 0; state.py = 0; redraw(); }
     });
     box.insertAdjacentElement('afterend', bar);
+    let rw = 0; window.addEventListener('resize', function () { if (box.clientWidth && box.clientWidth !== rw) { rw = box.clientWidth; redraw(); } });
     paint();
     return redraw;
   }
@@ -7205,6 +7414,7 @@ function updateTubeUI() {
       '<h3>Normes à respecter</h3>' + chkBlock(normItems(r), 'Normes', false, false) +
       '<p class="note">Valeurs de départ, tirées de tableaux de fabricants et de règles d\'atelier. Elles ne remplacent ni la notice de ton poste et de tes consommables, ni un DMOS (ISO 15614) qualifié, ni la qualification du soudeur (ISO 9606). Une conformité à une norme se démontre par des essais, pas par ce site.</p>' +
       '<div class="wdbtn"><button type="button" class="primary" id="wdPrint">Imprimer la fiche de réglage</button> <span class="note" id="wdMsg"></span></div>';
+    try { foldH3(el('wdOut')); } catch (err) { /* ignore */ }
   }
 
   function refresh(full) {
@@ -7518,6 +7728,7 @@ const torchTool = (function () {
       '<h3>Normes à respecter</h3>' + chkBlock(r.norms, '', false, false) +
       '<p class="note">Valeurs de départ, tirées de tableaux de fabricants et de règles d\'atelier. La notice de ton chalumeau, de tes détendeurs et de tes buses prime toujours. Elles ne remplacent ni un DMOS qualifié ni la qualification du soudeur.</p>' +
       '<div class="wdbtn"><button type="button" class="primary" id="chPrint">Imprimer la fiche de réglage</button> <span class="note" id="chMsg"></span></div>';
+    try { foldH3(el('chOut')); } catch (err) { /* ignore */ }
   }
   function printDoc(r) {
     const ico = { err: '✖', warn: '⚠', ok: '✔', info: 'ℹ' }, order = { err: 0, warn: 1, ok: 2, info: 3 };
@@ -11443,5 +11654,6 @@ const torchTool = (function () {
   window.LPB_DW = { dxf3: dxf3, stl3: stl3, mesh3: mesh3, triRings: triRings, asmModel: asmModel, asmDel: asmDel, asmGeom: asmGeom, asmMesh: asmMesh, asmPdf: asmPdf, ASM: function () { return ASM; }, viewsPdf: viewsPdf, pdf2: pdf2, draw3: draw3, extrude2D: extrude2D, S2: S2, S3: S3, dxfParse: dxfParse, dxfTo2D: dxfTo2D, dxf2: dxf2, stlParse: stlParse, demoDxf: demoDxf, load3: load3, fit2: fit2, draw2: draw2 };
 })();
 /*DW-JS-END*/</script>
+<nav class="menu cattabs" aria-label="Catégories du site"><button type="button" data-site="meubles" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M5 10v9M19 10v9M7 10V5h10v5M5 15h14"/></svg>Meubles</button><button type="button" data-site="garde-corps" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M4 6v14M20 6v14M8 6v12M12 6v12M16 6v12M3 18h18"/></svg>Garde-corps</button><button type="button" data-site="outils" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-3-1-1-3z"/></svg>Outils</button><button type="button" data-site="soudure" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3 4 4.5 4 8a4 4 0 0 1-8 0c0-2 1-3 1.5-4 .5 1.5 1.5 2 1.5 2 0-2.5 1-4 1-6zM6 21h12"/></svg>Soudure</button><button type="button" data-site="dessin" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3M4 20h16"/></svg>Dessin</button></nav>
 </body>
 </html>
