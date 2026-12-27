@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.86"
+version: "1.0.87"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Prise de cotes : distance des repères d'angle libre (100 à 5 000 mm), message clair quand une mesure entre repères est impossible, les cases tapées ne disparaissent plus quand on change la distance. Garde-corps : poteaux écartés de 50 à 1 500 mm de l'angle (avec alerte de porte-à-faux), plinthes d'angle dans la feuille de débit et dans les barres à commander. Plinthe soudée devant les poteaux en longueur complète (onglet dans les angles), au choix avec la plinthe coupée entre les poteaux ; jeu sous la plinthe mesuré au-dessus du sol fini."
+releaseNotes: "Escalier et colimaçon au niveau du garde-corps droit : revêtement à venir sur les marches pris en compte (main courante au-dessus du nez fini), feuille de débit complète avec plans de coupe et coupes en biais dessinées, gabarits de gueule de loup inclinée, calcul des chevilles et distance des trous au bord de la marche, plinthe soudée devant les poteaux (rampante ou en hélice), bouton Télécharger (PDF complet, feuille de débit, DXF)."
