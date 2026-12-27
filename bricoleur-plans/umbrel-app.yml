@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.77"
+version: "1.0.78"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Garde-corps : les gueules de loup sont dessinées sur la 3D (coupe épousant le tube rond, trait orange en zoomant)."
+releaseNotes: "Nouvelle présentation : couleurs bleu nuit, orange et turquoise, onglets en bas de l'écran, réglages en étapes repliables, un seul bouton Télécharger, vues 3D à la moitié de l'écran, plein écran quand on tourne le téléphone ou avec le bouton « Vue 3D plein écran » sur ordinateur."
