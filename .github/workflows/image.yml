@@ -38,3 +38,8 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ghcr.io/${{ github.repository }}:${{ steps.v.outputs.version }}
+      # Umbrel télécharge l'image sans compte : elle doit donc être publique.
+      - name: Vérifier que l'image est publique
+        run: |
+          docker logout ghcr.io
+          docker buildx imagetools inspect ghcr.io/${{ github.repository }}:${{ steps.v.outputs.version }}
