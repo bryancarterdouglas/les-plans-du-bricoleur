@@ -9,14 +9,10 @@ services:
       PROXY_AUTH_ADD: "false"
 
   web:
-    image: python:3.12-alpine
+    image: ghcr.io/bryancarterdouglas/les-plans-du-bricoleur:1.0.100
     restart: on-failure
-    working_dir: /app
-    command: python server.py
     environment:
       PORT: "8088"
       PYTHONUNBUFFERED: "1"
     volumes:
-      - ${APP_DATA_DIR}/server.py:/app/server.py:ro
-      - ${APP_DATA_DIR}/www:/app/www:ro
       - ${APP_DATA_DIR}/data:/app/data
