@@ -1,0 +1,40 @@
+# Construit l'image de l'appli pour Umbrel, à chaque changement des fichiers de l'appli.
+# L'étiquette de l'image est le numéro de version affiché en bas de la page.
+name: Image Umbrel
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bricoleur-plans/www/**'
+      - 'bricoleur-plans/server.py'
+      - 'bricoleur-plans/Dockerfile'
+      - '.github/workflows/image.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: v
+        run: |
+          v=$(grep -o 'appVer">[0-9][0-9.]*' bricoleur-plans/www/index.html | grep -o '[0-9][0-9.]*$')
+          test -n "$v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: bricoleur-plans
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ steps.v.outputs.version }}

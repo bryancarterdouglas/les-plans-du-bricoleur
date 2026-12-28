@@ -38,8 +38,12 @@ Tailscale affiche une adresse `https://…ts.net` : c'est l'adresse publique du 
 Il faut activer « HTTPS » et « Funnel » dans la console Tailscale (le message te l'indique).
 
 ## Mettre à jour le site
-Remplace `bricoleur-plans/www/index.html` dans le dépôt, change `lpb-v2` en `lpb-v3` dans `www/sw.js`,
-monte `version` dans `umbrel-app.yml` et mets le même numéro dans `index.html` (`<span id="appVer">`, en bas de la page). Umbrel propose alors la mise à jour.
+L'appli Umbrel est une image Docker (`ghcr.io/bryancarterdouglas/les-plans-du-bricoleur`), construite par GitHub à chaque changement.
+Umbrel ne recopie pas les fichiers `www/` et `server.py` lors d'une mise à jour : c'est pour ça qu'ils sont dans l'image.
+
+1. Modifie les fichiers, monte le numéro dans `index.html` (`<span id="appVer">`, en bas de la page) et le `lpb-vN` de `www/sw.js`, puis envoie sur `main`.
+2. Attends que la construction « Image Umbrel » soit verte (onglet Actions de GitHub).
+3. Mets ce même numéro dans `docker-compose.yml` (l'image) et dans `umbrel-app.yml` (`version`), puis envoie sur `main`. Umbrel propose alors la mise à jour.
 Pour mettre aussi à jour le site HTTPS (GitHub Pages), depuis le dossier du dépôt :
 
     git push origin $(git subtree split --prefix bricoleur-plans/www main):refs/heads/gh-pages --force
