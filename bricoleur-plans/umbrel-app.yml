@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.94"
+version: "1.0.95"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Revue design : tableaux de débit lisibles sur téléphone (toutes les colonnes visibles, le texte passe à la ligne), boutons et cases d'au moins 44 px (plus faciles avec des gants), cases Client et Adresse agrandies, boutons + et − de la 3D agrandis, petits textes et étiquettes du plan de coupe plus lisibles, plus de glissement de côté en paysage."
+releaseNotes: "Garde-corps : le colimaçon fonctionne maintenant en mode Industrie (EN ISO 14122-3) ; en industrie, vide limité à 180 mm entre barreaux et 500 mm entre lisses, contrôle des 1 500 mm entre poteaux sur le colimaçon ; la 3D des escaliers n'efface plus des parties du garde-corps ; plinthe et platines de la couleur de l'acier, bien visibles sur le béton."

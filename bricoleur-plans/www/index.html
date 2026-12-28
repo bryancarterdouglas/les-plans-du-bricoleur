@@ -1747,7 +1747,7 @@ details>summary{min-height:44px}
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.94</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.95</span></p>
 </div>
 
 <script>
@@ -4928,7 +4928,7 @@ function updateTubeUI() {
   let RV = null;   // vue en cours (zoom et décalage), posée par mount() le temps du dessin
   function Scene() { this.items = []; }
   let SGID = 0; const S3D = {};   /* dernière scène 3D de chaque calcul (export STEP) */   /* numéro de pièce : chaque loft ou boîte est un solide fermé (export STEP) ; noStep = décor (marches, dalle, fût) */
-  Scene.prototype.poly = function (pts, n, hue, sat, lum, bias) { this.items.push({ k: 'p', pts: pts, n: n, hue: hue, sat: sat, lum: lum || 0, bias: bias || 0 }); };
+  Scene.prototype.poly = function (pts, n, hue, sat, lum, bias) { this.items.push({ k: 'p', pts: pts, n: n, hue: hue, sat: sat, lum: lum || 0, bias: bias || 0, d: !!this.noStep }); };
   Scene.prototype.line = function (a, b, col, w, dash) { this.items.push({ k: 'l', a: a, b: b, col: col, w: w, dash: dash }); };
   Scene.prototype.text = function (p, t, col, anchor) { this.items.push({ k: 't', p: p, t: t, col: col || 'var(--ink)', anchor: anchor || 'middle' }); };
   /* solide balayé : anneaux de même nombre de points */
@@ -4982,12 +4982,62 @@ function updateTubeUI() {
     if (RV) { RV.vw = VW; RV.cy = (VH - 18) / 2; }
     const X = function (v) { return (VW / 2 + ox + (v[0] - cv[0]) * k).toFixed(1); }, Y = function (v) { return ((VH - 18) / 2 + oy - (v[1] - cv[1]) * k).toFixed(1); };
     const list = [];
+    /* scène à couches (escalier, colimaçon) : le décor (marches, limon) est dessiné d'abord, le garde-corps par-dessus ;
+       ce qui est vraiment caché par le décor est retiré morceau par morceau */
+    const layer = this.layer, occ = [];
+    if (layer) this.items.forEach(function (it) {
+      if (it.k !== 'p' || !it.d) return; const nv = vnorm(it.n); if (nv[2] <= 0.01) return;
+      const v = it.pts.map(view); let cx = 0, cy = 0, cz = 0, x0 = 1e12, x1 = -1e12, y0 = 1e12, y1 = -1e12;
+      v.forEach(function (q) { cx += q[0]; cy += q[1]; cz += q[2]; if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; });
+      occ.push({ v: v, nv: nv, c: [cx / v.length, cy / v.length, cz / v.length], x0: x0, x1: x1, y0: y0, y1: y1 });
+    });
+    const hidden = function (p) {
+      for (let i = 0; i < occ.length; i++) {
+        const o = occ[i]; if (p[0] < o.x0 || p[0] > o.x1 || p[1] < o.y0 || p[1] > o.y1) continue;
+        if (o.c[2] + (o.nv[0] * (p[0] - o.c[0]) + o.nv[1] * (p[1] - o.c[1])) / o.nv[2] >= p[2] - 2) continue;   // pas devant
+        let side = 0, inside = true;
+        for (let j = 0; j < o.v.length; j++) {
+          const A = o.v[j], B = o.v[(j + 1) % o.v.length], cr = (B[0] - A[0]) * (p[1] - A[1]) - (B[1] - A[1]) * (p[0] - A[0]);
+          if (cr) { if (side && (cr > 0) !== (side > 0)) { inside = false; break; } side = cr > 0 ? 1 : -1; }
+        }
+        if (inside) return true;
+      }
+      return false;
+    };
+    const mid = function (a) { let c = [0, 0, 0]; a.forEach(function (q) { c = add(c, q); }); return mul(c, 1 / a.length); };
+    /* découpe une face à 4 coins en cases ; renvoie des bandes visibles dans le sens de la longueur */
+    const tiles = function (pts, cell, runMax, test) {
+      let q = pts;
+      if (len(sub(q[3], q[0])) + len(sub(q[2], q[1])) > len(sub(q[1], q[0])) + len(sub(q[2], q[3]))) q = [q[1], q[2], q[3], q[0]];
+      const U = Math.max(len(sub(q[1], q[0])), len(sub(q[2], q[3]))), V = Math.max(len(sub(q[3], q[0])), len(sub(q[2], q[1])));
+      const nu = Math.max(1, Math.ceil(U / cell)), nv = Math.max(1, Math.ceil(V / cell)), run = Math.max(1, Math.round(runMax / (U / nu || 1))), out = [];
+      const P = function (s, t) { return lerp(lerp(q[0], q[1], s), lerp(q[3], q[2], s), t); };
+      /* rien de caché sur la face : une seule rangée (moins de morceaux à dessiner) */
+      const seen = []; let all = true;
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const v = !test || !test(P((i + 0.5) / nu, (j + 0.5) / nv)); seen.push(v); if (!v) all = false; }
+      const rows = all ? 1 : nv;
+      for (let j = 0; j < rows; j++) {
+        let start = -1;
+        for (let i = 0; i <= nu; i++) {
+          const see = i < nu && seen[j * nu + i];
+          if (start >= 0 && (!see || i - start >= run)) { out.push([P(start / nu, j / rows), P(i / nu, j / rows), P(i / nu, (j + 1) / rows), P(start / nu, (j + 1) / rows)]); start = -1; }
+          if (see && start < 0) start = i;
+        }
+      }
+      return out;
+    };
+    const unseen = function (w) { return hidden(view(w)); };
     this.items.forEach(function (it) {
       if (it.k === 'p') {
         const nv = vnorm(it.n); if (nv[2] <= 0.01) return;
-        const vs = it.pts.map(view); let z = 0; vs.forEach(function (q) { z += q[2]; });
         const b = Math.max(0, nv[0] * LIGHT[0] + nv[1] * LIGHT[1] + nv[2] * LIGHT[2]);
-        list.push({ z: z / vs.length + (it.bias || 0), s: '<polygon points="' + vs.map(function (q) { return X(q) + ',' + Y(q); }).join(' ') + '" fill="hsl(' + it.hue + ',' + it.sat + '%,' + Math.max(8, 26 + 50 * b + it.lum).toFixed(0) + '%)" stroke="hsl(' + it.hue + ',' + it.sat + '%,' + Math.max(8, 26 + 50 * b + it.lum).toFixed(0) + '%)" stroke-width="0.5" stroke-linejoin="round"/>' });
+        const col = 'hsl(' + it.hue + ',' + it.sat + '%,' + Math.max(8, 26 + 50 * b + it.lum).toFixed(0) + '%)';
+        let faces = [it.pts];
+        if (layer && !it.d) faces = it.pts.length === 4 ? tiles(it.pts, 50, 250, unseen) : (unseen(mid(it.pts)) ? [] : [it.pts]);
+        faces.forEach(function (f) {
+          const vs = f.map(view); let z = 0; vs.forEach(function (q) { z += q[2]; });
+          list.push({ z: z / vs.length + (it.bias || 0) + (layer && it.d ? 1e7 : 0), s: '<polygon points="' + vs.map(function (q) { return X(q) + ',' + Y(q); }).join(' ') + '" fill="' + col + '" stroke="' + col + '" stroke-width="0.5" stroke-linejoin="round"/>' });
+        });
       } else if (it.k === 'l') {
         if (it.n && vnorm(it.n)[2] <= 0.02) return;   // trait posé sur une face cachée
         const a = view(it.a), b = view(it.b);
@@ -5995,6 +6045,10 @@ function updateTubeUI() {
     const ELBOW3D = { '21.3': 29, '26.9': 29, '33.7': 38, '42.4': 48, '48.3': 57, '60.3': 76, '76.1': 95, '88.9': 114 };
     /* creux de la gueule de loup : pièce de largeur w (vers l'extérieur) posée sur un tube rond R */
     const sadl = function (R, w) { if (!R || !R.round) return 0; const r0 = R.p / 2, h = w / 2; return h >= r0 ? r0 : r0 - Math.sqrt(r0 * r0 - h * h); };
+    /* phrase de fin selon le domaine choisi à l'étape 03 */
+    const conformite = function (ou) { return el('gcNorm').value === 'ind' ? 'fais vérifier la conformité à la norme EN ISO 14122-3' + ou + ' par une personne qualifiée' : 'la conformité se démontre par les essais de la norme NF P01-013' + ou; };
+    /* EN ISO 14122-3 : 180 mm maxi entre barreaux verticaux, 500 mm maxi entre lisses */
+    const gapMax = function (g) { return el('gcNorm').value === 'ind' ? Math.min(g, el('gcFill').value === 'v' ? 180 : 500) : g; };
     const NORMS = {
       part: 'NF P01-012 (bâtiment, révisée en 2024) : hauteur d\'au moins 1 m, vide de 110 mm maxi entre barreaux, pas d\'appui pour grimper dans la zone basse, 110 mm maxi sous le garde-corps.',
       ind: 'EN ISO 14122-3 (machines, passerelles) : main courante à 1 100 mm, sous-lisse avec 500 mm maxi de vide, plinthe d\'au moins 100 mm à 10 mm maxi du sol, poteaux à 1 500 mm maxi d\'entraxe. En choisissant cette norme, ces valeurs sont proposées.'
@@ -6033,7 +6087,7 @@ function updateTubeUI() {
 
     function compute() {
       const mode = el('gcMode').value, vide = mode !== 'tot', posed = mode === 'pose';
-      const Lin = num('gcL'), Hin = num('gcH'), flIn = num('gcFloor') || 0, span = num('gcSpan'), gmax = num('gcGap');
+      const Lin = num('gcL'), Hin = num('gcH'), flIn = num('gcFloor') || 0, span = num('gcSpan'), gmax = gapMax(num('gcGap'));
       if (!(Lin > 200 && Hin > 300 && (vide || span > 200) && gmax > 10)) return null;
       /* valeurs hors de toute réalité : refusées avant de calculer (sinon des millions de barreaux bloquent l'appli) */
       if (Lin > 100000 || Hin > 10000 || (!vide && span > 20000) || gmax > 2000) return { err: 'Valeur trop grande : longueur 100 m maxi, hauteur 10 m maxi, entraxe 20 m maxi, vide 2 m maxi.' };
@@ -6257,7 +6311,7 @@ function updateTubeUI() {
         (L.rail ? row('Contrainte dans la main courante', n0(L.rail.sig) + ' MPa', 'limite ' + n0(L.rail.fy) + ' MPa, ' + n0(L.rail.ratio * 100) + ' %') : '') +
         (A ? row('Traction sur la cheville la plus chargée', f2(A.T) + ' kN', A.n + ' chevilles par platine' + (A.Tecc > 0 ? ', dont ' + f2(A.Tecc) + ' kN dus au décalage platine / poteau' : '') + (A.tT > 0 ? ', résistance ' + f2(A.tT) + ' kN' : ', résistance à renseigner')) : '') +
         (A ? row('Cisaillement par cheville', f2(A.V) + ' kN', r.fix === 'top' ? 'effort horizontal et poids du garde-corps' : 'poids du garde-corps' + (A.tV > 0 ? ', résistance ' + f2(A.tV) + ' kN' : '')) : '') +
-        '</tbody></table></div><p class="note">Méthode simplifiée : platine rigide appuyée sur son bord (le bas pour une fixation sur chant), chevilles chargées en proportion de leur distance à cet appui, poteau d\'entraxe ' + n0(r.s) + ' mm. Les efforts du poteau en bout de garde-corps et la poussée vers l\'intérieur ne sont pas calculés. Ce n\'est ni un calcul de structure ni l\'essai de la NF P01-013.</p>';
+        '</tbody></table></div><p class="note">Méthode simplifiée : platine rigide appuyée sur son bord (le bas pour une fixation sur chant), chevilles chargées en proportion de leur distance à cet appui, poteau d\'entraxe ' + n0(r.s) + ' mm. Les efforts du poteau en bout de garde-corps et la poussée vers l\'intérieur ne sont pas calculés. Ce n\'est ni un calcul de structure ni l\'essai ' + (el('gcNorm').value === 'ind' ? 'demandé par la norme' : 'de la NF P01-013') + '.</p>';
       return h;
     };
     const chkHtml = function (items) {
@@ -6277,7 +6331,7 @@ function updateTubeUI() {
       if (ind) (Hp >= 1100 - 0.01 ? ok : red)('Hauteur ' + n0(Hp) + ' mm' + finTxt + ' : ' + (Hp >= 1100 - 0.01 ? 'au moins 1 100 mm (EN ISO 14122-3)' : 'la norme industrielle EN ISO 14122-3 demande 1 100 mm au moins'));
       else (Hp >= 1000 ? ok : red)('Hauteur ' + n0(Hp) + ' mm' + finTxt + ' : ' + (Hp >= 1000 ? 'au moins 1 m (cas général pour une chute d\'1 m ou plus)' : 'inférieure à 1 m, à vérifier selon le cas (escalier, allège épaisse…)'));
       if (r.fillK === 'v') {
-        (r.gReal <= r.gmax + 0.01 ? ok : red)('Vide entre barreaux ' + f1(r.gReal) + ' mm pour un maximum de ' + f1(r.gmax) + ' mm' + (r.sides.length > 1 ? ' (côté le plus défavorable)' : ''));
+        (r.gReal <= r.gmax + 0.01 ? ok : red)('Vide entre barreaux ' + f1(r.gReal) + ' mm pour un maximum de ' + f1(r.gmax) + ' mm' + (ind ? ' (180 mm maxi entre barreaux en industrie, EN ISO 14122-3)' : '') + (r.sides.length > 1 ? ' (côté le plus défavorable)' : ''));
         if (!ind && r.gReal > 110.01) red('Vide entre barreaux de ' + f1(r.gReal) + ' mm : la NF P01-012 limite à 110 mm. Mets « Vide maximal » à 110.');
       } else {
         (r.gV <= r.gmax + 0.01 ? ok : red)('Vide vertical entre lisses ' + f1(r.gV) + ' mm pour un maximum de ' + f1(r.gmax) + ' mm');
@@ -6402,7 +6456,7 @@ function updateTubeUI() {
       if (L) {
         const lvl = function (ratio) { return ratio > 1 ? red : ratio > 0.8 ? yel : ok; };
         const lead = 'sous ' + f2(L.qk) + ' kN/m × 1,5';
-        if (L.post) lvl(L.post.ratio)('Poteau : contrainte de flexion ' + n0(L.post.sig) + ' MPa pour une limite de ' + n0(L.post.fy) + ' MPa (' + n0(L.post.ratio * 100) + ' %), ' + lead + (L.post.ratio > 1 ? '. Dans ce calcul simplifié le poteau est trop faible : prends un tube plus fort, rapproche les poteaux, ou valide par un essai NF P01-013.' : '. À valider par un essai ou un calcul complet.'));
+        if (L.post) lvl(L.post.ratio)('Poteau : contrainte de flexion ' + n0(L.post.sig) + ' MPa pour une limite de ' + n0(L.post.fy) + ' MPa (' + n0(L.post.ratio * 100) + ' %), ' + lead + (L.post.ratio > 1 ? '. Dans ce calcul simplifié le poteau est trop faible : prends un tube plus fort, rapproche les poteaux, ou valide par un essai ' + (el('gcNorm').value === 'ind' ? 'ou un calcul complet (EN ISO 14122-3).' : 'NF P01-013.') : '. À valider par un essai ou un calcul complet.'));
         else yel('Poteau : pas de limite d\'élasticité connue pour cette matière, la contrainte de flexion n\'est pas contrôlée.');
         if (L.rail) lvl(L.rail.ratio)('Main courante entre deux poteaux : contrainte de flexion ' + n0(L.rail.sig) + ' MPa pour une limite de ' + n0(L.rail.fy) + ' MPa (' + n0(L.rail.ratio * 100) + ' %), ' + lead + (L.rail.ratio > 1 ? '. Dans ce calcul simplifié la main courante est trop faible : prends un profil plus fort ou rapproche les poteaux.' : '.'));
         const A = L.anch;
@@ -6599,7 +6653,7 @@ function updateTubeUI() {
       if (tk.length) h += '<p class="note" style="color:var(--ink);margin-top:10px"><b>Gueules de loup</b> : la longueur donnée est prise aux pointes. Gabarit à enrouler sur le tube, à imprimer à l\'échelle 1 :</p><p>' + tk.map(function (k) { const v = tpl[k]; return '<a class="btn gcTpl" href="#outils" data-site="outils" data-tcat="tuyau" data-d="' + v[0] + '" data-dd="' + v[1] + '">Gabarit ' + d2(v[0]) + ' mm sur Ø' + d2(v[1]) + '</a>'; }).join(' ') + '</p><p class="hint" style="margin-top:0">Le bouton ouvre l\'outil Piquage (Outils d\'atelier) déjà rempli : pour une pièce carrée ou plate, le gabarit d\'un tube rond de même largeur donne la bonne courbe.</p>';
       h += loadHtml(r) + chkHtml(checks(r));
       const notes = r.usedK.map(function (k) { return MNOTE[k]; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
-      h += '<p class="note">' + notes.join(' ') + (notes.length ? ' ' : '') + 'Poids calculés d\'après la masse volumique de chaque matière, sans les soudures. Plan indicatif : la conformité se démontre par les essais de la norme NF P01-013 sur l\'ouvrage fini.</p>';
+      h += '<p class="note">' + notes.join(' ') + (notes.length ? ' ' : '') + 'Poids calculés d\'après la masse volumique de chaque matière, sans les soudures. Plan indicatif : ' + conformite(' sur l\'ouvrage fini') + '.</p>';
       h += '<div class="csprint"><h3 class="sub">Feuille de débit (commande à la coupe)</h3><p class="note">Une feuille à part pour commander à la coupe (Métalodétail, Debrunner…) et pour vérifier : pièces identiques regroupées par profil, quantités et longueurs.</p>' + CutSheet.block('g', gcSheet(r)) + '</div>';
       box.innerHTML = h; refreshDl(r);
     }
@@ -7115,7 +7169,7 @@ function updateTubeUI() {
       if (n < 3) return { err: 'Il faut au moins 3 hauteurs de marche (2 marches) pour un garde-corps rampant.' };
       const h = H / n, tanA = h / g, A = Math.atan(tanA), cosA = Math.cos(A), aDeg = A * 180 / Math.PI, nT = n - 1, Lh = nT * g;
       if (aDeg > 60) return { err: 'Pente de ' + f1(aDeg) + '° : c\'est une échelle, pas un escalier. Vérifie la hauteur et le giron.' };
-      const fillK = el('gcFill').value === 'v' ? 'v' : 'h', norm = el('gcNorm').value, ind = norm === 'ind', gmax = num('gcGap') > 10 ? num('gcGap') : 110;
+      const fillK = el('gcFill').value === 'v' ? 'v' : 'h', norm = el('gcNorm').value, ind = norm === 'ind', gmax = gapMax(num('gcGap') > 10 ? num('gcGap') : 110);
       const post = prof('Post'), rail = prof('Rail'), br = prof('Bar'), low = fillK === 'v' ? prof('Low') : null, pli = stPlinth();
       const bad = [post, rail, br, low].filter(function (x) { return x && x.err; })[0]; if (bad) return { err: bad.err + ' (étape 03)' };
       const supOn = el('gcTop').value === 'sup';
@@ -7301,7 +7355,7 @@ function updateTubeUI() {
       if (r.finM > 0) h += '<p class="note" style="color:var(--ink)"><b>Revêtement des marches</b> : ' + n0(r.finM) + ' mm à venir. Les poteaux sont coupés pour la marche brute ; la main courante sera à ' + n0(r.Hr - r.finM) + ' mm au-dessus des nez finis.</p>';
       h += '<p class="note" style="color:var(--ink)"><b>Au palier</b> : le garde-corps du palier doit faire ' + n0(r.Hp) + ' mm. ' + (r.xc > 0 ? 'La main courante rampante arrive ' + n0(r.Hp - r.Hr) + ' mm plus bas : elle est prolongée dans la pente jusqu\'à ' + n0(r.xc) + ' mm à l\'horizontale après le dernier nez (compris dans le débit), puis coude à ' + f1(r.aDeg) + '° (onglet à ' + f1(r.aDeg / 2) + '° ou coude du commerce recoupé). Fais le palier avec le type « Droit » (étape 02).' : 'La main courante rampante est déjà assez haute : raccord par un coude à ' + f1(r.aDeg) + '°.') + '</p>';
       h += chkHtml(r.chk);
-      h += '<p class="note">Cotes à reprendre sur place (étape 01). Plan indicatif : la conformité se démontre par les essais de la norme NF P01-013. Fais vérifier les fixations et la résistance par une personne qualifiée.</p>';
+      h += '<p class="note">Cotes à reprendre sur place (étape 01). Plan indicatif : ' + conformite('') + '. Fais aussi vérifier les fixations et la résistance par une personne qualifiée.</p>';
       box.innerHTML = h; esRedraw();
     }
     /* pièce droite inclinée : tube rond ou section rectangulaire (p dans le plan du garde-corps, q vers l'extérieur) */
@@ -7316,6 +7370,7 @@ function updateTubeUI() {
     const esDraw = function (az, e) {
       const r = esLast; if (!r) return '';
       const sc = new Scene(), hP = r.post.m[2], sP = r.post.m[3], hR = r.rail.m[2], sR = r.rail.m[3], hB = r.br.m[2], sB = r.br.m[3];
+      sc.layer = true;
       /* marches et palier, y de 0 à W ; en montant vers +x, la gauche est du côté y = W */
       sc.noStep = true;
       for (let k = 1; k <= r.nT; k++) sc.box([(k - 1) * r.g, 0, 0], [k * r.g, r.W, k * r.h], 30, 8);
@@ -7328,13 +7383,13 @@ function updateTubeUI() {
         if (r.fixK === 'limon' && !r.beton) { const yl = yEdge + out * 20, a0 = [0, yl, r.nez(0) - r.drop - 80], b0 = [r.Lh + r.g * 0.3, yl, r.nez(r.Lh + r.g * 0.3) - r.drop - 80]; sc.noStep = true; beam(sc, add(a0, [0, 0, 0]), b0, { round: false, p: r.drop + 260, q: 40 }, 30, 14);  sc.noStep = false; }
         r.P.forEach(function (q) {
           member(sc, [q.x, y, q.base], [q.x, y, q.top], r.post, hP, sP, 12);
-          if (r.fixK === 'marche') sc.box([q.x - r.plH / 2, y - r.plW / 2, q.zb], [q.x + r.plH / 2, y + r.plW / 2, q.zb + r.plT], 40, 8);
-          else sc.box([q.x - r.plW / 2, y - out * (r.post.q / 2 + r.plT), q.base], [q.x + r.plW / 2, y - out * r.post.q / 2, q.base + r.plH], 40, 8);
+          if (r.fixK === 'marche') sc.box([q.x - r.plH / 2, y - r.plW / 2, q.zb], [q.x + r.plH / 2, y + r.plW / 2, q.zb + r.plT], hP, sP);
+          else sc.box([q.x - r.plW / 2, y - out * (r.post.q / 2 + r.plT), q.base], [q.x + r.plW / 2, y - out * r.post.q / 2, q.base + r.plH], hP, sP);
           if (r.supOn) member(sc, [q.x, y, q.top + r.SUP.cap], [q.x, y, q.top + r.SUP.cap + r.SUP.L], { round: true, p: r.SUP.d, q: r.SUP.d }, hP, sP, 10);
         });
         const zA = function (x) { return r.rUnder(x) + r.rail.p / r.cosA / 2; };
         beam(sc, [r.rx0, y, zA(r.rx0)], [r.rxE, y, zA(r.rxE)], r.rail, hR, sR);
-        if (r.pli) { const yp = y + out * (r.post.q / 2 + r.pli.q / 2), zp = function (x) { return r.nez(x) + (r.plGap + r.pli.p / 2) / r.cosA; }; beam(sc, [r.rx0, yp, zp(r.rx0)], [r.rx1, yp, zp(r.rx1)], { round: false, p: r.pli.p, q: r.pli.q }, 30, 10); }
+        if (r.pli) { const yp = y + out * (r.post.q / 2 + r.pli.q / 2), zp = function (x) { return r.nez(x) + (r.plGap + r.pli.p / 2) / r.cosA; }; beam(sc, [r.rx0, yp, zp(r.rx0)], [r.rx1, yp, zp(r.rx1)], { round: false, p: r.pli.p, q: r.pli.q }, r.pli.m[2], r.pli.m[3]); }
         r.mods.forEach(function (m) {
           if (r.fillK === 'v') {
             const zl = function (x) { return r.nez(x) + (r.gap0 + r.low.p / 2) / r.cosA; };
@@ -7429,7 +7484,7 @@ function updateTubeUI() {
       [['pD', a.dataset.dd], ['pd', a.dataset.d], ['pA', a.dataset.a]].forEach(function (q) { const n = el(q[0]); if (n) { n.value = q[1]; n.dispatchEvent(new Event('input', { bubbles: true })); } });
     }); });
     let esQ = false;
-    const esQueue = function () { if (el('gcKind').value !== 'es') { esLast = null; return; } if (esQ) return; esQ = true; requestAnimationFrame(function () { esQ = false; esTable(); }); };
+    const esQueue = function () { if (el('gcKind').value !== 'es') { esLast = null; return; } if (esQ) return; esQ = true; requestAnimationFrame(function () { esQ = false; try { esTable(); } catch (e) { esLast = null; el('esOut').innerHTML = '<p class="note" style="color:var(--ink)">⚠ Calcul impossible avec ces réglages : erreur de l\'appli. N\'utilise pas l\'ancien résultat.</p>'; esRedraw(); setTimeout(function () { throw e; }, 0); } }); };
     el('cat-garde').addEventListener('input', esQueue); el('cat-garde').addEventListener('change', esQueue);
 
     /* ---------- garde-corps de colimaçon : hélices autour du fût, côté extérieur, intérieur ou les deux ---------- */
@@ -7445,7 +7500,7 @@ function updateTubeUI() {
       if (F >= D / 2) return { err: 'Le fût est trop gros pour ce diamètre d\'escalier.' };
       if (span < 300) return { err: 'Entraxe maxi de ' + n0(span) + ' mm : prends au moins 300 mm.' };
       const h = H / n, phi = phiD * Math.PI / 180, nT = n - 1, Rx = D / 2, rF = F / 2;
-      const fillK = el('gcFill').value === 'v' ? 'v' : 'h', ind = el('gcNorm').value === 'ind', gmax = num('gcGap') > 10 ? num('gcGap') : 110;
+      const fillK = el('gcFill').value === 'v' ? 'v' : 'h', ind = el('gcNorm').value === 'ind', gmax = gapMax(num('gcGap') > 10 ? num('gcGap') : 110);
       const post = prof('Post'), rail = prof('Rail'), br = prof('Bar'), low = fillK === 'v' ? prof('Low') : null, pli = stPlinth();
       const bad = [post, rail, br, low].filter(function (x) { return x && x.err; })[0]; if (bad) return { err: bad.err + ' (étape 03)' };
       const supOn = el('gcTop').value === 'sup';
@@ -7543,6 +7598,8 @@ function updateTubeUI() {
         if (fillK === 'v') (gReal <= gmax + 0.01 ? ok : red)('Côté ' + lab2 + ' : vide entre barreaux ' + f1(gReal) + ' mm sur l\'arc, pour ' + f1(gmax) + ' mm maxi');
         else (gReal <= gmax + 0.01 ? ok : red)('Côté ' + lab2 + ' : vide entre lisses ' + f1(gReal) + ' mm, pour ' + f1(gmax) + ' mm maxi');
         (sMax <= span + 0.5 ? ok : red)('Côté ' + lab2 + ' : entraxe des poteaux ' + n0(sMax) + ' mm sur l\'arc (' + (P[1] ? P[1].k - P[0].k : 0) + ' marches au plus entre deux poteaux)');
+        if (ind && sMax / cb > 1500) red('Côté ' + lab2 + ' : entraxe de ' + n0(sMax / cb) + ' mm le long de la pente : EN ISO 14122-3 limite à 1 500 mm.');
+        if (pli) ok('Côté ' + lab2 + ' : plinthe de ' + n0(pli.p) + ' mm, 10 mm au-dessus des nez finis (10 mm maxi)');
         if (bD > 60) yel('Côté ' + lab2 + ' : pente de ' + f1(bD) + '° au rayon ' + n0(R) + ' mm. C\'est très raide : près du fût, une main courante seule (ou le fût lui-même) suffit souvent si le vide est fermé.');
         if (!ext && Ri - post.q / 2 - rF < 100) yel('Côté intérieur : ' + n0(Ri - post.q / 2 - rF) + ' mm entre le poteau et le fût, on peut s\'y coincer les doigts. Vise 100 mm au moins ou fixe la main courante sur le fût.');
         if (!chant && plH > arc * 0.8) yel('Côté ' + lab2 + ' : platine de ' + n0(plH) + ' mm pour ' + n0(arc) + ' mm de marche au rayon des poteaux : elle risque de déborder de la marche.');
@@ -7552,7 +7609,7 @@ function updateTubeUI() {
       }
       /* contrôles de l'escalier */
       const Rf = (rF + Rx) / 2, gf = Rf * phi, M2 = 2 * h + gf, perTurn = 360 / phiD, ech = perTurn * h - 40;
-      if (ind) (M2 >= 600 && M2 <= 660 ? ok : red)('Marches : hauteur ' + f1(h) + ' mm, giron ' + n0(g) + ' mm, g + 2h = ' + n0(M2) + ' mm' + (M2 >= 600 && M2 <= 660 ? ' (EN ISO 14122-3 : entre 600 et 660)' : ' : EN ISO 14122-3 demande entre 600 et 660 mm. C\'est l\'escalier qui n\'est pas conforme, pas le garde-corps : signale-le au client.'));
+      if (ind) (M2 >= 600 && M2 <= 660 ? ok : red)('Marches : hauteur ' + f1(h) + ' mm, giron ' + n0(gf) + ' mm sur la ligne de foulée, g + 2h = ' + n0(M2) + ' mm' + (M2 >= 600 && M2 <= 660 ? ' (EN ISO 14122-3 : entre 600 et 660)' : ' : EN ISO 14122-3 demande entre 600 et 660 mm. C\'est l\'escalier qui n\'est pas conforme, pas le garde-corps : signale-le au client.'));
       else (M2 >= 600 && M2 <= 650 ? ok : yel)('Marches : hauteur ' + f1(h) + ' mm, giron ' + n0(gf) + ' mm sur la ligne de foulée (rayon ' + n0(Rf) + ' mm), 2h + g = ' + n0(M2) + ' mm' + (M2 >= 600 && M2 <= 650 ? '' : ' : hors de la zone confortable 600 à 650 mm'));
       (ech >= 1900 ? ok : yel)('Échappée (hauteur libre sous la marche du tour d\'au-dessus) : ' + n0(ech) + ' mm environ' + (ech >= 1900 ? '' : ' : vise 1 900 à 2 000 mm, mets moins de marches par tour ou des marches plus hautes'));
       if (Rx - rF < 650) yel('Largeur de passage ' + n0(Rx - rF) + ' mm entre le fût et le bord : c\'est étroit (vise 650 mm ou plus).');
@@ -7616,10 +7673,11 @@ function updateTubeUI() {
     const csDraw = function (az, e) {
       const r = csLast; if (!r) return '';
       const sc = new Scene(), sg = r.sense, at = function (R, t, z) { return [R * Math.cos(sg * t), R * Math.sin(sg * t), z]; };
+      sc.layer = true;
       const hP = r.post.m[2], sP = r.post.m[3], hR = r.rail.m[2], sR = r.rail.m[3], hB = r.br.m[2], sB = r.br.m[3];
       /* fût et marches en secteur (nez à l'angle (k-1)·phi) */
       sc.noStep = true;
-      member(sc, [0, 0, 0], [0, 0, r.H + 900], { round: true, p: r.F, q: r.F }, 210, 10, 16);
+      { const nz = Math.ceil((r.H + 900) / 250), core = []; for (let i = 0; i <= nz; i++) core.push(ring([0, 0, (r.H + 900) * i / nz], [0, 0, 1], r.F / 2, 16)); sc.loft(core, 210, 10, false, true); }   /* fût en tronçons : mieux trié avec les marches */
       for (let k = 1; k <= r.nT; k++) {
         const t0 = (k - 1) * r.phi, t1 = t0 + r.phi * 1.08, z = k * r.h, ring2 = function (zz) { const o = [at(r.rF, t0, zz)]; for (let i = 0; i <= 4; i++) o.push(at(r.Rx, t0 + (t1 - t0) * i / 4, zz)); o.push(at(r.rF, t1, zz)); return o; };
         sc.loft([ring2(z - 40), ring2(z)], 30, 8, false, true);
@@ -7646,8 +7704,8 @@ function updateTubeUI() {
       r.S.forEach(function (s) {
         s.P.forEach(function (q) {
           vprism(s.R, q.t, q.base, q.top, r.post, hP, sP, 10);
-          if (!s.chant) { sc.loft([ring(at(s.R, q.t, q.zb), [0, 0, 1], r.plW / 2, 8), ring(at(s.R, q.t, q.zb + r.plT), [0, 0, 1], r.plW / 2, 8)], 40, 8, false, true); }
-          else vprism(s.R - r.post.q / 2 - r.plT / 2, q.t, q.base, q.base + r.plH, { round: false, p: r.plW, q: r.plT }, 40, 8);
+          if (!s.chant) { sc.loft([ring(at(s.R, q.t, q.zb), [0, 0, 1], r.plW / 2, 8), ring(at(s.R, q.t, q.zb + r.plT), [0, 0, 1], r.plW / 2, 8)], hP, sP, false, true); }
+          else vprism(s.R - r.post.q / 2 - r.plT / 2, q.t, q.base, q.base + r.plH, { round: false, p: r.plW, q: r.plT }, hP, sP);
           if (r.supOn) member(sc, at(s.R, q.t, q.top + r.SUP.cap), at(s.R, q.t, q.top + r.SUP.cap + r.SUP.L), { round: true, p: r.SUP.d, q: r.SUP.d }, hP, sP, 8);
         });
         if (s.chant) {   /* décor : limon en hélice (acier, bois) ou bord de l'hélice en béton */
@@ -7657,7 +7715,7 @@ function updateTubeUI() {
           sc.noStep = false;
         }
         helixLoft(s.R, s.T0, s.T1, function (t) { return s.rUnder(t) + r.rail.p / s.cb / 2; }, r.rail, hR, sR);
-        if (s.pliS) { const cbp = Math.cos(Math.atan(r.h / (s.pliS.R * r.phi))); helixLoft(s.pliS.R, s.T0, s.T1, function (t) { return s.nez(t) + (s.pliS.gap + r.pli.p / 2) / cbp; }, { round: false, p: r.pli.p, q: r.pli.q }, 30, 10); }
+        if (s.pliS) { const cbp = Math.cos(Math.atan(r.h / (s.pliS.R * r.phi))); helixLoft(s.pliS.R, s.T0, s.T1, function (t) { return s.nez(t) + (s.pliS.gap + r.pli.p / 2) / cbp; }, { round: false, p: r.pli.p, q: r.pli.q }, r.pli.m[2], r.pli.m[3]); }
         s.mods.forEach(function (q) {
           if (r.fillK === 'v') {
             const zl = function (t) { return s.nez(t) + (r.gap0 + r.low.p / 2) / s.cb; };
@@ -7715,7 +7773,7 @@ function updateTubeUI() {
       stPrint(h, 'Garde-corps colimacon D' + n0(r.D), msg);
     });
     let csQ = false;
-    const csQueue = function () { if (el('gcKind').value !== 'cs') { csLast = null; return; } if (csQ) return; csQ = true; requestAnimationFrame(function () { csQ = false; csTable(); }); };
+    const csQueue = function () { if (el('gcKind').value !== 'cs') { csLast = null; return; } if (csQ) return; csQ = true; requestAnimationFrame(function () { csQ = false; try { csTable(); } catch (e) { csLast = null; el('csOut').innerHTML = '<p class="note" style="color:var(--ink)">⚠ Calcul impossible avec ces réglages : erreur de l\'appli. N\'utilise pas l\'ancien résultat.</p>'; csRedraw(); setTimeout(function () { throw e; }, 0); } }); };
     el('cat-garde').addEventListener('input', csQueue); el('cat-garde').addEventListener('change', csQueue);
 
     /* type de garde-corps (étape 02) : droit, escalier ou colimaçon. Les étapes 01 à 06, la 3D du haut et le bouton Télécharger suivent le type */
