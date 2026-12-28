@@ -780,6 +780,7 @@ details.step[open]{border-color:var(--teal);box-shadow:inset 0 0 0 1px rgba(46,2
 .dlbar{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:8px;align-items:center;margin:14px 0 6px;padding:8px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,#0d1828 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .dlbar .field{flex:1;min-width:0;margin:0}.dlbar select{width:100%;min-height:46px}
 .dlbar button{flex:0 0 auto;min-height:46px;padding:0 16px;font:400 17px/1 var(--font-display);letter-spacing:.06em}
+.dlbar button:disabled{opacity:.45;cursor:not-allowed}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 details.step>.in{padding:2px 14px 14px;border-top:1px dashed var(--line);animation:open .35s ease both}
 @keyframes open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
@@ -981,6 +982,13 @@ details>summary{min-height:44px}
       <div class="sub">Plateau (dessus)</div>
       <label class="check"><input id="topPlate" type="checkbox" checked> Plateau sur le cadre haut</label>
       <p class="hint">Sans plateau, le cadre haut à 45° reste en place : il ferme le haut des pieds, aucun tube n'est laissé ouvert.</p>
+      <div class="field" id="plPosField">
+        <label for="plPos">Pose du plateau</label>
+        <select id="plPos">
+          <option value="on">Posé sur le cadre</option>
+          <option value="in">Encastré dans le cadre (cadre apparent)</option>
+        </select>
+      </div>
       <div class="field">
         <label for="mat">Matière du plateau et des tablettes</label>
         <select id="mat">
@@ -1004,9 +1012,9 @@ details>summary{min-height:44px}
       </div>
       <div class="row2">
         <div class="field"><label for="e">Épaisseur du plateau (mm)</label><input id="e" type="number" inputmode="decimal" value="30" step="1"></div>
-        <div class="field"><label for="d">Débord (mm)</label><input id="d" type="number" inputmode="decimal" value="40" step="5"></div>
+        <div class="field" id="dField"><label for="d">Débord (mm)</label><input id="d" type="number" inputmode="decimal" value="40" step="5"></div>
       </div>
-      <p class="hint">Le débord est la part du plateau qui dépasse du cadre, de chaque côté.</p>
+      <p class="hint" id="dHint">Le débord est la part du plateau qui dépasse du cadre, de chaque côté.</p>
 
       <div class="sub">Couleurs</div>
       <div class="field">
@@ -1093,7 +1101,7 @@ details>summary{min-height:44px}
         </select>
       </div>
 </div></details>
-<details class="step" id="advFill"><summary><span class="num">04</span><span class="st">Tiroirs, portes, module haut<small>Remplissage du cadre</small></span></summary><div class="in">
+<details class="step" id="advFill"><summary><span class="num">04</span><span class="st">Tiroirs, portes, côtés<small>Remplissage, habillage, module haut</small></span></summary><div class="in">
       <div class="field">
         <label for="fill">Remplissage du cadre</label>
         <select id="fill">
@@ -1102,7 +1110,8 @@ details>summary{min-height:44px}
           <option value="doors">Portes</option>
         </select>
       </div>
-      <div class="field" id="fillNField"><label for="fillN">Nombre de tiroirs</label><input id="fillN" type="number" inputmode="numeric" value="3" step="1" min="1" max="8"></div>
+      <div class="field" id="fillNField"><label for="fillN" id="fillNLabel">Nombre de tiroirs</label><input id="fillN" type="number" inputmode="numeric" value="3" step="1" min="1" max="8"></div>
+      <p class="hint" id="drCellsHint">Pour des tiroirs côte à côte, augmente les « Cases en largeur » (étape 03).</p>
       <div id="drFields">
         <div class="field">
           <label for="drStyle">Pose des tiroirs</label>
@@ -1129,7 +1138,36 @@ details>summary{min-height:44px}
           <label class="check"><input id="drRail" type="checkbox" checked> Traverse apparente entre les tiroirs</label>
         </div>
       </div>
-      <label class="check" id="closedField"><input id="closed" type="checkbox"> Joues latérales et fond en contreplaqué</label>
+      <div class="field">
+        <label for="clad">Fermer les côtés</label>
+        <select id="clad">
+          <option value="">Non, côtés ouverts</option>
+          <option value="sides">Les 2 côtés</option>
+          <option value="all">Les 2 côtés et le fond</option>
+          <option value="back">Le fond seul</option>
+        </select>
+      </div>
+      <div id="cladFields">
+        <div class="field">
+          <label for="cladMat">Fermés avec</label>
+          <select id="cladMat">
+            <option value="ctp8">Planche : contreplaqué 8 mm</option>
+            <option value="ctp10" selected>Planche : contreplaqué 10 mm</option>
+            <option value="ctp15">Planche : contreplaqué 15 mm</option>
+            <option value="ctp18">Planche : contreplaqué 18 mm</option>
+            <option value="tole1">Tôle de 1 mm</option>
+            <option value="tole1.5">Tôle de 1,5 mm</option>
+            <option value="tole2">Tôle de 2 mm</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cladPos">Pose des panneaux</label>
+          <select id="cladPos">
+            <option value="on">Par-dessus le cadre (il est caché)</option>
+            <option value="in">Dans le cadre (le cadre reste apparent)</option>
+          </select>
+        </div>
+      </div>
       <label class="check"><input id="upOn" type="checkbox"> Module haut à poser sur le plateau</label>
       <div class="row3" id="upFields">
         <div class="field"><label for="Hu">Haut. (mm)</label><input id="Hu" type="number" inputmode="decimal" value="1000" step="10"></div>
@@ -1856,7 +1894,7 @@ details>summary{min-height:44px}
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.97</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.0.98</span></p>
 </div>
 
 <script>
@@ -1965,7 +2003,7 @@ function computePlan(i) {
   const eMin = isMetalPlate(i.matType) ? 1.5 : 8;
   if (i.topPlate !== false && (!(i.e >= eMin) || i.e > 60)) err.push('Épaisseur du plateau : entre ' + fmt(eMin, 1) + ' et 60 mm.');
   if (!(i.shelfE >= eMin) || i.shelfE > 60) err.push('Épaisseur des tablettes : entre ' + fmt(eMin, 1) + ' et 60 mm.');
-  if (i.d < 0 || i.d > 150) err.push('Débord : entre 0 et 150 mm.');
+  if (!(i.topPlate !== false && i.plPos === 'in') && (i.d < 0 || i.d > 150)) err.push('Débord : entre 0 et 150 mm.');
   if (i.kerf < 0 || i.kerf > 8) err.push('Épaisseur de coupe : entre 0 et 8 mm.');
   if (!Number.isInteger(i.levels) || i.levels < 1 || i.levels > 8) err.push('Niveaux : un nombre entier entre 1 et 8.');
   if (err.length) return { err: err };
@@ -1976,6 +2014,12 @@ function computePlan(i) {
   }
   const mat = MATS[i.matType];
   const hasPlate = i.topPlate !== false;
+  const plateIn = hasPlate && i.plPos === 'in';   // plateau encastré dans le cadre haut, sur des rebords
+  // Habillage des côtés et du fond : planche ou tôle, par-dessus le cadre ou dedans
+  const clad = i.clad === 'sides' || i.clad === 'back' || i.clad === 'all' ? i.clad : '';
+  const cladM = /^(ctp|tole)([0-9.]+)$/.exec(i.cladMat || '') || ['', 'ctp', '10'];
+  const cladTole = cladM[1] === 'tole', cladT = Math.min(18, Math.max(1, parseFloat(cladM[2]) || 10)), cladIn = i.cladPos === 'in';
+  const cladSides = clad === 'sides' || clad === 'all', cladBack = clad === 'back' || clad === 'all';
   // Pieds : footH = hauteur prise par ce qui est sous le tube (le pied est coupé d'autant plus court)
   const feet = i.feet || (i.adj ? 'adj' : 'plain');
   const wheelH = Number.isFinite(i.wheelH) ? i.wheelH : 100;
@@ -1989,7 +2033,8 @@ function computePlan(i) {
     if (!Number.isFinite(i.H2)) return { err: ['Sous pente : indique la hauteur du côté bas.'] };
     if (i.H2 < 300 || i.H2 > i.H - 20) return { err: ['Sous pente : le côté bas doit faire au moins 300 mm et être plus bas que le côté haut.'] };
     if ((i.H - i.H2) > i.L) return { err: ['Sous pente : la pente dépasse 45°. Allonge le meuble ou rapproche les deux hauteurs.'] };
-    if ((i.fill && i.fill !== 'none') || i.closed || (i.up && i.up.on)) return { err: ['Sous pente : mets « Ouvert » pour le remplissage et enlève le module haut (étape 04). Tiroirs et portes en biais ne sont pas calculés.'] };
+    if ((i.fill && i.fill !== 'none') || clad || (i.up && i.up.on)) return { err: ['Sous pente : mets « Ouvert » pour le remplissage, laisse les côtés ouverts et enlève le module haut (étape 04). Les pièces en biais de ce genre ne sont pas calculées.'] };
+    if (plateIn) return { err: ['Sous pente : pose le plateau sur le cadre (étape 02). Le plateau encastré n\'est pas calculé en biais.'] };
   }
   const tanT = slope ? (i.H - i.H2) / i.L : 0, cosT = 1 / Math.sqrt(1 + tanT * tanT), theta = Math.atan(tanT) * 180 / Math.PI;
   // Profils : pieds (empreinte lx × ly) et cadres (largeur fw dans le plan × hauteur fh), tubes rectangulaires ou carrés.
@@ -2011,14 +2056,16 @@ function computePlan(i) {
   const twoProf = legSp.key !== frSp.key;
   legSp.ori = legSp.sq ? '' : (legSp.o === 'y' ? 'grand côté en profondeur' : 'grand côté en longueur');
   frSp.ori = frSp.sq ? '' : (frSp.o === 'edge' ? 'sur chant' : 'à plat');
-  const L = i.L, W = i.W, H = i.H, e = hasPlate ? i.e : 0, d = hasPlate ? i.d : 0, kerf = i.kerf;
+  const L = i.L, W = i.W, H = i.H, e = hasPlate ? i.e : 0, d = hasPlate && !plateIn ? i.d : 0, kerf = i.kerf;
+  const eOn = plateIn ? 0 : e;   // épaisseur ajoutée au-dessus du cadre
+  if (plateIn && e > fh) return { err: ['Plateau encastré : il ne peut pas être plus épais que la hauteur du tube (' + dimTxt(fh) + ' mm). Prends un plateau plus fin, un tube plus haut, ou pose-le sur le cadre.'] };
   // En pente, le cadre est un peu plus court pour que rien ne dépasse de la longueur L ni de la ligne de pente
   const sinT = tanT * cosT;
   const Lc = L - 2 * d - fh * sinT, Wc = W - 2 * d;  // cadre extérieur (grand côté des coupes à 45°)
   const Ls = Lc / cosT, Lp = (L - e * sinT) / cosT; // longueurs du cadre et du plateau mesurées le long de la pente
   // hauteur du dessous du cadre haut à l'abscisse x (constante si le dessus est plat)
-  const zf = function (x) { return slope ? H - (fh + e) / cosT - x * tanT : H - e - fh; };
-  const Hl = slope ? zf(d + Lc) + fh : H - e;   // à plat : dessus du cadre haut ; en pente : repère pris au point le plus bas
+  const zf = function (x) { return slope ? H - (fh + e) / cosT - x * tanT : H - eOn - fh; };
+  const Hl = slope ? zf(d + Lc) + fh : H - eOn;   // à plat : dessus du cadre haut ; en pente : repère pris au point le plus bas
   if (Lc - 2 * Math.max(lx, fw) < 100 || Wc - 2 * Math.max(ly, fw) < 100) {
     return { err: ['Le débord est trop grand pour ces dimensions : le cadre devient trop petit.'] };
   }
@@ -2053,6 +2100,7 @@ function computePlan(i) {
 
   if (m >= 1 && fw > lx + 0.01 && fw > ly + 0.01) return { err: ['Cadres bas : le tube (' + dimTxt(fw) + ' mm de large) est plus large que les pieds (' + dimTxt(lx) + ' × ' + dimTxt(ly) + ' mm), les cadres se croiseraient aux angles. Pose le cadre sur chant ou choisis des pieds plus larges.'] };
   const nCross = Lp > 2400 ? 2 : (Lp > 1500 ? 1 : 0);
+  if (plateIn && nCross > 0 && e > fh - 10) return { err: ['Plateau encastré avec traverse centrale : prends un plateau d\'au moins 10 mm plus fin que la hauteur du tube (' + dimTxt(fh - 10) + ' mm au plus), ou pose-le sur le cadre.'] };
   if (nCross > 0) warn.push(nCross + ' traverse' + (nCross > 1 ? 's' : '') + ' centrale' + (nCross > 1 ? 's' : '') + ' ajoutée' + (nCross > 1 ? 's' : '') + ' dans le cadre haut pour soutenir le plateau sur cette longueur.');
   if (Lc > 1800 && fh < 40) warn.push('Pour plus de 1800 mm de cadre, un tube 40 × 40 est préférable.');
   if (Lc > 1200 && fh < 30) warn.push('Le tube 25 × 25 est léger pour cette longueur : choisis au moins 30 × 30.');
@@ -2067,8 +2115,12 @@ function computePlan(i) {
   if (nP && cw < 150) return { err: ['Trop de cases pour cette longueur : chacune ne ferait que ' + fmt(cw) + ' mm (150 mm au moins).'] };
   const px = [];
   for (let k = 1; k <= nP; k++) px.push(d + lx + k * cw + (k - 1) * lx);
+  if (plateIn && ly > fw + 0.01) for (let k = 1; k <= nCross; k++) {
+    const c = d + Lc * k / (nCross + 1);
+    if (px.some(function (x) { return c + fw / 2 > x && c - fw / 2 < x + lx; })) return { err: ['Plateau encastré avec cases : une traverse centrale tombe sur un montant plus large que le tube du cadre. Change le nombre de cases, prends le même tube pour les pieds et les cadres, ou pose le plateau sur le cadre.'] };
+  }
   const fill = i.fill || 'none';
-  if (fill !== 'none' && nP) return { err: ['Tiroirs et portes : garde une seule case en largeur (étape 03).'] };
+  if (fill === 'doors' && nP) return { err: ['Portes : garde une seule case en largeur (étape 03). Les tiroirs, eux, marchent avec plusieurs cases.'] };
   if (fill !== 'none' && m < 1) return { err: ['Pour des tiroirs ou des portes, prends au moins 2 niveaux : le cadre bas sert de fond.'] };
   if (fill === 'drawers' && m !== 1) return { err: ['Tiroirs : utilise exactement 2 niveaux (un cadre bas, un cadre haut).'] };
   let sub = null;
@@ -2105,8 +2157,12 @@ function computePlan(i) {
   const nDr = (fill === 'drawers' && Number.isInteger(i.fillN) && i.fillN >= 1 && i.fillN <= 8) ? i.fillN : 0;
   // Tiroirs « dans le cadre » : caisses entre les pieds, sur des supports, le cadre reste apparent
   const inside = nDr > 0 && i.drStyle === 'in', nT = inside && i.drRail !== false ? nDr - 1 : 0;
-  if (nDr > 0 && !inside) pieces.push({ ref: 'R', name: 'Rail de coulisse (' + (bolt ? 'vissé' : 'soudé') + ' entre pied avant et pied arrière)', len: Wc - 2 * ly, qty: 2 * nDr, miter: false, prof: 'fr' });
-  if (nT > 0) pieces.push({ ref: 'V', name: 'Traverse de façade (' + (bolt ? 'vissée' : 'soudée') + ' entre les deux pieds avant)', len: Lc - 2 * lx, qty: nT, miter: false, prof: 'fr' });
+  // Rails des façades devant le cadre : un à chaque extrémité, un par montant (deux si le montant est assez large pour deux)
+  const railX = [d];
+  for (let k = 0; k < nP; k++) { if (lx >= 2 * fw) railX.push(px[k], px[k] + lx - fw); else railX.push(px[k] + (lx - fw) / 2); }
+  railX.push(d + Lc - fw);
+  if (nDr > 0 && !inside) pieces.push({ ref: 'R', name: 'Rail de coulisse (' + (bolt ? 'vissé' : 'soudé') + ' entre ' + (nP ? 'pied ou montant avant et arrière' : 'pied avant et pied arrière') + ')', len: Wc - 2 * ly, qty: railX.length * nDr, miter: false, prof: 'fr' });
+  if (nT > 0) pieces.push({ ref: 'V', name: 'Traverse de façade (' + (bolt ? 'vissée' : 'soudée') + ' entre les deux ' + (nP ? 'pieds ou montants' : 'pieds') + ' avant)', len: cw, qty: nT * cells, miter: false, prof: 'fr' });
   if (sub) sub.pieces.forEach(function (q) { pieces.push({ ref: 'H' + q.ref, name: 'Module haut : ' + q.name.charAt(0).toLowerCase() + q.name.slice(1), len: q.len, qty: q.qty, miter: q.miter, prof: q.prof }); });
   pieces.forEach(function (q) { q.inner = q.miter ? q.len - 2 * fw : null; });
 
@@ -2160,59 +2216,66 @@ function computePlan(i) {
 
   // Tiroirs, portes, joues : panneaux en contreplaqué, quincaillerie
   const panels = [], hw = [], ctp = MATS.ctp;
-  const zFloor = m >= 1 ? zs[0] + fh : 0, zone = topZ - zFloor, doorH0 = m >= 1 ? topZ - zs[0] : 0;
+  // rebord du plateau encastré : dans le tube, ou dessous quand le plateau est aussi épais que le tube
+  const plUnder = plateIn && e > fh - 3;
+  const topFill = plUnder ? topZ - 3 : topZ;   // dessous de ce qui descend le plus bas au niveau du cadre haut
+  const topDr = plateIn && nCross > 0 ? Math.min(topFill, H - e - fh) : topFill;   // les tiroirs passent sous la traverse centrale
+  // la tablette posée sur le cadre du bas passe sous les tiroirs
+  const zFloor = m >= 1 ? zs[0] + fh + (shelves && fill === 'drawers' ? i.shelfE : 0) : 0, zone = (fill === 'drawers' ? topDr : topFill) - zFloor, doorH0 = m >= 1 ? topFill - zs[0] : 0;
+  // épaisseur prise à l'arrière par un fond monté dans le cadre
+  const backIn = cladBack && cladIn ? cladT : 0;
   let drawerInfo = null;
   const supports = [];
   if (fill === 'drawers' && i.drStyle === 'in') {
     const n = i.fillN;
     if (!Number.isInteger(n) || n < 1 || n > 8) return { err: ['Tiroirs : un nombre entier entre 1 et 8.'] };
     const ball = i.drGuide === 'ball', rail = i.drRail !== false && n > 1, weld = !bolt && i.drFix !== 'bolt';
-    const open = Lc - 2 * lx;                                     // entre les pieds
+    const open = cw, nTot = n * cells;                            // entre les pieds (ou les montants) d'une case
     const ho = (zone - (rail ? (n - 1) * fh : 0)) / n;            // place de chaque caisse en hauteur
     const hoMin = ball ? 100 : 90;
     if (ho < hoMin) return { err: ['Caisses : trop nombreuses pour cette hauteur (' + fmt(Math.max(0, ho)) + ' mm par caisse, il en faut ' + hoMin + ' au moins).'] };
     const ret = 5;                                                // devant de la caisse en retrait du devant du cadre
     const zo = [];
     for (let k = 0; k < n; k++) zo.push(zFloor + k * (ho + (rail ? fh : 0)));
-    const d0 = { n: n, inside: true, ball: ball, rail: rail, weld: weld, ho: ho, hf: ho, gap: 0, zo: zo, ret: ret, open: open, railZ: [], slideZ: [] };
+    const d0 = { n: n, inside: true, ball: ball, rail: rail, weld: weld, ho: ho, hf: ho, gap: 0, zo: zo, ret: ret, open: open, back: backIn, railZ: [], slideZ: [] };
     if (ball) {
-      const sl = Math.min(600, Math.floor((Wc - ret - 18 - 4) / 50) * 50);
+      const sl = Math.min(600, Math.floor((Wc - backIn - ret - 18 - 4) / 50) * 50);
       if (sl < 250) return { err: ['Caisses : profondeur trop faible pour des coulisses de 250 mm. Augmente la profondeur ou prends les cornières.'] };
       const bw = Math.floor(open - 34), bh = Math.floor(ho - 30), fw2 = Math.floor(open - 12), fh2 = Math.floor(ho - 4);   // 6 mm de côté : le plat (4 mm) passe devant
       if (bw < 150) return { err: ['Caisses : trop étroites (largeur utile ' + fmt(bw) + ' mm).'] };
-      panels.push({ ref: 'T1', name: 'Façade de tiroir (encastrée)', a: fw2, b: fh2, e: 18, qty: n });
-      panels.push({ ref: 'T2', name: 'Côté de caisse', a: sl, b: bh - 8, e: 15, qty: 2 * n });
-      panels.push({ ref: 'T3', name: 'Devant et derrière de caisse', a: bw - 30, b: bh - 8, e: 15, qty: 2 * n });
-      panels.push({ ref: 'T4', name: 'Fond de caisse', a: bw, b: sl, e: 8, qty: n });
-      supports.push({ ref: 'K', name: 'Support de coulisse (plat 40 × 4)', sec: 'p40', len: Math.floor(Wc), qty: 2 * n });
+      panels.push({ ref: 'T1', name: 'Façade de tiroir (encastrée)', a: fw2, b: fh2, e: 18, qty: nTot });
+      panels.push({ ref: 'T2', name: 'Côté de caisse', a: sl, b: bh - 8, e: 15, qty: 2 * nTot });
+      panels.push({ ref: 'T3', name: 'Devant et derrière de caisse', a: bw - 30, b: bh - 8, e: 15, qty: 2 * nTot });
+      panels.push({ ref: 'T4', name: 'Fond de caisse', a: bw, b: sl, e: 8, qty: nTot });
+      supports.push({ ref: 'K', name: 'Support de coulisse (plat 40 × 4)', sec: 'p40', len: Math.floor(Wc - backIn), qty: 2 * nTot });
       const supZ = zo.map(function (z) { return z + 15 + bh / 2 - 20; });
       Object.assign(d0, { sl: sl, bd: sl, bw: bw, bh: bh, fw2: fw2, fh2: fh2, fondE: 8, supZ: supZ, slideZ: supZ.map(function (z) { return z - 2.5; }) });
-      hw.push({ name: n + ' paires de coulisses à billes de ' + sl + ' mm, vissées sur les supports (jeu de 13 mm de chaque côté)', short: 'Coulisses à billes de ' + sl + ' mm', key: 'coulisse ' + sl, price: 'la paire', pq: n });
-      hw.push({ name: n + ' poignées', short: 'Poignées de tiroir', key: 'poignee', price: 'la pièce', pq: n });
+      hw.push({ name: nTot + ' paires de coulisses à billes de ' + sl + ' mm, vissées sur les supports (jeu de 13 mm de chaque côté)', short: 'Coulisses à billes de ' + sl + ' mm', key: 'coulisse ' + sl, price: 'la paire', pq: nTot });
+      hw.push({ name: nTot + ' poignées', short: 'Poignées de tiroir', key: 'poignee', price: 'la pièce', pq: nTot });
       hw.push({ name: 'Vis M4 × 8 à tête plate pour fixer les coulisses sur les supports', info: true });
     } else {
-      const bw = Math.floor(open - 10), bh = Math.floor(ho - 7), bd = Math.floor((Wc - ret - 35) / 10) * 10, fondE = bw > 600 ? 12 : 8;
+      const bw = Math.floor(open - 10), bh = Math.floor(ho - 7), bd = Math.floor((Wc - backIn - ret - 35) / 10) * 10, fondE = bw > 600 ? 12 : 8;
       if (bw < 150) return { err: ['Caisses : trop étroites (largeur utile ' + fmt(bw) + ' mm).'] };
       if (bd < 150) return { err: ['Caisses : meuble trop peu profond (il faut environ 190 mm de cadre).'] };
-      panels.push({ ref: 'T1', name: 'Devant de caisse', a: bw, b: bh - fondE, e: 18, qty: n });
-      panels.push({ ref: 'T2', name: 'Côté de caisse', a: bd - 33, b: bh - fondE, e: 15, qty: 2 * n });
-      panels.push({ ref: 'T3', name: 'Derrière de caisse', a: bw, b: bh - fondE, e: 15, qty: n });
-      panels.push({ ref: 'T4', name: 'Fond de caisse', a: bw, b: bd, e: fondE, qty: n });
-      supports.push({ ref: 'K', name: 'Support de caisse (cornière 30 × 30 × 3)', sec: 'c30', len: Math.floor(Wc), qty: 2 * n });
-      supports.push({ ref: 'BT', name: 'Butée (chute de cornière 30 × 30 × 3)', sec: 'c30', len: 20, qty: 2 * n });
+      panels.push({ ref: 'T1', name: 'Devant de caisse', a: bw, b: bh - fondE, e: 18, qty: nTot });
+      panels.push({ ref: 'T2', name: 'Côté de caisse', a: bd - 33, b: bh - fondE, e: 15, qty: 2 * nTot });
+      panels.push({ ref: 'T3', name: 'Derrière de caisse', a: bw, b: bh - fondE, e: 15, qty: nTot });
+      panels.push({ ref: 'T4', name: 'Fond de caisse', a: bw, b: bd, e: fondE, qty: nTot });
+      supports.push({ ref: 'K', name: 'Support de caisse (cornière 30 × 30 × 3)', sec: 'c30', len: Math.floor(Wc - backIn), qty: 2 * nTot });
+      supports.push({ ref: 'BT', name: 'Butée (chute de cornière 30 × 30 × 3)', sec: 'c30', len: 20, qty: 2 * nTot });
       Object.assign(d0, { sl: bd, bd: bd, bw: bw, bh: bh, fondE: fondE, supZ: zo.slice() });
-      hw.push({ name: n + ' poignées', short: 'Poignées de tiroir', key: 'poignee', price: 'la pièce', pq: n });
+      hw.push({ name: nTot + ' poignées', short: 'Poignées de tiroir', key: 'poignee', price: 'la pièce', pq: nTot });
     }
     const inox = /inox/i.test(metal.label || '') ? ' inox' : '';
     let cm = 0;
     supports.forEach(function (q) { cm += q.qty * (q.len + 2); });
     cm = Math.ceil(cm / 100) / 10;
-    if (ball) hw.push({ name: 'Plat 40 × 4' + inox + ' pour les ' + 2 * n + ' supports de ' + fmt(Math.floor(Wc)) + ' mm', short: 'Plat 40 × 4', qty: fmt(cm, 1) + ' m', key: 'plat 40', price: 'le mètre', pq: cm });
-    else hw.push({ name: 'Cornière 30×30×3' + inox + ' pour les ' + 2 * n + ' supports de ' + fmt(Math.floor(Wc)) + ' mm et les ' + 2 * n + ' butées', short: 'Cornière 30×30×3', qty: fmt(cm, 1) + ' m', key: 'corniere 30', price: 'le mètre', pq: cm });
+    if (ball) hw.push({ name: 'Plat 40 × 4' + inox + ' pour les ' + 2 * nTot + ' supports de ' + fmt(Math.floor(Wc - backIn)) + ' mm', short: 'Plat 40 × 4', qty: fmt(cm, 1) + ' m', key: 'plat 40', price: 'le mètre', pq: cm });
+    else hw.push({ name: 'Cornière 30×30×3' + inox + ' pour les ' + 2 * nTot + ' supports de ' + fmt(Math.floor(Wc - backIn)) + ' mm et les ' + 2 * nTot + ' butées', short: 'Cornière 30×30×3', qty: fmt(cm, 1) + ' m', key: 'corniere 30', price: 'le mètre', pq: cm });
     if (!weld) {
-      hw.push({ name: 'Écrous à sertir M6' + inox + ' pour les supports', short: 'Écrous à sertir M6', qty: 4 * n, key: 'sertir', price: 'la pièce', pq: 4 * n });
-      hw.push({ name: 'Vis M6 × 16' + inox + ' et rondelles pour les supports', short: 'Vis M6 × 16 et rondelles', qty: 4 * n, key: 'visM6', price: 'la pièce', pq: 4 * n });
-      if (!ball) hw.push({ name: 'Vis M5 × 12, rondelles et écrous freins pour les butées', short: 'Vis M5 et écrous freins (butées)', qty: 2 * n, key: 'visM5', price: 'la pièce', pq: 2 * n });
+      hw.push({ name: 'Écrous à sertir M6' + inox + ' pour les supports', short: 'Écrous à sertir M6', qty: 4 * nTot, key: 'sertir', price: 'la pièce', pq: 4 * nTot });
+      hw.push({ name: 'Vis M6 × 16' + inox + ' et rondelles pour les supports', short: 'Vis M6 × 16 et rondelles', qty: 4 * nTot, key: 'visM6', price: 'la pièce', pq: 4 * nTot });
+      if (!ball) hw.push({ name: 'Vis M5 × 12, rondelles et écrous freins pour les butées', short: 'Vis M5 et écrous freins (butées)', qty: 2 * nTot, key: 'visM5', price: 'la pièce', pq: 2 * nTot });
     }
     hw.push({ name: 'Vis à bois et colle pour assembler les caisses', info: true });
     drawerInfo = d0;
@@ -2221,22 +2284,40 @@ function computePlan(i) {
     if (!Number.isInteger(n) || n < 1 || n > 8) return { err: ['Tiroirs : un nombre entier entre 1 et 8.'] };
     const gap = 3, hf = (zone - (n + 1) * gap) / n;
     if (hf < 70) return { err: ['Tiroirs : trop nombreux pour cette hauteur (façade de ' + fmt(hf) + ' mm).'] };
-    const sl = Math.max(250, Math.min(600, Math.floor((Wc - fw - 20) / 50) * 50));
-    const bw = Lc - 2 * fw - 2 * 13;
+    if (nP && fw > lx + 0.01) return { err: ['Tiroirs sur plusieurs cases : le tube des cadres ne doit pas être plus large que les pieds (ou choisis les caisses « dans le cadre »).'] };
+    const sl = Math.max(250, Math.min(600, Math.floor((Wc - backIn - fw - 20) / 50) * 50));
+    if (sl + 18 + backIn > Wc) return { err: ['Tiroirs : profondeur trop faible pour des coulisses de 250 mm. Augmente la profondeur.'] };
+    const nTot = n * cells;
+    // Rails : un à chaque extrémité, et à chaque montant (un seul partagé, ou un de chaque côté si le montant est assez large).
+    // Quand le rail est en retrait de la face du pied ou du montant, une cale ramène la coulisse au ras : toutes les cases sont pareilles.
+    const out = Math.max(0, fw - lx), clear = cw - 2 * out;       // clear = entre les deux coulisses
+    const bw = clear - 2 * 13;
     if (bw < 150) return { err: ['Tiroirs : trop étroits (largeur utile ' + fmt(bw) + ' mm).'] };
-    panels.push({ ref: 'T1', name: 'Façade de tiroir', a: Lc - 2 * lx - 4, b: hf, e: 18, qty: n });
-    panels.push({ ref: 'T2', name: 'Côté de tiroir', a: sl, b: hf - 40, e: 15, qty: 2 * n });
-    panels.push({ ref: 'T3', name: 'Devant et derrière de tiroir', a: bw - 30, b: hf - 40, e: 15, qty: 2 * n });
-    panels.push({ ref: 'T4', name: 'Fond de tiroir', a: bw, b: sl, e: 8, qty: n });
-    hw.push({ name: n + ' paires de coulisses à billes de ' + sl + ' mm, vissées sur la face intérieure des rails (largeur entre rails : ' + fmt(Lc - 2 * fw) + ' mm, jeu de 13 mm par coulisse)', short: 'Coulisses à billes de ' + sl + ' mm', key: 'coulisse ' + sl, price: 'la paire', pq: n });
-    hw.push({ name: n + ' poignées', short: 'Poignées de tiroir', key: 'poignee', price: 'la pièce', pq: n });
+    const cales = [];
+    const cale = function (t, x, q) { if (t > 0.01) cales.push({ t: t, x: x, q: q }); };
+    cale(lx - fw, d + fw, 'R');
+    for (let k = 0; k < nP; k++) {
+      const x = px[k];
+      if (lx < 2 * fw) { cale((lx - fw) / 2, x + (lx + fw) / 2, 'R'); cale((lx - fw) / 2, x, 'L'); }
+    }
+    cale(lx - fw, d + Lc - lx, 'L');
+    panels.push({ ref: 'T1', name: 'Façade de tiroir', a: cw - 4, b: hf, e: 18, qty: nTot });
+    panels.push({ ref: 'T2', name: 'Côté de tiroir', a: sl, b: hf - 40, e: 15, qty: 2 * nTot });
+    panels.push({ ref: 'T3', name: 'Devant et derrière de tiroir', a: bw - 30, b: hf - 40, e: 15, qty: 2 * nTot });
+    panels.push({ ref: 'T4', name: 'Fond de tiroir', a: bw, b: sl, e: 8, qty: nTot });
+    hw.push({ name: nTot + ' paires de coulisses à billes de ' + sl + ' mm, vissées sur les rails (largeur entre les deux coulisses d\'un tiroir : ' + fmt(clear - 2 * 13) + ' mm, jeu de 13 mm par coulisse)', short: 'Coulisses à billes de ' + sl + ' mm', key: 'coulisse ' + sl, price: 'la paire', pq: nTot });
+    hw.push({ name: nTot + ' poignées', short: 'Poignées de tiroir', key: 'poignee', price: 'la pièce', pq: nTot });
+    const byT = {};
+    cales.forEach(function (c) { byT[c.t] = (byT[c.t] || 0) + n; });
+    const caleL = Math.floor(Wc - ly - Math.max(ly, Wc - 18 - sl));   // seulement entre les pieds : sur eux, la coulisse porte directement
+    Object.keys(byT).forEach(function (t) { hw.push({ name: byT[t] + ' cales de ' + dimTxt(Number(t)) + ' mm (plat ou bois) de ' + caleL + ' mm de long, entre le rail et la coulisse, pour que la coulisse arrive au ras du pied ou du montant', info: true }); });
     const railZ = [], slideZ = [];
     for (let k = 0; k < n; k++) {
       const zc = zFloor + gap + k * (hf + gap) + hf / 2;
       railZ.push(zc - fh / 2); slideZ.push(zc - 22.5);
     }
-    if (railZ[n - 1] + fh > topZ - 2) return { err: ['Tiroirs : le rail du tiroir du haut touche le cadre haut. Réduis le nombre de tiroirs ou la taille du tube.'] };
-    drawerInfo = { n: n, hf: hf, sl: sl, gap: gap, railZ: railZ, slideZ: slideZ };
+    if (railZ[n - 1] + fh > topDr - 2) return { err: ['Tiroirs : le rail du tiroir du haut touche le cadre haut. Réduis le nombre de tiroirs ou la taille du tube.'] };
+    drawerInfo = { n: n, hf: hf, sl: sl, gap: gap, railZ: railZ, slideZ: slideZ, railX: railX, cales: cales, out: out };
   } else if (fill === 'doors') {
     const nd = (Lc - 2 * lx) > 800 ? 2 : 1;
     const dh = doorH0 - 4, dw = (Lc - 2 * lx - 4 - (nd - 1) * 3) / nd;
@@ -2246,37 +2327,131 @@ function computePlan(i) {
     hw.push(nd + ' poignée' + (nd > 1 ? 's' : '') + ' ou serrure');
     drawerInfo = { nd: nd, dw: dw, dh: dh };
   }
-  if (i.closed) {
-    panels.push({ ref: 'J1', name: 'Joue latérale', a: Wc - 2 * ly, b: doorH0 || (topZ - 0), e: 10, qty: 2 });
-    panels.push({ ref: 'J2', name: 'Fond', a: Lc - 2 * lx, b: doorH0 || (topZ - 0), e: 8, qty: 1 });
+  // Côtés et fond : une planche ou une tôle par face (par-dessus le cadre) ou une par ouverture (dans le cadre)
+  let cladInfo = null;
+  if (clad) {
+    if (m < 1) return { err: ['Pour fermer les côtés ou le fond, prends au moins 2 niveaux : les panneaux se fixent sur le cadre du bas et le cadre du haut.'] };
+    const inox = /inox/i.test(metal.label || '') ? ' inox' : '';
+    const geo = [], byRef = {}, mine = [];
+    const extra = cladTole ? { metal: true, mat: 'Tôle ' + metal.label.charAt(0).toLowerCase() + metal.label.slice(1) } : {};
+    // un panneau posé en 3D ; les panneaux de même taille partagent le même repère
+    const put = function (base, name, a, b, x, y, z, dx, dy, dz) {
+      const list = byRef[base] = byRef[base] || [];
+      let q = list.filter(function (o) { return Math.abs(o.a - a) < 0.5 && Math.abs(o.b - b) < 0.5; })[0];
+      if (!q) { q = Object.assign({ ref: base + (list.length ? 'bcdefghij'.charAt(list.length - 1) : ''), name: name, a: a, b: b, e: cladT, qty: 0 }, extra); list.push(q); mine.push(q); panels.push(q); }
+      q.qty++;
+      geo.push({ ref: q.ref, x: x, y: y, z: z, dx: dx, dy: dy, dz: dz });
+    };
+    if (!cladIn) {
+      const h = Hl - zs[0];
+      if (cladSides) { [d - cladT, d + Lc].forEach(function (x) { put('J1', 'Côté (par-dessus le cadre)', Wc, h, x, d, zs[0], cladT, Wc, h); }); }
+      if (cladBack) { const a = Lc + (cladSides ? 2 * cladT : 0); put('J2', 'Fond (par-dessus le cadre)', a, h, d - (cladSides ? cladT : 0), d - cladT, zs[0], a, cladT, h); }
+    } else {
+      // ouvertures libres entre les tubes (et les tablettes), de bas en haut
+      const shT = shelves ? i.shelfE : 0;
+      const openings = function (withRails) {
+        const obst = zs.slice(1).map(function (z) { return [z, z + fh + shT]; });
+        if (withRails && drawerInfo && !drawerInfo.inside && fill === 'drawers') drawerInfo.railZ.forEach(function (z) { obst.push([z, z + fh]); });
+        obst.sort(function (a, b) { return a[0] - b[0]; });
+        const out = []; let z = zs[0] + fh + shT;
+        obst.forEach(function (o) { if (o[0] - z >= 30) out.push([z, o[0]]); z = Math.max(z, o[1]); });
+        if (topZ - z >= 30) out.push([z, topZ]);
+        return out;
+      };
+      if (cladSides) openings(true).forEach(function (o) {
+        const a = Math.floor(Wc - 2 * ly - 2), b = Math.floor(o[1] - o[0] - 2);
+        [d, d + Lc - cladT].forEach(function (x) { put('J1', 'Côté (dans le cadre)', a, b, x, d + ly + 1, o[0] + 1, cladT, a, b); });
+      });
+      if (cladBack) openings(false).forEach(function (o) {
+        const a = Math.floor(cw - 2), b = Math.floor(o[1] - o[0] - 2);
+        for (let k = 0; k < cells; k++) put('J2', 'Fond (dans le cadre)', a, b, d + lx + k * (cw + lx) + 1, d, o[0] + 1, a, cladT, b);
+      });
+    }
+    if (!geo.length) return { err: ['Côtés : il n\'y a pas d\'ouverture assez haute pour un panneau. Réduis le nombre de niveaux ou de tiroirs.'] };
+    const perim = mine.reduce(function (acc, q) { return acc + Math.max(4, Math.ceil(2 * (q.a + q.b) / (cladTole ? 150 : 200))) * q.qty; }, 0);
+    const nPat = mine.reduce(function (acc, q) { return acc + (Math.max(q.a, q.b) > 800 ? 6 : 4) * q.qty; }, 0);
+    const nailed = cladTole && bolt;
+    if (cladIn && (!cladTole || bolt)) {
+      const lm = Math.ceil(nPat * 32 / 100) / 10;
+      hw.push({ name: 'Plat 20 × 3' + inox + ' pour ' + nPat + ' pattes de 30 mm, ' + (bolt ? 'rivetées' : 'soudées') + ' dans le cadre, à ' + dimTxt(cladT) + ' mm de la face extérieure, pour tenir les panneaux', short: 'Plat 20 × 3', qty: fmt(lm, 1) + ' m', key: 'plat 20', price: 'le mètre', pq: lm });
+      hw.push({ name: cladTole ? 'Rivets pop Ø 4,8 pour les panneaux et les pattes' : 'Vis à bois 4 × ' + (cladT >= 15 ? 16 : 10) + ' pour fixer les panneaux sur les pattes', short: cladTole ? 'Rivets pop' : 'Vis à bois (panneaux)', qty: cladTole ? 2 * nPat : nPat, key: cladTole ? 'rivet' : 'vis panneau', price: 'la pièce', pq: cladTole ? 2 * nPat : nPat });
+    } else if (!cladTole) {
+      hw.push({ name: 'Vis autoperceuses à tête plate pour bois sur métal, tous les 200 mm environ', short: 'Vis autoperceuses bois/métal', qty: perim, key: 'vis autoperceuse', price: 'la pièce', pq: perim });
+    } else if (nailed) {
+      hw.push({ name: 'Rivets pop Ø 4,8, tous les 150 mm environ, pour les tôles', short: 'Rivets pop', qty: perim, key: 'rivet', price: 'la pièce', pq: perim });
+    } else hw.push({ name: 'Tôles des côtés et du fond : petits points de soudure tous les 150 mm environ (ou rivets)', info: true });
+    cladInfo = { sides: cladSides, back: cladBack, inside: cladIn, tole: cladTole, t: cladT, geo: geo, n: geo.length };
   }
-  const panelsKg = panels.reduce(function (a, q) { return a + q.a * q.b * q.e / 1e6 * ctp.density * q.qty; }, 0);
+  const panelsKg = panels.reduce(function (a, q) { return a + q.a * q.b * q.e / 1e6 * (q.metal ? metal.density : ctp.density) * q.qty; }, 0);
+
+  // Plateau, et ses rebords quand il est encastré
+  const plate = !hasPlate ? null : plateIn
+    ? { inside: true, a: Math.floor(Lc - 2 * fw - 2), b: Math.floor(Wc - 2 * fw - 2), z: plUnder ? topZ : H - e, under: plUnder }
+    : { inside: false, a: slope ? Math.round(Lp) : L, b: W, z: Hl, under: false };
+  const ledges = [];
+  if (plateIn) {
+    if (plate.a < 100 || plate.b < 100) return { err: ['Plateau encastré : l\'intérieur du cadre est trop petit.'] };
+    const xa = d, ya = d, xb = d + Lc, yb = d + Wc, z = plate.z - 3;
+    const add = function (ref, x, y, dx, dy) { if (dx >= 20 - 0.01 && dy >= 20 - 0.01) ledges.push({ ref: ref, x: x, y: y, z: z, dx: dx, dy: dy, dz: 3 }); };
+    // grands côtés, coupés autour des montants (rebord sous le tube) ou des traverses centrales (rebord dans le tube)
+    const cuts = [];
+    if (plUnder) px.forEach(function (x) { cuts.push([x, x + lx]); });
+    else for (let k = 1; k <= nCross; k++) { const c = d + Lc * k / (nCross + 1); cuts.push([c - fw / 2, c + fw / 2]); }
+    cuts.sort(function (a, b) { return a[0] - b[0]; });
+    const x0 = plUnder ? xa + lx : xa + fw, x1 = plUnder ? xb - lx : xb - fw;
+    [plUnder ? ya + fw - 8 : ya + fw, plUnder ? yb - fw - 12 : yb - fw - 20].forEach(function (y) {
+      let x = x0;
+      cuts.forEach(function (c) { add('RB', x, y, c[0] - x, 20); x = c[1]; });
+      add('RB', x, y, x1 - x, 20);
+    });
+    const sy0 = plUnder ? Math.max(ya + ly, ya + fw + 12) : ya + fw + 20, sy1 = plUnder ? Math.min(yb - ly, yb - fw - 12) : yb - fw - 20;
+    [plUnder ? xa + fw - 8 : xa + fw, plUnder ? xb - fw - 12 : xb - fw - 20].forEach(function (x) { add('RC', x, sy0, 20, sy1 - sy0); });
+    // une ligne de débit par longueur
+    const seen = {};
+    ledges.forEach(function (g) {
+      const len = Math.floor(Math.max(g.dx, g.dy)), key = g.ref + ' ' + len;
+      if (!seen[key]) {
+        const nth = Object.keys(seen).filter(function (k) { return k.indexOf(g.ref + ' ') === 0; }).length;
+        seen[key] = { ref: g.ref + (nth ? nth + 1 : ''), name: 'Rebord du plateau, ' + (g.ref === 'RB' ? 'dans la longueur' : 'dans la profondeur') + ' (plat 20 × 3)', sec: 'p20', len: len, qty: 0 };
+        supports.push(seen[key]);
+      }
+      seen[key].qty++;
+      g.ref = seen[key].ref;
+    });
+    const lmm = ledges.reduce(function (acc, g) { return acc + Math.max(g.dx, g.dy); }, 0), lm = Math.ceil((lmm + 2 * ledges.length) / 100) / 10;
+    hw.push({ name: 'Plat 20 × 3' + (/inox/i.test(metal.label || '') ? ' inox' : '') + ' pour les rebords du plateau (' + (bolt ? 'rivetés' : 'soudés') + ')', short: 'Plat 20 × 3', qty: fmt(lm, 1) + ' m', key: 'plat 20', price: 'le mètre', pq: lm });
+    if (bolt) { const nr = Math.max(ledges.length * 2, Math.ceil(lmm / 150)); hw.push({ name: 'Rivets pop Ø 4,8 pour les rebords du plateau', short: 'Rivets pop', qty: nr, key: 'rivet', price: 'la pièce', pq: nr }); }
+    if (isMetalPlate(i.matType)) hw.push({ name: 'Plateau en tôle encastré : points de soudure (ou rivets) tous les 150 mm environ, à ras du cadre', info: true });
+    else { const nv = Math.max(4, Math.ceil(lmm / 250)), vl = e >= 30 ? 25 : e >= 20 ? 16 : e >= 12 ? 12 : 10; hw.push({ name: 'Vis à bois 4 × ' + vl + ', par le dessous à travers les rebords (perce le plat à 5 mm)', short: 'Vis à bois (plateau)', qty: nv, key: 'vis plateau', price: 'la pièce', pq: nv }); }
+  }
 
   // Poids
   const kgPerM = frSp.kgm;
   const tubeKg = items.reduce(function (a, it) { return a + it.len / 1000 * kgmOf(it.prof); }, 0);
-  const topKg = hasPlate ? Lp * W * e / 1e6 * mat.density : 0;
+  const topKg = hasPlate ? (plateIn ? plate.a * plate.b : Lp * W) * e / 1e6 * mat.density : 0;
   const shelfArea = Lc * Wc - (4 + 2 * nP) * lx * ly;
   const shelfKg = shelves ? m * shelfArea * i.shelfE / 1e6 * mat.density : 0;
 
   // Soudure : 4 joints à 45° (cadre haut, tour complet du tube), 4 pieds soudés sous les angles,
   // cadres bas en bout à bout contre les pieds (8 joints par cadre), traverses centrales.
   const miterJoints = 4, legJoints = 4 + 2 * nP, buttJoints = m * (4 * cells + 4) + 2 * nP * m;
-  const railJoints = inside ? 2 * nT : 4 * nDr;
+  const railJoints = inside ? 2 * nT * cells : 2 * railX.length * nDr;
   // supports soudés : un joint à chaque bout sur les pieds (et un par butée)
-  const supWeld = drawerInfo && drawerInfo.inside && drawerInfo.weld ? 4 * drawerInfo.n + (drawerInfo.ball ? 0 : 2 * drawerInfo.n) : 0;
+  const nBox = drawerInfo && drawerInfo.inside ? drawerInfo.n * cells : 0;
+  const supWeld = nBox && drawerInfo.weld ? 4 * nBox + (drawerInfo.ball ? 0 : 2 * nBox) : 0;
   const joints = miterJoints + legJoints + buttJoints + 2 * nCross + railJoints + supWeld;
   const weldMm = miterJoints * (2 * SQ2 * fw + 2 * fh) + legJoints * 2 * (lx + ly) + (buttJoints + 2 * nCross + railJoints) * 2 * (fw + fh) +
-    (supWeld ? 4 * drawerInfo.n * 60 + (drawerInfo.ball ? 0 : 2 * drawerInfo.n * 40) : 0);
+    (supWeld ? 4 * nBox * 60 + (drawerInfo.ball ? 0 : 2 * nBox * 40) : 0) +
+    (bolt ? 0 : ledges.reduce(function (a, g) { return a + Math.max(g.dx, g.dy) / 150 * 30; }, 0));   // rebords : cordons de 30 mm tous les 150
   // poids des supports (section en mm² × longueur × densité)
-  const supKg = supports.reduce(function (a, q) { return a + (q.sec === 'p40' ? 160 : 171) * q.len * q.qty * metal.density / 1e6; }, 0);
+  const supKg = supports.reduce(function (a, q) { return a + (q.sec === 'p40' ? 160 : q.sec === 'p20' ? 60 : 171) * q.len * q.qty * metal.density / 1e6; }, 0);
   // Montage vissé : une équerre sous chaque bout de tube, 4 plats d'angle pour le cadre haut
   const holes = Math.min(lx, fw) >= 40 ? 2 : 1;
   const br = { n: 4 + 8 + 4 * nP + buttJoints + 2 * nCross + railJoints + (sub ? sub.br.n : 0), holes: holes, arm: fw >= 30 ? 30 : 20, len: Math.min(fw, lx) };
   br.screws = br.n * 2 * holes;
 
   const plateIsSteel = isMetalPlate(i.matType);
-  const bracketsTop = (plateIsSteel || !hasPlate) ? 0 : (L > 1500 ? 8 : 6);
+  const bracketsTop = (plateIsSteel || !hasPlate || plateIn) ? 0 : (L > 1500 ? 8 : 6);
   const bracketsShelf = (plateIsSteel || !shelves) ? 0 : 4 * m;
 
   // Charges indicatives (kg, réparties)
@@ -2331,6 +2506,14 @@ function computePlan(i) {
     if (q.n >= 3) checks.push({ level: 'warn', text: 'Meuble à ' + q.n + ' tiroirs : fixe-le au mur. Plusieurs tiroirs ouverts et chargés peuvent le faire basculer.' });
     if (!q.weld && !bolt) checks.push({ level: 'info', text: 'Supports vissés : vérifie que la paroi du tube convient à tes écrous à sertir M6 (c\'est écrit sur la boîte).' });
   } else if (fill === 'drawers') checks.push({ level: 'info', text: 'Tiroirs : la charge dépend de la coulisse choisie (30 à 45 kg en général). Prends des coulisses dont la longueur correspond à la profondeur calculée et monte-les parallèles, au niveau.' });
+  if (plateIn) checks.push({ level: 'info', text: 'Plateau encastré : ' + fmt(plate.a) + ' × ' + fmt(plate.b) + ' mm (1 mm de jeu de chaque côté). Mesure l\'intérieur du cadre après soudure avant de couper : la soudure déforme un peu.' + (plUnder && fh - e > 0.01 ? ' Le plateau sera ' + dimTxt(fh - e) + ' mm sous le dessus du cadre.' : '') + (plate.under ? ' Il est aussi épais que le tube : les rebords se soudent sous le cadre.' : '') });
+  if (cladInfo) {
+    if (!cladInfo.inside) {
+      if (hasPlate && !plateIn) { if (cladT > d) checks.push({ level: 'info', text: 'Les panneaux dépassent du plateau de ' + dimTxt(cladT - d) + ' mm. Augmente le débord si tu veux qu\'ils soient cachés dessous.' }); }
+      else checks.push({ level: 'info', text: 'Panneaux par-dessus le cadre : le meuble fait ' + fmt(L + (cladSides ? 2 * cladT : 0)) + ' × ' + fmt(W + (cladBack ? cladT : 0)) + ' mm hors tout.' });
+    } else checks.push({ level: 'info', text: 'Panneaux dans le cadre : 1 mm de jeu prévu de chaque côté. Mesure chaque ouverture après soudure avant de couper.' });
+    if (cladTole) checks.push({ level: 'info', text: 'Tôle fine : ' + (bolt ? '' : 'soude par petits points, jamais en cordon continu, sinon elle gondole. ') + 'Ébavure tous les bords, ils coupent.' });
+  }
   if (!hasPlate && !bolt) checks.push({ level: 'ok', text: 'Sans plateau : le cadre haut à 45° reste soudé sur les pieds. Il ferme le haut des tubes, aucun bout n\'est ouvert à l\'air libre. Meule les joints à ras sur le dessus.' });
   return {
     err: [], warn: warn, red: red, hasPlate: hasPlate, metal: metal, checks: checks, kind: i.kind, heavy: !!i.heavy,
@@ -2340,7 +2523,7 @@ function computePlan(i) {
     metalName: metal.label || '', color: i.color || 'brut', colorX: i.colorX || '', woodC: i.woodC || 'nat', postZ: postZ, sinT: sinT, slope: slope, H2: slope ? i.H2 : H, theta: theta, tanT: tanT, cosT: cosT, Ls: Ls, Lp: Lp, zf0: slope ? zf(0) : 0, nCross: nCross, legCut: legCut, pieces: pieces, bars: bars, barLen: barLen,
     totalLen: totalLen, waste: waste, kgPerM: kgPerM, tubeKg: tubeKg, topKg: topKg, shelfKg: shelfKg,
     totalKg: tubeKg + topKg + shelfKg + panelsKg + supKg + (sub ? sub.shelfKg : 0), supports: supports, joints: joints + (sub ? sub.joints : 0), weldM: weldMm / 1000 + (sub ? sub.weldM : 0),
-    panels: panels, hw: hw, fill: fill, fillInfo: drawerInfo, sub: sub, panelsKg: panelsKg, zFloor: zFloor, doorH0: doorH0,
+    panels: panels, hw: hw, fill: fill, fillInfo: drawerInfo, sub: sub, panelsKg: panelsKg, zFloor: zFloor, doorH0: doorH0, plate: plate, ledges: ledges, clad: cladInfo,
     bracketsTop: bracketsTop, bracketsShelf: bracketsShelf, levels: levels, minClear: minClear,
     loadTop: loadTop, loadShelf: loadShelf, shelfArea: shelfArea,
     matType: i.matType, matLabel: mat.label, kerf: kerf, wall: ratio > 2 && i.kind === 'storage' || ratio > 3
@@ -2437,29 +2620,34 @@ function buildBoxes(p) {
     }
   });
   if (!p.slope) {
-    for (let k = 1; k <= p.nCross; k++) add('F', d + Lc * k / (p.nCross + 1) - fw / 2, ya + fw, topZ, fw, Wc - 2 * fw, fh, 'rail', 'tube');
-    if (p.hasPlate) add('PL', 0, 0, Hl, p.L, p.W, p.e, 'plate', pk, true);
+    const zF = p.plate && p.plate.inside ? p.plate.z - fh : topZ;   // sous un plateau encastré, la traverse descend
+    for (let k = 1; k <= p.nCross; k++) add('F', d + Lc * k / (p.nCross + 1) - fw / 2, ya + fw, zF, fw, Wc - 2 * fw, fh, 'rail', 'tube');
+    if (p.plate && p.plate.inside) add('PL', xa + fw + 1, ya + fw + 1, p.plate.z, p.plate.a, p.plate.b, p.e, 'plate', pk, true);
+    else if (p.hasPlate) add('PL', 0, 0, Hl, p.L, p.W, p.e, 'plate', pk, true);
   }
-  if (p.fill === 'drawers' && p.fillInfo.inside) {
-    const f = p.fillInfo, x1 = xa + lx, x2 = xb - lx, yf = yb - f.ret;
+  // rebords du plateau encastré, panneaux des côtés et du fond
+  (p.ledges || []).forEach(function (g) { add(g.ref, g.x, g.y, g.z, g.dx, g.dy, g.dz, 'support', 'tube'); });
+  if (p.clad) p.clad.geo.forEach(function (g) { add(g.ref, g.x, g.y, g.z, g.dx, g.dy, g.dz, 'plate', p.clad.tole ? 'steel' : 'wood'); });
+  if (p.fill === 'drawers' && p.fillInfo.inside) cellX.forEach(function (x1) {
+    const f = p.fillInfo, x2 = x1 + p.cw, yf = yb - f.ret, y0 = ya + f.back, run = p.Wc - f.back;
     const last = function () { return boxes[boxes.length - 1]; };
-    if (f.rail) for (let k = 1; k < f.n; k++) add('V', x1, yb - fw, f.zo[k] - fh, p.Lc - 2 * lx, fw, fh, 'rail', 'tube');
+    if (f.rail) for (let k = 1; k < f.n; k++) add('V', x1, yb - fw, f.zo[k] - fh, p.cw, fw, fh, 'rail', 'tube');
     for (let k = 0; k < f.n; k++) {
       const z = f.zo[k], sz = f.supZ[k];
       [1, -1].forEach(function (side) {
         const at = function (off, w) { return side > 0 ? x1 + off : x2 - off - w; };   // à gauche, puis en miroir à droite
         if (f.ball) {
-          add('K', at(0, 4), ya, sz, 4, p.Wc, 40, 'support', 'tube');
+          add('K', at(0, 4), y0, sz, 4, run, 40, 'support', 'tube');
           add('CO', at(4, 13), yf - 18 - f.sl, f.slideZ[k], 13, f.sl, 45, 'slide', 'slide');
           return;
         }
         // cornière : aile à plat sous la caisse, aile debout contre les pieds
-        add('K', at(0, 30), ya, z, 30, p.Wc, 3, 'support', 'tube');
+        add('K', at(0, 30), y0, z, 30, run, 3, 'support', 'tube');
         const flat = last();
-        add('K', at(0, 3), ya, z + 3, 3, p.Wc, 27, 'support', 'tube');
+        add('K', at(0, 3), y0, z + 3, 3, run, 27, 'support', 'tube');
         last().skipStep = true;
         const x0 = x1, pr = [[x0, z], [x0 + 30, z], [x0 + 30, z + 3], [x0 + 3, z + 3], [x0 + 3, z + 30], [x0, z + 30]];
-        flat.ell = { axis: 'y', pts: side > 0 ? pr : pr.map(function (q) { return [x1 + x2 - q[0], q[1]]; }), from: ya, to: yb };
+        flat.ell = { axis: 'y', pts: side > 0 ? pr : pr.map(function (q) { return [x1 + x2 - q[0], q[1]]; }), from: y0, to: yb };
         // butée : bout de cornière posé derrière la caisse
         const ys = yf - f.bd - 1;
         add('BT', at(4, 20), ys - 30, z + 3, 20, 30, 3, 'support', 'tube');
@@ -2480,15 +2668,19 @@ function buildBoxes(p) {
         add('PX', x1 + 6, yf - 18, z + 2, f.fw2, 18, f.fh2, 'plate', 'wood');
       } else add('PX', bx, yf - 18, wz, f.bw, 18, wh, 'plate', 'wood');
     }
-  } else if (p.fill === 'drawers') {
+  });
+  else if (p.fill === 'drawers') {
     const f = p.fillInfo;
     for (let k = 0; k < f.n; k++) {
-      add('R', xa, ya + ly, f.railZ[k], fw, p.Wc - 2 * ly, fh, 'rail', 'tube');
-      add('R', xb - fw, ya + ly, f.railZ[k], fw, p.Wc - 2 * ly, fh, 'rail', 'tube');
-      add('CO', xa + fw, yb - f.sl, f.slideZ[k], 13, f.sl, 45, 'slide', 'slide');
-      add('CO', xb - fw - 13, yb - f.sl, f.slideZ[k], 13, f.sl, 45, 'slide', 'slide');
+      f.railX.forEach(function (x) { add('R', x, ya + ly, f.railZ[k], fw, p.Wc - 2 * ly, fh, 'rail', 'tube'); });
+      const yc = Math.max(ya + ly, yb - 18 - f.sl);
+      f.cales.forEach(function (c) { add('CL', c.x, yc, f.slideZ[k], c.t, yb - ly - yc, 45, 'slide', 'slide'); });
+      cellX.forEach(function (x) {
+        add('CO', x + f.out, yb - 18 - f.sl, f.slideZ[k], 13, f.sl, 45, 'slide', 'slide');
+        add('CO', x + p.cw - f.out - 13, yb - 18 - f.sl, f.slideZ[k], 13, f.sl, 45, 'slide', 'slide');
+      });
     }
-    for (let k = 0; k < f.n; k++) add('PX', xa + lx + 2, yb - 18, p.zFloor + f.gap + k * (f.hf + f.gap), p.Lc - 2 * lx - 4, 18, f.hf, 'plate', 'wood');
+    for (let k = 0; k < f.n; k++) cellX.forEach(function (x) { add('PX', x + 2, yb - 18, p.zFloor + f.gap + k * (f.hf + f.gap), p.cw - 4, 18, f.hf, 'plate', 'wood'); });
   } else if (p.fill === 'doors') {
     const f = p.fillInfo;
     for (let k = 0; k < f.nd; k++) add('PX', xa + lx + 2 + k * (f.dw + 3), yb - 18, p.zs[0] + 2, f.dw, 18, f.dh, 'plate', 'wood');
@@ -2509,11 +2701,12 @@ const packPanels = function (items, sw, sh, kerf) {
     for (let k = 0; k < q.qty; k++) {
       const lo = Math.min(q.a, q.b), hi = Math.max(q.a, q.b);
       if (hi > Math.max(sw, sh) || lo > Math.min(sw, sh)) { if (!oversize.some(function (o) { return o.ref === q.ref; })) oversize.push({ ref: q.ref, name: q.name, a: q.a, b: q.b }); continue; }
-      (groups[q.e] = groups[q.e] || []).push({ ref: q.ref, w: hi, h: lo });
+      const key = q.e + '|' + (q.mat || '');   // une feuille ne mélange ni épaisseurs ni matières
+      (groups[key] = groups[key] || []).push({ ref: q.ref, w: hi, h: lo, mat: q.mat || '' });
     }
   });
   const sheets = [];
-  Object.keys(groups).sort(function (x, y) { return Number(y) - Number(x); }).forEach(function (eKey) {
+  Object.keys(groups).sort(function (x, y) { return parseFloat(y) - parseFloat(x); }).forEach(function (eKey) {
     const list = groups[eKey].sort(function (x, y) { return (y.w * y.h) - (x.w * x.h) || y.w - x.w; });
     const mine = [];
     list.forEach(function (it) {
@@ -2544,7 +2737,7 @@ const packPanels = function (items, sw, sh, kerf) {
         }
       }
       if (!placed) {
-        const sht = { e: Number(eKey), pieces: [], rows: [], y: 0 };
+        const sht = { e: parseFloat(eKey), mat: it.mat, pieces: [], rows: [], y: 0 };
         const w = it.w <= sw ? it.w : it.h, h = it.w <= sw ? it.h : it.w;
         sht.rows.push({ y: 0, h: h, x: w + kerf });
         sht.pieces.push({ ref: it.ref, x: 0, y: 0, w: w, h: h });
@@ -2582,9 +2775,9 @@ const dxfFromPack = function (pack, sw, sh) {
 
 // Pièces à découper dans des panneaux : panneaux du plan, plus plateau et tablettes si ce sont des panneaux
 const sheetItems = function (p) {
-  const items = p.panels.map(function (q) { return { ref: q.ref, name: q.name, a: q.a, b: q.b, e: q.e, qty: q.qty }; });
+  const items = p.panels.map(function (q) { return { ref: q.ref, name: q.name, a: q.a, b: q.b, e: q.e, qty: q.qty, metal: q.metal, mat: q.mat }; });
   if (p.matType === 'ctp' || isMetalPlate(p.matType)) {
-    if (p.hasPlate) items.push({ ref: 'PL', name: 'Plateau', a: p.slope ? Math.round(p.Lp) : p.L, b: p.W, e: p.e, qty: 1 });
+    if (p.hasPlate) items.push({ ref: 'PL', name: 'Plateau', a: p.plate.a, b: p.plate.b, e: p.e, qty: 1 });
     if (p.shelves && p.m > 0) items.push({ ref: 'TB', name: 'Tablette', a: p.Lc, b: p.Wc, e: p.shelfE, qty: p.m });
   }
   return items;
@@ -2997,13 +3190,14 @@ function furnSheet(p) {
     if (q.ang) { (q.prof === 'leg' ? gl : gf).pcs.push({ rep: q.ref, name: q.name, qty: q.qty, L: q.len, Lmin: q.len2, a1: 0, a2: q.ang, s1: '', s2: 'bot', face: q.face, w: q.face, sym: 'all' }); return; }
     (q.prof === 'leg' ? gl : gf).pcs.push({ rep: q.ref, name: q.name, qty: q.qty, L: q.len, Lmin: m ? q.inner : null, a1: m ? 45 : 0, a2: m ? 45 : 0, s1: m ? 'bot' : '', s2: m ? 'bot' : '', face: m && !p.fr.sq ? p.fw : null, w: m ? p.fw : 0, sym: 'all' });
   });
-  const plates = isMetalPlate(p.matType) ? sheetItems(p).filter(function (q) { return q.ref === 'PL' || q.ref === 'TB'; }).map(function (q) { return { rep: q.ref, name: q.name, qty: q.qty, a: q.a, b: q.b, t: q.e, holes: '', mat: p.matLabel }; }) : [];
+  const plates = sheetItems(p).filter(function (q) { return q.metal || (isMetalPlate(p.matType) && (q.ref === 'PL' || q.ref === 'TB')); }).map(function (q) { return { rep: q.ref, name: q.name, qty: q.qty, a: q.a, b: q.b, t: q.e, holes: '', mat: q.mat || p.matLabel }; });
   const bins = function (pf) { return p.bars.filter(function (b) { return !p.twoProf || b.prof === pf; }).map(function (b) { return { used: b.used, items: b.items.map(function (it) { return { rep: it.ref, L: it.len }; }) }; }); };
   gl.bins = bins('leg'); if (p.twoProf) gf.bins = bins('fr');
   const nm = current ? current.name : 'Meuble';
   const hTxt = fmt(p.H) + (p.slope ? '/' + fmt(p.H2) : '');
   if (p.bolt) plates.push({ rep: 'EQ', name: 'Équerres à couper dans la cornière ' + p.br.arm + '×' + p.br.arm + '×3', qty: p.br.n, a: p.br.len, b: p.br.arm, t: 3, holes: p.br.holes + ' trou(s) Ø 6,5 par aile', mat: 'cornière' });
   (p.supports || []).forEach(function (q) {
+    if (q.sec === 'p20') { plates.push({ rep: q.ref, name: q.name, qty: q.qty, a: q.len, b: 20, t: 3, holes: isMetalPlate(p.matType) ? '' : 'trous Ø 5 tous les 250 mm environ (vis du plateau)', mat: 'plat' }); return; }
     const bt = q.ref === 'BT', scr = p.fillInfo && !p.fillInfo.weld;
     plates.push({ rep: q.ref, name: q.name, qty: q.qty, a: q.len, b: q.sec === 'p40' ? 40 : 30, t: q.sec === 'p40' ? 4 : 3, holes: bt ? (scr ? '1 trou Ø 5,5' : '') : [scr ? '2 trous Ø 6,5 aux bouts' : '', scr && !p.fillInfo.ball ? '1 trou Ø 5,5 pour la butée' : '', p.fillInfo.ball ? 'trous M4 taraudés d\'après la coulisse' : ''].filter(Boolean).join(', '), mat: q.sec === 'p40' ? 'plat' : 'cornière' });
   });
@@ -3095,7 +3289,7 @@ const MODELS = [
     norms: ['t1730', 's14749'] },
   { id: 'armoire-portes', cat: 'garage', name: 'Armoire à portes', kind: 'storage', heavy: true, hint: [1700, 2100],
     desc: 'Armoire haute fermée par des portes, avec tablettes intérieures.',
-    v: { L: 1000, W: 500, H: 1900, e: 22, d: 0, sec: '40:3', levels: 4, shelves: true, shelfE: 22, zb: 100, mat: 'ctp', fill: 'doors', closed: true },
+    v: { L: 1000, W: 500, H: 1900, e: 22, d: 0, sec: '40:3', levels: 4, shelves: true, shelfE: 22, zb: 100, mat: 'ctp', fill: 'doors', clad: 'all', cladPos: 'on' },
     norms: ['s14749', 's16122', 's15939'] },
   { id: 'etagere-etabli', cat: 'garage', name: 'Établi + étagère haute', kind: 'table', heavy: true, hint: [850, 950],
     desc: 'Établi avec un module haut à tablettes posé sur le plateau, côté mur.',
@@ -3485,7 +3679,8 @@ function selectModel(id) {
   el('zb').value = v.zb; el('mat').value = v.mat; el('topPlate').checked = true; el('metal').value = 's235';
   el('asm').value = 'weld'; el('feet').value = 'plain'; el('wheelH').value = 100; el('cells').value = '1'; el('zlist').value = '';
   el('slope').checked = false; el('H2').value = Math.max(300, Math.round(v.H * 0.6 / 10) * 10); el('color').value = 'brut'; el('woodC').value = 'nat';
-  el('fill').value = v.fill || 'none'; el('fillN').value = v.fillN || 3; el('closed').checked = !!v.closed;
+  el('fill').value = v.fill || 'none'; el('fillN').value = v.fillN || 3;
+  el('clad').value = v.clad || ''; el('cladMat').value = v.cladMat || 'ctp10'; el('cladPos').value = v.cladPos || 'on'; el('plPos').value = 'on';
   el('drStyle').value = 'front'; el('drGuide').value = 'angle'; el('drFix').value = 'weld'; el('drRail').checked = true;
   el('upOn').checked = !!v.up; el('Hu').value = v.up ? v.up.H : 1000; el('Wu').value = v.up ? v.up.W : 300; el('levU').value = v.up ? v.up.levels : 3;
   try { location.hash = m.id; } catch (err) { /* sans effet dans certains cadres */ }
@@ -3511,7 +3706,7 @@ function readInputs() {
     metal: readMetal(), metalKey: el('metal').value, adj: el('feet').value === 'adj', feet: el('feet').value, topPlate: el('topPlate').checked,
     asm: el('asm').value, wheelH: parseFloat(el('wheelH').value), cells: parseInt(el('cells').value, 10), zlist: el('zlist').value,
     slope: el('slope').checked, H2: parseFloat(el('H2').value), color: el('color').value, colorX: el('colorX').value, woodC: el('woodC').value,
-    fill: el('fill').value, fillN: parseInt(el('fillN').value, 10), closed: el('closed').checked,
+    fill: el('fill').value, fillN: parseInt(el('fillN').value, 10), clad: el('clad').value, cladMat: el('cladMat').value, cladPos: el('cladPos').value, plPos: el('plPos').value,
     drStyle: el('drStyle').value, drGuide: el('drGuide').value, drFix: el('drFix').value, drRail: el('drRail').checked,
     up: { on: el('upOn').checked, H: parseFloat(el('Hu').value), W: parseFloat(el('Wu').value), levels: parseInt(el('levU').value, 10) },
     matType: el('mat').value,
@@ -3732,7 +3927,7 @@ function furnDims(p, st) {
     v(F, p.L + o(c), p.H, HT, 'module haut ' + fmt(p.sub.H));
     c++;
   }
-  if (p.hasPlate && p.e > 0 && !p.slope) v(F, p.L + o(c), p.H - p.e, p.H, 'plateau ' + fmt(p.e));
+  if (p.hasPlate && !p.plate.inside && p.e > 0 && !p.slope) v(F, p.L + o(c), p.H - p.e, p.H, 'plateau ' + fmt(p.e));
   /* vue de dessus : y vers le bas */
   h(T, p.W + o(0), 0, p.L, 'longueur ' + fmt(p.L));
   let rr = 1;
@@ -3838,7 +4033,7 @@ function paintNeed(p) {
   const per = { leg: 2 * (p.leg.hi + p.leg.lo), fr: 2 * (p.fr.hi + p.fr.lo) };
   let m2 = 0;
   p.pieces.forEach(function (q) { m2 += q.len * q.qty * (per[q.prof] || per.fr) / 1e6; });
-  (p.supports || []).forEach(function (q) { m2 += q.len * q.qty * (q.sec === 'p40' ? 88 : 120) / 1e6; });
+  (p.supports || []).forEach(function (q) { m2 += q.len * q.qty * (q.sec === 'p40' ? 88 : q.sec === 'p20' ? 46 : 120) / 1e6; });
   const l = function (x) { return Math.ceil(x * 4) / 4; };
   return { m2: m2, primer: l(m2 / 10), paint: l(2 * m2 / 10) };
 }
@@ -3854,13 +4049,14 @@ function hardware(p) {
   });
   const matName = p.matLabel.toLowerCase();
   if (p.hasPlate) {
-    const a = (p.slope ? Math.round(p.Lp) : p.L), m2 = a * p.W / 1e6;
-    row('Plateau : ' + matName + ', ' + fmt(a) + ' × ' + fmt(p.W) + ' mm, ép. ' + fmt(p.e) + ' mm', { key: 'm2 ' + p.matType + ' ' + p.e, price: 'le m²', pq: m2, unit: 'm²' });
+    const a = p.plate.a, b = p.plate.b, m2 = a * b / 1e6;
+    row('Plateau : ' + matName + ', ' + fmt(a) + ' × ' + fmt(b) + ' mm' + (p.plate.inside ? ' (dans le cadre)' : '') + ', ép. ' + fmt(p.e) + ' mm', { key: 'm2 ' + p.matType + ' ' + p.e, price: 'le m²', pq: m2, unit: 'm²' });
   }
   if (p.shelves && p.m > 0) row(p.m + ' tablette' + (p.m > 1 ? 's' : '') + ' : ' + matName + ', ' + fmt(p.Lc) + ' × ' + fmt(p.Wc) + ' mm, ép. ' + fmt(p.shelfE) + ' mm, encoches de ' + fmt(p.lx) + ' × ' + fmt(p.ly) + ' mm aux pieds' + (p.nP ? ' et aux montants' : ''), { key: 'm2 ' + p.matType + ' ' + p.shelfE, price: 'le m²', pq: p.m * p.Lc * p.Wc / 1e6, unit: 'm²' });
-  const panE = {};
-  p.panels.forEach(function (q) { panE[q.e] = (panE[q.e] || 0) + q.a * q.b * q.qty / 1e6; });
+  const panE = {}, panT = {};
+  p.panels.forEach(function (q) { const o = q.metal ? panT : panE; o[q.e] = (o[q.e] || 0) + q.a * q.b * q.qty / 1e6; });
   Object.keys(panE).forEach(function (e) { row('Panneaux de contreplaqué ' + e + ' mm (voir « Panneaux »)', { key: 'm2 ctp ' + e, price: 'le m²', pq: panE[e], unit: 'm²' }); });
+  Object.keys(panT).forEach(function (e) { const n = 'Tôle ' + p.metalName.charAt(0).toLowerCase() + p.metalName.slice(1) + ' ' + String(e).replace('.', ',') + ' mm'; row(n + ' pour les côtés et le fond (voir « Panneaux »)', { key: 'tole ' + p.metalName + ' ' + e, short: n, price: 'le m²', pq: panT[e], unit: 'm²' }); });
   const patte = p.bracketsTop + p.bracketsShelf;
   if (patte) row('Pattes de fixation', { qty: patte, key: 'patte', price: 'la pièce', pq: patte });
   if (patte) row('Vis à bois pour les pattes', { qty: patte * 2 });
@@ -3910,13 +4106,17 @@ function montage(p) {
   const posts = refs.filter(function (r) { return /^P\d*$/.test(r) && r !== 'PL'; });
   const fromFoot = function (z) { return fmt(z - f); };
   const inb = p.fill === 'drawers' && p.fillInfo.inside ? p.fillInfo : null;
+  const nBox = inb ? inb.n * p.cells : 0;
+  const ledgeRefs = (p.ledges || []).map(function (g) { return g.ref; }).filter(function (r, k, A) { return A.indexOf(r) === k; });
+  const cladRefs = p.clad ? p.clad.geo.map(function (g) { return g.ref; }).filter(function (r, k, A) { return A.indexOf(r) === k; }) : [];
+  const caseTxt = p.nP ? ' Fais la même chose dans chaque case.' : '';
   // pose des supports de caisses, soudés ou vissés
   const supStep = function () {
     const zs = inb.supZ.map(fromFoot).join(', ');
     const stop = inb.ball ? '' : ' Pose ensuite les butées BT sur les supports, derrière la place de chaque caisse : face de la butée à ' + fmt(inb.ret + inb.bd + 1) + ' mm du devant du cadre.';
     step('Les supports de caisses' + (inb.ball ? '' : ' et les butées'), (inb.ball ? 'Avant de poser les supports K, présente la coulisse sur chacun, marque ses trous, perce et taraude à M4. ' : '') + (inb.weld
-      ? 'Soude un support K de chaque côté, sur la face intérieure du pied avant et du pied arrière, bouts au ras des pieds.'
-      : 'Perce chaque support à 6,5 mm aux deux bouts, marque les pieds à travers, perce à 9 mm dans une seule paroi, pose les écrous à sertir M6 et visse un support K de chaque côté.') +
+      ? 'Soude un support K de chaque côté, sur la face intérieure du pied avant et du pied arrière' + (p.nP ? ' (ou des montants)' : '') + ', ' + (inb.back ? 'en laissant ' + dimTxt(inb.back) + ' mm libres à l\'arrière pour le fond.' : 'bouts au ras des pieds.')
+      : 'Perce chaque support à 6,5 mm aux deux bouts, marque les pieds à travers, perce à 9 mm dans une seule paroi, pose les écrous à sertir M6 et visse un support K de chaque côté.' + (inb.back ? ' Laisse ' + dimTxt(inb.back) + ' mm libres à l\'arrière pour le fond.' : '')) + caseTxt +
       ' Dessous des supports à ' + zs + ' mm du bas du tube du pied. Vérifie au niveau, d\'avant en arrière et de gauche à droite.' +
       (inb.ball ? '' : ' L\'aile à plat est en bas, vers l\'intérieur.') + stop + (!inb.weld && !inb.ball ? ' Visse-les (vis M5).' : ''), has(['K', 'BT']));
   };
@@ -3925,7 +4125,8 @@ function montage(p) {
     (p.slope ? ' Les pieds A et A2' + (p.nP ? ' et les montants P' : '') + ' ont le haut coupé en biais à ' + fmt(p.theta, 1) + '° : la grande longueur est du côté haut.' : '') +
     (!p.bolt && (p.feet === 'wheels' || p.feet === 'plates') ? ' Coupe aussi les ' + (p.feet === 'wheels' ? 4 : floorPosts(p)) + ' platines 100 × 100 × 5.' : '') +
     (p.bolt ? ' Coupe les ' + p.br.n + ' équerres de ' + fmt(p.br.len) + ' mm dans la cornière ' + p.br.arm + '×' + p.br.arm + '×3 et ébavure-les.' : '') +
-    (inb ? ' Coupe les ' + 2 * inb.n + ' supports K de ' + fmt(Math.floor(p.Wc)) + ' mm dans ' + (inb.ball ? 'le plat 40 × 4.' : 'la cornière 30×30×3, et les ' + 2 * inb.n + ' butées BT de 20 mm.') : ''));
+    (inb ? ' Coupe les ' + 2 * nBox + ' supports K de ' + fmt(Math.floor(p.Wc - inb.back)) + ' mm dans ' + (inb.ball ? 'le plat 40 × 4.' : 'la cornière 30×30×3, et les ' + 2 * nBox + ' butées BT de 20 mm.') : '') +
+    (ledgeRefs.length ? ' Coupe les rebords du plateau (' + ledgeRefs.join(', ') + ') dans le plat 20 × 3.' : ''));
   if (p.bolt) {
     step('Percer et poser les écrous à sertir', 'Perce chaque équerre à 6,5 mm (' + p.br.holes + ' trou' + (p.br.holes > 1 ? 's' : '') + ' par aile). Présente la pièce à sa place, marque le tube à travers l\'équerre, perce à 9 mm dans une seule paroi et pose l\'écrou M6 à la pince (vérifie le diamètre de perçage sur la boîte). Sur deux faces voisines d\'un même pied, décale les trous d\'environ 8 mm en hauteur pour que les vis ne se touchent pas dedans.', null, true);
     step('Peindre avant d\'assembler', paintTxt + ' Laisse sécher.');
@@ -3934,13 +4135,21 @@ function montage(p) {
   step('Cadre du haut', p.bolt
     ? 'Sur une table bien plane, pose B et C à 45°. Visse une équerre à l\'intérieur de chacun des 4 angles.' + (p.nCross ? ' Visse la ou les traverses F entre les grands côtés (1 équerre à chaque bout).' : '') + ' Mesure les 2 diagonales : elles doivent être égales (2 mm près).'
     : 'Sur une table bien plane, pointe les 4 angles de B et C à 45°. Mesure les 2 diagonales : elles doivent être égales (2 mm près).' + (p.nCross ? ' Pointe la ou les traverses F entre les grands côtés.' : '') + ' Soude tout le tour des 4 angles puis meule à ras, dessus et dessous.', top);
+  if (p.nCross && p.plate && p.plate.inside) S[S.length - 1].x += ' Attention : le dessus des traverses F est à ' + fmt(p.e) + ' mm sous le dessus du cadre, pour loger le plateau.';
   step('Les pieds', (p.slope ? 'Mets les grands pieds A du côté haut et les petits A2 du côté bas, la coupe en biais contre le cadre. ' : '') +
     'Pose le cadre à l\'envers et dresse un pied à chaque angle, au ras des bords extérieurs' + (p.bolt ? '. Visse 2 équerres par pied (une vers chaque côté du cadre).' : ', puis pointe.') + ' Vérifie à l\'équerre.', has(['A', 'A2']));
   if (p.nP) step('Les montants des cases', (p.bolt ? 'Visse' : 'Pointe') + ' les montants ' + posts.join(', ') + ' sous les grands côtés : ' + fmt(p.cw) + ' mm libres entre un pied et le montant voisin' + (p.nP > 1 ? ', et entre deux montants.' : '.') + (p.feet === 'wheels' ? ' Ils s\'arrêtent à la première étagère, ils ne descendent pas au sol.' : ''), posts);
   if (p.m > 0) step('Les cadres des étagères', (p.bolt ? 'Visse' : 'Pointe') + (p.nP ? ' D, E et G' : ' D et E') + ' entre les pieds. Dessous du tube à ' + p.zs.map(function (z) { return z - f < 0.5 ? '0 (au ras du bas)' : fromFoot(z); }).join(', ') + ' mm du bas du tube du pied' + (f ? ' (soit ' + p.zs.map(function (z) { return fmt(z); }).join(', ') + ' mm du sol une fois monté)' : ', donc du sol') + '.' + (p.bolt ? ' 1 équerre sous chaque bout.' : ''), has(['D', 'E', 'G']));
-  if (inb && inb.rail) step('Les traverses de façade', (p.bolt ? 'Visse' : 'Pointe') + ' les traverses V entre les deux pieds avant, face avant au ras des pieds. Dessous des traverses à ' + inb.zo.slice(1).map(function (z) { return fromFoot(z - p.fh); }).join(', ') + ' mm du bas du tube du pied.' + (p.bolt ? ' 1 équerre sous chaque bout.' : ''), has(['V']));
+  if (ledgeRefs.length) step('Les rebords du plateau', (p.bolt ? 'Rivette' : 'Soude par points') + ' les rebords ' + ledgeRefs.join(', ') + (p.plate.under ? ' sous le cadre haut : ils dépassent d\'environ 12 mm vers l\'intérieur.' : ' à l\'intérieur du cadre haut, dessus du rebord à ' + fmt(p.e) + ' mm sous le dessus du cadre.') + ' Vérifie à la règle que le plateau posera à plat.', has(ledgeRefs));
+  if (inb && inb.rail) step('Les traverses de façade', (p.bolt ? 'Visse' : 'Pointe') + ' les traverses V entre les deux ' + (p.nP ? 'pieds ou montants avant, dans chaque case' : 'pieds avant') + ', face avant au ras des pieds. Dessous des traverses à ' + inb.zo.slice(1).map(function (z) { return fromFoot(z - p.fh); }).join(', ') + ' mm du bas du tube du pied.' + (p.bolt ? ' 1 équerre sous chaque bout.' : ''), has(['V']));
   if (inb && inb.weld) supStep();
-  if (p.fill === 'drawers' && !inb) step('Les rails de tiroirs', (p.bolt ? 'Visse' : 'Soude') + ' les rails R entre le pied avant et le pied arrière, dessous du tube à ' + p.fillInfo.railZ.map(fromFoot).join(', ') + ' mm du bas du pied. Les deux rails d\'un tiroir sont à la même hauteur : vérifie au niveau.', has(['R']));
+  if (p.fill === 'drawers' && !inb) step('Les rails de tiroirs', (p.bolt ? 'Visse' : 'Soude') + ' les rails R entre ' + (p.nP ? 'le pied (ou le montant) avant et celui de derrière' : 'le pied avant et le pied arrière') + ', dessous du tube à ' + p.fillInfo.railZ.map(fromFoot).join(', ') + ' mm du bas du pied. ' + (p.nP ? 'Les ' + p.fillInfo.railX.length + ' rails d\'un même niveau' : 'Les deux rails d\'un tiroir') + ' sont à la même hauteur : vérifie au niveau.', has(['R']));
+  // habillage : la tôle et les pattes se soudent avant la peinture, le reste se fixe après
+  const cl = p.clad;
+  const cladWhat = cl ? (cl.sides && cl.back ? 'des côtés et du fond' : cl.sides ? 'des côtés' : 'du fond') : '';
+  const cladEarly = cl && cl.tole && !p.bolt;
+  if (cl && cl.inside && (!cl.tole || p.bolt)) step('Les pattes des panneaux', (p.bolt ? 'Rivette' : 'Soude') + ' 4 pattes (plat 20 × 3) dans chaque ouverture ' + cladWhat + ' (6 si elle fait plus de 800 mm), à ' + dimTxt(cl.t) + ' mm en retrait de la face extérieure : le panneau arrivera au ras du tube.');
+  if (cladEarly) step('Les tôles ' + cladWhat, cl.inside ? 'Présente chaque tôle dans son ouverture, au ras de la face extérieure du tube, avec 1 mm de jeu. Pointe-la sur ses 4 bords tous les 100 à 150 mm, en alternant les côtés.' : 'Plaque chaque tôle sur le cadre, bords alignés, et pointe-la tous les 150 mm environ, en partant du milieu vers les angles.', has(cladRefs));
   if (!p.bolt) {
     if (p.feet === 'wheels' || p.feet === 'plates') step('Les platines', 'Soude une platine sous chaque pied qui touche le sol.' + (p.feet === 'plates' ? ' Perce-les avant.' : ' Perce-les d\'après tes roulettes avant de souder.'), has(['PLAT']));
     step('Souder et peindre', 'Contrôle l\'équerrage et l\'aplomb, puis soude tout en alternant les côtés pour limiter la déformation. Une soudure raccourcit un peu la pièce en refroidissant (0,5 à 1 mm par joint) : remesure les diagonales au fur et à mesure. Meule, puis ' + paintTxt.charAt(0).toLowerCase() + paintTxt.slice(1));
@@ -3955,10 +4164,14 @@ function montage(p) {
   if (inb) step('Les caisses', inb.ball
     ? 'Visse les coulisses sur les supports, leur bout avant à ' + fmt(inb.ret + 18) + ' mm derrière le devant du cadre. Assemble les caisses (colle et vis), fixe les façades et les poignées, puis enclenche les caisses.'
     : 'Assemble les caisses : le fond dessous, les côtés et le derrière posés dessus (colle et vis), puis le devant et sa poignée. Frotte les supports avec de la cire ou une bougie et glisse les caisses jusqu\'aux butées.', has(inb.ball ? ['CO', 'BX', 'PX'] : ['BX', 'PX']));
-  if (p.fill === 'drawers' && !inb) step('Coulisses et tiroirs', 'Visse les coulisses sur la face intérieure des rails, assemble les tiroirs et enclenche-les.', has(['CO', 'PX']));
+  if (p.fill === 'drawers' && !inb) step('Coulisses et tiroirs', (p.fillInfo.cales.length ? 'Glisse les cales entre les rails et les coulisses (voir le matériel), puis visse les coulisses.' : 'Visse les coulisses sur la face intérieure des rails.') + ' Assemble les tiroirs et enclenche-les.', has(['CO', 'CL', 'PX']));
   if (p.fill === 'doors') step('Les portes', 'Monte les charnières sur le cadre et pose les portes avec un jeu de 2 mm.', has(['PX']));
   if (p.shelves && p.m > 0) step('Les tablettes', 'Pose les tablettes sur les cadres, encoches autour des tubes, et fixe-les par le dessous.', has(['TB']));
-  if (p.hasPlate) step('Le plateau', (p.d > 0 ? 'Pose le plateau centré, avec ' + fmt(p.d) + ' mm de débord' : 'Pose le plateau au ras du cadre') + (p.slope ? ' (mesuré le long de la pente)' : '') + ', puis fixe-le par le dessous.', has(['PL']));
+  if (cl && !cladEarly) step((cl.tole ? 'Les tôles ' : 'Les planches ') + cladWhat, cl.tole
+    ? (cl.inside ? 'Pose chaque tôle dans son ouverture, contre les pattes, avec 1 mm de jeu, et rivette-la.' : 'Plaque chaque tôle sur le cadre, bords alignés, et rivette-la tous les 150 mm environ.')
+    : (cl.inside ? 'Pose chaque planche dans son ouverture, contre les pattes, avec 1 mm de jeu, et visse-la.' : 'Plaque chaque planche sur le cadre, bords alignés, et visse-la tous les 200 mm environ.' + (cl.sides && cl.back ? ' Commence par les côtés : le fond recouvre leur chant.' : '')), has(cladRefs));
+  if (p.plate && p.plate.inside) step('Le plateau', 'Pose le plateau dans le cadre, sur les rebords' + (isMetalPlate(p.matType) ? ', et pointe-le tous les 150 mm environ.' : ', puis visse-le par le dessous.'), has(['PL']));
+  else if (p.hasPlate) step('Le plateau', (p.d > 0 ? 'Pose le plateau centré, avec ' + fmt(p.d) + ' mm de débord' : 'Pose le plateau au ras du cadre') + (p.slope ? ' (mesuré le long de la pente)' : '') + ', puis fixe-le par le dessous.', has(['PL']));
   if (p.sub) step('Le module haut', (p.bolt ? 'Assemble le module haut de la même façon' : 'Soude le module haut à part, de la même façon') + ' (repères H), pose-le au fond du plateau et fixe-le au plateau et au mur.', refs.filter(function (r) { return /^H/.test(r); }));
   if (p.wall) step('Fixer au mur', 'Fixe le meuble au mur avant de le charger.');
   if (p.bolt) step('Dernier contrôle', 'Vérifie le niveau et serre toutes les vis. Resserre-les au bout de deux semaines.');
@@ -4136,7 +4349,8 @@ function furnDxf(p) {
   const T = function (pts) { return pts.map(function (q) { return [q[0], my(q[1])]; }); };
   const lx = p.lx, ly = p.ly, fw = p.fw, d = p.d, xa = d, ya = d, xb = d + p.Lc, yb = d + p.Wc;
   Tx.push({ l: 'NOTES', x: 0, y: TY0 + 30, h: 16, t: 'VUE DE DESSUS' });
-  if (p.hasPlate) poly('PLATEAU', T(rectPts(0, 0, p.L, p.W)));
+  if (p.plate && p.plate.inside) poly('PLATEAU', T(rectPts(xa + fw + 1, ya + fw + 1, p.plate.a, p.plate.b)));
+  else if (p.hasPlate) poly('PLATEAU', T(rectPts(0, 0, p.L, p.W)));
   if (p.slope) buildBoxes(p).filter(function (b) { return b.upper && b.ref !== 'PL'; }).forEach(function (b) { poly('CADRES', T(b.hex.slice(4).map(function (q) { return [q[0], q[1]]; }))); });
   else {
     poly('CADRES', T([[xa, ya], [xb, ya], [xb - fw, ya + fw], [xa + fw, ya + fw]]));
@@ -4625,9 +4839,9 @@ const FabDoc = (function () {
     CutSheet.pages(furnSheet(p)).forEach(function (c) { pages.push({ raw: c, portrait: true }); });
 
     /* 4. étapes cotées */
-    const isTopFrame = function (pr) { return pr.role === 'rail' && Math.abs(pr.z0 - (p.Hl - p.fh)) < 0.5 && pr.z1 <= p.Hl + 0.5 && !(p.sub && pr.z0 >= p.H); };
+    const isTopFrame = function (pr) { return pr.role === 'rail' && (pr.b.ref === 'F' || Math.abs(pr.z0 - (p.Hl - p.fh)) < 0.5 && pr.z1 <= p.Hl + 0.5) && !(p.sub && pr.z0 >= p.H); };
     const isLeg = function (pr) { return pr.role === 'leg' && pr.z0 < p.H; };
-    const isLow = function (pr) { return pr.role === 'rail' && pr.b.ref !== 'V' && pr.z1 < p.Hl - p.fh + 0.5 && (!p.fillInfo || !p.fillInfo.railZ || !p.fillInfo.railZ.some(function (z) { return Math.abs(z - pr.z0) < 0.5; })); };
+    const isLow = function (pr) { return pr.role === 'rail' && pr.b.ref !== 'V' && pr.b.ref !== 'F' && pr.z1 < p.Hl - p.fh + 0.5 && (!p.fillInfo || !p.fillInfo.railZ || !p.fillInfo.railZ.some(function (z) { return Math.abs(z - pr.z0) < 0.5; })); };
     const isDrawerRail = function (pr) { return pr.role === 'rail' && p.fill === 'drawers' && p.fillInfo.railZ.some(function (z) { return Math.abs(z - pr.z0) < 0.5; }); };
     const steps = [];
     steps.push({ t: 'Étape 1 · Cadre haut', show: isTopFrame, hi: isTopFrame, views: ['top'],
@@ -4637,22 +4851,33 @@ const FabDoc = (function () {
     if (p.m > 0 || p.nCross) steps.push({ t: 'Étape 3 · Cadres bas' + (p.nCross ? ' et traverses' : ''), show: function (pr) { return isTopFrame(pr) || isLeg(pr) || isLow(pr); }, hi: function (pr) { return isLow(pr) || (p.nCross && isTopFrame(pr) && pr.b.dy > pr.b.dx && !pr.b.poly); }, views: ['front', 'left'],
       txt: [p.m ? 'Placer les cadres bas entre les pieds, dessous du tube à ' + p.zs.map(function (z) { return fmt(z); }).join(', ') + ' mm du sol.' : '', p.nCross ? 'Pointer la ou les traverses centrales entre les grands côtés du cadre haut.' : '', 'Contrôler l\'équerrage, puis souder en alternant les côtés.'].filter(Boolean), low: true });
     const inb = p.fill === 'drawers' && p.fillInfo.inside ? p.fillInfo : null;
+    const isLedge = function (pr) { return pr.role === 'support' && /^R[BC]/.test(pr.b.ref); };
+    const isBoxSup = function (pr) { return pr.role === 'support' && !/^R[BC]/.test(pr.b.ref); };
+    if (p.ledges.length) steps.push({ t: 'Étape ' + (steps.length + 1) + ' · Rebords du plateau', show: function (pr) { return isTopFrame(pr) || isLedge(pr); }, hi: isLedge, views: ['top'],
+      txt: [(p.bolt ? 'Riveter ' : 'Souder par points ') + 'les rebords (plat 20 × 3) ' + (p.plate.under ? 'sous le cadre haut, en les laissant dépasser d\'environ 12 mm vers l\'intérieur.' : 'à l\'intérieur du cadre haut, dessus du rebord à ' + fmt(p.e) + ' mm sous le dessus du cadre.'), 'Vérifier à la règle que le plateau posera à plat.'] });
     if (inb) {
       const struct = function (pr) { return (pr.role === 'leg' || pr.role === 'rail' || pr.role === 'foot') && !(p.sub && pr.z0 >= p.H); };
       const cm = function (a) { return a.map(function (z) { return fmt(z); }).join(', '); };
       if (inb.rail) {
         const zv = inb.zo.slice(1).map(function (z) { return z - p.fh; });
         steps.push({ t: 'Étape ' + (steps.length + 1) + ' · Traverses de façade', show: struct, hi: function (pr) { return pr.b.ref === 'V'; }, views: ['front', 'left'], zd: zv,
-          txt: [(p.bolt ? 'Visser ' : 'Souder ') + (inb.n - 1) + ' traverse(s) V entre les deux pieds avant, face avant au ras des pieds.', 'Dessous des traverses à ' + cm(zv) + ' mm du sol.'] });
+          txt: [(p.bolt ? 'Visser ' : 'Souder ') + (inb.n - 1) * p.cells + ' traverse(s) V entre les deux ' + (p.nP ? 'pieds ou montants avant de chaque case' : 'pieds avant') + ', face avant au ras des pieds.', 'Dessous des traverses à ' + cm(zv) + ' mm du sol.'] });
       }
-      steps.push({ t: 'Étape ' + (steps.length + 1) + ' · Supports de caisses', show: function (pr) { return struct(pr) || pr.role === 'support'; }, hi: function (pr) { return pr.role === 'support'; }, views: ['front', 'left'], zd: inb.supZ,
-        txt: [(inb.weld ? 'Souder' : 'Visser') + ' un support K de chaque côté, sur la face intérieure des pieds avant et arrière.', 'Dessous des supports à ' + cm(inb.supZ) + ' mm du sol, à comparer au niveau.',
+      steps.push({ t: 'Étape ' + (steps.length + 1) + ' · Supports de caisses', show: function (pr) { return struct(pr) || isBoxSup(pr); }, hi: isBoxSup, views: ['front', 'left'], zd: inb.supZ,
+        txt: [(inb.weld ? 'Souder' : 'Visser') + ' un support K de chaque côté' + (p.nP ? ' de chaque case' : '') + ', sur la face intérieure des pieds' + (p.nP ? ' ou montants' : '') + ' avant et arrière.', 'Dessous des supports à ' + cm(inb.supZ) + ' mm du sol, à comparer au niveau.',
           inb.ball ? 'Visser les coulisses sur les supports, bout avant à ' + fmt(inb.ret + 18) + ' mm du devant du cadre.' : (inb.weld ? 'Souder' : 'Visser') + ' les butées BT : face avant de la butée à ' + fmt(inb.ret + inb.bd + 1) + ' mm du devant du cadre.'] });
     }
     if (p.fill === 'drawers' && !inb) steps.push({ t: 'Étape ' + (steps.length + 1) + ' · Rails de coulisses', show: function (pr) { return pr.role !== 'plate' && pr.role !== 'slide' && !(p.sub && pr.z0 >= p.H); }, hi: isDrawerRail, views: ['front', 'left'],
-      txt: ['Souder 2 rails par tiroir, entre le pied avant et le pied arrière, de chaque côté.', 'Dessous des rails à ' + p.fillInfo.railZ.map(function (z) { return fmt(z); }).join(', ') + ' mm du sol, à comparer au niveau.', 'Visser les coulisses sur la face intérieure des rails.'], rails: true });
+      txt: [p.nP ? 'Souder ' + p.fillInfo.railX.length + ' rails par niveau, entre pied ou montant avant et arrière.' : 'Souder 2 rails par tiroir, entre le pied avant et le pied arrière, de chaque côté.', 'Dessous des rails à ' + p.fillInfo.railZ.map(function (z) { return fmt(z); }).join(', ') + ' mm du sol, à comparer au niveau.', 'Visser les coulisses sur la face intérieure des rails.'], rails: true });
+    if (p.clad) {
+      const cl = p.clad, cr = cl.geo.map(function (g) { return g.ref; });
+      const isClad = function (pr) { return pr.role === 'plate' && cr.indexOf(pr.b.ref) >= 0; };
+      steps.push({ t: 'Étape ' + (steps.length + 1) + ' · ' + (cl.sides && cl.back ? 'Côtés et fond' : cl.sides ? 'Côtés' : 'Fond'), show: function (pr) { return pr.role !== 'slide' && pr.b.ref !== 'PL' && !(p.sub && pr.z0 >= p.H); }, hi: isClad, views: ['front', 'left'],
+        txt: [cl.inside ? 'Fixer chaque panneau dans son ouverture, au ras de la face extérieure du tube, 1 mm de jeu.' : 'Fixer chaque panneau par-dessus le cadre, bords alignés.',
+          cl.tole ? (p.bolt ? 'Tôle rivetée' + (cl.inside ? ' sur les pattes.' : ' tous les 150 mm.') : 'Tôle pointée tous les 150 mm environ, avant la peinture.') : (cl.inside ? 'Planches vissées sur les pattes, après la peinture.' : 'Planches vissées tous les 200 mm, après la peinture.')] });
+    }
     steps.push({ t: 'Étape ' + (steps.length + 1) + ' · Finition et montage', show: function () { return true; }, hi: function (pr) { return pr.role === 'plate' || pr.role === 'slide' || (p.sub && pr.z0 >= p.H); }, views: ['front', 'left'],
-      txt: ['Meuler les soudures, dégraisser, primaire antirouille puis finition.', p.shelves && p.m ? 'Poser les tablettes sur les cadres bas, encoches autour des pieds.' : '', inb ? (inb.ball ? 'Visser les coulisses sur les supports et enclencher les caisses.' : 'Cirer les supports et glisser les caisses jusqu\'aux butées.') : '', p.hasPlate ? 'Fixer le plateau' + (p.d > 0 ? ', débord de ' + fmt(p.d) + ' mm tout autour.' : ', aligné sur le cadre.') : '', p.sub ? 'Souder le module haut à part, puis le fixer en fond de plateau et au mur.' : '', p.wall ? 'Fixer le meuble au mur avant de le charger.' : ''].filter(Boolean), fin: true });
+      txt: ['Meuler les soudures, dégraisser, primaire antirouille puis finition.', p.shelves && p.m ? 'Poser les tablettes sur les cadres bas, encoches autour des pieds.' : '', inb ? (inb.ball ? 'Visser les coulisses sur les supports et enclencher les caisses.' : 'Cirer les supports et glisser les caisses jusqu\'aux butées.') : '', p.plate && p.plate.inside ? 'Poser le plateau dans le cadre, sur les rebords, et le fixer.' : p.hasPlate ? 'Fixer le plateau' + (p.d > 0 ? ', débord de ' + fmt(p.d) + ' mm tout autour.' : ', aligné sur le cadre.') : '', p.sub ? 'Souder le module haut à part, puis le fixer en fond de plateau et au mur.' : '', p.wall ? 'Fixer le meuble au mur avant de le charger.' : ''].filter(Boolean), fin: true });
     steps.forEach(function (S, si) {
       const P = Page(false), sub = prs.filter(S.show);
       const topOnly = S.views.length === 1;
@@ -4681,7 +4906,7 @@ const FabDoc = (function () {
         if (S.low) { p.zs.forEach(function (z) { vL(0, z, fmt(z)); r++; }); P.dimH(X(p.d + p.lx), X(p.d + p.Lc - p.lx), Y(0) - st * s * 0.9, 'cadre bas ' + fmt(p.Lc - 2 * p.lx), Y(0)); P.dimH(XL(p.W - p.d - p.ly), XL(p.d + p.ly), Y(0) - st * s * 0.9, fmt(p.Wc - 2 * p.ly), Y(0)); }
         if (S.zd) S.zd.forEach(function (z) { P.dimV(Y(0), Y(z), XL(0) + st * s * (r + 0.9), fmt(z), XL(0)); r++; });
         if (S.rails) p.fillInfo.railZ.forEach(function (z) { P.dimV(Y(0), Y(z), XL(0) + st * s * (r + 0.9), fmt(z), XL(0)); r++; });
-        if (S.fin) { vL(0, HT, 'hauteur ' + fmt(HT)); if (p.hasPlate) { r++; vL(p.H - p.e, p.H, 'plateau ' + fmt(p.e)); } P.dimH(X(0), X(p.L), Y(0) - st * s * 0.9, 'longueur ' + fmt(p.L), Y(0)); P.dimH(XL(p.W), XL(0), Y(0) - st * s * 0.9, 'profondeur ' + fmt(p.W), Y(0)); }
+        if (S.fin) { vL(0, HT, 'hauteur ' + fmt(HT)); if (p.hasPlate && !p.plate.inside) { r++; vL(p.H - p.e, p.H, 'plateau ' + fmt(p.e)); } P.dimH(X(0), X(p.L), Y(0) - st * s * 0.9, 'longueur ' + fmt(p.L), Y(0)); P.dimH(XL(p.W), XL(0), Y(0) - st * s * 0.9, 'profondeur ' + fmt(p.W), Y(0)); }
       }
       const txt = !p.bolt ? S.txt : S.txt.map(function (t) {
         return t.replace(/Assembler à plat sur une table plane, pointer les 4 angles\./, 'Assembler à plat sur une table plane, visser une équerre à l\'intérieur de chaque angle.')
@@ -4689,7 +4914,7 @@ const FabDoc = (function () {
           .replace(/Pointer, contrôler l\'aplomb/, 'Visser 2 équerres par pied, contrôler l\'aplomb')
           .replace(/Pointer la ou les traverses/, 'Visser la ou les traverses')
           .replace(/puis souder en alternant les côtés\./, 'puis serrer les vis.')
-          .replace(/^Souder 2 rails/, 'Visser 2 rails')
+          .replace(/^Souder (\d+) rails/, 'Visser $1 rails')
           .replace(/^Meuler les soudures, dégraisser/, 'Vérifier le serrage ; dégraisser')
           .replace(/^Souder le module haut/, 'Visser le module haut');
       });
@@ -4720,7 +4945,7 @@ const FabDoc = (function () {
     });
 
     /* 6. un plan par pièce plate */
-    const matOf = function (q) { return q.ref === 'PL' || q.ref === 'TB' ? p.matLabel : 'Contreplaqué'; };
+    const matOf = function (q) { return q.ref === 'PL' || q.ref === 'TB' ? p.matLabel : q.mat || 'Contreplaqué'; };
     flats.forEach(function (q) {
       const P = Page(false), notch = q.ref === 'TB' ? [p.lx, p.ly] : null, pts = flatContour(q, notch);
       const s = fitScale(q.a, q.b, 190, 110), x0 = FX0 + 30, y0 = FY1 - 30 - q.b * s;
@@ -4729,7 +4954,7 @@ const FabDoc = (function () {
       P.dimH(X(0), X(q.a), Y(0) - 10, n1(q.a), Y(0)); P.dimV(Y(0), Y(q.b), X(q.a) + 10, n1(q.b), X(q.a));
       if (notch) { P.dimH(X(0), X(notch[0]), Y(q.b) + 8, fmt(notch[0]), Y(q.b)); P.dimV(Y(q.b - notch[1]), Y(q.b), X(0) - 8, fmt(notch[1]), X(0)); }
       P.L(X(q.a / 2), Y(-4 / s), X(q.a / 2), Y(q.b + 4 / s), 0.15, 0, '5 1 0.6 1'); P.L(X(-4 / s), Y(q.b / 2), X(q.a + 4 / s), Y(q.b / 2), 0.15, 0, '5 1 0.6 1');
-      const how = isMetalPlate(p.matType) && matOf(q) === p.matLabel ? 'Découpe laser, plasma ou cisaille. DXF du même repère dans le ZIP.' : 'Découpe à la scie ou CNC. DXF du même repère dans le ZIP.';
+      const how = q.metal || (isMetalPlate(p.matType) && matOf(q) === p.matLabel) ? 'Découpe laser, plasma ou cisaille. DXF du même repère dans le ZIP.' : 'Découpe à la scie ou CNC. DXF du même repère dans le ZIP.';
       notesBL(P, q.ref + ' · ' + q.name, [q.qty + ' pièce' + (q.qty > 1 ? 's' : '') + ' · ép. ' + fmt(q.e) + ' mm · ' + matOf(q), notch ? 'Encoche de ' + fmt(notch[0]) + ' × ' + fmt(notch[1]) + ' mm à chaque angle, pour passer les pieds.' : 'Sans perçage : fixation au montage.', how, 'Casser les arêtes (0,5 × 45°).']);
       add(P, Object.assign({}, C0, { title: 'Pièce ' + q.ref, rep: q.ref, name: q.name, qty: String(q.qty), mat: 'ép. ' + fmt(q.e) + ' · ' + matOf(q), scale: scTxt(s) }));
     });
@@ -4808,7 +5033,7 @@ const FabDoc = (function () {
   function laserFiles(p) {
     return sheetItems(p).map(function (q) {
       const notch = q.ref === 'TB' ? [p.lx, p.ly] : null;
-      const mat = asc(q.ref === 'PL' || q.ref === 'TB' ? p.matLabel : 'Contreplaqué');   // plateau et tablettes : matière choisie ; le reste : contreplaqué
+      const mat = asc(q.ref === 'PL' || q.ref === 'TB' ? p.matLabel : q.mat || 'Contreplaqué');   // plateau et tablettes : matière choisie ; panneaux : bois ou tôle
       return { name: asc(q.ref + ' ' + q.name) + ' - ' + mat + ' ' + String(q.e).replace('.', ',') + ' mm - x' + q.qty + '.dxf', data: flatDxf(q, notch, q.ref + ' - ' + q.name + ' - ep. ' + q.e + ' mm - x' + q.qty) };
     });
   }
@@ -4924,10 +5149,15 @@ function render() {
   el('shelfEField').style.display = (multi && el('shelves').checked) ? '' : 'none';
   el('fillNField').style.display = el('fill').value === 'drawers' ? '' : 'none';
   el('drFields').style.display = el('fill').value === 'drawers' ? '' : 'none';
+  el('drCellsHint').style.display = el('fill').value === 'drawers' ? '' : 'none';
+  el('fillNLabel').textContent = Number(el('cells').value) > 1 ? 'Nombre de tiroirs dans chaque case' : 'Nombre de tiroirs';
   el('drInFields').style.display = el('drStyle').value === 'in' ? '' : 'none';
   el('drFix').disabled = el('asm').value === 'bolt';
   if (el('asm').value === 'bolt') el('drFix').value = 'bolt';
-  el('closedField').style.display = el('fill').value === 'doors' ? '' : 'none';
+  el('cladFields').style.display = el('clad').value ? '' : 'none';
+  el('plPosField').style.display = el('topPlate').checked ? '' : 'none';
+  const plIn = el('topPlate').checked && el('plPos').value === 'in';
+  el('dField').style.display = plIn ? 'none' : ''; el('dHint').style.display = plIn ? 'none' : '';
   el('metalCustom').style.display = el('metal').value === 'custom' ? '' : 'none';
   el('upFields').style.display = el('upOn').checked ? '' : 'none';
   el('slopeField').style.display = el('slope').checked ? '' : 'none';
@@ -4940,6 +5170,10 @@ function render() {
 
   if (p.err.length) {
     box.innerHTML = html + '<div class="banners">' + p.err.map(function (m) { return '<div class="banner err">' + m + '</div>'; }).join('') + '</div>';
+    // pas de téléchargement de l'ancien plan tant qu'il y a une erreur
+    lastPlan = null;
+    el('pdfBtn').disabled = true;
+    el('fDlMsg').textContent = 'Corrige l\'erreur en rouge pour pouvoir télécharger.';
     return;
   }
 
@@ -4997,9 +5231,9 @@ function render() {
   html += '<section class="panel"><h2>Pièces cotées</h2><div class="figure pieces">' + piecesSVG(p) + '</div><p class="note">Chaque pièce du débit avec sa longueur. Les longueurs sont proportionnelles, la section est agrandie. Pour une coupe à 45°, le grand côté est la longueur mesurée sur l\'extérieur du tube, le petit côté la longueur intérieure. Cotes en millimètres.</p></section>';
 
   if (p.panels.length) {
-    html += '<section class="panel"><h2>Panneaux (contreplaqué)</h2><div class="tablewrap"><table><thead><tr><th>Rep.</th><th>Pièce</th><th class="n">Dimension 1 (mm)</th><th class="n">Dimension 2 (mm)</th><th class="n">Ép. (mm)</th><th class="n">Qté</th></tr></thead><tbody>' +
+    html += '<section class="panel"><h2>' + (p.panels.some(function (q) { return q.metal; }) ? 'Panneaux (bois et tôle)' : 'Panneaux (contreplaqué)') + '</h2><div class="tablewrap"><table><thead><tr><th>Rep.</th><th>Pièce</th><th class="n">Dimension 1 (mm)</th><th class="n">Dimension 2 (mm)</th><th class="n">Ép. (mm)</th><th class="n">Qté</th></tr></thead><tbody>' +
       p.panels.map(function (q) { return '<tr><td class="ref">' + q.ref + '</td><td>' + q.name + '</td><td class="n">' + fmt(q.a) + '</td><td class="n">' + fmt(q.b) + '</td><td class="n">' + fmt(q.e) + '</td><td class="n">' + q.qty + '</td></tr>'; }).join('') +
-      '</tbody></table></div><p class="note">Poids des panneaux : ' + fmt(p.panelsKg, 1) + ' kg. Vérifie les cotes sur ton meuble avant de découper : ' + (p.fill === 'drawers' && p.fillInfo.inside ? 'les jeux des caisses sont déjà enlevés (voir les contrôles).' : 'un jeu de 2 mm est prévu autour des façades et des portes.') + '</p></section>';
+      '</tbody></table></div><p class="note">Poids des panneaux : ' + fmt(p.panelsKg, 1) + ' kg. Vérifie les cotes sur ton meuble avant de découper : ' + (p.fill === 'drawers' && p.fillInfo.inside ? 'les jeux des caisses sont déjà enlevés (voir les contrôles).' : p.fill === 'none' ? 'les jeux utiles sont déjà enlevés.' : 'un jeu de 2 mm est prévu autour des façades et des portes.') + '</p></section>';
   }
   const nestItems = sheetItems(p);
   if (nestItems.length) {
@@ -5018,7 +5252,7 @@ function render() {
       const totalUsed = pack.sheets.reduce(function (a, q) { return a + q.used; }, 0);
       const totalArea = pack.sheets.length * sw * sh;
       const steel = isMetalPlate(p.matType);
-      html += '<p class="note">' + pack.sheets.length + ' feuille' + (pack.sheets.length > 1 ? 's' : '') + ' nécessaire' + (pack.sheets.length > 1 ? 's' : '') + ', ' + fmt(100 * totalUsed / totalArea) + ' % de matière utilisée. Trait de coupe compté : ' + kerfP + ' mm. Les épaisseurs différentes sont sur des feuilles séparées.</p><div class="nest">';
+      html += '<p class="note">' + pack.sheets.length + ' feuille' + (pack.sheets.length > 1 ? 's' : '') + ' nécessaire' + (pack.sheets.length > 1 ? 's' : '') + ', ' + fmt(100 * totalUsed / totalArea) + ' % de matière utilisée. Trait de coupe compté : ' + kerfP + ' mm. Les épaisseurs et les matières différentes sont sur des feuilles séparées.</p><div class="nest">';
       pack.sheets.forEach(function (sht, n) {
         const k = 640 / sw;
         const rects = sht.pieces.map(function (q) {
@@ -5027,7 +5261,7 @@ function render() {
           return '<rect class="pc' + (steel ? ' steel' : '') + '" x="' + (q.x * k) + '" y="' + (q.y * k) + '" width="' + w + '" height="' + h + '"/>' +
             '<text x="' + (q.x * k + w / 2) + '" y="' + (q.y * k + h / 2 + fs / 3) + '" font-size="' + fs + '" text-anchor="middle">' + q.ref + ' ' + fmt(q.w) + '×' + fmt(q.h) + '</text>';
         }).join('');
-        html += '<div><div class="barlab">Feuille ' + (n + 1) + ' · ép. ' + fmt(sht.e) + ' mm · ' + fmt(100 * sht.used / (sw * sh)) + ' % utilisé</div>' +
+        html += '<div><div class="barlab">Feuille ' + (n + 1) + ' · ép. ' + fmt(sht.e) + ' mm' + (sht.mat ? ' · ' + sht.mat.charAt(0).toLowerCase() + sht.mat.slice(1) : '') + ' · ' + fmt(100 * sht.used / (sw * sh)) + ' % utilisé</div>' +
           '<svg viewBox="0 0 640 ' + (sh * k) + '" role="img" aria-label="Plan de coupe de la feuille ' + (n + 1) + '"><rect class="sheet" x="0" y="0" width="640" height="' + (sh * k) + '"/>' + rects + '</svg></div>';
       });
       html += '</div><div style="margin-top:12px"><button type="button" class="primary" id="dlDxf">Télécharger en DXF</button> <span class="note">Fichier de découpe (feuilles et pièces en mm), à ouvrir dans un logiciel de DAO ou à donner à un atelier de découpe.</span></div><div id="dxfBox"></div>';
@@ -5164,7 +5398,7 @@ function updateTubeUI() {
   });
 }
 
-['L', 'W', 'H', 'e', 'd', 'zb', 'kerf', 'mat', 'lgP', 'lgA', 'lgB', 'lgT', 'lgO', 'frP', 'frA', 'frB', 'frT', 'frO', 'bar', 'levels', 'shelves', 'shelfE', 'feet', 'topPlate', 'metal', 'mDens', 'mE', 'mRe', 'fill', 'fillN', 'closed', 'upOn', 'Hu', 'Wu', 'levU', 'asm', 'wheelH', 'cells', 'zlist', 'slope', 'H2', 'color', 'colorX', 'woodC', 'drStyle', 'drGuide', 'drFix', 'drRail'].forEach(function (id) {
+['L', 'W', 'H', 'e', 'd', 'zb', 'kerf', 'mat', 'lgP', 'lgA', 'lgB', 'lgT', 'lgO', 'frP', 'frA', 'frB', 'frT', 'frO', 'bar', 'levels', 'shelves', 'shelfE', 'feet', 'topPlate', 'metal', 'mDens', 'mE', 'mRe', 'fill', 'fillN', 'clad', 'cladMat', 'cladPos', 'plPos', 'upOn', 'Hu', 'Wu', 'levU', 'asm', 'wheelH', 'cells', 'zlist', 'slope', 'H2', 'color', 'colorX', 'woodC', 'drStyle', 'drGuide', 'drFix', 'drRail'].forEach(function (id) {
   el(id).addEventListener('input', render);
   el(id).addEventListener('change', render);
 });
@@ -8696,7 +8930,7 @@ function updateTubeUI() {
 
 /* ---------- Mes plans : enregistrement local, envoi facultatif, installation, hors ligne ---------- */
 (function mine() {
-  const FIELDS = ['L', 'W', 'H', 'e', 'd', 'lgP', 'lgA', 'lgB', 'lgT', 'lgO', 'frP', 'frA', 'frB', 'frT', 'frO', 'bar', 'kerf', 'levels', 'shelves', 'shelfE', 'zb', 'mat', 'metal', 'mDens', 'mE', 'mRe', 'feet', 'topPlate', 'fill', 'fillN', 'closed', 'upOn', 'Hu', 'Wu', 'levU', 'asm', 'wheelH', 'cells', 'zlist', 'slope', 'H2', 'color', 'colorX', 'woodC', 'drStyle', 'drGuide', 'drFix', 'drRail'];
+  const FIELDS = ['L', 'W', 'H', 'e', 'd', 'lgP', 'lgA', 'lgB', 'lgT', 'lgO', 'frP', 'frA', 'frB', 'frT', 'frO', 'bar', 'kerf', 'levels', 'shelves', 'shelfE', 'zb', 'mat', 'metal', 'mDens', 'mE', 'mRe', 'feet', 'topPlate', 'fill', 'fillN', 'clad', 'cladMat', 'cladPos', 'plPos', 'upOn', 'Hu', 'Wu', 'levU', 'asm', 'wheelH', 'cells', 'zlist', 'slope', 'H2', 'color', 'colorX', 'woodC', 'drStyle', 'drGuide', 'drFix', 'drRail'];
   const KEY = 'lpb.plans.v1', SYNC = 'lpb.sync', SENT = 'lpb.sent';
   const store = {
     get: function (k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -8716,6 +8950,7 @@ function updateTubeUI() {
     selectModel(plan.model);
     if (plan.v && plan.v.sec && !('lgA' in plan.v)) setTubes(plan.v.sec);   // plan enregistré avant les profils séparés
     FIELDS.forEach(function (id) { const n = el(id); if (n && plan.v && id in plan.v) { if (n.type === 'checkbox') n.checked = !!plan.v[id]; else n.value = plan.v[id]; } });
+    if (plan.v && plan.v.closed && !('clad' in plan.v)) { el('clad').value = 'all'; el('cladPos').value = 'on'; }   // ancienne case « joues et fond »
     if (plan.v && plan.v.adj && !('feet' in plan.v)) el('feet').value = 'adj';   // plan enregistré avec l'ancienne case « Pieds réglables »
     render();
     showCat('meubles', { noScroll: true });
