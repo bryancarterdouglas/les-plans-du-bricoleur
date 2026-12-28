@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.98"
+version: "1.0.99"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Meubles : tiroirs sur plusieurs cases en largeur ; côtés et fond fermés en bois ou en tôle, par-dessus le cadre ou dans le cadre ; plateau encastré dans le cadre. Corrigé : l'ancien plan ne se télécharge plus quand une erreur est affichée."
+releaseNotes: "Garage : mur d'atelier complet (2 à 5 meubles, un seul débit), servante à roulettes, meuble haut mural, paroi à outils perforée, cases différentes sous un établi, tiroirs de hauteurs différentes, armoire à portes avec tablettes réglables et serrure, accessoires de côté, pieds télescopiques."

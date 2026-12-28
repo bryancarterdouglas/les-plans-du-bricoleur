@@ -44,7 +44,7 @@ lock = threading.Lock()
 ID_RE = re.compile(r'^[a-z0-9]{6,40}$')
 SAFE_VAL = re.compile(r'^[0-9A-Za-z .:,_\-+/]{0,40}$')
 SAFE_T = re.compile(r'[^0-9A-Za-z:.\-+TZ ]')
-KEYS = {'L','W','H','e','d','sec','lgP','lgA','lgB','lgT','lgO','frP','frA','frB','frT','frO','bar','kerf','levels','shelves','shelfE','zb','mat','metal','mDens','mE','mRe','adj','topPlate','fill','fillN','closed','clad','cladMat','cladPos','plPos','upOn','Hu','Wu','levU','feet','asm','wheelH','cells','zlist','slope','H2','color','woodC','drStyle','drGuide','drFix','drRail'}
+KEYS = {'L','W','H','e','d','sec','lgP','lgA','lgB','lgT','lgO','frP','frA','frB','frT','frO','bar','kerf','levels','shelves','shelfE','zb','mat','metal','mDens','mE','mRe','adj','topPlate','fill','fillN','closed','clad','cladMat','cladPos','plPos','upOn','Hu','Wu','levU','feet','asm','wheelH','cells','zlist','slope','H2','color','woodC','drStyle','drGuide','drFix','drRail','c1','c2','c3','c4','drH','drHList','doorPos','doorType','lock','adjN','wallOn','wallH','wallHoles','wallT','acPanel','acRoll','acVise','rim','handle','wheelType','teleR'}
 
 def seen_ids():
     ids = set()
@@ -69,7 +69,7 @@ def clean(d):
     out = {}
     for k, val in v.items():
         if k not in KEYS: continue
-        if k == 'zlist' and not (isinstance(val, str) and re.match(r'^[0-9 ]{0,40}$', val)): continue      # hauteurs seulement
+        if k in ('zlist', 'drHList') and not (isinstance(val, str) and re.match(r'^[0-9 ]{0,40}$', val)): continue      # hauteurs seulement
         if isinstance(val, bool): out[k] = val
         elif isinstance(val, (int, float)):
             if not math.isfinite(val) or abs(val) > MAX_NUM: return None      # NaN, infini ou valeur absurde : plan refusé
