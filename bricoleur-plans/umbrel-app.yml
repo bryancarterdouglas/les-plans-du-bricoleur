@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.96"
+version: "1.0.97"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Meubles : notice de montage en images, liste de quincaillerie, couleurs en 3D, choix des pieds (réglables, roulettes, platines), cases et hauteurs d'étagères sur mesure, version vissée sans soudure, prix estimé avec tes prix, meuble sous pente ou sous escalier."
+releaseNotes: "Meubles : tiroirs en caisses dans le cadre (cadre apparent), sur cornières avec butées ou coulisses à billes, soudés ou vissés ; notice de montage en images, liste de quincaillerie, couleurs en 3D, choix des pieds (réglables, roulettes, platines), cases et hauteurs d'étagères sur mesure, version vissée sans soudure, prix estimé avec tes prix, meuble sous pente ou sous escalier."
