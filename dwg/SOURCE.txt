@@ -1,0 +1,14 @@
+Lecture des fichiers DWG
+========================
+
+Fichiers : libredwg-web.js et libredwg-web.wasm
+Paquet   : @mlightcad/libredwg-web, version 0.9.17 (npm), non modifié
+Licence  : GNU GPL version 3 (voir LICENCE-GPL-3.0.txt)
+
+Code source correspondant (avec celui de GNU LibreDWG) :
+  https://github.com/mlightcad/libredwg-web/tree/v0.9.17
+  commit 79bc339cca8ddfef801f7ff2c084e3686fc7ef3b
+Projet GNU LibreDWG :
+  https://www.gnu.org/software/libredwg/
+
+Le fichier worker.js fait partie de l'application (GPL 3 aussi).
