@@ -819,14 +819,14 @@ details.step.res{margin:12px 0}
 /* Téléphone à l'horizontale : la 3D prend la gauche de l'écran, les réglages défilent à droite.
    En revenant à la verticale, tout reprend sa place tout seul. */
 @media screen and (orientation: landscape) and (max-height: 520px){
-  body:has(#cat-garde:not([hidden])),body:has(#cat-meubles:not([hidden]) #isoFig),body:has(#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3){padding-bottom:0}
-  body:has(#cat-garde:not([hidden])) .wrap,body:has(#cat-meubles:not([hidden]) #isoFig) .wrap,body:has(#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3) .wrap{margin-left:var(--w3d);max-width:none;padding:6px 12px 20px}
-  body:has(#cat-garde:not([hidden])) :is(header.top,nav.menu.cattabs,.installbar),
-  body:has(#cat-meubles:not([hidden]) #isoFig) :is(header.top,nav.menu.cattabs,.installbar),
-  body:has(#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3) :is(header.top,nav.menu.cattabs,.installbar){display:none!important}
-  #cat-garde:not([hidden]) :is(#gc3d,#es3d,#cs3d),#cat-meubles:not([hidden]) #isoFig,#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3{position:fixed!important;left:0;top:0;width:var(--w3d);height:100vh;height:100dvh;margin:0!important;border-radius:0;border:0;border-right:1px solid var(--line);z-index:35;background:#0c1424}
-  #cat-garde:not([hidden]) :is(#gc3d,#es3d,#cs3d) svg,#cat-meubles:not([hidden]) #isoFig svg,#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3 svg{width:100%!important;height:100%!important;max-height:none!important;border:0;border-radius:0}
-  #cat-garde:not([hidden]) :is(#gc3d,#es3d,#cs3d)+.zoombar,#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3+.zoombar{position:fixed;left:10px;top:10px;z-index:36;margin:0}
+  body:has(#cat-garde:not([hidden]):not(.choix)),body:has(#cat-meubles:not([hidden]):not(.choix) #isoFig),body:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3){padding-bottom:0}
+  body:has(#cat-garde:not([hidden]):not(.choix)) .wrap,body:has(#cat-meubles:not([hidden]):not(.choix) #isoFig) .wrap,body:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3) .wrap{margin-left:var(--w3d);max-width:none;padding:6px 12px 20px}
+  body:has(#cat-garde:not([hidden]):not(.choix)) :is(header.top,nav.menu.cattabs,.installbar),
+  body:has(#cat-meubles:not([hidden]):not(.choix) #isoFig) :is(header.top,nav.menu.cattabs,.installbar),
+  body:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3) :is(header.top,nav.menu.cattabs,.installbar){display:none!important}
+  #cat-garde:not([hidden]):not(.choix) :is(#gc3d,#es3d,#cs3d),#cat-meubles:not([hidden]):not(.choix) #isoFig,#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3{position:fixed!important;left:0;top:0;width:var(--w3d);height:100vh;height:100dvh;margin:0!important;border-radius:0;border:0;border-right:1px solid var(--line);z-index:35;background:#0c1424}
+  #cat-garde:not([hidden]):not(.choix) :is(#gc3d,#es3d,#cs3d) svg,#cat-meubles:not([hidden]):not(.choix) #isoFig svg,#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3 svg{width:100%!important;height:100%!important;max-height:none!important;border:0;border-radius:0}
+  #cat-garde:not([hidden]):not(.choix) :is(#gc3d,#es3d,#cs3d)+.zoombar,#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3+.zoombar{position:fixed;left:10px;top:10px;z-index:36;margin:0}
   .catpanel,.catpanel *{animation:none!important}   /* une animation en cours empêcherait la 3D de se fixer à l'écran */
   .zoombar .note{display:none}
   .dlbar{bottom:8px}
@@ -838,7 +838,7 @@ details.step.res{margin:12px 0}
 .split-btn svg{width:20px;height:20px;stroke:var(--teal);fill:none;stroke-width:2}
 .split-btn:hover{background:#13203a;color:var(--cream);border-color:var(--teal)}
 @media (hover:hover) and (pointer:fine),(min-width:900px){
-  body:has(#cat-garde:not([hidden])) .split-btn,body:has(#cat-meubles:not([hidden]) #isoFig) .split-btn,body:has(#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3) .split-btn{display:inline-flex}
+  body:has(#cat-garde:not([hidden]):not(.choix)) .split-btn,body:has(#cat-meubles:not([hidden]):not(.choix) #isoFig) .split-btn,body:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3) .split-btn{display:inline-flex}
 }
 @media screen and (orientation: landscape) and (max-height: 520px){.split-btn{display:none!important}}
 @media screen and (max-width:899px){.split-btn{bottom:calc(92px + env(safe-area-inset-bottom))}}
@@ -851,9 +851,9 @@ body.split3d .split-btn span{position:absolute;width:1px;height:1px;overflow:hid
 body.split3d .split-btn svg{width:18px;height:18px}
 body.split3d .layout{display:block}body.split3d .layout>*{width:auto;max-width:none;position:static}
 body.split3d .catpanel,body.split3d .catpanel *{animation:none!important}
-body.split3d #cat-garde:not([hidden]) :is(#gc3d,#es3d,#cs3d),body.split3d #cat-meubles:not([hidden]) #isoFig,body.split3d #cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3{position:fixed!important;left:0;top:0;width:var(--w3d);height:100vh;height:100dvh;margin:0!important;border-radius:0;border:0;border-right:1px solid var(--line);z-index:35;background:#0c1424}
-body.split3d #cat-garde:not([hidden]) :is(#gc3d,#es3d,#cs3d) svg,body.split3d #cat-meubles:not([hidden]) #isoFig svg,body.split3d #cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3 svg{width:100%!important;height:100%!important;max-height:none!important;border:0;border-radius:0}
-body.split3d #cat-garde:not([hidden]) :is(#gc3d,#es3d,#cs3d)+.zoombar,body.split3d #cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3+.zoombar{position:fixed;left:18px;top:14px;z-index:36;margin:0}
+body.split3d #cat-garde:not([hidden]):not(.choix) :is(#gc3d,#es3d,#cs3d),body.split3d #cat-meubles:not([hidden]):not(.choix) #isoFig,body.split3d #cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3{position:fixed!important;left:0;top:0;width:var(--w3d);height:100vh;height:100dvh;margin:0!important;border-radius:0;border:0;border-right:1px solid var(--line);z-index:35;background:#0c1424}
+body.split3d #cat-garde:not([hidden]):not(.choix) :is(#gc3d,#es3d,#cs3d) svg,body.split3d #cat-meubles:not([hidden]):not(.choix) #isoFig svg,body.split3d #cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3 svg{width:100%!important;height:100%!important;max-height:none!important;border:0;border-radius:0}
+body.split3d #cat-garde:not([hidden]):not(.choix) :is(#gc3d,#es3d,#cs3d)+.zoombar,body.split3d #cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3+.zoombar{position:fixed;left:18px;top:14px;z-index:36;margin:0}
 body.split3d .zoombar .note{display:none}
 
 /* Plein écran : la 3D prend tout l'écran ; le bouton « Options » rouvre les réglages à droite */
@@ -868,10 +868,10 @@ body.split3d:not(.opts) nav.menu.cattabs{display:none!important}
 body.split3d:not(.opts) .wrap{visibility:hidden}
 body.split3d:not(.opts) :is(#gc3d,#es3d,#cs3d,#isoFig,.fig3,.fig3+.zoombar,.fig3 *,#isoFig *){visibility:visible}
 @media screen and (orientation: landscape) and (max-height: 520px){
-  body:has(#cat-garde:not([hidden])),body:has(#cat-meubles:not([hidden]) #isoFig),body:has(#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3){--x:1}
-  :is(body:has(#cat-garde:not([hidden])),body:has(#cat-meubles:not([hidden]) #isoFig),body:has(#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3)) .opt-btn{display:inline-flex;top:12px}
-  :is(body:has(#cat-garde:not([hidden])),body:has(#cat-meubles:not([hidden]) #isoFig),body:has(#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3)):not(.opts) .wrap{visibility:hidden}
-  :is(body:has(#cat-garde:not([hidden])),body:has(#cat-meubles:not([hidden]) #isoFig),body:has(#cat-outils:not([hidden]) .tgrp:not([hidden]) .fig3)):not(.opts) :is(#gc3d,#es3d,#cs3d,#isoFig,.fig3,.fig3+.zoombar,.fig3 *,#isoFig *){visibility:visible}
+  body:has(#cat-garde:not([hidden]):not(.choix)),body:has(#cat-meubles:not([hidden]):not(.choix) #isoFig),body:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3){--x:1}
+  :is(body:has(#cat-garde:not([hidden]):not(.choix)),body:has(#cat-meubles:not([hidden]):not(.choix) #isoFig),body:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3)) .opt-btn{display:inline-flex;top:12px}
+  :is(body:has(#cat-garde:not([hidden]):not(.choix)),body:has(#cat-meubles:not([hidden]):not(.choix) #isoFig),body:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3)):not(.opts) .wrap{visibility:hidden}
+  :is(body:has(#cat-garde:not([hidden]):not(.choix)),body:has(#cat-meubles:not([hidden]):not(.choix) #isoFig),body:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3)):not(.opts) :is(#gc3d,#es3d,#cs3d,#isoFig,.fig3,.fig3+.zoombar,.fig3 *,#isoFig *){visibility:visible}
 }
 @media screen and (min-width:900px){nav.menu.cattabs button{flex-direction:row;gap:8px;font-size:13px}}
 #cat-garde [hidden]{display:none!important}
@@ -935,6 +935,40 @@ details>summary{min-height:44px}
 .brand .ens-art{max-width:none}
 .brand .ens-art img{height:auto;border-radius:0;box-shadow:none}
 .brand .ens-art .ens-a,.brand .ens-art .ens-o,.brand .ens-art .ens-g{width:100%}
+
+/* ===== Pages de choix : chaque section s'ouvre sur de gros boutons ===== */
+.hubp,.hubbar{display:none}
+.catpanel.choix > .hubp{display:block}
+.catpanel.choix > :not(.sec-head):not(.hubp):not(.beads){display:none!important}
+.hubdup{display:none!important}
+.catpanel:not(.choix) > .hubbar{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+button.hubback{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--teal);color:var(--cream)}
+.hubnom{font:400 18px/1.15 var(--font-display);letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+.hubq{margin:4px 0 14px;text-align:center;font-weight:700;font-size:16px;color:var(--muted)}
+.hubg{display:grid;gap:12px;grid-template-columns:1fr;max-width:860px;margin:0 auto 24px}
+.hubg.deux{grid-template-columns:repeat(2,minmax(0,1fr))}
+button.hubc{display:flex;align-items:center;gap:14px;width:100%;min-height:88px;padding:14px 16px;text-align:left;text-transform:none;letter-spacing:0;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+button.hubc:hover{border-color:var(--teal);color:var(--ink);background:var(--card)}
+button.hubc:active{transform:scale(.98);border-color:var(--accent)}
+.hubc svg{width:42px;height:42px;flex:none;fill:none;stroke:var(--teal);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hubt{display:block;min-width:0}
+.hubt b{display:block;font:400 22px/1.1 var(--font-display);letter-spacing:.05em;text-transform:uppercase}
+.hubt span{display:block;margin-top:4px;font:400 13.5px/1.3 var(--font-body);color:var(--muted)}
+.hubg.deux button.hubc{flex-direction:column;justify-content:center;text-align:center;gap:8px;min-height:128px;padding:12px 8px}
+.hubg.deux button.hubc:last-child:nth-child(odd){grid-column:1/-1}
+@media (min-width:700px){
+  .hubg,.hubg.deux{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .hubg button.hubc{flex-direction:column;justify-content:center;text-align:center;min-height:160px}
+  .hubg.deux button.hubc:last-child:nth-child(odd){grid-column:auto}
+}
+button.hubc:disabled{opacity:.55;border-style:dashed;cursor:not-allowed;transform:none}
+button.hubc:disabled:hover{border-color:var(--line)}
+.hubtot{font:700 12px/1 var(--font-body);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:4px 9px}
+/* choix du meuble : deux colonnes */
+#models{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#models button{width:100%;min-height:44px;padding:6px 8px;font-size:13.5px;line-height:1.2;letter-spacing:.03em;border-radius:12px}
+.hubfil{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.hubtit{font:400 18px/1.15 var(--font-display);letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
 </style>
 
 </head>
@@ -973,10 +1007,12 @@ details>summary{min-height:44px}
   </div>
   <section class="catpanel" id="cat-meubles" data-site="meubles">
   <div class="sec-head" id="generateur"><div class="eyebrow">Meubles</div><h2 class="ens" data-ens="meuble"><span class="ens-t">Ton meuble</span></h2></div>
+  <div class="hubbar noprint"><button type="button" class="hubback">‹ Retour</button><b class="hubnom"></b></div>
+  <div class="hubp noprint"><div class="hubn" data-famille=""><p class="hubq">Que veux-tu fabriquer ?</p><div class="hubg"><button type="button" class="hubc" data-fam="interieur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3"/><path d="M3 13a2 2 0 014 0v1h10v-1a2 2 0 014 0v5H3z"/><path d="M6 18v2M18 18v2"/></svg><span class="hubt"><b>Mobilier intérieur</b><span>salon, cuisine, salle de bain, chambre</span></span></button><button type="button" class="hubc" data-fam="garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v3H3zM5 13v8M19 13v8M5 18h14"/><path d="M7 10V6h5v4M12 8h4M16 6v4"/></svg><span class="hubt"><b>Garage</b><span>établi, armoires, servante, mur d’atelier</span></span></button><button type="button" class="hubc" data-fam="stockage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18M20 3v18M4 10h16M4 18h16"/><path d="M7 10V6h4v4M13 18v-5h4v5"/></svg><span class="hubt"><b>Étagères de stockage</b><span>garage, conserves, charges lourdes</span></span></button><button type="button" class="hubc" data-fam="chantier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18v3H3zM5 17v-2a7 7 0 0114 0v2M10 8.500V6h4v2.500M10 8v5M14 8v5"/></svg><span class="hubt"><b>Chantier</b><span>caisses à outils</span></span></button></div></div><div class="hubn" data-famille="interieur" hidden><div class="hubfil"><button type="button" class="hubback">‹ Retour</button><b class="hubtit">Mobilier intérieur</b></div><p class="hubq">Quelle pièce ?</p><div class="hubg deux"><button type="button" class="hubc" data-hub="salon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3"/><path d="M3 13a2 2 0 014 0v1h10v-1a2 2 0 014 0v5H3z"/><path d="M6 18v2M18 18v2"/></svg><span class="hubt"><b>Salon</b><span>table basse, meuble TV</span></span></button><button type="button" class="hubc" data-hub="cuisine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v5a4 4 0 01-4 4H9a4 4 0 01-4-4z"/><path d="M3 11h18M9 8c-1-2 1-2 0-4M15 8c-1-2 1-2 0-4"/></svg><span class="hubt"><b>Cuisine</b><span>table, îlot, étagère</span></span></button><button type="button" class="hubc" data-hub="sdb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18v3a4 4 0 01-4 4H7a4 4 0 01-4-4zM6 12V6a2 2 0 014 0M8 19l-1 2M16 19l1 2"/></svg><span class="hubt"><b>Salle de bain</b><span>sous vasque, étagère, banc</span></span></button><button type="button" class="hubc" data-hub="chambre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V6M3 16h18v4M21 16v-3a3 3 0 00-3-3h-7v6"/><circle cx="7" cy="12" r="1.8"/></svg><span class="hubt"><b>Chambre</b><span>chevet, banc, bureau</span></span></button></div></div><div class="hubn" data-famille="garage" hidden><div class="hubfil"><button type="button" class="hubback">‹ Retour</button><b class="hubtit">Garage</b></div><p class="hubq">Quel meuble de garage ?</p><div class="hubg deux"><button type="button" class="hubc" data-hub="etablis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v3H3zM5 13v8M19 13v8M5 18h14"/><path d="M7 10V6h5v4M12 8h4M16 6v4"/></svg><span class="hubt"><b>Établis</b><span>simple, à tiroirs, à paroi</span></span></button><button type="button" class="hubc" data-hub="armoires"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v16H5zM12 3v16M10 9v4M14 9v4M7 19v2M17 19v2"/></svg><span class="hubt"><b>Armoires</b><span>à portes, à tiroirs, murale</span></span></button><button type="button" class="hubc" data-hub="servantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v13H5zM5 8.5h14M5 13h14M10 6h4M10 10.5h4M10 15h4"/><circle cx="8" cy="20" r="1.5"/><circle cx="16" cy="20" r="1.5"/></svg><span class="hubt"><b>Servantes</b><span>servante à tiroirs</span></span></button><button type="button" class="hubc" data-hub="mur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v10H3zM7 6v4M11 6v4M15 6h3v4h-3zM3 16h18v5H3zM12 16v5"/></svg><span class="hubt"><b>Mur d’atelier</b><span>tout le mur d’un coup</span></span></button></div></div><div class="hubn" data-famille="stockage" hidden><div class="hubfil"><button type="button" class="hubback">‹ Retour</button><b class="hubtit">Étagères de stockage</b></div><p class="hubq">Quel stockage ?</p><div class="hubg deux"><button type="button" class="hubc" data-hub="s-garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18M20 3v18M4 10h16M4 18h16"/><path d="M7 10V6h4v4M13 18v-5h4v5"/></svg><span class="hubt"><b>Garage</b><span>outils et bacs</span></span></button><button type="button" class="hubc" data-hub="s-cellier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3v5l2 3v10H5V11l2-3zM15 10h5v11h-5zM15 13h5"/></svg><span class="hubt"><b>Cellier et cave</b><span>conserves, bouteilles</span></span></button><button type="button" class="hubc" data-hub="s-lourd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h10l3 12H4z"/><circle cx="12" cy="6" r="2.8"/></svg><span class="hubt"><b>Charges lourdes</b><span>caisses, réserves</span></span></button></div></div><div class="hubn" data-famille="chantier" hidden><div class="hubfil"><button type="button" class="hubback">‹ Retour</button><b class="hubtit">Chantier</b></div><p class="hubq">Quel équipement ?</p><div class="hubg deux"><button type="button" class="hubc" data-hub="servante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v11H3zM8 9V5h8v4M3 14h18M10 12.500v3M14 12.500v3"/></svg><span class="hubt"><b>Caisses à outils</b><span>modulable lourde</span></span></button></div></div></div>
   <div class="beads" aria-hidden="true"></div>
 
 
-  <nav class="cats" id="cats" aria-label="Pièces"></nav>
+  <nav class="cats hubdup" id="cats" aria-label="Pièces"></nav>
   <div class="models" id="models" aria-label="Modèles"></div>
 
   <div class="panel fixedplan" id="fixedPlan" hidden></div>
@@ -1320,6 +1356,8 @@ details>summary{min-height:44px}
 
   <section class="catpanel" id="cat-garde" data-site="garde-corps" hidden>
     <div class="sec-head" id="gardecorps"><div class="eyebrow">Garde-corps</div><h2 class="ens" data-ens="garde"><span class="ens-t">Ton garde-corps</span></h2></div>
+  <div class="hubbar noprint"><button type="button" class="hubback">‹ Retour</button><b class="hubnom"></b></div>
+  <div class="hubp noprint"><p class="hubq">Quel garde-corps veux-tu faire ?</p><div class="hubg"><button type="button" class="hubc" data-hub="d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 10h18M5 6v15M19 6v15M9 10v11M12 10v11M15 10v11M3 21h18"/></svg><span class="hubt"><b>Droit ou en angle</b><span>balcon, mezzanine, trémie</span></span></button><button type="button" class="hubc" data-hub="es"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h4v-4h5v-4h5V9h4v12z"/><path d="M4 11L18 2M5 11v6M17 3v6"/></svg><span class="hubt"><b>Escalier</b><span>escalier droit, en pente</span></span></button><button type="button" class="hubc" data-hub="cs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2.5v7M18.7 5.3l-4.9 4.9M21.5 12h-7M18.7 18.7l-4.9-4.9M12 21.5v-7M5.3 18.7l4.9-4.9"/></svg><span class="hubt"><b>Colimaçon</b><span>escalier tournant autour d’un fût</span></span></button></div></div>
     <div class="k3w" id="w3dGc"><div id="gc3d"></div></div><div class="k3w" id="w3dEs" hidden><div id="es3d"></div></div><div class="k3w" id="w3dCs" hidden><div id="cs3d"></div></div>
 <details class="step" id="gcMes"><summary><span class="num">01</span><span class="st">Prise de cotes chez le client<small>La méthode des pros · relevé · fiche à faire signer</small></span></summary><div class="in">
       <div id="mDroitA"><p class="hint" style="margin-top:0">Le plus gros risque, c'est une cote fausse : on la paie à la pose. Cette étape suit la méthode des métalliers : mesurer au sol fini, deux fois par côté, contrôler les angles, noter le support, et faire signer le plan avant de commander la matière. Les noms et adresses restent sur ce téléphone.</p></div>
@@ -1481,14 +1519,16 @@ details>summary{min-height:44px}
   </section>
   <section class="catpanel" id="cat-outils" data-site="outils" hidden>
     <div class="sec-head" id="atelier"><div class="eyebrow">Atelier</div><h2 class="ens" data-ens="outils"><span class="ens-t">Outils d'atelier</span></h2></div>
+  <div class="hubbar noprint"><button type="button" class="hubback">‹ Retour</button><b class="hubnom"></b></div>
+  <div class="hubp noprint"><p class="hubq">De quel outil as-tu besoin ?</p><div class="hubg deux"><button type="button" class="hubc" data-hub="onglet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h17l-6 6H3zM20 4v16h-6V10"/></svg><span class="hubt"><b>Onglet</b><span>angle de coupe des tubes</span></span></button><button type="button" class="hubc" data-hub="tubtara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4zM8 7v13h8V7M8 12h8M8 15h8"/></svg><span class="hubt"><b>Tubtara</b><span>écrous à sertir : perçage</span></span></button><button type="button" class="hubc" data-hub="percage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3M9 5h6v4H9zM10 9v10l2 3 2-3V9M10 13l4-2M10 16l4-2M10 19l4-2"/></svg><span class="hubt"><b>Taraudage</b><span>foret avant de tarauder</span></span></button><button type="button" class="hubc" data-hub="tuyau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h8a8 8 0 018 8v8h-6v-8a2 2 0 00-2-2H3z"/></svg><span class="hubt"><b>Tuyauterie</b><span>piquage, cintrage, décalage</span></span></button><button type="button" class="hubc" data-hub="pliage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h8l6-11h4M3 20h10l6-11h2"/></svg><span class="hubt"><b>Tôle pliée</b><span>développé et vue 3D</span></span></button><button type="button" class="hubc" data-hub="photo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="hubt"><b>Photo</b><span>mesurer sur une photo</span></span><em class="hubtot">Bientôt</em></button><button type="button" class="hubc" data-hub="conv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v8H3zM7 8v3M11 8v5M15 8v3M19 8v5"/></svg><span class="hubt"><b>mm / pouces</b><span>convertir les mesures</span></span></button></div></div>
     <div class="beads" aria-hidden="true"></div>
-    <nav class="cats" id="toolCats" aria-label="Catégories d'outils">
+    <nav class="cats hubdup" id="toolCats" aria-label="Catégories d'outils">
       <button type="button" data-tcat="onglet" aria-pressed="true">Onglet</button>
       <button type="button" data-tcat="tubtara" aria-pressed="false">Tubtara</button>
       <button type="button" data-tcat="percage" aria-pressed="false">Taraudage</button>
       <button type="button" data-tcat="tuyau" aria-pressed="false">Tuyauterie</button>
       <button type="button" data-tcat="pliage" aria-pressed="false">Tôle pliée</button>
-      <button type="button" data-tcat="photo" aria-pressed="false">Photo</button>
+      <button type="button" data-tcat="photo" aria-pressed="false" disabled>Photo</button>
       <button type="button" data-tcat="conv" aria-pressed="false">mm / pouces</button>
     </nav>
     <div class="panel" id="tools" aria-label="Outils">
@@ -1673,8 +1713,10 @@ details>summary{min-height:44px}
 
   <section class="catpanel" id="cat-soudure" data-site="soudure" hidden>
     <div class="sec-head" id="soudure"><div class="eyebrow">Soudure</div><h2 class="ens" data-ens="soudure"><span class="ens-t">Ton poste à souder</span></h2></div>
+  <div class="hubbar noprint"><button type="button" class="hubback">‹ Retour</button><b class="hubnom"></b></div>
+  <div class="hubp noprint"><p class="hubq">Que veux-tu régler ?</p><div class="hubg"><button type="button" class="hubc" data-hub="arc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l8-8M8.500 11.500l4 4M10 10l4 4 4-4-4-4z"/><path d="M19 2v3M22 6h-3M22 2l-2 2"/></svg><span class="hubt"><b>Poste à souder</b><span>TIG, MIG, MAG, MMA</span></span></button><button type="button" class="hubc" data-hub="flamme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 5 6 7 6 12a6 6 0 01-12 0c0-3 2-4 2-6 2 1 3 3 3 3 1-2 1-6 1-9z"/></svg><span class="hubt"><b>Chalumeau</b><span>soudage et découpage à la flamme</span></span></button><button type="button" class="hubc" data-hub="df"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c6 6 12 6 18 0"/><path d="M5 20v-6M3 16l2-2 2 2M19 20v-6M17 16l2-2 2 2"/></svg><span class="hubt"><b>Déformation</b><span>avant et après la soudure</span></span></button></div></div>
     <div class="beads" aria-hidden="true"></div>
-    <div class="field" style="margin:0 0 14px"><span class="wdlbl" id="wdToolL">Que veux-tu régler ?</span>
+    <div class="field hubdup" style="margin:0 0 14px"><span class="wdlbl" id="wdToolL">Que veux-tu régler ?</span>
       <div class="wdprocs chmodes wdtools" role="group" aria-labelledby="wdToolL">
         <button type="button" data-tool="arc" aria-pressed="true"><b>Poste</b><span>TIG · MIG · MAG · MMA</span></button>
         <button type="button" data-tool="flamme" aria-pressed="false"><b>Chalumeau</b><span>soudage et découpage à la flamme</span></button>
@@ -1873,8 +1915,10 @@ details>summary{min-height:44px}
 <!--DW-HTML-START-->
   <section class="catpanel" id="cat-dessin" data-site="dessin" hidden>
     <div class="sec-head" id="dessin"><div class="eyebrow">Dessin</div><h2 class="ens" data-ens="dessin"><span class="ens-t">Dessin et fichiers 3D</span></h2></div>
+  <div class="hubbar noprint"><button type="button" class="hubback">‹ Retour</button><b class="hubnom"></b></div>
+  <div class="hubp noprint"><p class="hubq">Que veux-tu faire ?</p><div class="hubg"><button type="button" class="hubc" data-hub="2d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/><path d="M12 21h9"/></svg><span class="hubt"><b>Dessin 2D (DXF)</b><span>tracer, coter, exporter en DXF</span></span></button><button type="button" class="hubc" data-hub="asm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M5 6h16M5 18L18 6"/><path d="M3 3h4M3 21h4"/></svg><span class="hubt"><b>Fabrication de supports</b><span>support en U, potence, bâti de presse</span></span></button><button type="button" class="hubc" data-hub="3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg><span class="hubt"><b>Fichiers 3D (STEP)</b><span>ouvrir un STEP, STL ou DXF</span></span></button></div></div>
     <div class="beads" aria-hidden="true"></div>
-    <div class="field" style="margin:0 0 14px"><span class="wdlbl" id="dwModeL">Que veux-tu faire ?</span>
+    <div class="field hubdup" style="margin:0 0 14px"><span class="wdlbl" id="dwModeL">Que veux-tu faire ?</span>
       <div class="wdprocs chmodes" id="dwModes" role="group" aria-labelledby="dwModeL">
         <button type="button" data-dwm="2d" aria-pressed="true"><b>Dessin 2D</b><span>tracer · coter · export DXF</span></button>
         <button type="button" data-dwm="asm" aria-pressed="false"><b>Assemblage</b><span>profilés · onglets · platines</span></button>
@@ -2006,7 +2050,7 @@ details>summary{min-height:44px}
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.1.0</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.2.0</span></p>
 </div>
 
 <script>
@@ -3727,14 +3771,18 @@ function furnSheet(p) {
 }
 
 /* ---------- Modèles, catégories, normes ---------- */
-const CATS = [
-  { id: 'salon', name: 'Salon' },
-  { id: 'cuisine', name: 'Cuisine' },
-  { id: 'chambre', name: 'Chambre' },
-  { id: 'cellier', name: 'Cellier' },
-  { id: 'garage', name: 'Garage' },
-  { id: 'servante', name: 'Servantes' }
+const CATS = [   // les « pièces » : second niveau des pages de choix
+  { id: 'salon', name: 'Salon' }, { id: 'cuisine', name: 'Cuisine' }, { id: 'sdb', name: 'Salle de bain' }, { id: 'chambre', name: 'Chambre' },
+  { id: 'etablis', name: 'Établis' }, { id: 'armoires', name: 'Armoires' }, { id: 'servantes', name: 'Servantes' }, { id: 'mur', name: 'Mur d\'atelier' },
+  { id: 's-garage', name: 'Garage' }, { id: 's-cellier', name: 'Cellier et cave' }, { id: 's-lourd', name: 'Charges lourdes' },
+  { id: 'servante', name: 'Caisses à outils' }
 ];
+const FAMILLES = { interieur: ['salon', 'cuisine', 'sdb', 'chambre'], garage: ['etablis', 'armoires', 'servantes', 'mur'], stockage: ['s-garage', 's-cellier', 's-lourd'], chantier: ['servante'] };
+const PIECE_DE = { 'etabli': 'etablis', 'etabli-tiroirs': 'etablis', 'etagere-etabli': 'etablis', 'etabli-paroi': 'etablis', 'etabli-mixte': 'etablis',
+  'armoire-portes': 'armoires', 'armoire-tiroirs': 'armoires', 'meuble-mural': 'armoires', 'servante-atelier': 'servantes', 'mur-atelier': 'mur',
+  'etagere-garage': 's-garage', 'pneus': 's-garage', 'etagere-conserves': 's-cellier', 'casier-bouteilles': 's-cellier', 'etagere-cellier': 's-lourd' };
+function pieceDe(m) { return PIECE_DE[m.id] || m.cat; }
+function familleDe(m) { const c = pieceDe(m); return Object.keys(FAMILLES).filter(function (f) { return FAMILLES[f].indexOf(c) >= 0; })[0] || ''; }
 
 // v = valeurs par défaut ; hint = hauteur usuelle (mm) ; norms = références affichées
 const MODELS = [
@@ -3771,6 +3819,19 @@ const MODELS = [
     desc: 'Étagère pour vaisselle, bocaux et petit électroménager.',
     v: { L: 800, W: 350, H: 1700, e: 22, d: 0, sec: '30:2', levels: 4, shelves: true, shelfE: 22, zb: 150, mat: 'bois' },
     norms: ['s14749', 's16122', 's15939'] },
+
+  { id: 'vasque', cat: 'sdb', name: 'Meuble sous vasque', kind: 'table', heavy: false, hint: [700, 800],
+    desc: 'Pour une vasque à poser : la hauteur est celle du plateau. Prévois le passage du siphon. Pièce humide : acier peint ou inox, plateau hydrofuge.',
+    v: { L: 800, W: 460, H: 750, e: 30, d: 30, sec: '30:2', levels: 2, shelves: true, shelfE: 18, zb: 200, mat: 'bois' },
+    norms: [] },
+  { id: 'etagere-sdb', cat: 'sdb', name: 'Étagère de salle de bain', kind: 'storage', heavy: false, hint: [1400, 1900],
+    desc: 'Étagère étroite pour serviettes et produits, à fixer au mur. Pièce humide : acier peint ou inox.',
+    v: { L: 500, W: 300, H: 1500, e: 18, d: 0, sec: '25:2', levels: 4, shelves: true, shelfE: 18, zb: 120, mat: 'bois' },
+    norms: [] },
+  { id: 'banc-sdb', cat: 'sdb', name: 'Banc de salle de bain', kind: 'table', heavy: false, hint: [400, 470],
+    desc: 'Banc avec une tablette basse pour les serviettes. Pièce humide : acier peint ou inox. Assise : pas de norme vérifiée ici.',
+    v: { L: 800, W: 350, H: 450, e: 30, d: 20, sec: '30:2', levels: 2, shelves: true, shelfE: 18, zb: 120, mat: 'bois' },
+    norms: [] },
 
   { id: 'table-chevet', cat: 'chambre', name: 'Table de chevet', kind: 'storage', heavy: false, hint: [500, 650],
     desc: 'Chevet avec plateau et tablette basse.',
@@ -4588,9 +4649,9 @@ function murZip(R, sh, items, pack, sw, sht, msg) {
 function showCat(id, opt) {
   opt = opt || {};
   if (!SITE_CATS[id]) id = 'meubles';
-  Object.keys(SITE_CATS).forEach(function (k) { const p = el(SITE_CATS[k]); if (p) p.hidden = (k !== id); });
+  Object.keys(SITE_CATS).forEach(function (k) { const p = el(SITE_CATS[k]); if (p) { p.hidden = (k !== id); if (k === id) { p.classList.toggle('choix', !!opt.hub); if (opt.hub) hubNiveau(p, opt.famille); } } });
   Array.prototype.forEach.call(document.querySelectorAll('.cattabs button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-site') === id ? 'true' : 'false'); });
-  if (!opt.noHash) { try { history.replaceState(null, '', '#' + (id === 'meubles' && current ? current.id : id)); } catch (err) { /* cadre sans historique */ } }
+  if (!opt.noHash) { try { history.replaceState(null, '', '#' + (id === 'meubles' && current && !opt.hub ? current.id : id)); } catch (err) { /* cadre sans historique */ } }
   if (!opt.noScroll) { const p = el(SITE_CATS[id]); if (p && p.scrollIntoView) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 }
 
@@ -4598,14 +4659,14 @@ function renderNav() {
   el('cats').innerHTML = CATS.map(function (c) {
     return '<button type="button" data-cat="' + c.id + '" aria-pressed="' + (c.id === currentCat) + '">' + c.name + '</button>';
   }).join('');
-  el('models').innerHTML = MODELS.filter(function (m) { return m.cat === currentCat; }).map(function (m) {
+  el('models').innerHTML = MODELS.filter(function (m) { return pieceDe(m) === currentCat; }).map(function (m) {
     if (m.soon) return '<button type="button" disabled title="' + (m.note || 'Bientôt disponible') + '">' + m.name + ' · bientôt</button>';
     return '<button type="button" data-model="' + m.id + '" aria-pressed="' + (current && current.id === m.id) + '">' + m.name + '</button>';
   }).join('');
   Array.prototype.forEach.call(el('cats').querySelectorAll('button'), function (b) {
     b.onclick = function () {
       currentCat = b.getAttribute('data-cat');
-      const first = MODELS.filter(function (m) { return m.cat === currentCat && !m.soon; })[0];
+      const first = MODELS.filter(function (m) { return pieceDe(m) === currentCat && !m.soon; })[0];
       selectModel(first.id);
     };
   });
@@ -4621,7 +4682,7 @@ function selectModel(id) {
   const m = modelById(id);
   if (!m || m.soon) return;
   current = m;
-  currentCat = m.cat;
+  currentCat = pieceDe(m);
   el('genLayout').hidden = !!m.fixed; el('fixedPlan').hidden = !m.fixed; el('mine').hidden = !!m.fixed;
   if (!m.fixed) el('fixedPlan').innerHTML = '';
   if (m.fixed) {
@@ -6701,7 +6762,7 @@ function updateTubeUI() {
   tubFill(); tubSel.value = 'M6'; tub();
   /* catégories d'outils : un bouton par outil, le dernier choisi est retenu */
   function setTcat(c) {
-    if (!document.querySelector('#tools .tgrp[data-tg="' + c + '"]')) c = 'onglet';
+    if (!document.querySelector('#tools .tgrp[data-tg="' + c + '"]') || document.querySelector('#toolCats button[data-tcat="' + c + '"]:disabled')) c = 'onglet';
     Array.prototype.forEach.call(document.querySelectorAll('#tools .tgrp'), function (g) { g.hidden = g.getAttribute('data-tg') !== c; });
     Array.prototype.forEach.call(document.querySelectorAll('#toolCats button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tcat') === c ? 'true' : 'false'); });
     try { localStorage.setItem('lpb-tcat', c); } catch (err) { /* stockage indisponible */ }
@@ -9998,7 +10059,7 @@ function updateTubeUI() {
   }, { passive: true });
   document.addEventListener('click', function (ev) {
     const s = ev.target.closest && ev.target.closest('a[data-site],.cattabs button');
-    if (s) { ev.preventDefault(); showCat(s.getAttribute('data-site')); return; }
+    if (s) { ev.preventDefault(); showCat(s.getAttribute('data-site'), { hub: !s.hasAttribute('data-tcat') }); return; }
     const a = ev.target.closest && ev.target.closest('a[data-open]');
     if (a) {
       const d = document.querySelector(a.getAttribute('href'));
@@ -11510,6 +11571,51 @@ const torchTool = (function () {
   render();
 })();
 
+/* pages de choix : un gros bouton ouvre l'outil, « Retour » y revient (les meubles ont deux niveaux) */
+function hubNiveau(p, famille) {
+  Array.prototype.forEach.call(p.querySelectorAll('.hubn'), function (n) { n.hidden = n.getAttribute('data-famille') !== (famille || ''); });
+}
+document.addEventListener('click', function (ev) {
+  const t = ev.target.closest && ev.target.closest('.hubc,.hubback'); if (!t) return;
+  const p = t.closest('.catpanel'), site = p.getAttribute('data-site');
+  if (t.classList.contains('hubback')) {
+    if (p.classList.contains('choix')) { hubNiveau(p, ''); return; }
+    if (document.body.classList.contains('split3d')) el('splitBtn').click();
+    showCat(site, { hub: true, famille: site === 'meubles' && current ? familleDe(current) : '' }); return;
+  }
+  const fam = t.getAttribute('data-fam');
+  if (fam) { hubNiveau(p, fam); p.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  const k = t.getAttribute('data-hub');
+  if (site === 'meubles') {   // même catégorie qu'avant : on garde les cotes déjà saisies
+    if (currentCat !== k) { const b = el('cats').querySelector('[data-cat="' + k + '"]'); if (b) b.click(); }
+  } else if (site === 'garde-corps') {
+    const n = el('gcKind'); if (n.value !== k) { n.value = k; n.dispatchEvent(new Event('change', { bubbles: true })); }
+  } else {
+    const q = { outils: 'data-tcat', soudure: 'data-tool', dessin: 'data-dwm' }[site];
+    const b = p.querySelector('button[' + q + '="' + k + '"]'); if (b) b.click();
+  }
+  showCat(site);
+  window.dispatchEvent(new Event('resize'));
+});
+/* le nom de l'outil ouvert, à côté de « Retour » */
+function hubNom() {
+  Array.prototype.forEach.call(document.querySelectorAll('.catpanel'), function (p) {
+    const n = p.querySelector('.hubnom'); if (!n || p.hidden || p.classList.contains('choix')) return;
+    const site = p.getAttribute('data-site');
+    let k = currentCat;
+    if (site === 'garde-corps') k = el('gcKind').value;
+    else if (site !== 'meubles') {
+      const q = { outils: 'data-tcat', soudure: 'data-tool', dessin: 'data-dwm' }[site];
+      const b = p.querySelector('button[' + q + '][aria-pressed="true"]'); k = b ? b.getAttribute(q) : '';
+    }
+    const t = p.querySelector('.hubc[data-hub="' + k + '"] b'), v = t ? t.textContent : '';
+    if (n.textContent !== v) n.textContent = v;
+  });
+}
+['click', 'change'].forEach(function (e) { document.addEventListener(e, function () { setTimeout(hubNom, 0); }); });
+window.addEventListener('hashchange', function () { setTimeout(hubNom, 0); });
+window.addEventListener('load', hubNom);
+
 (function init() {
   let id = 'table-manger', site = 'meubles';
   try {
@@ -11518,13 +11624,15 @@ const torchTool = (function () {
     else if (SITE_CATS[h]) site = h;
     else if (OLD_HASH[h]) site = OLD_HASH[h];
   } catch (err) { /* ignore */ }
+  let direct = false;   // lien vers un meuble précis : on l'ouvre sans passer par la page de choix
+  try { direct = !!modelById(location.hash.replace('#', '')); } catch (err) { /* ignore */ }
   selectModel(id);
-  showCat(site, { noScroll: true });
+  showCat(site, { noScroll: true, hub: !direct });
   window.addEventListener('hashchange', function () {
     let h = '';
     try { h = location.hash.replace('#', ''); } catch (err) { return; }
     const t = SITE_CATS[h] ? h : OLD_HASH[h];
-    if (t) showCat(t, { noScroll: true, noHash: true });
+    if (t) showCat(t, { noScroll: true, noHash: true, hub: true });
     else if (modelById(h)) showCat('meubles', { noScroll: true, noHash: true });
   });
 })();
