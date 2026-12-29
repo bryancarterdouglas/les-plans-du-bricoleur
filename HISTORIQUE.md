@@ -4,12 +4,12 @@
 
 ## En bref
 
-En 38 jours, du 22 novembre au 29 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 104 versions publiées.
+En 38 jours, du 22 novembre au 29 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 105 versions publiées.
 
 |  | Le 22 novembre | Le 29 décembre |
 | --- | --- | --- |
-| Version | 1.0.0 | 1.4.1 |
-| Lignes de code de la page principale | 2 151 | 16 838 |
+| Version | 1.0.0 | 1.4.2 |
+| Lignes de code de la page principale | 2 151 | 17 126 |
 | Ce qu’on peut faire | des plans de meubles en tube | 24 outils et modèles, dans 5 sections |
 | Vidéos dans l’appli | aucune | 12 |
 
@@ -18,6 +18,7 @@ Les idées, le savoir-faire et les essais viennent de Bryan-Carter Douglas, chau
 L’œil du métier a fait corriger beaucoup de choses :
 
 - les gueules de loup qui manquaient sur la 3D ;
+- les gueules de loup qui ne suivaient pas la pente de l’escalier, et une planche en trop dans les tiroirs ;
 - la plinthe, soudée devant les poteaux pour garder des longueurs complètes ;
 - les 30 mm de carrelage que l’appli ne comptait pas ;
 - une prise de cotes expliquée pour que tout le monde y arrive.
@@ -28,7 +29,7 @@ L’appli a 5 sections. Elle marche hors ligne et s’installe sur le téléphon
 
 | Section | Ce qu’on y fait |
 | --- | --- |
-| Meubles | Composer son meuble par colonnes et cases ; établis, armoires, servantes, mur d’atelier ; étagères de rangement ; caisse à outils modulable ; panneaux en acier, inox ou alu et tiroirs complets. |
+| Meubles | Composer son meuble par colonnes et cases, avec les étapes en images ; établis, armoires, servantes, mur d’atelier ; étagères de rangement ; caisse à outils modulable ; panneaux en acier, inox ou alu et tiroirs complets. |
 | Garde-corps | Droit ou en angle, escalier, colimaçon ; prise de cotes chez le client ; particulier ou industriel ; vue éclatée, pièces cotées et étapes de fabrication en images. |
 | Outils d’atelier | Millimètres et pouces, angle d’onglet, taraudage, écrous à sertir Tubtara, tuyauterie, tôle pliée. |
 | Soudure | Réglages TIG, MIG, MAG et MMA ; chalumeau ; déformation avant et après soudure. |
@@ -46,6 +47,7 @@ La plus récente est en haut. Chaque ligne est une mise en ligne.
 
 | Date | Version | Ce qui a changé |
 | --- | --- | --- |
+| 29/12 | 1.4.2 | Gueules de loup dans la pente, tablettes dans le cadre, étapes en images de « Compose ton meuble », tiroirs corrigés |
 | 29/12 | 1.4.1 | Garde-corps : poteaux de départ plus épais, cette page et le nom du créateur |
 | 29/12 | 1.4.0 | Dossier de fabrication des garde-corps, panneaux métal et tiroirs complets |
 | 29/12 | 1.3.0 | « Compose ton meuble » par colonnes et cases, ouverture des DWG, logiciel libre |

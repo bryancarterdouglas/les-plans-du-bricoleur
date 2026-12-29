@@ -44,7 +44,7 @@ lock = threading.Lock()
 ID_RE = re.compile(r'^[a-z0-9]{6,40}$')
 SAFE_VAL = re.compile(r'^[0-9A-Za-z .:,_\-+/]{0,40}$')
 SAFE_T = re.compile(r'[^0-9A-Za-z:.\-+TZ ]')
-KEYS = {'L','W','H','e','d','sec','lgP','lgA','lgB','lgT','lgO','frP','frA','frB','frT','frO','bar','kerf','levels','shelves','shelfE','zb','mat','metal','mDens','mE','mRe','adj','topPlate','fill','fillN','closed','clad','cladMat','cladPos','plPos','upOn','Hu','Wu','levU','feet','asm','wheelH','cells','zlist','slope','H2','color','woodC','drStyle','drGuide','drFix','drRail','c1','c2','c3','c4','drH','drHList','doorPos','doorType','lock','adjN','wallOn','wallH','wallHoles','wallT','acPanel','acRoll','acVise','rim','handle','wheelType','teleR'}
+KEYS = {'L','W','H','e','d','sec','lgP','lgA','lgB','lgT','lgO','frP','frA','frB','frT','frO','bar','kerf','levels','shelves','shelfE','shelfPos','zb','mat','metal','mDens','mE','mRe','adj','topPlate','fill','fillN','closed','clad','cladMat','cladPos','plPos','upOn','Hu','Wu','levU','feet','asm','wheelH','cells','zlist','slope','H2','color','woodC','drStyle','drGuide','drFix','drRail','c1','c2','c3','c4','drH','drHList','doorPos','doorType','lock','adjN','wallOn','wallH','wallHoles','wallT','acPanel','acRoll','acVise','rim','handle','wheelType','teleR'}
 
 def seen_ids():
     ids = set()
