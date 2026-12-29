@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.3.0"
+version: "1.4.0"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Nouveau : « Compose ton meuble », avec des colonnes et des cases (porte, tiroirs ou tablettes), le débit et les plans à télécharger. Le dessin 2D et le lecteur 3D ouvrent aussi les fichiers DWG. L’appli devient un logiciel libre (GPL-3.0)."
+releaseNotes: "Nouveau : les garde-corps (droit, escalier, colimaçon) ont une vue éclatée, les pièces cotées et les étapes de fabrication en images, aussi dans le PDF. Meubles : panneaux en acier, inox ou alu et tiroirs complets avec leur bac. La famille « Mobilier intérieur » est retirée."
