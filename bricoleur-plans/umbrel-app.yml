@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.0.100"
+version: "1.1.0"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Corrigé : la mise à jour depuis Umbrel remplace maintenant vraiment les pages de l'appli. Garage : mur d'atelier complet, servante à roulettes, meuble haut mural, paroi à outils perforée et plus."
+releaseNotes: "Nouveaux titres : néon turquoise sur tôle rouillée, qui grésille, avec de la neige posée dessus qui tombe de temps en temps."
