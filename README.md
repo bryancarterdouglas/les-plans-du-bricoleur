@@ -1,5 +1,7 @@
 # Les plans du bricoleur, pour Umbrel
 
+Créateur : **Bryan-Carter Douglas**, chaudronnier soudeur.
+
 Magasin d'applications communautaire pour Umbrel : il ajoute l'appli « Les plans du bricoleur ».
 Le site marche hors ligne (appli installable) et reçoit, si l'utilisateur le veut, les plans créés.
 

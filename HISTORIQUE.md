@@ -1,19 +1,19 @@
 # Les plans du bricoleur : tout le travail réalisé
 
-29 décembre 2026
+29 décembre 2026 · Créateur : **Bryan-Carter Douglas**, chaudronnier soudeur
 
 ## En bref
 
-En 38 jours, du 22 novembre au 29 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 103 versions publiées.
+En 38 jours, du 22 novembre au 29 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 104 versions publiées.
 
 |  | Le 22 novembre | Le 29 décembre |
 | --- | --- | --- |
-| Version | 1.0.0 | 1.4.0 |
-| Lignes de code de la page principale | 2 151 | 16 835 |
+| Version | 1.0.0 | 1.4.1 |
+| Lignes de code de la page principale | 2 151 | 16 838 |
 | Ce qu’on peut faire | des plans de meubles en tube | 24 outils et modèles, dans 5 sections |
 | Vidéos dans l’appli | aucune | 12 |
 
-Les idées, le savoir-faire et les essais viennent d’un chaudronnier soudeur. Le code a été écrit avec l’aide de Claude, une intelligence artificielle.
+Les idées, le savoir-faire et les essais viennent de Bryan-Carter Douglas, chaudronnier soudeur. Le code a été écrit avec l’aide de Claude, une intelligence artificielle.
 
 L’œil du métier a fait corriger beaucoup de choses :
 
@@ -46,6 +46,7 @@ La plus récente est en haut. Chaque ligne est une mise en ligne.
 
 | Date | Version | Ce qui a changé |
 | --- | --- | --- |
+| 29/12 | 1.4.1 | Garde-corps : poteaux de départ plus épais, cette page et le nom du créateur |
 | 29/12 | 1.4.0 | Dossier de fabrication des garde-corps, panneaux métal et tiroirs complets |
 | 29/12 | 1.3.0 | « Compose ton meuble » par colonnes et cases, ouverture des DWG, logiciel libre |
 | 29/12 | 1.2.0 | Pages de choix par section, meubles en 4 familles |

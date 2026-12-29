@@ -605,6 +605,7 @@ details.fold>summary::before{content:"+";display:inline-block;width:1.1em;color:
 details.fold[open]>summary::before{content:"–"}
 details.fold[open]>summary{margin-bottom:14px}
 .disclaimer{color:var(--muted)}
+.histo{margin:14px 0 8px;text-align:center}.createur{margin:0 0 8px;text-align:center;font-size:14px;color:var(--muted)}.createur b{color:var(--ink)}
 /* Boutons de rotation de l'aperçu */
 .rotbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .figcap{flex-wrap:wrap}
@@ -2085,7 +2086,9 @@ button.hubc:disabled:hover{border-color:var(--line)}
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.4.0</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.4.1</span></p>
+  <p class="histo"><a class="btn alt" href="historique.html">Historique du travail</a></p>
+  <p class="createur">Créé par <b>Bryan-Carter Douglas</b>, chaudronnier soudeur</p>
 </div>
 
 <script>
@@ -8977,7 +8980,7 @@ function updateTubeUI() {
     const PLINTH = { 0: 'Aucune', 100: 'Plinthe de 100 mm', 150: 'Plinthe de 150 mm' };
     /* les 4 pièces à profil libre : poteaux, main courante, barreaux ou lisses, lisse basse */
     const ELS = [
-      { k: 'Post', name: 'Poteaux', def: ['tr', 40, 40, 2], o: 'pl' },
+      { k: 'Post', name: 'Poteaux', def: ['tr', 40, 40, 3], o: 'pl' },
       { k: 'Rail', name: 'Main courante', def: ['tt', 42.4, 0, 2], o: 'out' },
       { k: 'Bar', name: 'Barreaux', def: ['rp', 12, 0, 0], o: 'pl' },
       { k: 'Low', name: 'Lisse basse', def: ['tr', 20, 20, 2], o: 'pl' }
