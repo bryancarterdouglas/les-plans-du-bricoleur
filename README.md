@@ -3,6 +3,8 @@
 Magasin d'applications communautaire pour Umbrel : il ajoute l'appli « Les plans du bricoleur ».
 Le site marche hors ligne (appli installable) et reçoit, si l'utilisateur le veut, les plans créés.
 
+Toutes les mises à jour depuis le début : [historique du travail réalisé](HISTORIQUE.md).
+
 ## Installer
 1. Crée un dépôt GitHub public (par exemple `plans-bricoleur-umbrel`) et envoie-y tout le contenu de ce dossier
    (`umbrel-app-store.yml`, le dossier `bricoleur-plans`, ce README).
