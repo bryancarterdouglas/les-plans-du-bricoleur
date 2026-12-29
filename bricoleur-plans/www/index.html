@@ -197,6 +197,29 @@ textarea.fallback{width:100%;min-height:140px;margin-top:8px;font-family:var(--f
 td.cheap{color:var(--ok-ink);font-weight:600}
 .disclaimer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
 .wlist{list-style:none;margin:0 0 8px;padding:0}.wlist li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.wlist li.cur{background:var(--accent-soft,rgba(230,90,20,.12));margin:0 -8px;padding:9px 8px;border-radius:8px}.wlist li b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;letter-spacing:.02em;white-space:nowrap}
+.hubc.hubnew{border-color:var(--accent)!important;border-width:2px!important}
+.caex{display:flex;flex-wrap:wrap;gap:8px}
+.caex button{min-height:44px}
+.cafig{margin-bottom:12px}
+.cafig svg{display:block;width:100%;height:auto;margin:0 auto}
+.cafig .dimt{font-size:11px}
+.ca-open{fill:var(--bg)}
+.cahit{fill:transparent;cursor:pointer;stroke:none}
+.cahit.on{stroke:var(--accent);stroke-width:4;vector-effect:non-scaling-stroke;fill:var(--accent);fill-opacity:.12}
+.cahit:focus-visible{outline:2px solid var(--accent)}
+.camsg{margin:0 0 12px}.camsg[hidden]{display:none}
+.cacase .field input,.camore .field input{width:100%}
+.cacase{border:2px solid var(--accent);border-radius:12px;padding:0 12px 12px;margin-bottom:12px}
+.caseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.caseg button{min-height:48px;padding:6px 4px}
+.caseg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.castep{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.castep span{flex:1}
+.castep button{width:52px;height:48px;font-size:24px;padding:0}
+.castep b{min-width:1.5em;text-align:center;font-size:22px}
+.cabtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cabtns button{min-height:52px;padding:6px 8px}
+.camore summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 .cutsheet{margin-top:6px}
 .cutsheet .csg{margin:0 0 14px}
 .cutsheet .csgh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;padding:8px 10px;border-radius:8px;background:var(--surface-2,rgba(127,127,127,.12));font-size:14px}
@@ -1008,7 +1031,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
   <section class="catpanel" id="cat-meubles" data-site="meubles">
   <div class="sec-head" id="generateur"><div class="eyebrow">Meubles</div><h2 class="ens" data-ens="meuble"><span class="ens-t">Ton meuble</span></h2></div>
   <div class="hubbar noprint"><button type="button" class="hubback">‹ Retour</button><b class="hubnom"></b></div>
-  <div class="hubp noprint"><div class="hubn" data-famille=""><p class="hubq">Que veux-tu fabriquer ?</p><div class="hubg"><button type="button" class="hubc" data-fam="interieur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3"/><path d="M3 13a2 2 0 014 0v1h10v-1a2 2 0 014 0v5H3z"/><path d="M6 18v2M18 18v2"/></svg><span class="hubt"><b>Mobilier intérieur</b><span>salon, cuisine, salle de bain, chambre</span></span></button><button type="button" class="hubc" data-fam="garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v3H3zM5 13v8M19 13v8M5 18h14"/><path d="M7 10V6h5v4M12 8h4M16 6v4"/></svg><span class="hubt"><b>Garage</b><span>établi, armoires, servante, mur d’atelier</span></span></button><button type="button" class="hubc" data-fam="stockage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18M20 3v18M4 10h16M4 18h16"/><path d="M7 10V6h4v4M13 18v-5h4v5"/></svg><span class="hubt"><b>Étagères de stockage</b><span>garage, conserves, charges lourdes</span></span></button><button type="button" class="hubc" data-fam="chantier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18v3H3zM5 17v-2a7 7 0 0114 0v2M10 8.500V6h4v2.500M10 8v5M14 8v5"/></svg><span class="hubt"><b>Chantier</b><span>caisses à outils</span></span></button></div></div><div class="hubn" data-famille="interieur" hidden><div class="hubfil"><button type="button" class="hubback">‹ Retour</button><b class="hubtit">Mobilier intérieur</b></div><p class="hubq">Quelle pièce ?</p><div class="hubg deux"><button type="button" class="hubc" data-hub="salon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3"/><path d="M3 13a2 2 0 014 0v1h10v-1a2 2 0 014 0v5H3z"/><path d="M6 18v2M18 18v2"/></svg><span class="hubt"><b>Salon</b><span>table basse, meuble TV</span></span></button><button type="button" class="hubc" data-hub="cuisine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v5a4 4 0 01-4 4H9a4 4 0 01-4-4z"/><path d="M3 11h18M9 8c-1-2 1-2 0-4M15 8c-1-2 1-2 0-4"/></svg><span class="hubt"><b>Cuisine</b><span>table, îlot, étagère</span></span></button><button type="button" class="hubc" data-hub="sdb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18v3a4 4 0 01-4 4H7a4 4 0 01-4-4zM6 12V6a2 2 0 014 0M8 19l-1 2M16 19l1 2"/></svg><span class="hubt"><b>Salle de bain</b><span>sous vasque, étagère, banc</span></span></button><button type="button" class="hubc" data-hub="chambre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V6M3 16h18v4M21 16v-3a3 3 0 00-3-3h-7v6"/><circle cx="7" cy="12" r="1.8"/></svg><span class="hubt"><b>Chambre</b><span>chevet, banc, bureau</span></span></button></div></div><div class="hubn" data-famille="garage" hidden><div class="hubfil"><button type="button" class="hubback">‹ Retour</button><b class="hubtit">Garage</b></div><p class="hubq">Quel meuble de garage ?</p><div class="hubg deux"><button type="button" class="hubc" data-hub="etablis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v3H3zM5 13v8M19 13v8M5 18h14"/><path d="M7 10V6h5v4M12 8h4M16 6v4"/></svg><span class="hubt"><b>Établis</b><span>simple, à tiroirs, à paroi</span></span></button><button type="button" class="hubc" data-hub="armoires"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v16H5zM12 3v16M10 9v4M14 9v4M7 19v2M17 19v2"/></svg><span class="hubt"><b>Armoires</b><span>à portes, à tiroirs, murale</span></span></button><button type="button" class="hubc" data-hub="servantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v13H5zM5 8.5h14M5 13h14M10 6h4M10 10.5h4M10 15h4"/><circle cx="8" cy="20" r="1.5"/><circle cx="16" cy="20" r="1.5"/></svg><span class="hubt"><b>Servantes</b><span>servante à tiroirs</span></span></button><button type="button" class="hubc" data-hub="mur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v10H3zM7 6v4M11 6v4M15 6h3v4h-3zM3 16h18v5H3zM12 16v5"/></svg><span class="hubt"><b>Mur d’atelier</b><span>tout le mur d’un coup</span></span></button></div></div><div class="hubn" data-famille="stockage" hidden><div class="hubfil"><button type="button" class="hubback">‹ Retour</button><b class="hubtit">Étagères de stockage</b></div><p class="hubq">Quel stockage ?</p><div class="hubg deux"><button type="button" class="hubc" data-hub="s-garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18M20 3v18M4 10h16M4 18h16"/><path d="M7 10V6h4v4M13 18v-5h4v5"/></svg><span class="hubt"><b>Garage</b><span>outils et bacs</span></span></button><button type="button" class="hubc" data-hub="s-cellier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3v5l2 3v10H5V11l2-3zM15 10h5v11h-5zM15 13h5"/></svg><span class="hubt"><b>Cellier et cave</b><span>conserves, bouteilles</span></span></button><button type="button" class="hubc" data-hub="s-lourd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h10l3 12H4z"/><circle cx="12" cy="6" r="2.8"/></svg><span class="hubt"><b>Charges lourdes</b><span>caisses, réserves</span></span></button></div></div><div class="hubn" data-famille="chantier" hidden><div class="hubfil"><button type="button" class="hubback">‹ Retour</button><b class="hubtit">Chantier</b></div><p class="hubq">Quel équipement ?</p><div class="hubg deux"><button type="button" class="hubc" data-hub="servante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v11H3zM8 9V5h8v4M3 14h18M10 12.500v3M14 12.500v3"/></svg><span class="hubt"><b>Caisses à outils</b><span>modulable lourde</span></span></button></div></div></div>
+  <div class="hubp noprint"><div class="hubn" data-famille=""><p class="hubq">Que veux-tu fabriquer ?</p><div class="hubg"><button type="button" class="hubc hubnew" data-hub="compose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v16H3zM12 3v16M3 9h9M12 13h9M5 19v2M19 19v2"/><path d="M6.500 6h2M6.500 14h2M15.500 8h2"/></svg><span class="hubt"><b>Compose ton meuble</b><span>tes colonnes, tes cases : portes, tiroirs, tablettes</span></span></button><button type="button" class="hubc" data-fam="interieur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3"/><path d="M3 13a2 2 0 014 0v1h10v-1a2 2 0 014 0v5H3z"/><path d="M6 18v2M18 18v2"/></svg><span class="hubt"><b>Mobilier intérieur</b><span>salon, cuisine, salle de bain, chambre</span></span></button><button type="button" class="hubc" data-fam="garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v3H3zM5 13v8M19 13v8M5 18h14"/><path d="M7 10V6h5v4M12 8h4M16 6v4"/></svg><span class="hubt"><b>Garage</b><span>établi, armoires, servante, mur d’atelier</span></span></button><button type="button" class="hubc" data-fam="stockage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18M20 3v18M4 10h16M4 18h16"/><path d="M7 10V6h4v4M13 18v-5h4v5"/></svg><span class="hubt"><b>Étagères de stockage</b><span>garage, conserves, charges lourdes</span></span></button><button type="button" class="hubc" data-fam="chantier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18v3H3zM5 17v-2a7 7 0 0114 0v2M10 8.500V6h4v2.500M10 8v5M14 8v5"/></svg><span class="hubt"><b>Chantier</b><span>caisses à outils</span></span></button></div></div><div class="hubn" data-famille="interieur" hidden><div class="hubfil"><button type="button" class="hubback">‹ Retour</button><b class="hubtit">Mobilier intérieur</b></div><p class="hubq">Quelle pièce ?</p><div class="hubg deux"><button type="button" class="hubc" data-hub="salon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3"/><path d="M3 13a2 2 0 014 0v1h10v-1a2 2 0 014 0v5H3z"/><path d="M6 18v2M18 18v2"/></svg><span class="hubt"><b>Salon</b><span>table basse, meuble TV</span></span></button><button type="button" class="hubc" data-hub="cuisine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v5a4 4 0 01-4 4H9a4 4 0 01-4-4z"/><path d="M3 11h18M9 8c-1-2 1-2 0-4M15 8c-1-2 1-2 0-4"/></svg><span class="hubt"><b>Cuisine</b><span>table, îlot, étagère</span></span></button><button type="button" class="hubc" data-hub="sdb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18v3a4 4 0 01-4 4H7a4 4 0 01-4-4zM6 12V6a2 2 0 014 0M8 19l-1 2M16 19l1 2"/></svg><span class="hubt"><b>Salle de bain</b><span>sous vasque, étagère, banc</span></span></button><button type="button" class="hubc" data-hub="chambre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V6M3 16h18v4M21 16v-3a3 3 0 00-3-3h-7v6"/><circle cx="7" cy="12" r="1.8"/></svg><span class="hubt"><b>Chambre</b><span>chevet, banc, bureau</span></span></button></div></div><div class="hubn" data-famille="garage" hidden><div class="hubfil"><button type="button" class="hubback">‹ Retour</button><b class="hubtit">Garage</b></div><p class="hubq">Quel meuble de garage ?</p><div class="hubg deux"><button type="button" class="hubc" data-hub="etablis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18v3H3zM5 13v8M19 13v8M5 18h14"/><path d="M7 10V6h5v4M12 8h4M16 6v4"/></svg><span class="hubt"><b>Établis</b><span>simple, à tiroirs, à paroi</span></span></button><button type="button" class="hubc" data-hub="armoires"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v16H5zM12 3v16M10 9v4M14 9v4M7 19v2M17 19v2"/></svg><span class="hubt"><b>Armoires</b><span>à portes, à tiroirs, murale</span></span></button><button type="button" class="hubc" data-hub="servantes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v13H5zM5 8.5h14M5 13h14M10 6h4M10 10.5h4M10 15h4"/><circle cx="8" cy="20" r="1.5"/><circle cx="16" cy="20" r="1.5"/></svg><span class="hubt"><b>Servantes</b><span>servante à tiroirs</span></span></button><button type="button" class="hubc" data-hub="mur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v10H3zM7 6v4M11 6v4M15 6h3v4h-3zM3 16h18v5H3zM12 16v5"/></svg><span class="hubt"><b>Mur d’atelier</b><span>tout le mur d’un coup</span></span></button></div></div><div class="hubn" data-famille="stockage" hidden><div class="hubfil"><button type="button" class="hubback">‹ Retour</button><b class="hubtit">Étagères de stockage</b></div><p class="hubq">Quel stockage ?</p><div class="hubg deux"><button type="button" class="hubc" data-hub="s-garage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18M20 3v18M4 10h16M4 18h16"/><path d="M7 10V6h4v4M13 18v-5h4v5"/></svg><span class="hubt"><b>Garage</b><span>outils et bacs</span></span></button><button type="button" class="hubc" data-hub="s-cellier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3v5l2 3v10H5V11l2-3zM15 10h5v11h-5zM15 13h5"/></svg><span class="hubt"><b>Cellier et cave</b><span>conserves, bouteilles</span></span></button><button type="button" class="hubc" data-hub="s-lourd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h10l3 12H4z"/><circle cx="12" cy="6" r="2.8"/></svg><span class="hubt"><b>Charges lourdes</b><span>caisses, réserves</span></span></button></div></div><div class="hubn" data-famille="chantier" hidden><div class="hubfil"><button type="button" class="hubback">‹ Retour</button><b class="hubtit">Chantier</b></div><p class="hubq">Quel équipement ?</p><div class="hubg deux"><button type="button" class="hubc" data-hub="servante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v11H3zM8 9V5h8v4M3 14h18M10 12.500v3M14 12.500v3"/></svg><span class="hubt"><b>Caisses à outils</b><span>modulable lourde</span></span></button></div></div></div>
   <div class="beads" aria-hidden="true"></div>
 
 
@@ -1916,13 +1939,13 @@ button.hubc:disabled:hover{border-color:var(--line)}
   <section class="catpanel" id="cat-dessin" data-site="dessin" hidden>
     <div class="sec-head" id="dessin"><div class="eyebrow">Dessin</div><h2 class="ens" data-ens="dessin"><span class="ens-t">Dessin et fichiers 3D</span></h2></div>
   <div class="hubbar noprint"><button type="button" class="hubback">‹ Retour</button><b class="hubnom"></b></div>
-  <div class="hubp noprint"><p class="hubq">Que veux-tu faire ?</p><div class="hubg"><button type="button" class="hubc" data-hub="2d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/><path d="M12 21h9"/></svg><span class="hubt"><b>Dessin 2D (DXF)</b><span>tracer, coter, exporter en DXF</span></span></button><button type="button" class="hubc" data-hub="asm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M5 6h16M5 18L18 6"/><path d="M3 3h4M3 21h4"/></svg><span class="hubt"><b>Fabrication de supports</b><span>support en U, potence, bâti de presse</span></span></button><button type="button" class="hubc" data-hub="3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg><span class="hubt"><b>Fichiers 3D (STEP)</b><span>ouvrir un STEP, STL ou DXF</span></span></button></div></div>
+  <div class="hubp noprint"><p class="hubq">Que veux-tu faire ?</p><div class="hubg"><button type="button" class="hubc" data-hub="2d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/><path d="M12 21h9"/></svg><span class="hubt"><b>Dessin 2D (DXF, DWG)</b><span>tracer, coter, ouvrir un DWG, exporter en DXF</span></span></button><button type="button" class="hubc" data-hub="asm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M5 6h16M5 18L18 6"/><path d="M3 3h4M3 21h4"/></svg><span class="hubt"><b>Fabrication de supports</b><span>support en U, potence, bâti de presse</span></span></button><button type="button" class="hubc" data-hub="3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg><span class="hubt"><b>Fichiers 3D (STEP)</b><span>ouvrir un STEP, STL ou DXF</span></span></button></div></div>
     <div class="beads" aria-hidden="true"></div>
     <div class="field hubdup" style="margin:0 0 14px"><span class="wdlbl" id="dwModeL">Que veux-tu faire ?</span>
       <div class="wdprocs chmodes" id="dwModes" role="group" aria-labelledby="dwModeL">
         <button type="button" data-dwm="2d" aria-pressed="true"><b>Dessin 2D</b><span>tracer · coter · export DXF</span></button>
         <button type="button" data-dwm="asm" aria-pressed="false"><b>Assemblage</b><span>profilés · onglets · platines</span></button>
-        <button type="button" data-dwm="3d" aria-pressed="false"><b>Lecteur 3D</b><span>DXF · STL · STEP</span></button>
+        <button type="button" data-dwm="3d" aria-pressed="false"><b>Lecteur 3D</b><span>DXF · DWG · STL · STEP</span></button>
       </div>
     </div>
 
@@ -1971,9 +1994,10 @@ button.hubc:disabled:hover{border-color:var(--line)}
           <button type="button" id="dwExp3" class="primary">DXF 3D (en volume)</button>
           <button type="button" id="dwStl">STL 3D</button>
           <button type="button" id="dwPdf" class="primary">Exporter en PDF</button>
-          <button type="button" id="dwImp">Ouvrir un DXF</button>
+          <button type="button" id="dwImp">Ouvrir un DXF ou DWG</button>
           <input type="file" id="dwImpF" hidden>
         </div>
+        <p class="note" id="dwImpMsg" aria-live="polite" hidden></p>
         <h3 class="sub">Plan avec les vues</h3>
         <p class="note">Vue de face, vue de dessus et vue de gauche, cotées, en projection européenne. La platine a l'épaisseur du champ « Épaisseur » sous le dessin ; les profilés sont soudés debout dessus.</p>
         <div class="row2">
@@ -2022,7 +2046,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
     <div id="dv3Panel" hidden>
       <div class="dwbox" id="dvBox">
         <div class="dwacts" id="dvFileRow">
-          <button type="button" id="dvOpen" class="primary">Ouvrir un fichier (DXF, STL ou STEP)</button>
+          <button type="button" id="dvOpen" class="primary">Ouvrir un fichier (DXF, DWG, STL ou STEP)</button>
           <button type="button" id="dvDemo">Voir un exemple</button>
           <input type="file" id="dvFile" hidden>
         </div>
@@ -2050,7 +2074,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · Version <span id="appVer">1.2.0</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.3.0</span></p>
 </div>
 
 <script>
@@ -3002,6 +3026,7 @@ function computePlan(i) {
 
 // Volumes pour l'aperçu 3D et la vue de face.
 function buildBoxes(p) {
+  if (p.boxes) return p.boxes;   // meuble à composer : les volumes sont déjà calculés
   const boxes = [];
   const lx = p.lx, ly = p.ly, fw = p.fw, fh = p.fh, d = p.d, Hl = p.Hl, Lc = p.Lc, Wc = p.Wc;
   const xa = d, ya = d, xb = d + Lc, yb = d + Wc;
@@ -3775,7 +3800,7 @@ const CATS = [   // les « pièces » : second niveau des pages de choix
   { id: 'salon', name: 'Salon' }, { id: 'cuisine', name: 'Cuisine' }, { id: 'sdb', name: 'Salle de bain' }, { id: 'chambre', name: 'Chambre' },
   { id: 'etablis', name: 'Établis' }, { id: 'armoires', name: 'Armoires' }, { id: 'servantes', name: 'Servantes' }, { id: 'mur', name: 'Mur d\'atelier' },
   { id: 's-garage', name: 'Garage' }, { id: 's-cellier', name: 'Cellier et cave' }, { id: 's-lourd', name: 'Charges lourdes' },
-  { id: 'servante', name: 'Caisses à outils' }
+  { id: 'servante', name: 'Caisses à outils' }, { id: 'compose', name: 'À composer' }
 ];
 const FAMILLES = { interieur: ['salon', 'cuisine', 'sdb', 'chambre'], garage: ['etablis', 'armoires', 'servantes', 'mur'], stockage: ['s-garage', 's-cellier', 's-lourd'], chantier: ['servante'] };
 const PIECE_DE = { 'etabli': 'etablis', 'etabli-tiroirs': 'etablis', 'etagere-etabli': 'etablis', 'etabli-paroi': 'etablis', 'etabli-mixte': 'etablis',
@@ -3786,6 +3811,7 @@ function familleDe(m) { const c = pieceDe(m); return Object.keys(FAMILLES).filte
 
 // v = valeurs par défaut ; hint = hauteur usuelle (mm) ; norms = références affichées
 const MODELS = [
+  { id: 'compose', cat: 'compose', fixed: 'cases', name: 'Compose ton meuble', desc: 'Choisis la taille, ajoute des colonnes et des cases, puis mets une porte, des tiroirs ou des tablettes dans chacune.' },
   { id: 'table-basse', cat: 'salon', name: 'Table basse', kind: 'table', heavy: false, hint: [350, 450],
     desc: 'Table basse avec cadre bas, tablette facultative.',
     v: { L: 1000, W: 500, H: 400, e: 30, d: 30, sec: '30:2', levels: 2, shelves: true, shelfE: 18, zb: 100, mat: 'bois' },
@@ -4646,6 +4672,532 @@ function murZip(R, sh, items, pack, sw, sht, msg) {
   } catch (e) { msg.textContent = 'Téléchargement impossible ici.'; }
 }
 
+/* ---------- Meuble à composer : des colonnes et des cases (ouverte, porte, tiroirs), ossature en tube carré soudé ---------- */
+const CA_KEY = 'lpb.cases';
+const CA_SECS = [['25:2', '25 × 25 × 2'], ['30:2', '30 × 30 × 2'], ['40:2', '40 × 40 × 2'], ['40:3', '40 × 40 × 3'], ['50:3', '50 × 50 × 3']];
+const CA_TYPES = [['ouvert', 'Ouverte'], ['porte', 'Porte'], ['tiroir', 'Tiroirs']];
+const CA_NUMS = [['L', 'Largeur', 300, 3000], ['W', 'Profondeur', 250, 800], ['H', 'Hauteur', 300, 2400]];
+const CA_MAXCOL = 5, CA_MAXCASE = 6;
+// chaque case : [type, nombre (tiroirs ou tablettes dedans), hauteur libre (0 = automatique)], de haut en bas
+const CA_PRESETS = [
+  { id: 'armoire', name: 'Armoire', L: 1000, W: 500, H: 1800, cols: [[['porte', 3]], [['porte', 1], ['ouvert', 0, 300], ['tiroir', 2, 360]]] },
+  { id: 'buffet', name: 'Buffet', L: 1600, W: 450, H: 850, cols: [[['porte', 1]], [['tiroir', 3]], [['porte', 1]]] },
+  { id: 'etabli', name: 'Établi', L: 1500, W: 600, H: 900, sec: '40:2', e: 30, wood: 'bois', cols: [[['tiroir', 3]], [['ouvert', 1]], [['porte', 0]]] },
+  { id: 'tv', name: 'Meuble TV', L: 1600, W: 400, H: 500, zb: 80, cols: [[['porte', 0]], [['ouvert', 1]], [['porte', 0]]] },
+  { id: 'biblio', name: 'Bibliothèque', L: 1200, W: 300, H: 1800, cols: [[['ouvert', 0], ['ouvert', 0], ['ouvert', 0], ['ouvert', 0]], [['ouvert', 0], ['ouvert', 0], ['ouvert', 0], ['ouvert', 0]]] },
+  { id: 'vide', name: 'Une seule case', L: 800, W: 400, H: 900, cols: [[['ouvert', 0]]] }
+];
+let casCfg = null, casLast = null, casSel = { i: 0, j: 0 }, casMsg = '', casAz = -25, casEl = 20, casOpen = false, casSheet = '2440x1220';
+
+function casPreset(id) {
+  const q = CA_PRESETS.filter(function (x) { return x.id === id; })[0] || CA_PRESETS[0];
+  return { L: q.L, W: q.W, H: q.H, sec: q.sec || '30:2', metal: 's235', feet: 'plain', plate: true, e: q.e || 22, wood: q.wood || 'ctp', shelfE: 18, zb: q.zb || 100, back: false, sides: false,
+    cols: q.cols.map(function (col) { return { w: 0, cases: col.map(function (k) { return { t: k[0], n: k[1], h: k[2] || 0 }; }) }; }) };
+}
+// réglages gardés dans le téléphone, vérifiés un par un
+function casClean(s) {
+  const d = casPreset('armoire');
+  if (!s || typeof s !== 'object' || !Array.isArray(s.cols)) return d;
+  const num = function (v, def) { v = Number(v); return v > 0 && v < 10000 ? v : def; };
+  const c = { L: num(s.L, d.L), W: num(s.W, d.W), H: num(s.H, d.H), e: num(s.e, 22), shelfE: num(s.shelfE, 18), zb: num(s.zb, 100),
+    sec: CA_SECS.some(function (q) { return q[0] === s.sec; }) ? s.sec : '30:2', metal: Object.prototype.hasOwnProperty.call(METALS, s.metal) ? s.metal : 's235',
+    feet: s.feet === 'adj' ? 'adj' : 'plain', plate: s.plate !== false, wood: s.wood === 'bois' ? 'bois' : 'ctp', back: !!s.back, sides: !!s.sides,
+    cols: s.cols.slice(0, CA_MAXCOL).map(function (col) {
+      const list = (col && Array.isArray(col.cases) ? col.cases : []).slice(0, CA_MAXCASE).map(function (k) {
+        const t = k && CA_TYPES.some(function (q) { return q[0] === k.t; }) ? k.t : 'ouvert';
+        return { t: t, n: Math.max(t === 'tiroir' ? 1 : 0, Math.min(4, Math.round(Number(k && k.n)) || 0)), h: num(k && k.h, 0) };
+      });
+      return { w: num(col && col.w, 0), cases: list.length ? list : [{ t: 'ouvert', n: 0, h: 0 }] };
+    }) };
+  return c.cols.length ? c : d;
+}
+function casSave() { try { localStorage.setItem(CA_KEY, JSON.stringify(casCfg)); } catch (e) { /* mémoire bloquée */ } }
+function casLoad() {
+  let s = null; try { s = JSON.parse(localStorage.getItem(CA_KEY)); } catch (e) { /* rien d'enregistré */ }
+  const c = casClean(s);
+  return casCompute(c).err.length ? casPreset('armoire') : c;
+}
+
+/* Calcul : montants avant et arrière à chaque bord de colonne, cadre haut à 45° posé dessus,
+   sous chaque case une traverse avant et une arrière qui portent la planche. */
+function casCompute(c) {
+  const errs = [];
+  const sp = String(c.sec).split(':'), f = +sp[0], t = +sp[1];
+  const metal = METALS[c.metal] || METALS.s235;
+  const kerf = parseFloat(el('kerf').value) || 1.6, barLen = parseFloat(el('bar').value) || 6000;
+  CA_NUMS.forEach(function (q) { if (!(c[q[0]] >= q[2] && c[q[0]] <= q[3])) errs.push(q[1] + ' : entre ' + q[2] + ' et ' + q[3] + ' mm.'); });
+  if (c.plate && !(c.e >= 12 && c.e <= 60)) errs.push('Épaisseur du dessus : entre 12 et 60 mm.');
+  if (!(c.shelfE >= 8 && c.shelfE <= 40)) errs.push('Épaisseur des planches : entre 8 et 40 mm.');
+  const footH = c.feet === 'adj' ? 30 : 0;
+  if (!(c.zb >= footH + 20 && c.zb <= 600)) errs.push('Bas du meuble : entre ' + (footH + 20) + ' et 600 mm du sol.');
+  if (errs.length) return { err: errs };
+  const L = c.L, W = c.W, H = c.H, e = c.plate ? c.e : 0, sE = c.shelfE, n = c.cols.length;
+  const topZ = H - e - f, zone = topZ - c.zb;          // topZ : dessous du cadre haut
+
+  // largeurs libres des colonnes, en mm entiers
+  let fixed = 0, autos = 0;
+  c.cols.forEach(function (q) { if (q.w > 0) fixed += q.w; else autos++; });
+  const clearTot = L - (n + 1) * f;
+  if (!autos && Math.abs(fixed - clearTot) > 1) return { err: ['Les colonnes font ' + fmt(fixed) + ' mm au lieu de ' + fmt(clearTot) + ' : laisse au moins une colonne en automatique.'] };
+  const share = autos ? Math.floor((clearTot - fixed) / autos) : 0;
+  let rest = autos ? Math.round(clearTot - fixed - share * autos) : 0;
+  const cw = c.cols.map(function (q) { if (q.w > 0) return q.w; const v = share + (rest > 0 ? 1 : 0); if (rest > 0) rest--; return v; });
+  if (cw.some(function (v) { return v < 150; })) return { err: ['Colonne trop étroite : il faut 150 mm de libre au moins. Enlève une colonne ou élargis le meuble.'] };
+  const px = [0];
+  for (let i = 0; i < n; i++) px.push(px[i] + f + cw[i]);
+
+  // hauteurs : chaque case prend une traverse (f), sa planche (sE) et sa hauteur libre
+  const cols = c.cols.map(function (q, i) {
+    const m = q.cases.length, room = zone - m * (f + sE);
+    let fh = 0, fa = 0;
+    q.cases.forEach(function (k) { if (k.h > 0) fh += k.h; else fa++; });
+    if (!fa && Math.abs(fh - room) > 1) errs.push('Colonne ' + (i + 1) + ' : les hauteurs font ' + fmt(fh) + ' mm au lieu de ' + fmt(room) + '. Laisse au moins une case en automatique.');
+    const sh = fa ? Math.floor((room - fh) / fa) : 0;
+    let r = fa ? Math.round(room - fh - sh * fa) : 0, z = topZ;
+    const list = q.cases.map(function (k, j) {
+      let h = k.h;
+      if (!(h > 0)) { h = sh + (r > 0 ? 1 : 0); if (r > 0) r--; }
+      const zl = j === m - 1 ? c.zb : z - h - sE - f;
+      const o = { t: k.t, n: k.n, i: i, j: j, z: zl, zf: zl + f + sE, h: z - (zl + f + sE) };
+      z = zl;
+      return o;
+    });
+    list.forEach(function (o) {
+      const min = o.t === 'tiroir' ? o.n * 90 + (o.n + 1) * 3 : Math.max(o.t === 'porte' ? 150 : 60, o.n ? o.n * (sE + 60) + 60 : 0);
+      if (o.h < min - 0.5) errs.push('Colonne ' + (i + 1) + ', case ' + (o.j + 1) + ' : trop basse (' + fmt(Math.max(0, o.h)) + ' mm libres, il en faut ' + fmt(min) + '). Agrandis la case ou le meuble, ou mets-y moins de choses.');
+    });
+    return { x: px[i] + f, w: cw[i], cases: list };
+  });
+  if (errs.length) return { err: errs };
+
+  const boxes = [];
+  const add = function (ref, x, y, z, dx, dy, dz, role, kind, more) {
+    const b = Object.assign({ x: x, y: y, z: z, dx: dx, dy: dy, dz: dz, role: role, kind: kind, seams: [], top: false, ref: ref }, more || {});
+    boxes.push(b); return b;
+  };
+  const tube = function (ref, x, y, z, dx, dy, dz, role) { add(ref, x, y, z, dx, dy, dz, role || 'rail', 'tube'); };
+  const board = function (ref, x, y, z, dx, dy, dz, more) { add(ref, x, y, z, dx, dy, dz, 'plate', 'wood', more); };
+  const handle = function (x, z, dx, dz) { add('PG', x, -14, z, dx, 14, dz, 'foot', 'steel', { skipStep: true, face: true }); };
+
+  // pieds et montants
+  for (let k = 0; k <= n; k++) [0, W - f].forEach(function (y) {
+    tube(k === 0 || k === n ? 'A' : 'P', px[k], y, footH, f, f, topZ - footH, 'leg');
+    if (footH) {
+      add('PIED', px[k] + 3, y + 3, 0, f - 6, f - 6, 8, 'foot', 'rubber');
+      add('PIED', px[k] + f / 2 - 6, y + f / 2 - 6, 8, 12, 12, footH - 8, 'foot', 'steel');
+    }
+  });
+  // cadre haut à 45°
+  const frame = function (ref, pts) {
+    const xs = pts.map(function (q) { return q[0]; }), ys = pts.map(function (q) { return q[1]; });
+    const x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys);
+    add(ref, x0, y0, topZ, Math.max.apply(null, xs) - x0, Math.max.apply(null, ys) - y0, f, 'rail', 'tube', { poly: pts });
+  };
+  frame('B', [[0, 0], [L, 0], [L - f, f], [f, f]]);
+  frame('B', [[f, W - f], [L - f, W - f], [L, W], [0, W]]);
+  frame('C', [[0, 0], [f, f], [f, W - f], [0, W]]);
+  frame('C', [[L, 0], [L, W], [L - f, W - f], [L - f, f]]);
+  for (let k = 1; k < n; k++) tube('F', px[k], f, topZ, f, W - 2 * f, f);
+
+  // traverses avant-arrière posées à chaque bord de colonne : reg garde les hauteurs déjà prises
+  const reg = px.map(function () { return [topZ]; });
+  const free = function (k, z) { return !reg[k].some(function (q) { return Math.abs(q - z) < f - 0.01; }); };
+  const same = function (k, z) { return reg[k].some(function (q) { return Math.abs(q - z) < 0.01; }); };
+  cols.forEach(function (col, i) {
+    col.cases.forEach(function (o) {
+      [0, W - f].forEach(function (y) { tube('D', col.x, y, o.z, col.w, f, f); });
+      [i, i + 1].forEach(function (k) { if (free(k, o.z)) { reg[k].push(o.z); tube('E', px[k], f, o.z, f, W - 2 * f, f); } });
+      board('FC', col.x, 0, o.z + f, col.w, W, sE);
+    });
+  });
+
+  const panels = [], groups = [];
+  const grp = function (base, name, a, b, ep, mat, q) {
+    let o = groups.filter(function (x) { return x.base === base && x.p.a === a && x.p.b === b && x.p.e === ep; })[0];
+    if (!o) {
+      const nth = groups.filter(function (x) { return x.base === base; }).length;
+      o = { base: base, p: { ref: base + (nth ? 'bcdefghijklmnopqrstuvwxyz'.charAt(nth - 1) : ''), name: name, a: a, b: b, e: ep, mat: mat, qty: 0 } };
+      groups.push(o); panels.push(o.p);
+    }
+    o.p.qty += q;
+  };
+  const ctp = 'Contreplaqué', woodLab = c.wood === 'bois' ? 'Bois massif' : ctp;
+  if (c.plate) { grp('DS', 'Dessus', L, W, e, woodLab, 1); board('DS', 0, 0, topZ + f, L, W, e, { top: true }); }
+  cols.forEach(function (col) { col.cases.forEach(function () { grp('FC', 'Planche de fond de case', col.w, W, sE, ctp, 1); }); });
+
+  const sl = Math.min(600, Math.floor((W - 22) / 50) * 50);
+  let nDr = 0, nDoor = 0, nHinge = 0, nPeg = 0, nRack = 0, rackLen = 0;
+  for (let i = 0; i < cols.length; i++) {
+    const col = cols[i];
+    for (let j = 0; j < col.cases.length; j++) {
+      const o = col.cases[j];
+      if (o.t === 'tiroir') {
+        if (sl < 250) return { err: ['Tiroirs : il faut au moins 280 mm de profondeur.'] };
+        const hf = Math.floor((o.h - (o.n + 1) * 3) / o.n), bw = col.w - 26;
+        o.hf = hf; o.zd = []; o.rz = [];
+        for (let d = 0; d < o.n; d++) {
+          const zd = o.zf + 3 + d * (hf + 3), pref = Math.round(zd + hf / 2 - f / 2), lo = zd, hi = zd + hf - f;
+          // le rail ne doit pas tomber à moitié sur une traverse déjà là : on la réutilise ou on se décale
+          let cand = [pref];
+          reg[i].concat(reg[i + 1]).forEach(function (q) { cand.push(q, q - f, q + f); });
+          cand = cand.filter(function (z) { return z >= lo && z <= hi; }).sort(function (a, b) { return Math.abs(a - pref) - Math.abs(b - pref); });
+          const zr = cand.filter(function (z) { return [i, i + 1].every(function (k) { return same(k, z) || free(k, z); }); })[0];
+          if (zr === undefined) return { err: ['Colonne ' + (i + 1) + ' : un rail de tiroir tombe sur une traverse de la colonne d\'à côté. Change la hauteur d\'une case.'] };
+          [i, i + 1].forEach(function (k) { if (!same(k, zr)) { reg[k].push(zr); tube('R', px[k], f, zr, f, W - 2 * f, f); } });
+          o.zd.push(zd); o.rz.push(zr);
+          board('T1', col.x + 2, 0, zd, col.w - 4, 18, hf, { face: true });
+          handle(col.x + col.w / 2 - 60, zd + hf / 2 - 6, 120, 12);
+          const x0 = col.x + 13, hb = hf - 40, zb = zd + 20, inside = { hide3d: true };
+          board('T4', x0, 18, zb - 8, bw, sl, 8, inside);
+          board('T2', x0, 18, zb, 15, sl, hb, inside); board('T2', x0 + bw - 15, 18, zb, 15, sl, hb, inside);
+          board('T3', x0 + 15, 18, zb, bw - 30, 15, hb, inside); board('T3', x0 + 15, 18 + sl - 15, zb, bw - 30, 15, hb, inside);
+        }
+        nDr += o.n;
+        grp('T1', 'Façade de tiroir', col.w - 4, hf, 18, ctp, o.n);
+        grp('T2', 'Côté de tiroir', sl, hf - 40, 15, ctp, 2 * o.n);
+        grp('T3', 'Devant et derrière de tiroir', bw - 30, hf - 40, 15, ctp, 2 * o.n);
+        grp('T4', 'Fond de tiroir', bw, sl, 8, ctp, o.n);
+        continue;
+      }
+      if (o.t === 'porte') {
+        const two = col.w > 800, dw = two ? Math.floor((col.w - 7) / 2) : col.w - 4, dh = Math.floor(o.h - 4), nb = two ? 2 : 1;
+        grp('PO', 'Porte', dw, dh, 18, ctp, nb);
+        for (let d = 0; d < nb; d++) {
+          const x = col.x + 2 + d * (dw + 3);
+          board('PO', x, 0, o.zf + 2, dw, 18, dh, { face: true });
+          handle(two && d === 1 ? x + 28 : x + dw - 40, o.zf + 2 + dh / 2 - Math.min(60, dh / 4), 12, Math.min(120, dh / 2));
+        }
+        nDoor += nb; nHinge += nb * (dh > 1000 ? 3 : 2);
+      }
+      if (o.n > 0) {
+        const y0 = o.t === 'porte' ? 22 : 0, wd = col.w - 6, dp = W - y0 - 2, gap = (o.h - o.n * sE) / (o.n + 1);
+        grp('TR', 'Tablette dans la case', wd, dp, sE, ctp, o.n);
+        for (let d = 0; d < o.n; d++) board('TR', col.x + 3, y0, o.zf + (d + 1) * gap + d * sE, wd, dp, sE);
+        nPeg += 4 * o.n; nRack += 4; rackLen = Math.max(rackLen, Math.floor(o.h - 4));
+      }
+    }
+  }
+  if (c.back) for (let i = 0; i < n; i++) {
+    const x0 = i === 0 ? 0 : px[i] + Math.floor(f / 2), x1 = i === n - 1 ? L : px[i + 1] + Math.floor(f / 2);
+    grp('FD', 'Panneau de fond', x1 - x0, H - e - c.zb, 8, ctp, 1); board('FD', x0, W, c.zb, x1 - x0, 8, H - e - c.zb);
+  }
+  if (c.sides) { grp('CT', 'Panneau de côté', W, H - e - c.zb, 8, ctp, 2); board('CT', -8, 0, c.zb, 8, W, H - e - c.zb); board('CT', L, 0, c.zb, 8, W, H - e - c.zb); }
+
+  // liste de débit, d'après les tubes dessinés
+  const NAMES = { A: 'Pied d\'angle', P: 'Montant entre colonnes', B: 'Cadre haut, grand côté', C: 'Cadre haut, petit côté', F: 'Traverse sous le dessus', D: 'Traverse de case (avant et arrière)', E: 'Traverse de côté', R: 'Rail de tiroir' };
+  const pieces = [];
+  Object.keys(NAMES).forEach(function (ref) {
+    const byLen = [];
+    boxes.forEach(function (b) {
+      if (b.ref !== ref || b.kind !== 'tube') return;
+      const len = b.role === 'leg' ? b.dz : Math.max(b.dx, b.dy);
+      let q = byLen.filter(function (x) { return x.len === len; })[0];
+      if (!q) { q = { len: len, qty: 0 }; byLen.push(q); }
+      q.qty++;
+    });
+    byLen.forEach(function (q, k) { pieces.push({ ref: ref + (k ? 'bcdefghij'.charAt(k - 1) : ''), name: NAMES[ref], len: q.len, qty: q.qty, miter: ref === 'B' || ref === 'C' }); });
+  });
+  const area = f * f - (f - 2 * t) * (f - 2 * t), kgm = area * metal.density / 1000;
+  const lab = 'Tube carré ' + f + '×' + f + '×' + dimTxt(t), dim = f + ' × ' + f + ' × ' + dimTxt(t) + ' mm';
+  const sheet = { kerf: kerf, bar: barLen, file: 'Meuble a composer ' + fmt(L) + 'x' + fmt(W) + 'x' + fmt(H), title: 'Meuble à composer ' + fmt(L) + ' × ' + fmt(W) + ' × ' + fmt(H) + ' mm', sub: lab + ' mm, ' + metal.label + ' · cadre haut à 45°',
+    groups: [{ prof: lab, mat: metal.label, kgm: kgm, pcs: pieces.map(function (q) { return { rep: q.ref, name: q.name, qty: q.qty, L: q.len, Lmin: q.miter ? q.len - 2 * f : null, a1: q.miter ? 45 : 0, a2: q.miter ? 45 : 0, s1: q.miter ? 'bot' : '', s2: q.miter ? 'bot' : '', face: null, w: q.miter ? f : 0, sym: 'all' }; }) }],
+    plates: [] };
+  const bars = CutSheet.prep(JSON.parse(JSON.stringify(sheet))).groups.reduce(function (a, g) { return a + g.nb; }, 0);
+
+  const tubeKg = pieces.reduce(function (a, q) { return a + q.len * q.qty; }, 0) / 1000 * kgm;
+  const woodKg = panels.reduce(function (a, q) { return a + q.a * q.b * q.e * q.qty * (q.mat === 'Bois massif' ? MATS.bois.density : MATS.ctp.density) / 1e6; }, 0);
+  const joints = pieces.reduce(function (a, q) { return a + (q.miter || q.ref.charAt(0) === 'A' || q.ref.charAt(0) === 'P' ? q.qty : 2 * q.qty); }, 0);
+
+  // quincaillerie
+  const hw = [{ name: 'Barre de ' + fmt(barLen / 1000) + ' m, ' + lab.toLowerCase() + ' mm', qty: bars, key: 'barre ' + lab + ' ' + barLen + ' ' + metal.label, price: 'la barre', pq: bars }];
+  const m2 = {};
+  panels.forEach(function (q) { const k = (q.mat === 'Bois massif' ? 'bois ' : 'ctp ') + q.e; m2[k] = (m2[k] || 0) + q.a * q.b * q.qty / 1e6; });
+  Object.keys(m2).forEach(function (k) { const s = k.split(' '); hw.push({ name: (s[0] === 'bois' ? 'Bois massif ' : 'Contreplaqué ') + s[1] + ' mm (voir « Panneaux »)', qty: fmt(m2[k], 2) + ' m²', key: 'm2 ' + k, price: 'le m²', pq: m2[k] }); });
+  if (nDr) hw.push({ name: nDr + ' paires de coulisses à billes de ' + sl + ' mm, vissées sur les montants et les rails (13 mm de jeu par côté)', short: 'Coulisses à billes de ' + sl + ' mm', key: 'coulisse ' + sl, price: 'la paire', pq: nDr });
+  if (nDr + nDoor) hw.push({ name: (nDr + nDoor) + ' poignées', short: 'Poignées', key: 'poignee', price: 'la pièce', pq: nDr + nDoor });
+  if (nDoor) hw.push({ name: nHinge + ' charnières pour portes encastrées, avec ' + nDoor + ' butée' + (nDoor > 1 ? 's' : '') + ' magnétique' + (nDoor > 1 ? 's' : ''), short: 'Charnières', key: 'charniere', price: 'la pièce', pq: nHinge });
+  if (nPeg) {
+    hw.push({ name: nRack + ' crémaillères (' + fmt(rackLen) + ' mm au plus), vissées sur les montants', short: 'Crémaillères', key: 'cremaillere', price: 'la pièce', pq: nRack });
+    hw.push({ name: nPeg + ' taquets pour crémaillère', short: 'Taquets', key: 'taquet', price: 'la pièce', pq: nPeg });
+  }
+  if (footH) hw.push({ name: (2 * (n + 1)) + ' pieds réglables pour tube ' + f + '×' + f, short: 'Pieds réglables', key: 'pied reglable', price: 'la pièce', pq: 2 * (n + 1) });
+  else hw.push({ name: (2 * (n + 1)) + ' embouts plastique pour tube ' + f + '×' + f });
+  hw.push({ name: 'Vis à bois pour fixer les planches sur les traverses (perce le tube ou soude des pattes)' });
+  hw.push({ name: 'Primaire antirouille et peinture pour le métal, lasure ou peinture pour le bois' });
+  hw.push({ name: 'Fil ou électrodes, disque à tronçonner, disque à meuler' });
+
+  // contrôles
+  const checks = [], maxW = Math.max.apply(null, cw);
+  const ratio = H / W;
+  if (ratio > 3) checks.push({ level: 'err', text: 'Meuble haut et peu profond : risque de basculement. Fixe-le obligatoirement au mur.' });
+  else if (ratio > 2 || nDr >= 3) checks.push({ level: 'warn', text: (nDr >= 3 ? 'Plusieurs tiroirs ouverts et chargés peuvent faire basculer le meuble' : 'Meuble haut pour sa profondeur') + ' : fixe-le au mur.' });
+  const load = r5(Math.min(railLoadKg(f, f, t, maxW, metal), plateLoadKg(MATS.ctp, sE, maxW, W - 2 * f), 60));
+  if (load < 20) checks.push({ level: 'warn', text: 'Planches faibles : environ ' + load + ' kg par case. Prends des planches plus épaisses ou des colonnes moins larges.' });
+  else checks.push({ level: 'info', text: 'Charge répartie indicative : ' + load + ' kg par case (colonne la plus large : ' + fmt(maxW) + ' mm).' });
+  if (maxW > 900) checks.push({ level: 'warn', text: 'Colonne de ' + fmt(maxW) + ' mm : la planche risque de fléchir. Ajoute une colonne ou prends une planche plus épaisse.' });
+  if (f < 30 && (L > 1500 || H > 1500)) checks.push({ level: 'warn', text: 'Le tube 25 × 25 est léger pour cette taille : le 30 × 30 est conseillé.' });
+  if (c.plate && c.wood === 'ctp' && e < 18 && maxW > 600) checks.push({ level: 'warn', text: 'Dessus mince pour cette largeur : 18 mm ou plus est conseillé.' });
+  if (c.back) checks.push({ level: 'info', text: 'Fond vissé à l\'arrière : il ajoute 8 mm à la profondeur et empêche le meuble de se mettre de travers.' });
+  else checks.push({ level: 'info', text: 'Sans fond, contrôle les diagonales à la soudure. Un fond rend le meuble plus raide.' });
+  if (c.sides) checks.push({ level: 'info', text: 'Côtés vissés à l\'extérieur : ils dépassent le dessus de 8 mm de chaque côté.' });
+  if (metal.weld && metal !== METALS.s235) checks.push({ level: 'warn', text: 'Soudure : ' + metal.weld });
+  checks.push({ level: 'info', text: 'Ces calculs sont des règles de prudence, pas un calcul de structure. Fais vérifier le plan par une personne qualifiée avant usage.' });
+
+  return { err: [], L: L, W: W, H: H, e: e, f: f, t: t, sE: sE, metal: metal, metalName: metal.label, kerf: kerf, barLen: barLen, sl: sl,
+    fr: { t: t, dim: dim, label: lab, sq: true }, leg: { t: t, dim: dim, label: lab, sq: true }, lx: f, ly: f, fw: f, fh: f, d: 0, tanT: 0, sinT: 0, cosT: 1, zf0: 0, slope: false,
+    boxes: boxes, cols: cols, px: px, topZ: topZ,
+    sideZ: px.map(function (x) { return boxes.filter(function (b) { return (b.ref === 'E' || b.ref === 'R') && b.x === x; }).map(function (b) { return { z: b.z, ref: b.ref }; }).sort(function (a, b) { return a.z - b.z; }); }), footH: footH, zb: c.zb, pieces: pieces, panels: panels, sheet: sheet, bars: bars, hw: hw, checks: checks,
+    matType: 'compose', matLabel: ctp, hasPlate: c.plate, kg: tubeKg + woodKg, joints: joints, weldM: joints * 4 * f / 1000, nDr: nDr, nDoor: nDoor, back: c.back, sides: c.sides, woodLab: woodLab };
+}
+
+const casWhat = function (o) { return o.t === 'tiroir' ? o.n + ' tiroir' + (o.n > 1 ? 's' : '') : (o.t === 'porte' ? 'Porte' : 'Ouverte') + (o.n ? ' + ' + o.n + ' tabl.' : ''); };
+
+// étapes de fabrication, communes à l'écran et au PDF
+function casSteps(R) {
+  const S = [];
+  const list = function (a) { return a.map(function (v) { return fmt(v); }).join(', '); };
+  S.push(['Débiter les tubes', 'Coupe tous les tubes d\'après la feuille de débit, ébavure et marque les repères. B et C sont à 45° aux deux bouts.']);
+  S.push(['Cadre haut', 'Assemble B et C à plat. Contrôle : les deux diagonales font ' + fmt(Math.hypot(R.L, R.W)) + ' mm. Soude et meule à ras.']);
+  S.push(['Pieds et montants', 'Cadre retourné, soude les pieds A aux angles' + (R.cols.length > 1 ? ' et les montants P à ' + list(R.px.slice(1, -1)) + ' mm du bord gauche (face gauche du tube)' : '') + '. Contrôle l\'équerre.']);
+  R.cols.forEach(function (col, i) {
+    S.push(['Traverses de la colonne ' + (i + 1), 'Traverses D de ' + fmt(col.w) + ' mm, avant et arrière, dessous du tube à ' + list(col.cases.map(function (o) { return o.z; }).reverse()) + ' mm du sol.']);
+  });
+  const n = R.cols.length, side = function (k) { return k === 0 ? 'côté gauche' : k === n ? 'côté droit' : 'montant ' + k; };
+  const where = function (ref) {
+    return R.sideZ.map(function (l, k) { const z = l.filter(function (q) { return q.ref === ref; }).map(function (q) { return q.z; }); return z.length ? side(k) + ' : ' + list(z) : ''; }).filter(Boolean).join(' ; ');
+  };
+  S.push(['Traverses de côté', 'Soude les traverses E entre avant et arrière, dessous du tube depuis le sol : ' + where('E') + ' mm.' + (n > 1 ? ' Puis les traverses F sous le dessus.' : '')]);
+  if (R.nDr) {
+    const rails = where('R');
+    S.push(['Rails de tiroirs', (rails ? 'Soude les rails R, dessous du tube depuis le sol : ' + rails + ' mm. ' : '') + 'Les coulisses se vissent sur ces rails et sur les traverses E qui sont déjà à la bonne hauteur.']);
+  }
+  S.push(['Finition', 'Meule, dégraisse, primaire antirouille puis peinture.']);
+  S.push(['Habillage', 'Visse les planches de fond de case' + (R.hasPlate ? ' et le dessus' : '') + (R.back ? ', le panneau de fond' : '') + (R.sides ? ', les côtés' : '') + (R.nDr ? ', puis monte les coulisses et les tiroirs' : '') + (R.nDoor ? ', les portes et leurs charnières' : '') + '.']);
+  return S;
+}
+
+// dessin de face : chaque case se touche
+function casFrontSVG(R, sel) {
+  const k = Math.min(290 / R.L, 400 / R.H), ox = 10, oy = 10;
+  const X = function (x) { return ox + x * k; }, Y = function (z) { return oy + (R.H - z) * k; };
+  const box = function (x, z, w, h, cls) { return rect(X(x), Y(z + h), w * k, h * k, cls); };
+  let o = '';
+  R.boxes.forEach(function (b) { if (b.y === 0 && (b.role === 'leg' || b.role === 'rail')) o += box(b.x, b.z, b.dx, b.dz, b.role === 'leg' ? 'flat-leg' : 'flat-tube'); });
+  R.boxes.forEach(function (b) { if (b.role === 'foot' && b.y < R.W / 2 && b.ref === 'PIED') o += box(b.x, b.z, b.dx, b.dz, 'flat-rubber'); });
+  if (R.hasPlate) o += box(0, R.topZ + R.f, R.L, R.e, 'flat-plate');
+  R.cols.forEach(function (col, i) {
+    col.cases.forEach(function (q, j) {
+      o += box(col.x, q.z + R.f, col.w, R.sE, 'flat-plate');
+      const on = sel && sel.i === i && sel.j === j;
+      if (q.t === 'porte') {
+        const two = col.w > 800;
+        o += box(col.x, q.zf, col.w, q.h, 'flat-plate');
+        if (two) o += '<line class="seam" x1="' + X(col.x + col.w / 2) + '" y1="' + Y(q.zf) + '" x2="' + X(col.x + col.w / 2) + '" y2="' + Y(q.zf + q.h) + '"/>';
+        o += box(col.x + (two ? col.w / 2 - 50 : col.w - 50), q.zf + q.h * 0.35, 16, q.h * 0.3, 'flat-leg');
+      } else if (q.t === 'tiroir') {
+        q.zd.forEach(function (z) { o += box(col.x + 2, z, col.w - 4, q.hf, 'flat-plate') + box(col.x + col.w * 0.35, z + q.hf - Math.min(40, q.hf / 3), col.w * 0.3, 14, 'flat-leg'); });
+      } else {
+        o += box(col.x, q.zf, col.w, q.h, 'ca-open');
+        const gap = (q.h - q.n * R.sE) / (q.n + 1);
+        for (let d = 0; d < q.n; d++) o += box(col.x, q.zf + (d + 1) * gap + d * R.sE, col.w, R.sE, 'flat-plate');
+      }
+      const cx = X(col.x + col.w / 2), cy = Y(q.zf + q.h / 2), ph = q.h * k, pw = col.w * k;
+      const short = pw < 74 ? (q.t === 'tiroir' ? q.n + ' T' : q.t === 'porte' ? 'P' : 'O') : casWhat(q);
+      if (ph > 34) o += '<text class="dimt" x="' + cx + '" y="' + (cy - 3) + '" text-anchor="middle">' + short + '</text><text class="dimt" x="' + cx + '" y="' + (cy + 12) + '" text-anchor="middle">' + fmt(q.h) + '</text>';
+      else if (ph > 13) o += '<text class="dimt" x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle">' + short + '</text>';
+      o += '<rect class="cahit' + (on ? ' on' : '') + '" x="' + X(col.x).toFixed(1) + '" y="' + Y(q.zf + q.h).toFixed(1) + '" width="' + (col.w * k).toFixed(1) + '" height="' + (q.h * k).toFixed(1) + '" data-i="' + i + '" data-j="' + j + '" role="button" tabindex="0" aria-pressed="' + on + '" aria-label="Colonne ' + (i + 1) + ', case ' + (j + 1) + ' : ' + casWhat(q) + ', ' + fmt(q.h) + ' mm"/>';
+    });
+  });
+  if (R.cols.length > 1) R.cols.forEach(function (col) { o += hDim(X(col.x), X(col.x + col.w), Y(0) + 20, fmt(col.w)); });
+  o += hDim(X(0), X(R.L), Y(0) + 40, 'largeur ' + fmt(R.L));
+  o += vDim(X(R.L) + 16, Y(0), Y(R.H), 'hauteur ' + fmt(R.H));
+  return '<svg viewBox="0 0 ' + (ox + R.L * k + 40).toFixed(0) + ' ' + (oy + R.H * k + 48).toFixed(0) + '" style="max-width:' + Math.round(Math.max(240, (ox + R.L * k + 40) * 1.5)) + 'px" role="group" aria-label="Meuble vu de face : touche une case pour la changer">' + o + '</svg>';
+}
+
+function casIsoSVG() {
+  const R = casLast;
+  // l'aperçu à l'écran a sa façade du côté des grands y : on retourne les volumes (le STEP et le PDF gardent la façade en y = 0)
+  const boxes = R.boxes.filter(function (b) { return casOpen ? !b.face : !b.hide3d; }).map(function (b) {
+    return Object.assign({}, b, { y: R.W - b.y - b.dy, poly: b.poly ? b.poly.map(function (q) { return [q[0], R.W - q[1]]; }) : undefined });
+  });
+  return isoSVG({ L: R.L, W: R.W, H: R.H, slope: false }, casAz, casEl, { boxes: boxes, label: 'Aperçu 3D du meuble, pivotable' });
+}
+
+// une modification n'est gardée que si le meuble reste fabricable ; sinon on dit pourquoi
+function casTry(change) {
+  const next = JSON.parse(JSON.stringify(casCfg));
+  change(next);
+  const R = casCompute(next), ok = !R.err.length;
+  if (!ok) casMsg = 'Impossible : ' + R.err[0];
+  else { casCfg = next; casLast = R; casMsg = ''; casSave(); }
+  casDraw();
+  return ok;
+}
+
+function casRender() {
+  if (!casCfg) casCfg = casLoad();
+  casMsg = '';
+  casLast = casCompute(casCfg);
+  if (casLast.err.length) { casCfg = casPreset('armoire'); casLast = casCompute(casCfg); }
+  el('fixedPlan').innerHTML = '<section class="modelhead"><h2>' + current.name + '</h2><p>' + current.desc + '</p></section><section class="panel noprint" id="caEdit">' + casEditHtml() + '</section><div class="results" id="caRes"></div>';
+  casWire();
+  casDraw();
+}
+
+// le formulaire est construit une seule fois : on ne recrée jamais un champ, pour que le clavier reste ouvert d'un champ à l'autre
+function casEditHtml() {
+  const opts = function (list) { return list.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join(''); };
+  const num = function (id, label) { return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" type="number" inputmode="numeric" step="10"></div>'; };
+  const sel = function (id, label, list) { return '<div class="field"><label for="' + id + '">' + label + '</label><select id="' + id + '">' + opts(list) + '</select></div>'; };
+  const chk = function (id, label) { return '<label class="check"><input id="' + id + '" type="checkbox"> ' + label + '</label>'; };
+  const btn = function (a, label) { return '<button type="button" data-a="' + a + '">' + label + '</button>'; };
+  return '<h3 class="sub" style="margin-top:0">Partir d\'un exemple</h3><div class="caex">' + CA_PRESETS.map(function (p) { return '<button type="button" data-p="' + p.id + '">' + p.name + '</button>'; }).join('') + '</div>' +
+    '<h3 class="sub">Taille du meuble (mm)</h3><div class="row3">' + CA_NUMS.map(function (n) { return num('ca_' + n[0], n[1]); }).join('') + '</div>' +
+    '<p class="hint">Touche une case du dessin pour la changer.</p><div class="figure cafig" id="caFig"></div>' +
+    '<p class="banner err camsg" id="caMsg" role="alert" hidden></p>' +
+    '<div class="cacase"><h3 class="sub" id="caTitle"></h3>' +
+    '<div class="caseg" role="group" aria-label="Contenu de la case">' + CA_TYPES.map(function (t) { return '<button type="button" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="castep"><span id="caNLab"></span><button type="button" data-a="less" aria-label="Un de moins">−</button><b id="caN" aria-live="polite"></b><button type="button" data-a="more" aria-label="Un de plus">+</button></div>' +
+    '<div class="row2">' + num('caH', 'Hauteur libre (mm)') + num('caW', 'Largeur de la colonne') + '</div>' +
+    '<p class="hint">Case vide = partage automatique.</p>' +
+    '<div class="cabtns">' + btn('split', '+ Ajouter une case') + btn('delcase', 'Supprimer la case') + btn('addcol', '+ Ajouter une colonne') + btn('delcol', 'Supprimer la colonne') + '</div></div>' +
+    '<details class="camore"><summary>Tube, dessus, fond et côtés</summary><div class="row2">' +
+      sel('ca_sec', 'Tube carré', CA_SECS) + sel('ca_metal', 'Métal', Object.keys(METALS).map(function (k) { return [k, METALS[k].label]; })) +
+      sel('ca_wood', 'Bois du dessus', [['ctp', 'Contreplaqué'], ['bois', 'Bois massif']]) +
+      num('ca_e', 'Épaisseur du dessus') + num('ca_shelfE', 'Épaisseur des planches') + num('ca_zb', 'Bas du meuble (mm du sol)') + '</div>' +
+      chk('ca_plate', 'Dessus en bois') + chk('ca_back', 'Fond fermé') + chk('ca_sides', 'Côtés fermés') + chk('ca_feet', 'Pieds réglables') + '</details>';
+}
+
+function casPick(node) {
+  casSel = { i: +node.getAttribute('data-i'), j: +node.getAttribute('data-j') };
+  casMsg = '';
+  casDraw();
+}
+
+function casWire() {
+  const ed = el('caEdit');
+  ed.onclick = function (ev) {
+    const hit = ev.target.closest('.cahit');
+    if (hit) { casPick(hit); return; }
+    const b = ev.target.closest('button'); if (!b) return;
+    const p = b.getAttribute('data-p'), t = b.getAttribute('data-t'), a = b.getAttribute('data-a'), i = casSel.i, j = casSel.j;
+    if (p) { casSel = { i: 0, j: 0 }; casCfg = casPreset(p); casLast = casCompute(casCfg); casMsg = ''; casSave(); casDraw(); return; }
+    if (t) casTry(function (n) { const k = n.cols[i].cases[j]; if (k.t !== t) { k.n = t === 'tiroir' ? 1 : 0; k.t = t; } });
+    else if (a === 'less' || a === 'more') casTry(function (n) { const k = n.cols[i].cases[j]; k.n = Math.max(k.t === 'tiroir' ? 1 : 0, Math.min(4, k.n + (a === 'more' ? 1 : -1))); });
+    else if (a === 'split') casTry(function (n) { const l = n.cols[i].cases; l.forEach(function (k) { k.h = 0; }); l.splice(j + 1, 0, { t: 'ouvert', n: 0, h: 0 }); });
+    else if (a === 'delcase') casTry(function (n) { const l = n.cols[i].cases; l.splice(j, 1); if (l.every(function (k) { return k.h > 0; })) l.forEach(function (k) { k.h = 0; }); });
+    else if (a === 'addcol') { casSel = { i: i + 1, j: 0 }; if (!casTry(function (n) { n.cols.forEach(function (x) { x.w = 0; }); n.cols.splice(i + 1, 0, { w: 0, cases: [{ t: 'ouvert', n: 0, h: 0 }] }); })) { casSel = { i: i, j: j }; casDraw(); } }
+    else if (a === 'delcol') casTry(function (n) { n.cols.splice(i, 1); n.cols.forEach(function (x) { x.w = 0; }); });
+  };
+  ed.onkeydown = function (ev) {
+    const hit = ev.target.closest && ev.target.closest('.cahit');
+    if (hit && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); casPick(hit); const on = ed.querySelector('.cahit.on'); if (on) on.focus(); }
+  };
+  ed.onchange = function (ev) {
+    const n = ev.target, id = n.id, i = casSel.i, j = casSel.j, v = parseFloat(n.value);
+    if (id === 'caH') casTry(function (x) { const l = x.cols[i].cases; l[j].h = v > 0 ? v : 0; if (l.every(function (k) { return k.h > 0; })) l[j === l.length - 1 ? j - 1 : l.length - 1].h = 0; });
+    else if (id === 'caW') casTry(function (x) { const l = x.cols; l[i].w = v > 0 ? Math.round(v) : 0; if (l.every(function (k) { return k.w > 0; })) l[i === l.length - 1 ? i - 1 : l.length - 1].w = 0; });
+    else if (id === 'ca_plate' || id === 'ca_back' || id === 'ca_sides') casTry(function (x) { x[id.slice(3)] = n.checked; });
+    else if (id === 'ca_feet') casTry(function (x) { x.feet = n.checked ? 'adj' : 'plain'; });
+    else if (id === 'ca_sec' || id === 'ca_metal' || id === 'ca_wood') casTry(function (x) { x[id.slice(3)] = n.value; });
+    else if (id.indexOf('ca_') === 0) casTry(function (x) { x[id.slice(3)] = v > 0 ? v : 0; });
+  };
+}
+
+function casDraw() {
+  const ed = el('caEdit'); if (!ed || !casLast || casLast.err.length) return;
+  const c = casCfg, R = casLast;
+  casSel.i = Math.max(0, Math.min(casSel.i, c.cols.length - 1));
+  casSel.j = Math.max(0, Math.min(casSel.j, c.cols[casSel.i].cases.length - 1));
+  const col = c.cols[casSel.i], ks = col.cases[casSel.j], q = R.cols[casSel.i].cases[casSel.j];
+  const set = function (id, val, hint, off) { const n = el(id); n.value = val; if (hint !== undefined) n.placeholder = hint; n.disabled = !!off; };
+
+  CA_NUMS.forEach(function (n) { set('ca_' + n[0], c[n[0]]); });
+  el('caFig').innerHTML = casFrontSVG(R, casSel);
+  el('caMsg').textContent = casMsg;
+  el('caMsg').hidden = !casMsg;
+  el('caTitle').textContent = 'Colonne ' + (casSel.i + 1) + ', case ' + (casSel.j + 1) + (col.cases.length > 1 ? ' (en partant du haut)' : '');
+  Array.prototype.forEach.call(ed.querySelectorAll('.caseg button'), function (b) { b.setAttribute('aria-pressed', ks.t === b.getAttribute('data-t') ? 'true' : 'false'); });
+  el('caNLab').textContent = ks.t === 'tiroir' ? 'Nombre de tiroirs' : 'Tablettes dans la case';
+  el('caN').textContent = ks.n;
+  set('caH', ks.h || '', 'auto : ' + fmt(q.h), col.cases.length < 2);
+  set('caW', col.w || '', 'auto : ' + fmt(R.cols[casSel.i].w), c.cols.length < 2);
+  const off = { less: ks.n <= (ks.t === 'tiroir' ? 1 : 0), more: ks.n >= 4, split: col.cases.length >= CA_MAXCASE, delcase: col.cases.length < 2, addcol: c.cols.length >= CA_MAXCOL, delcol: c.cols.length < 2 };
+  Object.keys(off).forEach(function (a) { ed.querySelector('button[data-a="' + a + '"]').disabled = off[a]; });
+  ['sec', 'metal', 'wood', 'e', 'shelfE', 'zb'].forEach(function (k) { set('ca_' + k, c[k]); });
+  el('ca_e').disabled = el('ca_wood').disabled = !c.plate;
+  el('ca_plate').checked = c.plate; el('ca_back').checked = c.back; el('ca_sides').checked = c.sides; el('ca_feet').checked = c.feet === 'adj';
+  casResults();
+}
+
+function casResults() {
+  const box = el('caRes'), R = casLast; if (!box) return;
+  const reds = R.checks.filter(function (k) { return k.level === 'err'; });
+  let html = '<div class="noprint"><div class="dlbar"><div class="field" style="flex:1"><span class="note" style="margin:0">Plans cotés (PDF), DXF des planches et modèle 3D (STEP)</span></div><button type="button" class="primary" id="caZip">Télécharger le dossier (ZIP)</button></div><p class="note" id="caDlMsg" aria-live="polite"></p></div>';
+  if (reds.length) html += '<div class="banners">' + reds.map(function (k) { return '<div class="banner err">' + k.text + '</div>'; }).join('') + '</div>';
+  html += '<div class="tiles"><div class="tile"><div class="v">' + R.bars + '<small>× ' + fmt(R.barLen / 1000) + ' m</small></div><div class="l">Barres de tube à acheter</div></div>' +
+    '<div class="tile"><div class="v">' + fmt(R.kg, 0) + '<small>kg</small></div><div class="l">Poids total estimé</div></div>' +
+    '<div class="tile"><div class="v">≈ ' + fmt(R.weldM, 1) + '<small>m</small></div><div class="l">Cordon de soudure</div></div></div>';
+  html += '<section class="panel"><div class="figcap"><strong>Aperçu 3D</strong><span class="rotbtns"><button type="button" data-rot="-30" aria-label="Pivoter vers la gauche">◀</button><button type="button" data-rot="30" aria-label="Pivoter vers la droite">▶</button></span></div>' +
+    '<div class="figure" id="isoFig" style="touch-action:none;cursor:grab">' + casIsoSVG() + '</div><label class="check noprint"><input type="checkbox" id="caOpen"' + (casOpen ? ' checked' : '') + '> Voir dedans (sans portes ni façades)</label></section>';
+  html += '<section class="panel csprint"><h2>Feuille de débit des tubes</h2>' + CutSheet.block('cases', JSON.parse(JSON.stringify(R.sheet))) + '</section>';
+  const fmts = [['2440x1220', '2440 × 1220 (contreplaqué courant)'], ['2500x1250', '2500 × 1250'], ['3000x1500', '3000 × 1500']];
+  const dims = casSheet.split('x').map(Number), pack = packPanels(R.panels, dims[0], dims[1], 3);
+  html += '<section class="panel"><h2>Panneaux en bois</h2><div class="tablewrap"><table><thead><tr><th>Rep.</th><th>Pièce</th><th class="n">mm</th><th class="n">Qté</th></tr></thead><tbody>' +
+    R.panels.map(function (q) { return '<tr><td class="ref">' + q.ref + '</td><td>' + q.name + (q.mat === 'Bois massif' ? ' (bois massif)' : '') + '</td><td class="n">' + fmt(q.a) + ' × ' + fmt(q.b) + ' × ' + fmt(q.e) + '</td><td class="n">' + q.qty + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+    '<div class="field" style="max-width:320px;margin-top:12px"><label for="caSheetSel">Format des feuilles (mm)</label><select id="caSheetSel">' + fmts.map(function (f) { return '<option value="' + f[0] + '"' + (f[0] === casSheet ? ' selected' : '') + '>' + f[1] + '</option>'; }).join('') + '</select></div>';
+  if (pack.oversize.length) html += '<div class="banner err">Trop grand pour ce format : ' + pack.oversize.map(function (o) { return o.ref + ' (' + fmt(o.a) + ' × ' + fmt(o.b) + ')'; }).join(', ') + '. Choisis une feuille plus grande ou fais le dessus en deux parties.</div>';
+  html += '<div class="nest">' + murNest(pack, dims[0], dims[1]) + '</div></section>';
+  html += '<section class="panel"><h2>Matériel</h2><ul class="clean">' + R.hw.map(function (h) { return '<li>' + (typeof h.qty === 'string' ? h.qty + ' · ' : h.qty ? h.qty + ' × ' : '') + h.name + '</li>'; }).join('') + '</ul></section>';
+  const buy = { murRows: R.hw, matLabel: 'Bois massif', bolt: false };
+  html += '<section class="panel price-panel"><h2>Liste d\'achat et prix</h2>' + priceHtml(buy) + '</section>';
+  html += '<section class="panel notice-panel"><h2>Fabrication</h2><ol class="clean">' + casSteps(R).map(function (s) { return '<li><b>' + s[0] + '.</b> ' + s[1] + '</li>'; }).join('') + '</ol></section>';
+  const order = { err: 0, warn: 1, info: 2 }, ico = { err: '✖', warn: '⚠', info: 'ℹ' }, cnt = { err: 0, warn: 0 };
+  R.checks.forEach(function (k) { if (k.level in cnt) cnt[k.level]++; });
+  html += '<section class="panel"><h2>Contrôles de conception</h2><div class="chkhead"><b>Contrôles</b> : ' + (cnt.err ? '<span class="chkn err">' + cnt.err + ' en rouge</span> ' : '') + (cnt.warn ? '<span class="chkn warn">' + cnt.warn + ' en jaune</span>' : cnt.err ? '' : 'rien à signaler') + '</div><ul class="checks">' +
+    R.checks.slice().sort(function (a, b) { return order[a.level] - order[b.level]; }).map(function (k) { return '<li class="' + k.level + '"><span class="ic">' + ico[k.level] + '</span> ' + k.text + '</li>'; }).join('') + '</ul></section>';
+  box.innerHTML = html;
+  try { foldResults(box); } catch (e) { /* sans repli, tout reste affiché */ }
+  priceWire(buy, box);
+
+  const fig = el('isoFig');
+  let drag = null, queued = false;
+  const redraw = function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; if (casLast) fig.innerHTML = casIsoSVG(); }); };
+  Array.prototype.forEach.call(box.querySelectorAll('[data-rot]'), function (b) { b.onclick = function () { casAz += +b.getAttribute('data-rot'); redraw(); }; });
+  fig.onpointerdown = function (ev) { drag = { x: ev.clientX, y: ev.clientY, az: casAz, el: casEl }; try { fig.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } };
+  fig.onpointermove = function (ev) { if (!drag) return; casAz = drag.az + (ev.clientX - drag.x) * 0.6; casEl = Math.max(8, Math.min(85, drag.el + (ev.clientY - drag.y) * 0.4)); redraw(); };
+  fig.onpointerup = fig.onpointercancel = function () { drag = null; };
+  el('caOpen').onchange = function () { casOpen = el('caOpen').checked; redraw(); };
+  el('caSheetSel').onchange = function () { casSheet = el('caSheetSel').value; casResults(); };
+  el('caZip').onclick = function () {
+    const msg = el('caDlMsg');
+    msg.textContent = 'Préparation des fichiers…';
+    setTimeout(function () { casZip(casLast, msg); }, 30);
+  };
+}
+
+function casFiles(R) {
+  const base = 'Meuble ' + fmt(R.L) + 'x' + fmt(R.W) + 'x' + fmt(R.H);
+  return [{ name: base + ' - dossier de fabrication.pdf', data: FabDoc.pdf(FabDoc.buildCases(R)) }, { name: base + ' - modele 3D.step', data: stepFurn(R, base) }]
+    .concat(FabDoc.laserFiles(R).map(function (x) { return { name: 'DXF decoupe/' + x.name, data: x.data }; }));
+}
+function casZip(R, msg) {
+  try {
+    const files = casFiles(R), a = document.createElement('a'), name = 'Meuble ' + fmt(R.L) + 'x' + fmt(R.W) + 'x' + fmt(R.H) + '.zip';
+    a.href = URL.createObjectURL(FabDoc.zip(files)); a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    msg.textContent = 'ZIP prêt (dossier Téléchargements) : ' + files.length + ' fichiers.';
+  } catch (e) { msg.textContent = 'Téléchargement impossible ici.'; }
+}
+(function () {
+  let t = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(t);
+    t = setTimeout(function () { const fig = el('isoFig'); if (current && current.fixed === 'cases' && casLast && fig) fig.innerHTML = casIsoSVG(); }, 150);
+  });
+})();
+
 function showCat(id, opt) {
   opt = opt || {};
   if (!SITE_CATS[id]) id = 'meubles';
@@ -4688,12 +5240,13 @@ function selectModel(id) {
   if (m.fixed) {
     // une seule vue 3D à la fois dans la page : on vide les résultats du générateur
     el('results').innerHTML = ''; lastPlan = null;
-    const mur = m.fixed === 'mur';
-    el('fixedPlan').classList.toggle('panel', !mur);
-    if (!mur) el('fixedPlan').innerHTML = renderFixed(m);
+    const mur = m.fixed === 'mur', cas = m.fixed === 'cases';
+    el('fixedPlan').classList.toggle('panel', !mur && !cas);
+    if (!mur && !cas) el('fixedPlan').innerHTML = renderFixed(m);
     try { location.hash = m.id; } catch (err) { /* sans effet dans certains cadres */ }
     renderNav();
     if (mur) murRender();
+    if (cas) casRender();
     return;
   }
   fillForm(m);
@@ -6114,8 +6667,110 @@ const FabDoc = (function () {
     return pages;
   }
 
+  /* ordre de dessin de la perspective : deux volumes séparés par un plan se dessinent dans le bon ordre, même s'ils sont grands.
+     L'observateur est devant (y petit), à droite (x grand) et au-dessus. */
+  function depthOrder(prs) {
+    const b = prs.map(function (o) { const q = o.b; return [q.x, q.x + q.dx, q.y, q.y + q.dy, q.z, q.z + q.dz]; });
+    const behind = function (a, c) {   // a est-il derrière c ?
+      const e = 0.01, A = b[a], C = b[c];
+      const yes = A[1] <= C[0] + e || A[2] >= C[3] - e || A[5] <= C[4] + e, no = C[1] <= A[0] + e || C[2] >= A[3] - e || C[5] <= A[4] + e;
+      return yes && !no;
+    };
+    const after = prs.map(function () { return []; }), indeg = prs.map(function () { return 0; }), done = [], out = [];
+    for (let i = 0; i < prs.length; i++) for (let j = 0; j < prs.length; j++) if (i !== j && behind(i, j)) { after[i].push(j); indeg[j]++; }
+    const far = function (m) { const q = b[m]; return (q[0] + q[1]) - (q[2] + q[3]) + (q[4] + q[5]); };
+    for (let k = 0; k < prs.length; k++) {
+      let best = -1;
+      for (let m = 0; m < prs.length; m++) if (!done[m] && !indeg[m] && (best < 0 || far(m) < far(best))) best = m;
+      if (best < 0) for (let m = 0; m < prs.length; m++) if (!done[m] && (best < 0 || far(m) < far(best))) best = m;
+      done[best] = true; out.push(prs[best]);
+      after[best].forEach(function (t) { indeg[t]--; });
+    }
+    return out;
+  }
+
+  /* ---- dossier du meuble à composer : vues cotées, débit, fabrication, une page par panneau ---- */
+  function buildCases(p) {
+    const set = 'Meuble à composer ' + fmt(p.L) + ' × ' + fmt(p.W) + ' × ' + fmt(p.H);
+    const mat = p.metal.label, prs = prisms(p).filter(function (pr) { return !pr.b.hide3d; });
+    const pages = [], C0 = { title: '', rep: '', name: '', qty: '', mat: mat, scale: '', set: set, sheet: '' };
+    const add = function (P, C) { pages.push({ P: P, C: Object.assign({}, C0, C) }); };
+    {
+      const P = Page(false);
+      P.T('Meuble à composer', FX0 + 6, FY1 - 22, 22, true);
+      P.T(fmt(p.L) + ' × ' + fmt(p.W) + ' × ' + fmt(p.H) + ' mm (largeur, profondeur, hauteur)', FX0 + 6, FY1 - 31, 11, false);
+      let y = notes(P, FX0 + 6, FY1 - 42, 120, 'Composition (cases de haut en bas)', [p.fr.label + ' mm, ' + mat].concat(p.cols.map(function (col, i) {
+        return 'Colonne ' + (i + 1) + ' (' + fmt(col.w) + ' mm) : ' + col.cases.map(function (o) { return casWhat(o) + ' ' + fmt(o.h); }).join(' ; ');
+      })));
+      notes(P, FX0 + 6, y - 3, 120, 'À lire', ['Cotes en mm. Tolérances ISO 2768-mK, soudures classe C (ISO 5817). Projection européenne.', 'Fais vérifier le plan par une personne qualifiée avant usage.']);
+      isoDraw(P, depthOrder(prs), 150, 50, 128, 120, true);
+      add(P, { title: 'Dossier de fabrication', rep: 'GARDE', name: set, qty: '1', scale: '—' });
+    }
+    /* face : avec portes et tiroirs, puis ossature seule avec la hauteur de chaque traverse */
+    [false, true].forEach(function (bare) {
+      const P = Page(false), s = fitScale(p.L + 60, p.H, 205, 130), ox = FX0 + 34, oy = FY1 - 18 - p.H * s;
+      const X = function (x) { return ox + x * s; }, Y = function (z) { return oy + z * s; };
+      viewRects(P, bare ? prs.filter(function (pr) { return pr.role === 'leg' || (pr.role === 'rail' && pr.b.ref !== 'E' && pr.b.ref !== 'R') || pr.b.ref === 'PIED'; }) : prs, 'front', X, Y);
+      P.dimH(X(0), X(p.L), Y(0) - 12, 'largeur ' + fmt(p.L), Y(0));
+      P.dimV(Y(0), Y(p.H), X(0) - 9, 'hauteur ' + fmt(p.H), X(0));
+      if (bare) {
+        P.dimV(Y(p.footH), Y(p.topZ), X(p.L) + 9, 'pied coupé à ' + fmt(p.topZ - p.footH), X(p.L));
+        p.cols.forEach(function (col) {
+          P.dimH(X(col.x), X(col.x + col.w), Y(0) - 6, fmt(col.w), Y(0));
+          col.cases.forEach(function (o) { P.T('dessous à ' + fmt(o.z), X(col.x + col.w / 2), Y(o.z + p.f) + 1.2, 6.5, false, 'c'); });
+        });
+      }
+      notesBL(P, bare ? 'Ossature' : 'Vue de face', [bare ? '« Dessous à » : hauteur du dessous de la traverse depuis le sol.' : 'Meuble terminé, portes et tiroirs fermés.', 'Échelle ' + scTxt(s) + '.']);
+      add(P, { title: bare ? 'Ossature cotée' : 'Vue de face', rep: bare ? 'OSS' : 'FACE', name: set, qty: '1', scale: scTxt(s) });
+    });
+    /* dessus et côté */
+    {
+      const P = Page(false), s = fitScale(p.L + p.W + 90, Math.max(p.W, p.H), 225, 125);
+      const ox = FX0 + 24, oyT = FY1 - 24 - p.W * s, X = function (x) { return ox + x * s; }, Yt = function (y) { return oyT + (p.W - y) * s; };
+      viewRects(P, prs.filter(function (pr) { return pr.b.ref === 'A' || pr.b.ref === 'P' || pr.b.ref === 'B' || pr.b.ref === 'C' || pr.b.ref === 'F'; }), 'top', X, Yt);
+      P.dimH(X(0), X(p.L), Yt(p.W) - 7, fmt(p.L), Yt(p.W)); P.dimV(Yt(p.W), Yt(0), X(0) - 8, fmt(p.W), X(0));
+      P.T('CADRE HAUT VU DE DESSUS', X(0), Yt(0) + 3, 7.5, true);
+      const oxL = X(p.L) + 28, oyL = FY1 - 24 - p.H * s, XL = function (y) { return oxL + (p.W - y) * s; }, Y = function (z) { return oyL + z * s; };
+      viewRects(P, prs.filter(function (pr) { return (pr.role === 'leg' || pr.role === 'rail' || pr.b.ref === 'PIED') && Math.min.apply(null, pr.poly.map(function (q) { return q[0]; })) < p.f; }), 'left', XL, Y);
+      P.dimH(XL(p.W), XL(0), Y(0) - 7, fmt(p.W), Y(0)); P.dimV(Y(0), Y(p.H - p.e), XL(0) + 9, fmt(p.H - p.e), XL(0));
+      P.T('CÔTÉ GAUCHE (ossature)', XL(p.W), Y(p.H) + 3, 7.5, true);
+      notesBL(P, 'Cadre haut et côté', ['Diagonales du cadre haut : ' + fmt(Math.hypot(p.L, p.W)) + ' mm.', 'Échelle ' + scTxt(s) + '.']);
+      add(P, { title: 'Cadre haut et côté', rep: 'COT', name: set, qty: '1', scale: scTxt(s) });
+    }
+    CutSheet.pages(JSON.parse(JSON.stringify(p.sheet))).forEach(function (c) { pages.push({ raw: c, portrait: true }); });
+    {
+      let P = Page(false), y = FY1 - 20, num = 1;
+      const close = function () { notesBL(P, 'Fabrication', ['Suis les étapes dans l\'ordre et contrôle l\'équerre avant de souder en plein.']); add(P, { title: 'Fabrication', rep: 'FAB', name: 'Étapes', qty: '—', scale: '—' }); };
+      casSteps(p).forEach(function (s) {
+        const lines = CutSheet.wrap(s[1], 8, 240);
+        if (y - 5 - lines.length * 4 < CY + CH + 4) { close(); P = Page(false); y = FY1 - 20; }
+        P.T(num + '. ' + s[0], FX0 + 4, y, 9, true); y -= 4.4; num++;
+        lines.forEach(function (ln) { P.T(ln, FX0 + 9, y, 8, false); y -= 3.8; }); y -= 2;
+      });
+      close();
+    }
+    p.panels.forEach(function (q) {
+      const P = Page(false), s = fitScale(q.a, q.b, 190, 110), x0 = FX0 + 30, y0 = FY1 - 30 - q.b * s;
+      const X = function (x) { return x0 + x * s; }, Y = function (z) { return y0 + z * s; };
+      P.poly([[X(0), Y(0)], [X(q.a), Y(0)], [X(q.a), Y(q.b)], [X(0), Y(q.b)]], 0.95, 0.5);
+      P.dimH(X(0), X(q.a), Y(0) - 10, n1(q.a), Y(0)); P.dimV(Y(0), Y(q.b), X(q.a) + 10, n1(q.b), X(q.a));
+      notesBL(P, q.ref + ' · ' + q.name, [q.qty + ' pièce' + (q.qty > 1 ? 's' : '') + ' · ' + q.mat + ' ' + fmt(q.e) + ' mm', 'Mesure le meuble soudé avant de couper. DXF du même repère dans le ZIP.']);
+      add(P, { title: 'Panneau ' + q.ref, rep: q.ref, name: q.name, qty: String(q.qty), mat: q.mat + ' ' + fmt(q.e) + ' mm', scale: scTxt(s) });
+    });
+    {
+      const P = Page(false), lab = { err: 'À corriger', warn: 'À vérifier', info: 'Info' };
+      let y = FY1 - 18;
+      p.checks.forEach(function (it) { if (y < CY + CH + 8) return; P.T(lab[it.level], FX0 + 4, y, 7.5, true); CutSheet.wrap(it.text, 7.5, 210).forEach(function (ln) { P.T(ln, FX0 + 28, y, 7.5, false); y -= 3.6; }); y -= 1.2; });
+      notesBL(P, '', ['Règles de prudence du site : elles ne remplacent ni les essais d\'une norme ni un calcul de structure.']);
+      add(P, { title: 'Contrôles de conception', rep: 'CTRL', name: 'Contrôles', qty: '—', scale: '—' });
+    }
+    const N = pages.length;
+    pages.forEach(function (pg, i) { if (pg.P) { pg.C.sheet = (i + 1) + ' / ' + N; frame(pg.P, pg.C); } });
+    return pages;
+  }
+
   /* perspective isométrique simple : prismes remplis du plus loin au plus près */
-  function isoDraw(P, prs, x0, y0, w, h) {
+  function isoDraw(P, prs, x0, y0, w, h, keep) {
     const V = [0.62, -0.62, 0.48], n = Math.hypot(V[0], V[1], V[2]); V[0] /= n; V[1] /= n; V[2] /= n;
     const R = [-V[1], V[0], 0], rn = Math.hypot(R[0], R[1]); R[0] /= rn; R[1] /= rn;
     const U = [V[1] * R[2] - V[2] * R[1], V[2] * R[0] - V[0] * R[2], V[0] * R[1] - V[1] * R[0]];
@@ -6124,7 +6779,7 @@ const FabDoc = (function () {
     prs.forEach(function (o) { o.poly.forEach(function (q) { [o.z0, o.z1].forEach(function (z) { const r = pr([q[0], q[1], z]); a0 = Math.min(a0, r[0]); a1 = Math.max(a1, r[0]); b0 = Math.min(b0, r[1]); b1 = Math.max(b1, r[1]); }); }); });
     const s = Math.min(w / (a1 - a0), h / (b1 - b0)), M = function (q) { const r = pr(q); return [x0 + (r[0] - a0) * s + (w - (a1 - a0) * s) / 2, y0 + (r[1] - b0) * s]; };
     const depth = function (o) { let c = [0, 0, 0]; o.poly.forEach(function (q) { c[0] += q[0]; c[1] += q[1]; }); c[0] /= o.poly.length; c[1] /= o.poly.length; c[2] = (o.z0 + o.z1) / 2; return c[0] * V[0] + c[1] * V[1] + c[2] * V[2]; };
-    prs.slice().sort(function (a, b) { return depth(a) - depth(b); }).forEach(function (o) {
+    (keep ? prs : prs.slice().sort(function (a, b) { return depth(a) - depth(b); })).forEach(function (o) {
       const g = o.role === 'plate' ? (o.top ? 0.9 : 0.86) : o.role === 'slide' ? 0.8 : 0.7;
       for (let k = 0; k < o.poly.length; k++) {
         const q = o.poly[k], r = o.poly[(k + 1) % o.poly.length], nx = r[1] - q[1], ny = -(r[0] - q[0]);
@@ -6222,7 +6877,7 @@ const FabDoc = (function () {
       if (msg) msg.textContent = 'ZIP prêt (dossier Téléchargements) : dossier PDF de ' + pages.length + ' pages' + (L.length ? ' et ' + L.length + ' DXF de pièces plates.' : '. Pas de pièce plate à découper : tout se coupe à la scie.');
     } catch (e) { if (msg) msg.textContent = 'Téléchargement impossible ici.'; }
   }
-  return { build: build, pdf: pdf, laserFiles: laserFiles, zip: zip, download: download };
+  return { build: build, buildCases: buildCases, pdf: pdf, laserFiles: laserFiles, zip: zip, download: download };
 })();
 
 /* ---------- Texte des profils ---------- */
@@ -11681,6 +12336,33 @@ window.addEventListener('load', hubNom);
     if (asText) r.readAsText(f); else r.readAsArrayBuffer(f);
   }
 
+  /* ---------- DWG : converti en DXF par LibreDWG (dossier dwg/, licence GPL 3), dans un processus à part qu'on arrête ensuite ---------- */
+  const DWG_MAX = 30 * 1024 * 1024;
+  let dwgBusy = false;
+  function isDwg(buf) {
+    return /^AC(10\d\d|[12]\.\d)/.test(String.fromCharCode.apply(null, new Uint8Array(buf, 0, Math.min(6, buf.byteLength))));
+  }
+  function dwgToDxf(buf, cb) {
+    const fail = function (t) { const e = new Error(t); e.user = true; return e; };
+    const NET = 'Le lecteur DWG n\'a pas pu être chargé. La première fois, il faut du réseau.';
+    const BAD = 'Ce DWG n\'a pas pu être lu. Enregistre-le en DXF dans ton logiciel, puis ouvre le DXF.';
+    /* avant AutoCAD R13 (AC1012), la conversion perd des traits : mieux vaut refuser que montrer un plan faux */
+    const ver = String.fromCharCode.apply(null, new Uint8Array(buf, 0, 6));
+    if (!/^AC10/.test(ver) || ver < 'AC1012') { cb(fail('Ce DWG est trop ancien (avant 1994). Enregistre-le en DXF dans un logiciel récent, puis ouvre le DXF.')); return; }
+    if (dwgBusy) { cb(fail('Un DWG est déjà en cours de lecture.')); return; }
+    if (buf.byteLength > DWG_MAX) { cb(fail('Ce DWG est trop gros pour un téléphone (plus de 30 Mo).')); return; }
+    let w = null, tm = 0, done = false;
+    const end = function (err, dxf) { if (done) return; done = true; clearTimeout(tm); if (w) w.terminate(); dwgBusy = false; cb(err, dxf); };
+    dwgBusy = true;
+    fetch('dwg/libredwg-web.wasm').then(function (r) { if (!r.ok) throw new Error(); return r.arrayBuffer(); }).then(function (wasm) {
+      w = new Worker('dwg/worker.js', { type: 'module' });
+      w.onmessage = function (ev) { if (ev.data && ev.data.ok) end(null, ev.data.dxf); else end(fail(BAD)); };
+      w.onerror = function () { end(fail(NET)); };
+      tm = setTimeout(function () { end(fail('La lecture de ce DWG est trop longue : enregistre-le en DXF.')); }, 90000);
+      w.postMessage({ wasm: wasm, dwg: buf }, [wasm]);
+    }).catch(function () { end(fail(NET)); });
+  }
+
   /* ---------- matrices 3×4 ---------- */
   const MI = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
   function mmul(A, B) {
@@ -13626,14 +14308,26 @@ window.addEventListener('load', hubNom);
   $('dwImp').addEventListener('click', function () { $('dwImpF').value = ''; $('dwImpF').click(); });
   $('dwImpF').addEventListener('change', function () {
     const f = this.files && this.files[0]; if (!f) return;
-    readFile(f, true, function (err, txt) {
-      if (err) { msg('Lecture du fichier impossible.'); return; }
-      try { const r = dxfTo2D(dxfParse(txt)); load2D(r, f.name); } catch (e) { msg(e.user ? e.message : 'Ce fichier n\'est pas un DXF lisible.'); }
+    const nm = f.name || 'dessin', btn = $('dwImp'), label = 'Ouvrir un DXF ou DWG';
+    /* le message s'affiche juste sous le bouton ; si le dessin s'ouvre, on remonte le voir */
+    const say = function (t) { const p = $('dwImpMsg'); p.textContent = t; p.hidden = !t; if (t) msg(t); };
+    const take = function (buf) {
+      try {
+        if (!load2D(dxfTo2D(dxfParse(new TextDecoder().decode(buf))), nm)) { say($('dwMsg').textContent); return; }
+        say(''); window.scrollTo({ top: $('dwBox').getBoundingClientRect().top + window.pageYOffset - 70, behavior: 'smooth' });
+      } catch (e) { say(e.user ? e.message : 'Ce fichier n\'est pas un DXF ou un DWG lisible.'); }
+    };
+    say('');
+    readFile(f, false, function (err, buf) {
+      if (err) { say('Lecture du fichier impossible.'); return; }
+      if (!isDwg(buf)) { take(buf); return; }
+      btn.disabled = true; btn.textContent = 'Lecture du DWG…'; say('Lecture du DWG… (la première fois, c\'est plus long)');
+      dwgToDxf(buf, function (e, dxf) { btn.disabled = false; btn.textContent = label; if (e) say(e.message); else take(dxf); });
     });
   });
   function load2D(r, fname) {
-    if (!r.ents.length) { msg(r.acis ? 'Ce DXF ne contient que des solides 3D (ACIS) : rien à reprendre en 2D.' : 'Aucun trait trouvé dans ce DXF.'); return false; }
-    mod(); S2.ents = r.ents; S2.sel = -1; endChain(); $('dwName').value = String(fname || '').replace(/\.dxf$/i, '');
+    if (!r.ents.length) { msg(r.acis ? 'Ce dessin ne contient que des solides 3D (ACIS) : rien à reprendre en 2D.' : 'Aucun trait trouvé dans ce dessin.'); return false; }
+    mod(); S2.ents = r.ents; S2.sel = -1; endChain(); $('dwName').value = String(fname || '').replace(/\.(dxf|dwg)$/i, '');
     setMode('2d'); fit2(); bar2(); changed();
     msg(r.ents.length + ' traits repris de ' + fname + '. Pense à vérifier les cotes.');
     return true;
@@ -13739,7 +14433,7 @@ window.addEventListener('load', hubNom);
     if (!Mo) {
       g.fillStyle = C.mut; g.font = '500 15px ' + cssv('--font-body', 'sans-serif'); g.textAlign = 'center'; g.textBaseline = 'middle';
       if (modeNow === 'asm') { g.fillText('Ajoute une première barre :', W3 / 2, H3 / 2 - 12); g.fillText('elle s\'affiche ici en 3D.', W3 / 2, H3 / 2 + 12); }
-      else { g.fillText('Ouvre un fichier DXF, STL ou STEP,', W3 / 2, H3 / 2 - 12); g.fillText('ou touche « Voir un exemple ».', W3 / 2, H3 / 2 + 12); }
+      else { g.fillText('Ouvre un fichier DXF, DWG, STL ou STEP,', W3 / 2, H3 / 2 - 12); g.fillText('ou touche « Voir un exemple ».', W3 / 2, H3 / 2 + 12); }
       $('dvRead').textContent = ''; return;
     }
     const B = project(), px = Mo.px, py = Mo.py, pz = Mo.pz, F = Mo.F, E = Mo.E;
@@ -13800,9 +14494,18 @@ window.addEventListener('load', hubNom);
   function openFile3(f) {
     const nm = f.name || 'fichier', isStl = /\.stl$/i.test(nm) && !/\.(step|stp)$/i.test(nm);
     $('dvInfo').innerHTML = '<p class="note">Lecture de ' + esc(nm) + '…</p>';
+    const fail = function (e) { $('dvInfo').innerHTML = '<p class="note">' + esc(e.user ? e.message : 'Ce fichier n\'est pas un DXF, un DWG, un STL ou un STEP lisible.') + '</p>'; S3.M = null; req3(); };
+    const go = function (buf) { setTimeout(function () { try { load3(buf, nm, isStl); } catch (e) { fail(e); } }, 20); };
     readFile(f, false, function (err, buf) {
       if (err) { $('dvInfo').innerHTML = '<p class="note">Lecture du fichier impossible.</p>'; return; }
-      setTimeout(function () { try { load3(buf, nm, isStl); } catch (e) { $('dvInfo').innerHTML = '<p class="note">' + esc(e.user ? e.message : 'Ce fichier n\'est pas un DXF, un STL ou un STEP lisible.') + '</p>'; S3.M = null; req3(); } }, 20);
+      if (!isDwg(buf)) { go(buf); return; }
+      const btn = $('dvOpen'), label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Lecture du DWG…';
+      $('dvInfo').innerHTML = '<p class="note">Lecture du DWG ' + esc(nm) + '… (la première fois, c\'est plus long)</p>';
+      dwgToDxf(buf, function (e, dxf) {
+        btn.disabled = false; btn.textContent = label;
+        if (e) { fail(e); $('dvInfo').scrollIntoView({ behavior: 'smooth', block: 'center' }); } else go(dxf);
+      });
     });
   }
   /* débit de tuyauterie lu dans un STEP */

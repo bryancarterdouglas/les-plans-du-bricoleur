@@ -47,3 +47,7 @@ Umbrel ne recopie pas les fichiers `www/` et `server.py` lors d'une mise à jour
 Pour mettre aussi à jour le site HTTPS (GitHub Pages), depuis le dossier du dépôt :
 
     git push origin $(git subtree split --prefix bricoleur-plans/www main):refs/heads/gh-pages --force
+
+## Licence
+Code : GNU GPL version 3 (fichier `LICENSE`). Lecture des DWG : GNU LibreDWG, par libredwg-web (voir `bricoleur-plans/www/dwg/SOURCE.txt`).
+Les vidéos, les images et les textes restent à leur auteur.
