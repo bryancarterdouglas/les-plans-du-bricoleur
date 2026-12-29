@@ -120,15 +120,15 @@ class H(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'no-referrer')
-        p0 = urlparse(self.path).path
+        p0 = urlparse(getattr(self, 'path', '')).path   # requête illisible : pas encore d'adresse
         if p0 == '/admin' or p0.startswith('/api/'):
             self.send_header('X-Frame-Options', 'DENY')
             self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'")
-        if self.path.split('?')[0] in ('/sw.js', '/index.html', '/'): self.send_header('Cache-Control', 'no-cache')
-        o = self.headers.get('Origin', '')
-        if o in ORIGINS and urlparse(self.path).path in ('/api/ping', '/api/plans'):
+        if getattr(self, 'path', '').split('?')[0] in ('/sw.js', '/index.html', '/'): self.send_header('Cache-Control', 'no-cache')
+        o = (getattr(self, 'headers', None) or {}).get('Origin', '')
+        if o in ORIGINS and p0 in ('/api/ping', '/api/plans'):
             self.send_header('Access-Control-Allow-Origin', o); self.send_header('Vary', 'Origin')
-        if urlparse(self.path).path.startswith('/api/'): self.send_header('Cache-Control', 'no-store')
+        if p0.startswith('/api/'): self.send_header('Cache-Control', 'no-store')
         super().end_headers()
     def do_OPTIONS(self):
         # autorisation demandée par le navigateur avant l'envoi d'un plan depuis l'appli sur GitHub
@@ -145,6 +145,9 @@ class H(SimpleHTTPRequestHandler):
         a = self.headers.get('Authorization', '') or ''
         q = a[7:].strip() if a.startswith('Bearer ') else parse_qs(urlparse(self.path).query).get('token', [''])[0]
         return bool(TOKEN) and hmac.compare_digest(q.encode(), TOKEN.encode())
+    def do_HEAD(self):
+        if '%00' in self.path: return self.send_error(404)
+        return super().do_HEAD()
     def do_GET(self):
         path = urlparse(self.path).path
         if path == '/api/ping': return self.js(200, {'ok': True})
@@ -169,6 +172,7 @@ class H(SimpleHTTPRequestHandler):
             by = defaultdict(int)
             for r in rows: by[r['model']] += 1
             return self.js(200, {'total': len(rows), 'par_modele': dict(sorted(by.items(), key=lambda x: -x[1]))})
+        if '%00' in path: return self.send_error(404)
         return super().do_GET()
     def do_POST(self):
         if urlparse(self.path).path != '/api/plans': return self.js(404, {'error': 'introuvable'})
