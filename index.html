@@ -635,12 +635,17 @@ details.fold[open]>summary{margin-bottom:14px}
 .installbar .ib-help{margin:0 auto;padding:0 16px 14px;max-width:1180px;font-size:15px;line-height:1.45;color:#fff}
 @media (max-width:560px){.installbar #installBtn{flex:1 1 100%}.installbar .ib-x{margin-left:0}}
 .netpill{display:inline-block;font:500 12px var(--font-mono,monospace);padding:3px 9px;border-radius:99px;border:1px solid currentColor;opacity:.85}
+#borneMsg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;width:max-content;max-width:calc(100% - 32px);padding:10px 14px;border-radius:10px;background:#ff8a1e;color:#111;font-weight:700;font-size:14px;line-height:1.35;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+#borneMsg[hidden]{display:none}
 #printCover{display:none}
 @media print{
+#borneMsg{display:none!important}
 @page{size:A4;margin:14mm 12mm}
 .banner,.chk li,.chkn,.tile{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 html,body{background:#fff!important;color:#16202c!important;font-size:12px}
 :root{--bg:#fff!important;--card:#fff!important;--ink:#16202c!important;--muted:#5d6877!important;--line:#d3d9e0!important;--accent:#0b5cad!important;--accent-ink:#fff!important}
+:root{color-scheme:light!important;--weld:#d9480f!important;--warn-bg:#fff6cc!important;--warn-ink:#5c4400!important;--warn-line:#d9a400!important;--err-bg:#fde8e8!important;--err-ink:#8c1d1d!important;--ok-bg:#e7f4ea!important;--ok-ink:#1d5a2c!important;--info-bg:#e8f0fa!important;--info-ink:#1a4a7a!important}
+.hi-word{color:#0b6b65!important}
 body::before,.panel h2::after,.stage,#generateur,.sec-head,.beads,#fx,header.top,.cats,.models,.form,#prices,#tools,#mine,button,.rotbtns,.noprint,.panel .field,#dxfBox,.hint{display:none!important}
 .wrap{max-width:none;padding:0}
 .layout{display:block}
@@ -723,6 +728,10 @@ body.gcprint > #gcPrintDoc{display:block!important;color:#16202c;font-family:Ari
 #gcPrintDoc th,#gcPrintDoc td{border:1px solid #cfd6de;padding:3px 5px;text-align:left}
 #gcPrintDoc .note,#gcPrintDoc .small{color:#5d6877;font-size:10.5px}
 #gcPrintDoc ul{margin:4px 0 4px 16px;padding:0}
+/* fiche de prise de cotes : resserrée pour tenir sur une seule page */
+#gcPrintDoc.mcf h2{margin:9px 0 4px}
+#gcPrintDoc.mcf td{padding:2px 5px}
+#gcPrintDoc.mcf svg{max-height:92mm;width:auto;margin:0 auto;display:block}
 }
 </style>
 <style id="refonte">
@@ -769,6 +778,8 @@ nav.menu.cattabs button[aria-pressed="true"] svg{stroke:var(--teal);filter:drop-
 .installbar #installBtn{flex:0 0 auto!important;min-height:38px;padding:6px 14px;font-size:14px;box-shadow:none}
 .installbar .ib-x{margin-left:0;min-height:38px;padding:4px 10px;font-size:0;width:38px}
 .installbar .ib-x::before{content:"✕";font-size:15px}
+/* petit écran : le bouton passe dessous, sinon le texte est écrasé et la croix sort de l'écran */
+@media (max-width:560px){.installbar .ib-in{flex-wrap:wrap}.installbar .ib-txt{flex:1 1 0}.installbar #installBtn{order:3;flex:1 0 100%!important}.installbar .ib-x{flex:none}}
 /* titres sur 3 niveaux */
 .sec-head{margin:22px 0 16px;gap:6px}
 .sec-head .eyebrow{color:var(--teal);letter-spacing:.3em}
@@ -2047,7 +2058,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
         <h3 class="sub">Plan et débit</h3>
         <div class="row2">
           <div class="field"><label for="asmName">Nom</label><input id="asmName" class="dwtxt" type="text" maxlength="60" placeholder="support en U"></div>
-          <div class="field"><label for="asmQty">Nb d'assemblages</label><input id="asmQty" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
+          <div class="field"><label for="asmQty">Nb d'assemblages</label><input id="asmQty" type="number" inputmode="numeric" min="1" max="999" step="1" value="1"></div>
         </div>
         <div class="row2">
           <div class="field"><label for="asmVF">Format</label><select id="asmVF"><option value="A3">A3 : une feuille</option><option value="A4">A4 : une vue par feuille</option></select></div>
@@ -2093,10 +2104,57 @@ button.hubc:disabled:hover{border-color:var(--line)}
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.4.2</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.4.3</span></p>
   <p class="histo"><a class="btn alt" href="historique.html">Historique du travail</a></p>
   <p class="createur">Créé par <b>Bryan-Carter Douglas</b>, chaudronnier soudeur</p>
 </div>
+
+<script>
+/* Garde-fou : une case n'accepte ni valeur négative ni valeur démesurée (faute de frappe),
+   sinon l'appli calcule des longueurs négatives ou la page se bloque. Maximum par case, en mm sauf mention. */
+(function () {
+  const LIBRE = /^(cvMm|cvIn)$/;   // convertisseur : négatif permis. « Dessin » est exclu en entier (coordonnées et angles libres)
+  const MAXI = [
+    [/^(lg|fr|gcPost|gcRail|gcBar|gcLow)[AB]$/, 300], [/^(lg|fr|gcPost|gcRail|gcBar|gcLow)T$/, 30],
+    [/^(gcPlW|gcPlH|gcPlHx|gcPlHy)$/, 1000], [/^(gcPlE|plE)$/, 50], [/^(gcPlD|gcPlT)$/, 100], [/^gcSupW$/, 200], [/^gcSupL$/, 400], [/^gcSupT$/, 20], [/^gcSupH$/, 500], [/^gcSupD$/, 60], [/^gcSupR$/, 10],
+    [/^(gcL|gcSL\d+|mcB\d+|mcH\d+|mcD\d+)$/, 100000], [/^gcGap$/, 2000], [/^(mcFin|mcJeu|esLowGap|csLowGap|esFinM|csFinM)$/, 500],
+    [/^(esm|csm)F[bhm]$/, 500], [/^(esm|csm)N$|^(esN|csN|csmTour)$/, 100], [/^csPhi$/, 90], [/^csmTour$/, 60],
+    [/^(gcSpan|esSpan|csSpan)$/, 20000], [/^gcH$/, 10000],
+    [/^(gcFloor|gcChant|gcDrop|gcPlZ|esHr|csHr|esG|esEdge|csEdge|esPai|csPai|esDrop|csDrop|csF)$/, 3000],
+    [/^(esH|csH|esmHm|csmHm|csmEch)$/, 20000], [/^(esW|csD|csRi|csmDa|csmDb)$/, 10000],
+    [/^(gcQx)$/, 20], [/^(gcAncT|gcAncV)$/, 1000],
+    [/^(L|H|H2|wallH|ca_L|ca_H|caH|caW|mur_tall|mur_H|mur_W)$/, 10000], [/^(W|ca_W|Wu|Hu)$/, 3000], [/^murL\d+$/, 20000],
+    [/^(e|ca_e|shelfE|ca_shelfE)$/, 200], [/^(d|wheelH)$/, 1000], [/^(zb|ca_zb)$/, 3000],
+    [/^mDens$/, 30], [/^mE$/, 1000000], [/^mRe$/, 5000],
+    [/^(dfT|dfPT|dfE)$/, 500], [/^(dfA|dfGap|dfFace)$/, 100], [/^mS$/, 500]
+  ];
+  function maxDe(n) {
+    const a = n.getAttribute('max');
+    if (a !== null && a !== '') return Number(a);
+    for (let i = 0; i < MAXI.length; i++) if (MAXI[i][0].test(n.id)) return MAXI[i][1];
+    return 100000;
+  }
+  let t = 0;
+  function dire(txt) {
+    let b = document.getElementById('borneMsg');
+    if (!b) { b = document.createElement('div'); b.id = 'borneMsg'; b.setAttribute('role', 'alert'); document.body.appendChild(b); }
+    b.textContent = txt; b.hidden = false; clearTimeout(t); t = setTimeout(function () { b.hidden = true; }, 4500);
+  }
+  function borner(ev) {
+    const n = ev.target;
+    if (!n || n.type !== 'number' || n.value === '' || LIBRE.test(n.id)) return;
+    let v = Number(n.value);
+    if (n.closest('#cat-dessin') && !n.getAttribute('max')) { if (Math.abs(v) > 1e7) { n.value = String(v < 0 ? -1e7 : 1e7); dire('Valeur trop grande : ramenée à 10 000 000.'); } return; }
+    const max = maxDe(n), neg = v < 0;
+    if (neg) v = -v;
+    if (!neg && !(v > max)) return;
+    n.value = String(Math.min(v, max));
+    dire(v > max ? 'Valeur trop grande : ramenée à ' + max.toLocaleString('fr-FR') + ' (le maximum de cette case).' : 'Pas de valeur négative ici : le signe « − » a été retiré.');
+  }
+  document.addEventListener('input', borner, true);
+  document.addEventListener('change', borner, true);
+})();
+</script>
 
 <script>
 // ==PURE-START==
@@ -5456,8 +5514,8 @@ function casWire() {
   };
   ed.onchange = function (ev) {
     const n = ev.target, id = n.id, i = casSel.i, j = casSel.j, v = parseFloat(n.value), key = id.slice(3);
-    if (id === 'caH') casTry(function (x) { const l = x.cols[i].cases; l[j].h = v > 0 ? v : 0; if (l.every(function (k) { return k.h > 0; })) l[j === l.length - 1 ? j - 1 : l.length - 1].h = 0; });
-    else if (id === 'caW') casTry(function (x) { const l = x.cols; l[i].w = v > 0 ? Math.round(v) : 0; if (l.every(function (k) { return k.w > 0; })) l[i === l.length - 1 ? i - 1 : l.length - 1].w = 0; });
+    if (id === 'caH') casTry(function (x) { const l = x.cols[i].cases; l[j].h = v > 0 && l.length > 1 ? v : 0; if (l.length > 1 && l.every(function (k) { return k.h > 0; })) l[j === l.length - 1 ? j - 1 : l.length - 1].h = 0; });
+    else if (id === 'caW') casTry(function (x) { const l = x.cols; l[i].w = v > 0 && l.length > 1 ? Math.round(v) : 0; if (l.length > 1 && l.every(function (k) { return k.w > 0; })) l[i === l.length - 1 ? i - 1 : l.length - 1].w = 0; });
     else if (id === 'ca_plate') casTry(function (x) { x.plate = n.checked; caFit(x); });
     else if (id === 'ca_feet') casTry(function (x) { x.feet = n.checked ? 'adj' : 'plain'; });
     else if (id === 'ca_all') {
@@ -7867,7 +7925,7 @@ function updateTubeUI() {
   tubFill(); tubSel.value = 'M6'; tub();
   /* catégories d'outils : un bouton par outil, le dernier choisi est retenu */
   function setTcat(c) {
-    if (!document.querySelector('#tools .tgrp[data-tg="' + c + '"]') || document.querySelector('#toolCats button[data-tcat="' + c + '"]:disabled')) c = 'onglet';
+    if (!/^[a-z]+$/.test(c) || !document.querySelector('#tools .tgrp[data-tg="' + c + '"]') || document.querySelector('#toolCats button[data-tcat="' + c + '"]:disabled')) c = 'onglet';
     Array.prototype.forEach.call(document.querySelectorAll('#tools .tgrp'), function (g) { g.hidden = g.getAttribute('data-tg') !== c; });
     Array.prototype.forEach.call(document.querySelectorAll('#toolCats button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tcat') === c ? 'true' : 'false'); });
     try { localStorage.setItem('lpb-tcat', c); } catch (err) { /* stockage indisponible */ }
@@ -7941,6 +7999,7 @@ function updateTubeUI() {
     const tOf = function (phi) { return (Math.sqrt(R * R - r * r * Math.pow(Math.sin(phi), 2)) - r * Math.cos(phi) * ca) / sa; };
     const NS = 360; let tmax = -1e9, tmin = 1e9;
     for (let i = 0; i < NS; i++) { const t = tOf(i / NS * 2 * Math.PI); if (t > tmax) tmax = t; if (t < tmin) tmin = t; }
+    if (!(Lx - tmax >= 1)) { pqLast = null; out.innerHTML = '<div class="banner warn">Longueur trop courte : de l\'axe au bout, il faut au moins <b>' + fmt(Math.ceil(tmax + 1), 0) + ' mm</b> pour ces diamètres et cet angle, sinon le tube piqué ne dépasse pas du tube principal.</div>'; return; }
     const circ = Math.PI * d, depth = tmax - tmin;
     const depthAt = function (x) { return tmax - tOf(x / r); };   // profondeur sous la ligne de repère, en mm
     const step = circ > 200 ? 20 : 10;
@@ -9456,6 +9515,7 @@ function updateTubeUI() {
       const plSide = postX.map(function (x, i) { const a0 = postAt[i]; if (fix !== 'chant') return 'face'; if (a0.corner) return 'd'; return sideOf(a0.j, sides[a0.side].n, plPos); });
       const lowP = low ? low.p : 0;
       const zTop = H - rail.p, zPost = supOn ? zTop - SUP.t - SUP.h - SUP.cap : zTop, zLow = fillK === 'hp' ? 600 : (ph ? fl + ph : (fillK === 'v' ? fl : 0)), hv = zTop - zLow - lowP, needFl = fillK !== 'h' || ph > 0;
+      if (needFl && !(hv >= 50)) return { err: 'La lisse basse ou le bas du remplissage est trop haut : il ne reste pas de place sous la main courante. Baisse cette cote ou augmente la hauteur du garde-corps.' };
       const rows = [], acc = [], gls = [];
       const nm = function (role, pr) { return role + ' ' + pr.label + (pr.ori ? ', ' + pr.ori : '') + (pr.mk !== genK ? ' · ' + pr.m[0] : ''); };
       const push = function (role, pr, qty, len, gl, cut) { rows.push({ name: nm(role, pr) + (gl ? ', ' + gl : ''), role: role, gl: gl || '', cut: cut || null, qty: qty, len: len, kg: qty * kg(pr.area, len, pr.m[1]), pr: pr, mk: pr.mk }); };
@@ -10284,7 +10344,8 @@ function updateTubeUI() {
     /* ---------- prise de cotes chez le client : relevé, report dans les dimensions, fiche à faire signer ---------- */
     const MCK = 'lpb.mc.gc';
     const mcStore = function () { try { return JSON.parse(localStorage.getItem(MCK) || '{}') || {}; } catch (e) { return {}; } };
-    let MC = mcStore(); MC.rows = MC.rows || []; MC.diag = MC.diag || []; MC.v = MC.v || {};
+    let MC = mcStore(); if (typeof MC !== 'object' || Array.isArray(MC)) MC = {};
+    MC.rows = Array.isArray(MC.rows) ? MC.rows.map(function (r) { return r && typeof r === 'object' ? r : {}; }) : []; MC.diag = Array.isArray(MC.diag) ? MC.diag : []; MC.v = MC.v && typeof MC.v === 'object' ? MC.v : {};
     const mcSave = function () { try { localStorage.setItem(MCK, JSON.stringify(MC)); } catch (e) { /* stockage plein ou privé */ } };
     Array.prototype.forEach.call(document.querySelectorAll('#gcMes .mcv'), function (n) {
       if (n.id in MC.v) { if (n.type === 'checkbox') n.checked = !!MC.v[n.id]; else n.value = MC.v[n.id]; }
@@ -11638,6 +11699,7 @@ function updateTubeUI() {
     /* ---------- prise de cotes de l'escalier et du colimaçon : relevé gardé sur le téléphone, report dans le calcul, fiche ---------- */
     const mcKeep = function (cls, key) {
       let st = {}; try { st = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { st = {}; }
+      if (typeof st !== 'object' || Array.isArray(st)) st = {};
       Array.prototype.forEach.call(document.querySelectorAll('.' + cls), function (n) {
         if (n.id in st) { if (n.type === 'checkbox') n.checked = !!st[n.id]; else n.value = st[n.id]; }
         const up = function () { st[n.id] = n.type === 'checkbox' ? n.checked : n.value; try { localStorage.setItem(key, JSON.stringify(st)); } catch (e) { /* stockage plein */ } };
@@ -11688,10 +11750,10 @@ function updateTubeUI() {
       h += '<div class="two" style="margin-top:12px;break-inside:avoid"><div style="border:1px solid #16202c;padding:8px;min-height:80px"><b>Le client</b><br><span class="small">« Bon pour accord » sur les cotes ci-dessus, date et signature</span></div><div style="border:1px solid #16202c;padding:8px;min-height:80px"><b>Le métallier</b><br><span class="small">Nom, date et signature</span></div></div>';
       h += '<p class="small" style="margin-top:10px">Cotes prises sur place, au sol fini. La fabrication ne commence qu\'après signature de ce plan.</p>';
       let doc = el('gcPrintDoc'); if (!doc) { doc = document.createElement('div'); doc.id = 'gcPrintDoc'; document.body.appendChild(doc); }
-      doc.innerHTML = h;
+      doc.innerHTML = h; doc.classList.add('mcf');
       const t0 = document.title; document.title = 'Prise de cotes - ' + title;
       document.body.classList.add('gcprint');
-      const done = function () { document.body.classList.remove('gcprint'); doc.innerHTML = ''; document.title = t0; window.removeEventListener('afterprint', done); };
+      const done = function () { document.body.classList.remove('gcprint'); doc.classList.remove('mcf'); doc.innerHTML = ''; document.title = t0; window.removeEventListener('afterprint', done); };
       window.addEventListener('afterprint', done);
       el(msgId).textContent = 'Dans la fenêtre d\'impression, choisis « Enregistrer au format PDF » ou imprime directement.';
       setTimeout(function () { try { window.print(); } catch (e) { done(); } }, 80);
@@ -13474,7 +13536,7 @@ window.addEventListener('load', hubNom);
     }
     return R;
   }
-  function gv(e, c, d) { const G = e.g; for (let k = 0; k < G.length; k++) if (G[k][0] === c) { const v = parseFloat(G[k][1]); return isFinite(v) ? v : d; } return d; }
+  function gv(e, c, d) { const G = e.g; for (let k = 0; k < G.length; k++) if (G[k][0] === c) { const v = parseFloat(G[k][1]); return Math.abs(v) <= 1e10 ? v : d; } return d; }
   function gs(e, c) { const G = e.g; for (let k = 0; k < G.length; k++) if (G[k][0] === c) return G[k][1]; return ''; }
   function gp(e, c, z) { return [gv(e, c, 0), gv(e, c + 10, 0), gv(e, c + 20, z || 0)]; }
   function gall(e, c) { const o = []; e.g.forEach(function (q) { if (q[0] === c) o.push(parseFloat(q[1]) || 0); }); return o; }
@@ -13524,6 +13586,7 @@ window.addEventListener('load', hubNom);
 
   // Transforme une entité en segments et en faces (repère général), M = transformation des blocs
   function emit(R, e, M, out, depth) {
+    if ((R.vus = (R.vus || 0) + 1) > 400000) return;
     const T = e.type, ext = gext(e), th = gv(e, 39, 0);
     function wire(pts, closed, thv, curve) {
       const P = pts.map(function (p) { return mapp(M, p); }), n = P.length;
@@ -13764,7 +13827,8 @@ window.addEventListener('load', hubNom);
     };
     /* finesse du maillage : adaptée à la taille de la pièce et au nombre de faces (un gros fichier reste fluide) */
     const diag = isFinite(bl[0]) ? Math.hypot(bh[0] - bl[0], bh[1] - bl[1], bh[2] - bl[2]) * sc : 100;
-    const TOL = Math.max(0.08, diag / 4000), stMin = nF0 < 600 ? Math.PI / 60 : nF0 < 2500 ? Math.PI / 24 : nF0 < 6000 ? Math.PI / 10 : nF0 < 15000 ? Math.PI / 7 : Math.PI / 6, big = nF0 >= 2500, light = !force && nF0 > 4000, bsN = nF0 < 2500 ? 14 : 8;
+    let nRond = 0; E.forEach(function (e) { if (e.t === 'CYLINDRICAL_SURFACE' || e.t === 'TOROIDAL_SURFACE' || e.t === 'CONICAL_SURFACE') nRond++; });   // le mode « lignes d'axe » n'a de sens que pour de la tuyauterie
+    const TOL = Math.max(0.08, diag / 4000), stMin = nF0 < 600 ? Math.PI / 60 : nF0 < 2500 ? Math.PI / 24 : nF0 < 6000 ? Math.PI / 10 : nF0 < 15000 ? Math.PI / 7 : Math.PI / 6, big = nF0 >= 2500, light = !force && nF0 > 4000 && nRond > 0.2 * nF0, bsN = nF0 < 2500 ? 14 : 8;
     const near = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1e-6 * Math.max(1, sc) + 1e-9; };
     const stepFor = function (r) { return r > TOL ? Math.min(Math.PI / 6, Math.max(stMin, 2 * Math.acos(Math.max(-1, 1 - TOL / r)))) : Math.PI / 6; };
     const nArc = function (r, da) { return Math.max(1, Math.min(240, Math.ceil(Math.abs(da) / stepFor(r)))); };
@@ -14082,7 +14146,7 @@ window.addEventListener('load', hubNom);
           for (let k = 0; k <= n; k++) { const a = f.u0 + (f.u1 - f.u0) * k / n, p = ad(ad(f.o, f.x, f.R * Math.cos(a)), y, f.R * Math.sin(a)); if (q) segs.push([q, p]); q = p; }
         }
       });
-      if (!segs.length) throw uerr('Aucune face lisible dans ce STEP.');
+      if (!segs.length) return yield* stepParseG(txt, true);   // aucun axe à montrer : on maille tout
       return { tris: [], segs: segs, wsegs: [], pipe: pipeDebit(feats), bars: [], unit: unitName, solids: nSol, vol: [], skipped: skipped, faces: nFaces, light: true };
     }
     if (!tris.length) {
@@ -14352,6 +14416,11 @@ window.addEventListener('load', hubNom);
     const c = Math.cos((e.rot || 0) * D2R), sn = Math.sin((e.rot || 0) * D2R);
     return loops.map(function (Lp) { return Lp.map(function (p) { return [rnd(e.c[0] + p[0] * c - p[1] * sn), rnd(e.c[1] + p[0] * sn + p[1] * c), p[2]]; }); });
   }
+  function txtDy(e) { return e.ay === 3 ? -e.h : e.ay === 2 ? -e.h / 2 : e.ay === 1 ? e.h * 0.25 : 0; }   // pied des lettres par rapport au point d'ancrage
+  function txtBox(e) {   // quatre coins (approximatifs) d'un texte
+    const w = Math.max(1, String(e.s).length) * e.h * 0.78, c = Math.cos((e.r || 0) * D2R), sn = Math.sin((e.r || 0) * D2R), x0 = -w * (e.ax || 0) / 2, y0 = txtDy(e);
+    return [[x0, y0], [x0 + w, y0], [x0 + w, y0 + e.h], [x0, y0 + e.h]].map(function (q) { return [e.p[0] + q[0] * c - q[1] * sn, e.p[1] + q[0] * sn + q[1] * c]; });
+  }
   function bbox2(ents) {
     let b = null;
     function ad(x, y) { if (!b) b = [x, y, x, y]; else { if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y; } }
@@ -14360,6 +14429,7 @@ window.addEventListener('load', hubNom);
       else if (e.t === 'circle' || e.t === 'hole' || e.t === 'arc') { ad(e.c[0] - e.r, e.c[1] - e.r); ad(e.c[0] + e.r, e.c[1] + e.r); }
       else if (e.t === 'dim') { const G = dimGeo(e); ad(e.a[0], e.a[1]); ad(e.b[0], e.b[1]); ad(G.p1[0], G.p1[1]); ad(G.p2[0], G.p2[1]); }
       else if (e.t === 'prof') profLoops(e).forEach(function (L) { L.forEach(function (p) { ad(p[0], p[1]); }); });
+      else if (e.t === 'text') txtBox(e).forEach(function (p) { ad(p[0], p[1]); });
     });
     return b;
   }
@@ -14382,6 +14452,12 @@ window.addEventListener('load', hubNom);
         profLoops(e).forEach(function (Lp) { o.push('0', 'POLYLINE', '8', 'PROFILE_SOUDE', '66', '1', '70', '1'); Lp.forEach(function (p) { o.push('0', 'VERTEX', '8', 'PROFILE_SOUDE', '10', N(p[0]), '20', N(p[1]), '30', '0'); }); o.push('0', 'SEQEND', '8', 'PROFILE_SOUDE'); });
         const pb = bbox2([e]);
         o.push('0', 'TEXT', '8', 'TEXTE', '10', N(pb[0]), '20', N(pb[3] + th * 0.6), '30', '0', '40', N(th * 0.8), '1', profName(e) + ' H' + dimTxt(e.L || 0));
+      }
+      else if (e.t === 'text') {
+        const t = String(e.s).replace(/[\r\n]+/g, ' ').replace(/Ø|ø/g, '%%c').replace(/°/g, '%%d').replace(/±/g, '%%p').replace(/[^\x20-\x7e]/g, function (c) { return '\\U+' + ('000' + c.charCodeAt(0).toString(16).toUpperCase()).slice(-4); });
+        o.push('0', 'TEXT', '8', 'TEXTE', '10', N(e.p[0]), '20', N(e.p[1]), '30', '0', '40', N(e.h), '1', t);
+        if (e.r) o.push('50', N(e.r));
+        if (e.ax || e.ay) o.push('72', String(e.ax || 0), '11', N(e.p[0]), '21', N(e.p[1]), '31', '0', '73', String(e.ay || 0));
       }
       else if (e.t === 'dim') {
         const G = dimGeo(e), u = norm([G.p2[0] - G.p1[0], G.p2[1] - G.p1[1], 0]);
@@ -14463,6 +14539,9 @@ window.addEventListener('load', hubNom);
     ents.forEach(function (e) { if (e.t !== 'hole') return; const c = [X(e.c[0]), Y(e.c[1])], h = e.r * k + 1.6 * MM; L(c[0] - h, c[1], c[0] + h, c[1]); L(c[0], c[1] - h, c[0], c[1] + h); const d = dimTxt(e.r * 2); holes[d] = (holes[d] || 0) + 1; });
     o.push('[] 0 d 0.75 0.2 0.05 rg');
     ents.forEach(function (e) { if (e.t === 'hole') text('Ø' + dimTxt(e.r * 2), X(e.c[0]) + e.r * k * 0.75 + 1.2, Y(e.c[1]) + e.r * k * 0.75 + 1.2, 7, false, 0, 'l'); });
+    // textes
+    o.push('0 g');
+    ents.forEach(function (e) { if (e.t !== 'text') return; const a = (e.r || 0) * D2R, b = txtDy(e); text(e.s, X(e.p[0] - Math.sin(a) * b), Y(e.p[1] + Math.cos(a) * b), Math.max(2.5, e.h * k / 0.72), false, a, ['l', 'c', 'r'][e.ax || 0]); });
     // cotes
     o.push('0.1 0.25 0.45 RG 0.1 0.25 0.45 rg 0.35 w');
     ents.forEach(function (e) {
@@ -14484,7 +14563,7 @@ window.addEventListener('load', hubNom);
     L(c1, m, c1, m + cart); L(c2, m, c2, m + cart);
     const d = new Date(), date = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
     text(String(title || 'Dessin').slice(0, 34), m + 3 * MM, m + cart - 8 * MM, 14, true, 0, 'l');
-    const pb = bbox2(ents.filter(function (e) { return e.t !== 'dim'; })) || bb;
+    const pb = bbox2(ents.filter(function (e) { return e.t !== 'dim' && e.t !== 'text'; })) || bb;
     text(qty + (qty > 1 ? ' pièces' : ' pièce'), c1 - 3 * MM, m + cart - 8 * MM, 14, true, 0, 'r');
     text('Encombrement : ' + dimTxt(pb[2] - pb[0]) + ' × ' + dimTxt(pb[3] - pb[1]) + ' mm · cotes en mm', m + 3 * MM, m + cart - 14.5 * MM, 9, false, 0, 'l');
     let nh = 0; const hl = Object.keys(holes).map(function (q) { nh += holes[q]; return holes[q] + ' × Ø' + q; }).join(' · ');
@@ -14772,8 +14851,42 @@ window.addEventListener('load', hubNom);
   }
 
   /* ===================== import DXF vers le dessin 2D ===================== */
+  /* textes d'un DXF : codes spéciaux (%%c = Ø, \U+00E9 = é) et mise en forme des MTEXT */
+  function txtNet(t) { return String(t).replace(/\\U\+([0-9A-Fa-f]{4})/g, function (_, h) { return String.fromCharCode(parseInt(h, 16)); }).replace(/%%[cC]/g, 'Ø').replace(/%%[dD]/g, '°').replace(/%%[pP]/g, '±').replace(/%%[uUoO]/g, '').replace(/%%%/g, '%'); }
+  function txtNetM(t) {
+    return txtNet(String(t).replace(/\\\\/g, '\u0001').replace(/\\\{/g, '\u0002').replace(/\\\}/g, '\u0003')
+      .replace(/\\S([^;]*);/g, function (_, q) { return q.replace(/[\^#]/g, '/'); }).replace(/\\p[^;]*;/g, '').replace(/\\[AHWQTfFCcbi][^;]*;/g, '').replace(/\\[LlOoKk]/g, '')
+      .replace(/\\P/g, '\n').replace(/\\~/g, ' ').replace(/[{}]/g, '').replace(/\u0001/g, '\\').replace(/\u0002/g, '{').replace(/\u0003/g, '}'));
+  }
   function dxfTo2D(R) {
     const out = [];
+    let vus = 0;
+    function texte(e, M) {
+      const multi = e.type === 'MTEXT';
+      const brut = multi ? e.g.filter(function (q) { return q[0] === 3; }).concat(e.g.filter(function (q) { return q[0] === 1; })).map(function (q) { return q[1]; }).join('') : gs(e, 1);
+      const lignes = (multi ? txtNetM(brut) : txtNet(brut)).split('\n'), h0 = gv(e, 40, 0), a11 = e.g.some(function (q) { return q[0] === 11; });
+      if (!(h0 > 0)) return;
+      let ax = 0, ay = 0, pt, rot = gv(e, 50, 0), Mx = M;
+      if (multi) {   // MTEXT : point d'ancrage en repère général, position donnée par le code 71 (1 = haut gauche … 9 = bas droite)
+        const at = Math.min(9, Math.max(1, Math.round(gv(e, 71, 1)))); ax = (at - 1) % 3; ay = at <= 3 ? 3 : at <= 6 ? 2 : 1;
+        pt = gp(e, 10);
+        if (a11) rot = Math.atan2(gv(e, 21, 0), gv(e, 11, 1)) / D2R;
+      } else {
+        const h72 = Math.round(gv(e, 72, 0)), v73 = Math.round(gv(e, 73, 0)), al = !!(h72 || v73) && h72 !== 3 && h72 !== 5 && a11;
+        pt = gp(e, al ? 11 : 10);
+        if (al) { ax = h72 === 1 || h72 === 4 ? 1 : h72 === 2 ? 2 : 0; ay = h72 === 4 ? 2 : v73; }
+        Mx = mmul(M, mocs(gext(e)));
+      }
+      const c = Math.cos(rot * D2R), sn = Math.sin(rot * D2R), o = mapp(Mx, pt), du = mapp(Mx, [pt[0] + c * h0, pt[1] + sn * h0, pt[2] || 0]), dv = mapp(Mx, [pt[0] - sn * h0, pt[1] + c * h0, pt[2] || 0]);
+      const h = Math.hypot(dv[0] - o[0], dv[1] - o[1]), r = Math.atan2(du[1] - o[1], du[0] - o[0]) / D2R;
+      if (!(h > 1e-9) || !isFinite(o[0]) || !isFinite(o[1])) return;
+      const ux = -Math.sin(r * D2R), uy = Math.cos(r * D2R), pas = h * 1.667 * (multi ? gv(e, 44, 1) || 1 : 1), n = lignes.length;
+      lignes.forEach(function (l, i) {
+        l = l.trim(); if (!l || out.length > 30000) return;
+        const d = (ay === 3 ? -i : ay === 2 ? (n - 1) / 2 - i : n - 1 - i) * pas;
+        out.push({ t: 'text', p: [rnd(o[0] + ux * d), rnd(o[1] + uy * d)], s: l.slice(0, 250), h: rnd(h), r: rnd(r), ax: ax, ay: ay });
+      });
+    }
     function P2(M, p) { const q = mapp(M, p); return [rnd(q[0]), rnd(q[1])]; }
     function sim(M) {
       if (Math.abs(M[2]) > 1e-9 || Math.abs(M[6]) > 1e-9 || Math.abs(M[8]) > 1e-9 || Math.abs(M[9]) > 1e-9) return 0;
@@ -14798,7 +14911,7 @@ window.addEventListener('load', hubNom);
     }
     function rec(list, M, depth) {
       list.forEach(function (e) {
-        if (out.length > 30000) return;
+        if (out.length > 30000 || ++vus > 400000) return;
         const T = e.type, k = sim(M), flat = isZ(gext(e));
         if ((T === 'INSERT' || T === 'DIMENSION') && depth < 12) {
           const b = R.blocks[gs(e, 2).toUpperCase()]; if (!b) return;
@@ -14809,6 +14922,7 @@ window.addEventListener('load', hubNom);
             rec(b.ents, mmul(M, mmul(mocs(gext(e)), mmul(mtr(ins[0], ins[1], ins[2]), mmul(mrz(gv(e, 50, 0) * D2R), mmul(mtr(ci * gv(e, 44, 0), ri * gv(e, 45, 0), 0), B))))), depth + 1);
           return;
         }
+        if (T === 'TEXT' || T === 'MTEXT') { texte(e, M); return; }
         if (k && flat) {
           const rot = Math.atan2(M[4], M[0]) / D2R;
           if (T === 'LINE') { col.seg(mapp(M, gp(e, 10)), mapp(M, gp(e, 11))); return; }
@@ -14823,7 +14937,8 @@ window.addEventListener('load', hubNom);
     }
     const uf = { 1: 25.4, 2: 304.8, 5: 10, 6: 1000 }[R.units] || 1;
     rec(R.ents.filter(function (e) { return gv(e, 67, 0) !== 1; }), msc(uf, uf, uf), 0);
-    return { ents: out.slice(0, 30000), acis: col.acis };
+    const sain = function (v) { return Math.abs(v) <= 1e10; };   // coordonnée infinie ou démesurée : élément écarté
+    return { ents: out.filter(function (e) { return ['a', 'b', 'c', 'p'].every(function (k) { return !e[k] || (sain(e[k][0]) && sain(e[k][1])); }) && (e.r === undefined || sain(e.r)); }).slice(0, 30000), acis: col.acis };
   }
 
   /* ===================== DESSIN 2D ===================== */
@@ -14847,6 +14962,7 @@ window.addEventListener('load', hubNom);
       case 'rect': { const r = rectN(e), mx = (r[0] + r[2]) / 2, my = (r[1] + r[3]) / 2; return [[r[0], r[1], 0], [r[2], r[1], 0], [r[2], r[3], 0], [r[0], r[3], 0], [mx, r[1], 1], [r[2], my, 1], [mx, r[3], 1], [r[0], my, 1], [mx, my, 2]]; }
       case 'circle': case 'hole': return [[e.c[0], e.c[1], 2], [e.c[0] + e.r, e.c[1], 0], [e.c[0] - e.r, e.c[1], 0], [e.c[0], e.c[1] + e.r, 0], [e.c[0], e.c[1] - e.r, 0]];
       case 'arc': { const a0 = e.a0 * D2R, a1 = e.a1 * D2R, am = a0 + sweepDeg(e) * D2R / 2; return [[e.c[0], e.c[1], 2], [e.c[0] + e.r * Math.cos(a0), e.c[1] + e.r * Math.sin(a0), 0], [e.c[0] + e.r * Math.cos(a1), e.c[1] + e.r * Math.sin(a1), 0], [e.c[0] + e.r * Math.cos(am), e.c[1] + e.r * Math.sin(am), 1]]; }
+      case 'text': return [[e.p[0], e.p[1], 0]];
       case 'prof': { const o = [[e.c[0], e.c[1], 2]], LL = profLoops(e); if (LL[0]) LL[0].forEach(function (p) { if (p[2]) o.push([p[0], p[1], 0]); }); return o; }
       default: return [];
     }
@@ -14883,6 +14999,12 @@ window.addEventListener('load', hubNom);
         const P = entPts(e); return Math.min(Math.hypot(p[0] - P[1][0], p[1] - P[1][1]), Math.hypot(p[0] - P[2][0], p[1] - P[2][1]));
       }
       case 'dim': { const G = dimGeo(e); return dSeg(p, G.p1, G.p2); }
+      case 'text': {
+        const c = Math.cos((e.r || 0) * D2R), sn = Math.sin((e.r || 0) * D2R), dx = p[0] - e.p[0], dy = p[1] - e.p[1], x = dx * c + dy * sn, y = -dx * sn + dy * c - txtDy(e);
+        const w = Math.max(1, String(e.s).length) * e.h * 0.78, x0 = -w * (e.ax || 0) / 2;
+        if (x >= x0 && x <= x0 + w && y >= 0 && y <= e.h) return 0;
+        const B = txtBox(e); let m = Infinity; for (let k = 0; k < 4; k++) m = Math.min(m, dSeg(p, B[k], B[(k + 1) % 4])); return m;
+      }
       case 'prof': {
         const LL = profLoops(e), d = PROF[e.k] && PROF[e.k].d[e.s]; if (!LL.length || !d) return Infinity;
         const wh = (e.k === 'UPN' || e.k === 'IPE' || e.k === 'HEA') ? [d[1], d[0]] : e.k === 'L' ? [d[0], d[0]] : [d[0], d[1]];
@@ -14932,8 +15054,15 @@ window.addEventListener('load', hubNom);
       case 'prof': profLoops(e).forEach(function (Lp) { Lp.forEach(function (p, i) { const q = w2s(p); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.closePath(); }); break;
     }
   }
+  function drawTxt(e, col) {
+    const g = g2, a = (e.r || 0) * D2R, b = txtDy(e), px = e.h * S2.s / 0.72;
+    if (px < 3) { const B = txtBox(e); const p0 = w2s(B[0]), p1 = w2s(B[1]); g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.stroke(); return; }
+    const q = w2s([e.p[0] - Math.sin(a) * b, e.p[1] + Math.cos(a) * b]);
+    g.save(); g.translate(q[0], q[1]); g.rotate(-a); g.fillStyle = col; g.font = Math.min(px, 600) + 'px Helvetica, Arial, sans-serif'; g.textAlign = ['left', 'center', 'right'][e.ax || 0]; g.textBaseline = 'alphabetic'; g.fillText(e.s, 0, 0); g.restore();
+  }
   function drawEnt(e, col, lw, dash, C) {
     if (e.t === 'dim') { drawDim(e, col, C); return; }
+    if (e.t === 'text') { drawTxt(e, col); return; }
     g2.strokeStyle = col; g2.lineWidth = lw; g2.setLineDash(dash || []);
     pathEnt(e);
     if (e.t === 'prof') { g2.save(); g2.globalAlpha = 0.18; g2.fillStyle = col; g2.fill('evenodd'); g2.restore(); }
@@ -14957,7 +15086,7 @@ window.addEventListener('load', hubNom);
     const st = gridStep(), maj = st * (/^2/.test(String(st)) ? 5 : 10);
     const w0 = s2w(0, H2), w1 = s2w(W2, 0);
     function grid(step, a) {
-      if (step * S2.s < 6) return; g.globalAlpha = a; g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath();
+      if (step * S2.s < 6 || !((w1[0] - w0[0]) / step < 4000 && (w1[1] - w0[1]) / step < 4000 && Math.abs(w0[0]) < 1e12 && Math.abs(w0[1]) < 1e12)) return; g.globalAlpha = a; g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath();
       for (let x = Math.ceil(w0[0] / step) * step; x <= w1[0]; x += step) { const s = Math.round(S2.ox + x * S2.s) + 0.5; g.moveTo(s, 0); g.lineTo(s, H2); }
       for (let y = Math.ceil(w0[1] / step) * step; y <= w1[1]; y += step) { const s = Math.round(S2.oy - y * S2.s) + 0.5; g.moveTo(0, s); g.lineTo(W2, s); }
       g.stroke(); g.globalAlpha = 1;
@@ -15004,6 +15133,7 @@ window.addEventListener('load', hubNom);
     if (e.t === 'hole') return 'Perçage Ø ' + nf(e.r * 2) + ' mm';
     if (e.t === 'arc') return 'Arc R ' + nf(e.r) + ' mm';
     if (e.t === 'dim') return 'Cote ' + dimTxt(dimGeo(e).val) + ' mm';
+    if (e.t === 'text') return 'Texte « ' + (e.s.length > 30 ? e.s.slice(0, 29) + '…' : e.s) + ' » · hauteur ' + nf(e.h) + ' mm';
     if (e.t === 'prof') return profName(e) + ' · hauteur ' + dimTxt(e.L || 0) + ' mm';
     return '';
   }
@@ -15045,6 +15175,7 @@ window.addEventListener('load', hubNom);
         else if (e.t === 'rect') { const q = rectN(e); h = fld('dwPX', 'X coin bas-gauche', rnd(q[0])) + fld('dwPY', 'Y coin bas-gauche', rnd(q[1])) + fld('dwPW', 'Largeur', rnd(q[2] - q[0])) + fld('dwPH', 'Hauteur', rnd(q[3] - q[1])); }
         else if (e.t === 'circle' || e.t === 'hole') h = fld('dwPX', 'X centre', rnd(e.c[0])) + fld('dwPY', 'Y centre', rnd(e.c[1])) + fld('dwPD', 'Ø', rnd(e.r * 2));
         else if (e.t === 'arc') h = fld('dwPX', 'X centre', rnd(e.c[0])) + fld('dwPY', 'Y centre', rnd(e.c[1])) + fld('dwPR', 'Rayon', rnd(e.r));
+        else if (e.t === 'text') h = '<div class="field"><label for="dwPTx">Texte</label><input id="dwPTx" type="text" maxlength="250" value="' + esc(e.s) + '"></div>' + fld('dwPX', 'X', rnd(e.p[0])) + fld('dwPY', 'Y', rnd(e.p[1])) + fld('dwPTh', 'Hauteur des lettres', rnd(e.h));
         else if (e.t === 'dim') h = '<p class="hint">' + esc(descEnt(e)) + '. Glisse-la pour l\'éloigner ou la rapprocher.</p>';
         else if (e.t === 'prof') h = profFields('dwP', e.k, e.s, String(e.rot || 0)) + fld('dwPX', 'X centre', rnd(e.c[0])) + fld('dwPY', 'Y centre', rnd(e.c[1])) + fld('dwPQ', 'Hauteur', rnd(e.L || 0));
         h += '<button type="button" id="dwDel">Supprimer</button><button type="button" id="dwDup">Dupliquer</button>';
@@ -15067,7 +15198,7 @@ window.addEventListener('load', hubNom);
       ['dwPS', 'dwPR'].forEach(function (id) { $(id).addEventListener('change', function () { const e = S2.ents[S2.sel]; if (!e) return; mod(); if (id === 'dwPS') e.s = this.value; else e.rot = parseFloat(this.value) || 0; changed(); read2(); }); });
     }
     Object.keys(map).forEach(function (id) { const n = $(id); if (n) n.addEventListener('input', function () { I[map[id]] = n.value; }); });
-    ['dwPX', 'dwPY', 'dwPL', 'dwPA', 'dwPW', 'dwPH', 'dwPD', 'dwPQ'].forEach(function (id) { const n = $(id); if (n) n.addEventListener('change', applyProps); });
+    ['dwPX', 'dwPY', 'dwPL', 'dwPA', 'dwPW', 'dwPH', 'dwPD', 'dwPQ', 'dwPTx', 'dwPTh'].forEach(function (id) { const n = $(id); if (n) n.addEventListener('change', applyProps); });
     if ($('dwPR') && !$('dwPK')) $('dwPR').addEventListener('change', applyProps);
     if ($('dwDel')) $('dwDel').addEventListener('click', function () { if (S2.sel < 0) return; mod(); S2.ents.splice(S2.sel, 1); S2.sel = -1; bar2(); changed(); });
     if ($('dwDup')) $('dwDup').addEventListener('click', function () {
@@ -15099,6 +15230,7 @@ window.addEventListener('load', hubNom);
     else if (e.t === 'circle' || e.t === 'hole') { if (isFinite(X) && isFinite(Y)) e.c = [X, Y]; const d = rd('dwPD'); if (d > 0) e.r = d / 2; }
     else if (e.t === 'arc') { if (isFinite(X) && isFinite(Y)) e.c = [X, Y]; const r = rd('dwPR'); if (r > 0) e.r = r; }
     else if (e.t === 'prof') { if (isFinite(X) && isFinite(Y)) e.c = [X, Y]; const q = rd('dwPQ'); if (q > 0) e.L = q; }
+    else if (e.t === 'text') { if (isFinite(X) && isFinite(Y)) e.p = [X, Y]; const q = rd('dwPTh'); if (q > 0) e.h = q; const t = $('dwPTx').value.trim(); if (t) e.s = t; }
     changed(); read2();
   }
 
@@ -15214,7 +15346,7 @@ window.addEventListener('load', hubNom);
       let dx = w[0] - op.w[0], dy = w[1] - op.w[1];
       if (st) { dx = Math.round(dx / st) * st; dy = Math.round(dy / st) * st; }
       if (e0.t === 'dim') { e0.p = [rnd(e0.p[0] + dx), rnd(e0.p[1] + dy)]; e0.k = dimKind(e0.a, e0.b, e0.p); }
-      else ['a', 'b', 'c'].forEach(function (k) { if (e0[k]) e0[k] = [rnd(e0[k][0] + dx), rnd(e0[k][1] + dy)]; });
+      else ['a', 'b', 'c', 'p'].forEach(function (k) { if (e0[k]) e0[k] = [rnd(e0[k][0] + dx), rnd(e0[k][1] + dy)]; });
       S2.ents[op.i] = e0; draw2(); return;
     }
     const sp = snapPt(p[0], p[1], fromPt());
@@ -15270,7 +15402,7 @@ window.addEventListener('load', hubNom);
   $('dwFull').addEventListener('click', function () { full(!$('dwBox').classList.contains('dwfull'), $('dwBox'), $('dwFull')); });
 
   // fichiers
-  function listS() { return lsGet('lpb-dw-list', []); }
+  function listS() { const L = lsGet('lpb-dw-list', []); return Array.isArray(L) ? L.filter(function (x) { return x && typeof x === 'object'; }) : []; }   // mémoire abîmée : on écarte
   function fillList(selId) {
     const L = listS(), s = $('dwList');
     s.innerHTML = L.length ? L.map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.id === selId ? ' selected' : '') + '>' + esc(d.name || 'sans nom') + ' (' + esc(d.date || '') + ')</option>'; }).join('') : '<option value="">aucun dessin enregistré</option>';
@@ -15293,7 +15425,7 @@ window.addEventListener('load', hubNom);
   $('dwOpenS').addEventListener('click', function () {
     const id = $('dwList').value, it = listS().filter(function (x) { return x.id === id; })[0];
     if (!it) { msg('Aucun dessin choisi.'); return; }
-    mod(); S2.ents = JSON.parse(JSON.stringify(it.ents || [])); S2.sel = -1; endChain(); $('dwName').value = it.name; $('dwQty').value = it.qty || 1; $('dwMat').value = it.mat || ''; fit2(); bar2(); changed(); msg('« ' + it.name + ' » ouvert.');
+    mod(); S2.ents = entsSains(JSON.parse(JSON.stringify(it.ents || []))); S2.sel = -1; endChain(); $('dwName').value = it.name; $('dwQty').value = it.qty || 1; $('dwMat').value = it.mat || ''; fit2(); bar2(); changed(); msg('« ' + it.name + ' » ouvert.');
   });
   let delArm = 0;
   $('dwDelS').addEventListener('click', function () {
@@ -15345,7 +15477,8 @@ window.addEventListener('load', hubNom);
     const say = function (t) { const p = $('dwImpMsg'); p.textContent = t; p.hidden = !t; if (t) msg(t); };
     const take = function (buf) {
       try {
-        if (!load2D(dxfTo2D(dxfParse(new TextDecoder().decode(buf))), nm)) { say($('dwMsg').textContent); return; }
+        let dxt; try { dxt = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { dxt = new TextDecoder('windows-1252').decode(buf); }   // vieux DXF : accents en Windows-1252
+        if (!load2D(dxfTo2D(dxfParse(dxt)), nm)) { say($('dwMsg').textContent); return; }
         say(''); window.scrollTo({ top: $('dwBox').getBoundingClientRect().top + window.pageYOffset - 70, behavior: 'smooth' });
       } catch (e) { say(e.user ? e.message : 'Ce fichier n\'est pas un DXF ou un DWG lisible.'); }
     };
@@ -15357,11 +15490,17 @@ window.addEventListener('load', hubNom);
       dwgToDxf(buf, function (e, dxf) { btn.disabled = false; btn.textContent = label; if (e) say(e.message); else take(dxf); });
     });
   });
+  function entsSains(L) {   // éléments relus de la mémoire : complets, sinon écartés
+    const pt = function (q) { return Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]); };
+    const OK = { line: function (e) { return pt(e.a) && pt(e.b); }, rect: function (e) { return pt(e.a) && pt(e.b); }, circle: function (e) { return pt(e.c) && e.r > 0; }, hole: function (e) { return pt(e.c) && e.r > 0; }, arc: function (e) { return pt(e.c) && e.r > 0 && isFinite(e.a0) && isFinite(e.a1); }, dim: function (e) { return pt(e.a) && pt(e.b) && pt(e.p); }, prof: function (e) { return pt(e.c) && !!e.k; }, text: function (e) { return pt(e.p) && e.h > 0 && typeof e.s === 'string'; } };
+    return (Array.isArray(L) ? L : []).filter(function (e) { return e && Object.prototype.hasOwnProperty.call(OK, e.t) && OK[e.t](e); });
+  }
   function load2D(r, fname) {
     if (!r.ents.length) { msg(r.acis ? 'Ce dessin ne contient que des solides 3D (ACIS) : rien à reprendre en 2D.' : 'Aucun trait trouvé dans ce dessin.'); return false; }
     mod(); S2.ents = r.ents; S2.sel = -1; endChain(); $('dwName').value = String(fname || '').replace(/\.(dxf|dwg)$/i, '');
     setMode('2d'); fit2(); bar2(); changed();
-    msg(r.ents.length + ' traits repris de ' + fname + '. Pense à vérifier les cotes.');
+    const nt = r.ents.filter(function (e) { return e.t === 'text'; }).length;
+    msg((r.ents.length - nt) + ' traits' + (nt ? ' et ' + nt + ' textes' : '') + ' repris de ' + fname + '. Pense à vérifier les cotes.');
     return true;
   }
 
@@ -15518,7 +15657,7 @@ window.addEventListener('load', hubNom);
     const bb = Mo.bb, u = unit3();
     let h = '<p><b>' + esc(info.name) + '</b> · ' + Mo.F.length + ' faces · ' + Mo.E.length + ' arêtes</p>';
     h += '<p>Encombrement : <b>X ' + nf(bb[3] - bb[0], 1) + ' × Y ' + nf(bb[4] - bb[1], 1) + ' × Z ' + nf(bb[5] - bb[2], 1) + '</b>' + (u || ' (unité du fichier)') + '</p>';
-    if (info.warn) h += '<p class="note">' + info.warn + '</p>';
+    if (info.warn) h += '<p class="note">' + esc(info.warn) + '</p>';
     h += '<p class="note">Un doigt fait tourner la pièce, deux doigts la déplacent et zooment. Double touche pour recentrer.</p>';
     $('dvInfo').innerHTML = h;
     setView('iso');
@@ -15699,9 +15838,10 @@ window.addEventListener('load', hubNom);
     const txt = new TextDecoder('windows-1252').decode(buf), R = dxfParse(txt);
     const segs = [], faces = [], out = { seg: function (a, b) { segs.push([a, b]); }, face: function (p, fl) { faces.push({ p: p, e: fl }); }, acis: 0, skip: {} };
     R.ents.forEach(function (e) { if (gv(e, 67, 0) !== 1) emit(R, e, MI, out, 0); });
-    let warn = '';
+    let warn = R.vus > 400000 ? 'Dessin trop lourd : une partie seulement est affichée. ' : '';
     if (out.acis) warn += out.acis + ' solide(s) 3D (ACIS) non lisible(s) : exporte la pièce en STL depuis le logiciel de CAO. ';
     const sk = Object.keys(out.skip); if (sk.length) warn += 'Ignoré : ' + sk.map(function (k) { return k + ' × ' + out.skip[k]; }).join(', ') + '.';
+    if (/\n\s*0\r?\nM?TEXT\r?\n/.test(txt)) warn += ' Les textes du plan ne s\'affichent pas en 3D : ouvre ce fichier dans « Dessin 2D » pour les lire.';
     showModel(segs, faces, { name: nm, units: UNITS[R.units] || '', warn: warn, empty: out.acis ? 'Ce DXF ne contient que des solides 3D (ACIS), illisibles ici. Exporte la pièce en STL depuis SolidWorks (Fichier > Enregistrer sous > STL).' : 'Aucun trait ni face trouvé dans ce DXF.' }, R);
   }
   /* ---------- rendu avec tampon de profondeur : chaque pixel garde la face la plus proche ---------- */
@@ -16504,7 +16644,7 @@ window.addEventListener('load', hubNom);
   const JL = { o: 'onglet', p: 'droite, la barre d\'avant passe', c: 'droite, cette barre passe' };
 
   /* ---------- interface ---------- */
-  function asmSave() { ASM.name = $('asmName').value; ASM.qty = Math.max(1, Math.round(rd('asmQty')) || 1); ASM.mat = $('asmMat').value; lsSet('lpb-asm', ASM); }
+  function asmSave() { ASM.name = $('asmName').value; ASM.qty = Math.min(999, Math.max(1, Math.round(rd('asmQty')) || 1)); ASM.mat = $('asmMat').value; lsSet('lpb-asm', ASM); }
   let asmFitted = false;
   function asmUpdate(fit) {
     asmSave();
@@ -16525,7 +16665,7 @@ window.addEventListener('load', hubNom);
       fld(id + 'd', 'Ø trous', pd.d) + fld(id + 'm', 'Axe trou / bord', pd.m) + '</div>';
     box.innerHTML = h;
     $(id + 'on').addEventListener('change', function () { pd.on = this.checked; plateUI(id, key); asmUpdate(); });
-    ['a', 'b', 't', 'd', 'm'].forEach(function (k) { const n = $(id + k); if (n) n.addEventListener('change', function () { const v = rd(id + k); if (v > 0) pd[k] = v; asmUpdate(); }); });
+    ['a', 'b', 't', 'd', 'm'].forEach(function (k) { const n = $(id + k); if (!n) return; n.setAttribute('max', { a: 3000, b: 3000, t: 100, d: 200, m: 1500 }[k]); n.addEventListener('change', function () { const v = rd(id + k); if (v > 0) pd[k] = v; asmUpdate(); }); });
     const s = $(id + 'n'); if (s) s.addEventListener('change', function () { pd.n = parseInt(this.value, 10) || 0; asmUpdate(); });
   }
   function chainIdx() { const r = []; ASM.bars.forEach(function (b, i) { if (isC(b)) r.push(i); }); return r; }
@@ -16723,7 +16863,7 @@ window.addEventListener('load', hubNom);
       { t: 'x', k: 'UPN', s: '160', rot: 90, dbl: 1, g: 30, a: 0, pa: 600, b: 2, pb: 900 }] };
     return asmExample();
   }
-  $('asmName').value = ASM.name || ''; $('asmQty').value = ASM.qty || 1; $('asmMat').value = ASM.mat || '';
+  $('asmName').value = ASM.name || ''; ASM.qty = Math.min(999, Math.max(1, Math.round(ASM.qty) || 1)); $('asmQty').value = ASM.qty; $('asmMat').value = ASM.mat || '';
   ['asmName', 'asmQty', 'asmMat'].forEach(function (id) { $(id).addEventListener('change', function () { asmSave(); asmList(asmGeom(ASM)); }); });
   try { const vf = lsGet('lpb-asm-vf', 'A3'); if (vf) $('asmVF').value = vf; } catch (e) { }
   $('asmEx').addEventListener('click', function () { ASM = asmModel($('asmModel').value); $('asmName').value = ASM.name; $('asmQty').value = 1; $('asmMat').value = ASM.mat; AU.edit = -1; AU.f = defBar(); plateUI('asmP0', 'p0'); plateUI('asmP1', 'p1'); asmEditUI(); asmUpdate(true); });
@@ -17022,7 +17162,7 @@ window.addEventListener('load', hubNom);
 
   // démarrage
   const cur0 = lsGet('lpb-dw-cur', null);
-  if (cur0 && Array.isArray(cur0.ents)) { S2.ents = cur0.ents; $('dwName').value = cur0.name || ''; $('dwQty').value = cur0.qty || 1; $('dwMat').value = cur0.mat || ''; }
+  if (cur0 && Array.isArray(cur0.ents)) { S2.ents = entsSains(cur0.ents); $('dwName').value = cur0.name || ''; $('dwQty').value = cur0.qty || 1; $('dwMat').value = cur0.mat || ''; }
   fillList();
   const t0 = lsGet('lpb-dw-tool', 'line');
   setTool(HINT[t0] ? t0 : 'line');
