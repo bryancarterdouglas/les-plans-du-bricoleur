@@ -1,6 +1,6 @@
 /* Les plans du bricoleur : mise en cache pour l'utilisation hors ligne.
    Changer VERSION à chaque mise à jour du site pour forcer le rafraîchissement. */
-const VERSION = 'lpb-v104';
+const VERSION = 'lpb-v105';
 const DWG = 'lpb-dwg-1';   // lecteur DWG (8 Mo), gardé après le premier DWG même quand l'appli change. Changer ce nom si le dossier dwg/ change.
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'hero-icon.webp', 'confidentialite.html', 'licence.html', 'plans/caisse-modulable-ouverte.webp', 'plans/caisse-modulable-fermee.webp',
   'titres/meuble.webp', 'titres/meuble-panne.webp', 'titres/meuble-off.webp', 'titres/garde.webp', 'titres/garde-panne.webp', 'titres/garde-off.webp', 'titres/outils.webp', 'titres/outils-panne.webp', 'titres/outils-off.webp', 'titres/soudure.webp', 'titres/soudure-panne.webp', 'titres/soudure-off.webp', 'titres/dessin.webp', 'titres/dessin-panne.webp', 'titres/dessin-off.webp', 'titres/marque.webp', 'titres/marque-panne.webp', 'titres/marque-off.webp', 'titres/neige1.webp', 'titres/neige2.webp', 'titres/neige3.webp'];
