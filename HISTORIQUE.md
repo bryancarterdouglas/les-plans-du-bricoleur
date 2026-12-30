@@ -4,12 +4,12 @@
 
 ## En bref
 
-En 39 jours, du 22 novembre au 30 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 107 versions publiées.
+En 39 jours, du 22 novembre au 30 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 108 versions publiées.
 
 |  | Le 22 novembre | Le 30 décembre |
 | --- | --- | --- |
-| Version | 1.0.0 | 1.5.0 |
-| Lignes de code de la page principale | 2 151 | 17 441 |
+| Version | 1.0.0 | 1.5.1 |
+| Lignes de code de la page principale | 2 151 | 17 502 |
 | Ce qu’on peut faire | des plans de meubles en tube | 24 outils et modèles, dans 5 sections |
 | Vidéos dans l’appli | aucune | 12 |
 
@@ -47,6 +47,7 @@ La plus récente est en haut. Chaque ligne est une mise en ligne.
 
 | Date | Version | Ce qui a changé |
 | --- | --- | --- |
+| 30/12 | 1.5.1 | Voir en vrai : monter, descendre, avancer, reculer, et pose sur le chant d’un balcon en 3 touches |
 | 30/12 | 1.5.0 | Bouton « Voir en vrai » : le garde-corps à taille réelle devant la caméra d’un téléphone Android |
 | 30/12 | 1.4.3 | Test complet de l’appli : textes des plans DXF visibles, gros fichiers STEP rouverts, cases bornées, faille et blocages corrigés |
 | 29/12 | 1.4.2 | Gueules de loup dans la pente, tablettes dans le cadre, étapes en images de « Compose ton meuble », tiroirs corrigés |
