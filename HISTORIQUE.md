@@ -4,12 +4,12 @@
 
 ## En bref
 
-En 39 jours, du 22 novembre au 30 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 106 versions publiées.
+En 39 jours, du 22 novembre au 30 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 107 versions publiées.
 
 |  | Le 22 novembre | Le 30 décembre |
 | --- | --- | --- |
-| Version | 1.0.0 | 1.4.3 |
-| Lignes de code de la page principale | 2 151 | 17 266 |
+| Version | 1.0.0 | 1.5.0 |
+| Lignes de code de la page principale | 2 151 | 17 441 |
 | Ce qu’on peut faire | des plans de meubles en tube | 24 outils et modèles, dans 5 sections |
 | Vidéos dans l’appli | aucune | 12 |
 
@@ -30,7 +30,7 @@ L’appli a 5 sections. Elle marche hors ligne et s’installe sur le téléphon
 | Section | Ce qu’on y fait |
 | --- | --- |
 | Meubles | Composer son meuble par colonnes et cases, avec les étapes en images ; établis, armoires, servantes, mur d’atelier ; étagères de rangement ; caisse à outils modulable ; panneaux en acier, inox ou alu et tiroirs complets. |
-| Garde-corps | Droit ou en angle, escalier, colimaçon ; prise de cotes chez le client ; particulier ou industriel ; vue éclatée, pièces cotées et étapes de fabrication en images. |
+| Garde-corps | Droit ou en angle, escalier, colimaçon ; prise de cotes chez le client ; particulier ou industriel ; vue éclatée, pièces cotées et étapes de fabrication en images ; vue en vrai, à taille réelle, avec la caméra d’un téléphone Android. |
 | Outils d’atelier | Millimètres et pouces, angle d’onglet, taraudage, écrous à sertir Tubtara, tuyauterie, tôle pliée. |
 | Soudure | Réglages TIG, MIG, MAG et MMA ; chalumeau ; déformation avant et après soudure. |
 | Dessin | Dessin 2D (DXF, DWG), assemblage de supports, ouverture des fichiers 3D (STEP, STL, DXF). |
@@ -47,6 +47,7 @@ La plus récente est en haut. Chaque ligne est une mise en ligne.
 
 | Date | Version | Ce qui a changé |
 | --- | --- | --- |
+| 30/12 | 1.5.0 | Bouton « Voir en vrai » : le garde-corps à taille réelle devant la caméra d’un téléphone Android |
 | 30/12 | 1.4.3 | Test complet de l’appli : textes des plans DXF visibles, gros fichiers STEP rouverts, cases bornées, faille et blocages corrigés |
 | 29/12 | 1.4.2 | Gueules de loup dans la pente, tablettes dans le cadre, étapes en images de « Compose ton meuble », tiroirs corrigés |
 | 29/12 | 1.4.1 | Garde-corps : poteaux de départ plus épais, cette page et le nom du créateur |
@@ -157,7 +158,7 @@ La plus récente est en haut. Chaque ligne est une mise en ligne.
 
 ## Ce qui arrive
 
-Des idées pour plus tard, pas encore commencées : la réalité augmentée et la création 3D libre.
+Des idées pour plus tard, pas encore commencées : la création 3D libre, et la vue « Voir en vrai » pour les meubles.
 
 ## À savoir
 

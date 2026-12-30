@@ -20,7 +20,7 @@ Ouvre `http://umbrel.local:8088/admin`. Le mot de passe est créé au premier d�
 
 Les plans sont gardés dans `~/umbrel/app-data/bricoleur-plans/data/plans.jsonl`.
 
-## Adresse HTTPS (obligatoire pour l'installation sur téléphone et le hors ligne)
+## Adresse HTTPS (obligatoire pour l'installation sur téléphone, le hors ligne et « Voir en vrai »)
 En `http://umbrel.local:8088`, le navigateur ne peut pas garder l'appli pour le hors ligne.
 Pour l'installer sur un PC ou un téléphone et s'en servir sans internet, ouvre l'adresse HTTPS du site :
 

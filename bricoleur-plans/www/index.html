@@ -637,6 +637,17 @@ details.fold[open]>summary{margin-bottom:14px}
 .netpill{display:inline-block;font:500 12px var(--font-mono,monospace);padding:3px 9px;border-radius:99px;border:1px solid currentColor;opacity:.85}
 #borneMsg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;width:max-content;max-width:calc(100% - 32px);padding:10px 14px;border-radius:10px;background:#ff8a1e;color:#111;font-weight:700;font-size:14px;line-height:1.35;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.45)}
 #borneMsg[hidden]{display:none}
+.arbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:0 0 12px}
+.arbar .arbtn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:8px 18px;border-radius:12px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.arbar .arbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.arbar .note{margin:0;flex:1 1 180px}
+.arov{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.arov[hidden]{display:none}
+.arov .artop{margin:max(12px,env(safe-area-inset-top)) 12px 0;padding:10px 14px;border-radius:14px;background:rgba(10,18,32,.78)}
+.arov .artop b{display:block;font-size:14px;color:#2ee6d6}
+.arov .artop span{display:block;font-size:17px;font-weight:700;line-height:1.3}
+.arov .arbot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px 12px max(18px,env(safe-area-inset-bottom))}
+.arov button{min-height:52px;min-width:64px;padding:8px 16px;border-radius:12px;background:rgba(10,18,32,.82);border:1px solid rgba(255,255,255,.45);color:#fff;font-weight:700;font-size:16px}
 #printCover{display:none}
 @media print{
 #borneMsg{display:none!important}
@@ -1411,6 +1422,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
   <div class="hubbar noprint"><button type="button" class="hubback">‹ Retour</button><b class="hubnom"></b></div>
   <div class="hubp noprint"><p class="hubq">Quel garde-corps veux-tu faire ?</p><div class="hubg"><button type="button" class="hubc" data-hub="d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 10h18M5 6v15M19 6v15M9 10v11M12 10v11M15 10v11M3 21h18"/></svg><span class="hubt"><b>Droit ou en angle</b><span>balcon, mezzanine, trémie</span></span></button><button type="button" class="hubc" data-hub="es"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h4v-4h5v-4h5V9h4v12z"/><path d="M4 11L18 2M5 11v6M17 3v6"/></svg><span class="hubt"><b>Escalier</b><span>escalier droit, en pente</span></span></button><button type="button" class="hubc" data-hub="cs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2.5v7M18.7 5.3l-4.9 4.9M21.5 12h-7M18.7 18.7l-4.9-4.9M12 21.5v-7M5.3 18.7l4.9-4.9"/></svg><span class="hubt"><b>Colimaçon</b><span>escalier tournant autour d’un fût</span></span></button></div></div>
     <div class="k3w" id="w3dGc"><div id="gc3d"></div></div><div class="k3w" id="w3dEs" hidden><div id="es3d"></div></div><div class="k3w" id="w3dCs" hidden><div id="cs3d"></div></div>
+<div class="arbar noprint"><button type="button" id="gcAR" class="arbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M12 7l4.300 2.500v5L12 17l-4.300-2.500v-5zM7.700 9.500L12 12l4.300-2.500M12 12v5"/></svg>Voir en vrai</button><p class="note" id="gcARMsg" aria-live="polite">Le garde-corps à taille réelle devant toi, avec la caméra d’un téléphone Android.</p></div>
 <details class="step" id="gcMes"><summary><span class="num">01</span><span class="st">Prise de cotes chez le client<small>La méthode des pros · relevé · fiche à faire signer</small></span></summary><div class="in">
       <div id="mDroitA"><p class="hint" style="margin-top:0">Le plus gros risque, c'est une cote fausse : on la paie à la pose. Cette étape suit la méthode des métalliers : mesurer au sol fini, deux fois par côté, contrôler les angles, noter le support, et faire signer le plan avant de commander la matière. Les noms et adresses restent sur ce téléphone.</p></div>
       <div class="sub">Chantier</div>
@@ -2104,7 +2116,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.4.3</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.5.0</span></p>
   <p class="histo"><a class="btn alt" href="historique.html">Historique du travail</a></p>
   <p class="createur">Créé par <b>Bryan-Carter Douglas</b>, chaudronnier soudeur</p>
 </div>
@@ -8228,7 +8240,7 @@ function updateTubeUI() {
   /* petite scène : faces et traits, vue orbitale, ordre du peintre */
   let RV = null;   // vue en cours (zoom et décalage), posée par mount() le temps du dessin
   function Scene() { this.items = []; }
-  let SGID = 0; const S3D = {};   /* dernière scène 3D de chaque calcul (export STEP) */   /* numéro de pièce : chaque loft ou boîte est un solide fermé (export STEP) ; noStep = décor (marches, dalle, fût) */
+  let SGID = 0; const S3D = {}, AR_SRC = {};   /* dernière scène 3D de chaque calcul (export STEP) */   /* numéro de pièce : chaque loft ou boîte est un solide fermé (export STEP) ; noStep = décor (marches, dalle, fût) */
   Scene.prototype.poly = function (pts, n, hue, sat, lum, bias) { this.items.push({ k: 'p', pts: pts, n: n, hue: hue, sat: sat, lum: lum || 0, bias: bias || 0, d: !!this.noStep, tag: this.tag }); };
   Scene.prototype.line = function (a, b, col, w, dash) { this.items.push({ k: 'l', a: a, b: b, col: col, w: w, dash: dash }); };
   Scene.prototype.text = function (p, t, col, anchor, size) { this.items.push({ k: 't', p: p, t: t, col: col || 'var(--ink)', anchor: anchor || 'middle', size: size }); };
@@ -9992,6 +10004,16 @@ function updateTubeUI() {
       return main.render(az, e, 380, 270, cap);
     };
     const redraw = mount('gc3d', st, draw);
+    AR_SRC.d = function () {
+      const r = last; if (!r || r.err) return null; draw(st.az, st.el);
+      return { items: S3D.gc.items, ox: 0, oy: 0, titre: 'Garde-corps ' + Math.round(r.posed ? r.c : r.L) + ' × ' + Math.round(r.H) + ' mm',
+        p1: 'Vise le coin de départ au sol, puis touche l\'écran.', p2: 'Vise un 2e point le long du bord, puis touche.' };
+    };
+    el('gcAR').addEventListener('click', function () {
+      const msg = el('gcARMsg'), src = AR_SRC[el('gcKind').value], g = src && src();
+      if (!g) { msg.textContent = 'Vérifie d\'abord les cotes du garde-corps.'; return; }
+      msg.textContent = ''; window.lpbVoirEnVrai(g, msg);
+    });
 
     function table() {
       const r = compute(), box = el('gcOut'); last = r;
@@ -10772,6 +10794,11 @@ function updateTubeUI() {
       return sc.render(az, e, 380, 270, 'Pente ' + f1(r.aDeg) + '° · ' + r.nT + ' marches · ' + (r.sideK === '2' ? 'deux côtés' : r.sideK === 'd' ? 'à droite' : 'à gauche') + ' · glisse pour tourner');
     };
     const esRedraw = mount('es3d', es3st, esDraw);
+    AR_SRC.es = function () {
+      const r = esLast; if (!r) return null; esDraw(es3st.az, es3st.el);
+      return { items: S3D.es.items, ox: 0, titre: 'Garde-corps d\'escalier, ' + r.nT + ' marches',
+        p1: 'Vise le sol au pied de la 1re marche, ' + (r.nSides > 1 ? 'au milieu' : 'côté garde-corps') + ', puis touche.', p2: 'Vise le haut de l\'escalier, tout droit, puis touche.' };
+    };
     /* feuille à imprimer : vue de côté, débit, contrôles */
     const esSide = function (r) {
       const W0 = 680, H0 = 360, pad = 40, x0 = -r.g, x1 = r.Lh + 500, z1 = r.H + Math.max(r.Hr, r.Hp) + 100, zmin = Math.min(0, r.P[0].base - 50);
@@ -11125,6 +11152,11 @@ function updateTubeUI() {
       return sc.render(az, e, 380, 320, 'Colimaçon Ø' + n0(r.D) + ' · ' + r.nT + ' marches à ' + f1(r.phiD) + '° · glisse pour tourner');
     };
     const csRedraw = mount('cs3d', cs3st, csDraw);
+    AR_SRC.cs = function () {
+      const r = csLast; if (!r) return null; csDraw(cs3st.az, cs3st.el);
+      return { items: S3D.cs.items, ox: 0, oy: 0, titre: 'Garde-corps de colimaçon Ø ' + Math.round(r.D) + ' mm',
+        p1: 'Vise le sol au centre du fût, puis touche l\'écran.', p2: 'Vise vers la première marche, puis touche.' };
+    };
     /* vue de dessus pour la feuille */
     const csPlan = function (r) {
       const W0 = 360, c = W0 / 2, k = (W0 / 2 - 24) / r.Rx, sg = r.sense, P = function (R, t) { return [(c + R * k * Math.cos(sg * t)).toFixed(1), (c - R * k * Math.sin(sg * t)).toFixed(1)]; };
@@ -17260,6 +17292,149 @@ window.addEventListener('load', hubNom);
     };
     setTimeout(neige, hasard(700, 2500));
   });
+})();
+</script>
+<script>
+/* « Voir en vrai » : le garde-corps posé à taille réelle devant la caméra (réalité augmentée WebXR, Android).
+   Aucune bibliothèque : les faces de la vue 3D sont découpées en triangles et dessinées avec WebGL.
+   La forme est celle du fichier STEP (les pièces en acier seulement, sans la dalle ni les marches). */
+(function () {
+  let dispo = null;
+  if (window.isSecureContext && navigator.xr && navigator.xr.isSessionSupported) navigator.xr.isSessionSupported('immersive-ar').then(function (v) { dispo = !!v; }, function () { dispo = false; });
+
+  /* découpe d'une face plane (même creuse) en triangles : on coupe une « oreille » à la fois */
+  function triangles(P) {
+    const n = P.length, N = [0, 0, 0];
+    for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; N[0] += (a[1] - b[1]) * (a[2] + b[2]); N[1] += (a[2] - b[2]) * (a[0] + b[0]); N[2] += (a[0] - b[0]) * (a[1] + b[1]); }
+    const l = Math.hypot(N[0], N[1], N[2]); if (!(l > 1e-6)) return null;
+    let k = 0; if (Math.abs(N[1]) > Math.abs(N[k])) k = 1; if (Math.abs(N[2]) > Math.abs(N[k])) k = 2;
+    const u = (k + 1) % 3, v = (k + 2) % 3, s = N[k] > 0 ? 1 : -1;
+    const aire = function (a, b, c) { return ((P[b][u] - P[a][u]) * (P[c][v] - P[a][v]) - (P[b][v] - P[a][v]) * (P[c][u] - P[a][u])) * s; };
+    const idx = [], T = []; for (let i = 0; i < n; i++) idx.push(i);
+    while (idx.length > 3) {
+      let coupe = false;
+      for (let i = 0; i < idx.length && !coupe; i++) {
+        const m = idx.length, a = idx[(i + m - 1) % m], b = idx[i], c = idx[(i + 1) % m];
+        if (aire(a, b, c) <= 1e-9) continue;
+        if (idx.some(function (q) { return q !== a && q !== b && q !== c && aire(a, b, q) > 0 && aire(b, c, q) > 0 && aire(c, a, q) > 0; })) continue;
+        T.push(a, b, c); idx.splice(i, 1); coupe = true;
+      }
+      if (!coupe) break;
+    }
+    for (let i = 1; i < idx.length - 1; i++) T.push(idx[0], idx[i], idx[i + 1]);
+    return { T: T, n: [N[0] / l, N[1] / l, N[2] / l] };
+  }
+  function rvb(h, s, l) {
+    s /= 100; l /= 100; const c = s * Math.min(l, 1 - l);
+    return [0, 8, 4].map(function (n) { const k = (n + h / 30) % 12; return l - c * Math.max(-1, Math.min(k - 3, 9 - k, 1)); });
+  }
+  /* appli : mm, z vers le haut, sol à z = 0. Réalité augmentée : mètres, y vers le haut. */
+  function maillage(src) {
+    const faces = src.items.filter(function (it) { return it.k === 'p' && it.g && it.pts && it.pts.length > 2; });
+    const mi = [1e12, 1e12], ma = [-1e12, -1e12];
+    faces.forEach(function (it) { it.pts.forEach(function (q) { for (let k = 0; k < 2; k++) { if (q[k] < mi[k]) mi[k] = q[k]; if (q[k] > ma[k]) ma[k] = q[k]; } }); });
+    const ox = src.ox !== undefined ? src.ox : mi[0], oy = src.oy !== undefined ? src.oy : (mi[1] + ma[1]) / 2;
+    const D = [];
+    faces.forEach(function (it) {
+      const t = triangles(it.pts); if (!t) return;
+      const c = rvb(it.hue, it.sat, Math.max(20, Math.min(85, 56 + (it.lum || 0))));
+      t.T.forEach(function (i) { const q = it.pts[i]; D.push((q[0] - ox) / 1000, q[2] / 1000, -(q[1] - oy) / 1000, t.n[0], t.n[2], -t.n[1], c[0], c[1], c[2]); });
+    });
+    return { data: new Float32Array(D), n: D.length / 9 };
+  }
+  const mul = function (a, b) { const r = new Float32Array(16); for (let c = 0; c < 4; c++) for (let l = 0; l < 4; l++) r[c * 4 + l] = a[l] * b[c * 4] + a[4 + l] * b[c * 4 + 1] + a[8 + l] * b[c * 4 + 2] + a[12 + l] * b[c * 4 + 3]; return r; };
+  const pose = function (p, a) { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, p[0], p[1], p[2], 1]); };
+
+  function peintre(gl) {
+    const sh = function (t, src) { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec3 p,n,c;uniform mat4 vp,m;varying vec3 vc;void main(){vec3 N=normalize(mat3(m)*n);float l=0.42+0.58*abs(dot(N,normalize(vec3(0.35,0.85,0.4))));vc=c*l;gl_Position=vp*m*vec4(p,1.0);}'));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec3 vc;void main(){gl_FragColor=vec4(vc,1.0);}'));
+    gl.linkProgram(pr); gl.useProgram(pr); gl.enable(gl.DEPTH_TEST);
+    const at = ['p', 'n', 'c'].map(function (k) { const a = gl.getAttribLocation(pr, k); gl.enableVertexAttribArray(a); return a; });
+    const uVP = gl.getUniformLocation(pr, 'vp'), uM = gl.getUniformLocation(pr, 'm');
+    const tampon = function (data) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return { b: b, n: data.length / 9 }; };
+    return { tampon: tampon, dessine: function (t, vp, m) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, t.b); at.forEach(function (a, i) { gl.vertexAttribPointer(a, 3, gl.FLOAT, false, 36, i * 12); });
+      gl.uniformMatrix4fv(uVP, false, vp); gl.uniformMatrix4fv(uM, false, m); gl.drawArrays(gl.TRIANGLES, 0, t.n);
+    } };
+  }
+  /* rond posé au sol : là où le doigt va poser */
+  function viseur() {
+    const D = [], N = 40, c = [0.18, 0.9, 0.84];
+    const pt = function (r, a) { D.push(r * Math.cos(a), 0.003, r * Math.sin(a), 0, 1, 0, c[0], c[1], c[2]); };
+    for (let i = 0; i < N; i++) { const a = i / N * 2 * Math.PI, b = (i + 1) / N * 2 * Math.PI; [[0.085, a], [0.065, a], [0.065, b], [0.085, a], [0.065, b], [0.085, b], [0.012, a], [0, a], [0.012, b]].forEach(function (q) { pt(q[0], q[1]); }); }
+    return new Float32Array(D);
+  }
+
+  function ecran(src) {
+    const d = document.createElement('div'); d.className = 'arov noprint'; d.hidden = true;
+    d.innerHTML = '<div class="artop"><b></b><span aria-live="polite"></span></div><div class="arbot"><button type="button" data-ar="g">↺ Tourner</button><button type="button" data-ar="d">Tourner ↻</button><button type="button" data-ar="re">Recommencer</button><button type="button" data-ar="q">Quitter</button></div>';
+    d.querySelector('b').textContent = src.titre + ' · taille réelle';
+    /* toucher un bouton ne doit pas poser le garde-corps */
+    d.querySelector('.arbot').addEventListener('beforexrselect', function (e) { e.preventDefault(); });
+    return d;
+  }
+
+  let ouvert = false;
+  window.lpbVoirEnVrai = function (src, msg) {
+    if (ouvert) return;
+    if (!window.isSecureContext) { msg.textContent = 'Ouvre l’appli avec une adresse en « https » (le site GitHub) : sans elle, le téléphone refuse la caméra.'; return; }
+    if (!navigator.xr || dispo === false) { msg.textContent = 'La vue en vrai marche sur un téléphone Android compatible, avec Chrome. Elle n’est pas disponible sur cet appareil.'; return; }
+    const M = maillage(src); if (!M.n) { msg.textContent = 'Rien à montrer : vérifie les cotes.'; return; }
+    const ov = ecran(src); document.body.appendChild(ov); ouvert = true;
+    const rate = function () { ov.remove(); ouvert = false; msg.textContent = 'La caméra n’a pas démarré. Autorise l’appareil photo, et installe « Services Google Play pour la RA » si le téléphone le propose.'; };
+    navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'anchors'], domOverlay: { root: ov } })
+      .then(function (s) { try { demarrer(s, src, M, ov); } catch (e) { s.end(); rate(); } }, rate);
+  };
+
+  function demarrer(session, src, M, ov) {
+    const cv = document.createElement('canvas'), gl = cv.getContext('webgl', { xrCompatible: true, alpha: true, antialias: true });
+    const P = peintre(gl), corps = P.tampon(M.data), rond = P.tampon(viseur()), texte = ov.querySelector('span');
+    let ref = null, sonde = null, touche = null, depart = null, ancre = null, aAncrer = false, angle = null, loin = false;
+    session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
+    const dire = function (t) { if (texte.textContent !== t) texte.textContent = t; };
+    const vers = function (p) { const dx = p[0] - depart[0], dz = p[2] - depart[2]; return Math.hypot(dx, dz) < 0.2 ? null : Math.atan2(-dz, dx); };
+    const efface = function () { if (ancre && ancre.delete) ancre.delete(); ancre = null; aAncrer = false; depart = null; angle = null; loin = false; };
+
+    const image = function (t, f) {
+      session.requestAnimationFrame(image);
+      const couche = session.renderState.baseLayer;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, couche.framebuffer); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      const moi = f.getViewerPose(ref); if (!moi) return;
+      if (aAncrer && depart) { aAncrer = false; if (f.createAnchor) f.createAnchor(new XRRigidTransform({ x: depart[0], y: depart[1], z: depart[2] }), ref).then(function (a) { if (depart) ancre = a; }, function () {}); }
+      touche = null;
+      if (sonde) { const h = f.getHitTestResults(sonde); if (h.length) { const q = h[0].getPose(ref); if (q) { const o = q.transform.position; touche = { p: [o.x, o.y, o.z] }; } } }
+      if (ancre) { const q = f.getPose(ancre.anchorSpace, ref); if (q) { const o = q.transform.position; depart = [o.x, o.y, o.z]; } }   // l'ancre corrige la dérive
+      const vise = angle === null && depart && touche ? vers(touche.p) : null;
+      moi.views.forEach(function (v) {
+        const z = couche.getViewport(v); gl.viewport(z.x, z.y, z.width, z.height);
+        const vp = mul(v.projectionMatrix, v.transform.inverse.matrix);
+        if (depart && (angle !== null || vise !== null)) P.dessine(corps, vp, pose(depart, angle !== null ? angle : vise));   // aperçu : il suit la visée
+        if (angle === null && touche) P.dessine(rond, vp, pose(touche.p, 0));
+      });
+      if (angle !== null) dire('Posé. Marche autour pour regarder ; fais une capture d’écran pour le client.');
+      else if (!touche) dire('Bouge doucement le téléphone en visant le sol…');
+      else if (!depart) dire(src.p1);
+      else dire(loin ? 'Trop près du 1er point : vise plus loin.' : src.p2);
+    };
+    session.addEventListener('select', function () {
+      if (!touche || angle !== null) return;
+      if (!depart) { depart = touche.p.slice(); aAncrer = true; return; }
+      const a = vers(touche.p); if (a === null) { loin = true; return; } angle = a;
+    });
+    ov.addEventListener('click', function (e) {
+      const b = e.target.closest('button[data-ar]'); if (!b) return;
+      const k = b.getAttribute('data-ar');
+      if (k === 'q') session.end(); else if (k === 're') efface(); else if (angle !== null) angle += (k === 'g' ? 1 : -1) * Math.PI / 90;   // 2° à chaque appui
+    });
+    session.addEventListener('end', function () { sonde = null; ov.remove(); ouvert = false; const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); });
+    ov.hidden = false; dire('Bouge doucement le téléphone en visant le sol…');
+    session.requestReferenceSpace('local').then(function (r) { ref = r; return session.requestReferenceSpace('viewer'); })
+      .then(function (v) { return session.requestHitTestSource({ space: v }); })
+      .then(function (h) { sonde = h; session.requestAnimationFrame(image); })
+      .catch(function () { session.end(); });
+  }
 })();
 </script>
 </body>
