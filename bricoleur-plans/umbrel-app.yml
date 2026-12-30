@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.5.0"
+version: "1.5.1"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Nouveau : le bouton Voir en vrai pose le garde-corps à taille réelle devant la caméra d'un téléphone Android. Il faut l'adresse en https : ouvre le site GitHub, pas l'adresse Umbrel en http."
+releaseNotes: "Voir en vrai : boutons pour monter, descendre, avancer, reculer et aller sur les côtés. Poteaux sur chant : pose sur le bord du balcon en 3 touches. Reste à au moins 1 m du vide."
