@@ -1041,6 +1041,38 @@ button.hubc:disabled:hover{border-color:var(--line)}
 #models button{width:100%;min-height:44px;padding:6px 8px;font-size:13.5px;line-height:1.2;letter-spacing:.03em;border-radius:12px}
 .hubfil{display:flex;align-items:center;gap:12px;margin:0 0 12px}
 .hubtit{font:400 18px/1.15 var(--font-display);letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+/* deux figures dans le même outil : chacune sa moitié (plein écran et téléphone tourné) */
+  body.split3d .tgrp:has(details[open] #tool3d) #tap3d,body.split3d .tgrp:has(details[open] #bend3d) #off3d{height:50vh;height:50dvh;border-bottom:1px solid var(--line)}
+  body.split3d .tgrp:has(details[open] #tap3d) #tool3d,body.split3d .tgrp:has(details[open] #off3d) #bend3d{top:50vh;top:50dvh;height:50vh;height:50dvh}
+  body.split3d .tgrp:has(details[open] #tap3d) #tool3d+.zoombar,body.split3d .tgrp:has(details[open] #off3d) #bend3d+.zoombar{top:calc(50vh + 14px)}
+@media screen and (orientation: landscape) and (max-height: 520px){
+  body .tgrp:has(details[open] #tool3d) #tap3d,body .tgrp:has(details[open] #bend3d) #off3d{height:50vh;height:50dvh;border-bottom:1px solid var(--line)}
+  body .tgrp:has(details[open] #tap3d) #tool3d,body .tgrp:has(details[open] #off3d) #bend3d{top:50vh;top:50dvh;height:50vh;height:50dvh}
+  body .tgrp:has(details[open] #tap3d) #tool3d+.zoombar,body .tgrp:has(details[open] #off3d) #bend3d+.zoombar{top:calc(50vh + 10px)}
+}
+/* ---------- Ordinateur : page en paysage, la 3D à gauche (toujours visible) et les réglages à droite ---------- */
+.zoombar .n-souris{display:none}
+@media (hover:hover) and (pointer:fine){.zoombar .n-doigt{display:none}.zoombar .n-souris{display:inline}}
+@media screen and (min-width:1000px) and (min-height:521px) and (hover:hover) and (pointer:fine){
+  :root{--pcw:56vw;--htop:64px}
+  body:not(.split3d):is(:has(#cat-garde:not([hidden]):not(.choix)),:has(#cat-meubles:not([hidden]):not(.choix) #isoFig),:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3)) .wrap{margin:0 0 0 var(--pcw);max-width:none;padding:8px 20px 130px}
+  body:not(.split3d):is(:has(#cat-garde:not([hidden]):not(.choix)),:has(#cat-meubles:not([hidden]):not(.choix) #isoFig),:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3)) .installbar{margin-left:var(--pcw)}
+  body:not(.split3d):is(:has(#cat-garde:not([hidden]):not(.choix)),:has(#cat-meubles:not([hidden]):not(.choix) #isoFig),:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3)) .layout{display:block}body:not(.split3d):is(:has(#cat-garde:not([hidden]):not(.choix)),:has(#cat-meubles:not([hidden]):not(.choix) #isoFig),:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3)) .layout>*{width:auto;max-width:none;position:static}
+  body:not(.split3d):is(:has(#cat-garde:not([hidden]):not(.choix)),:has(#cat-meubles:not([hidden]):not(.choix) #isoFig),:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3)) .catpanel,body:not(.split3d):is(:has(#cat-garde:not([hidden]):not(.choix)),:has(#cat-meubles:not([hidden]):not(.choix) #isoFig),:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3)) .catpanel *{animation:none!important}
+  body:not(.split3d) #cat-garde:not([hidden]):not(.choix) :is(#gc3d,#es3d,#cs3d),body:not(.split3d) #cat-meubles:not([hidden]):not(.choix) #isoFig,body:not(.split3d) #cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3{position:fixed!important;left:0;top:var(--htop);width:var(--pcw);height:calc(100vh - var(--htop));max-width:none;margin:0!important;padding:0;border:0;border-right:1px solid var(--line);border-radius:0;background:#0c1424;z-index:20;overflow:hidden}
+  body:not(.split3d) #cat-garde:not([hidden]):not(.choix) :is(#gc3d,#es3d,#cs3d) svg,body:not(.split3d) #cat-meubles:not([hidden]):not(.choix) #isoFig svg,body:not(.split3d) #cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3 svg{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0;border:0;border-radius:0;background:transparent}
+  body:not(.split3d) #cat-garde:not([hidden]):not(.choix) :is(#gc3d,#es3d,#cs3d)::after,body:not(.split3d) #cat-meubles:not([hidden]):not(.choix) #isoFig::after,body:not(.split3d) #cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3::after{content:"Glisser : tourner · clic droit : déplacer · molette : zoomer";position:absolute;left:14px;top:62px;padding:5px 10px;border-radius:8px;background:rgba(13,24,40,.85);color:var(--muted);font:500 13px/1.3 var(--font-body);pointer-events:none}
+  body:not(.split3d) #cat-garde:not([hidden]):not(.choix) :is(#gc3d,#es3d,#cs3d)+.zoombar,body:not(.split3d) #cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3+.zoombar{position:fixed;left:14px;top:calc(var(--htop) + 10px);z-index:25;margin:0}
+  body:not(.split3d) #cat-garde:not([hidden]):not(.choix) :is(#gc3d,#es3d,#cs3d)+.zoombar .note,body:not(.split3d) #cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3+.zoombar .note{display:none!important}
+  body:not(.split3d) .tgrp:has(details[open] #tool3d) #tap3d,body:not(.split3d) .tgrp:has(details[open] #bend3d) #off3d{height:calc((100vh - var(--htop))/2);border-bottom:1px solid var(--line)}
+  body:not(.split3d) .tgrp:has(details[open] #tap3d) #tool3d,body:not(.split3d) .tgrp:has(details[open] #off3d) #bend3d{top:calc(var(--htop) + (100vh - var(--htop))/2);height:calc((100vh - var(--htop))/2)}
+  body:not(.split3d) .tgrp:has(details[open] #tap3d) #tool3d+.zoombar,body:not(.split3d) .tgrp:has(details[open] #off3d) #bend3d+.zoombar{top:calc(var(--htop) + (100vh - var(--htop))/2 + 10px)}
+  body:not(.split3d):is(:has(#cat-garde:not([hidden]):not(.choix)),:has(#cat-meubles:not([hidden]):not(.choix) #isoFig),:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3)) .split-btn{left:calc(var(--pcw) - 12px);right:auto;top:calc(var(--htop) + 10px);bottom:auto;transform:translateX(-100%)}
+  body:not(.split3d):is(:has(#cat-garde:not([hidden]):not(.choix)),:has(#cat-meubles:not([hidden]):not(.choix) #isoFig),:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3)) nav.menu.cattabs{left:auto;right:10px;transform:none;width:min(560px,calc(100vw - var(--pcw) - 20px))}
+}
+@media screen and (min-width:1000px) and (max-width:1450px) and (min-height:521px) and (hover:hover) and (pointer:fine){
+  body:not(.split3d):is(:has(#cat-garde:not([hidden]):not(.choix)),:has(#cat-meubles:not([hidden]):not(.choix) #isoFig),:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3)) nav.menu.cattabs button{flex-direction:column;gap:3px;font-size:11px}
+}
 </style>
 
 </head>
@@ -2124,7 +2156,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
         </div>
       </div>
       <div class="panel">
-        <div id="dvInfo" aria-live="polite"><p class="note">Un doigt fait tourner la pièce, deux doigts la déplacent et zooment. Double touche pour recentrer.</p></div>
+        <div id="dvInfo" aria-live="polite"><p class="note">Un doigt fait tourner la pièce, deux doigts la déplacent et zooment. Double touche pour recentrer. À la souris : clic droit pour déplacer, molette pour zoomer.</p></div>
         <h3 class="sub">Depuis SolidWorks</h3>
         <p class="note"><b>Fichier STEP (.step, .stp) :</b> il s'ouvre directement, avec la vraie forme (cercles, cylindres, arrondis), les assemblages, le volume et le poids.<br><b>Pièce en 3D :</b> Fichier &gt; Enregistrer sous &gt; <b>STEP</b> (le mieux) ou <b>STL</b>. Dans Options, choisis l'unité <b>millimètres</b>.<br><b>Développé ou platine :</b> clic droit sur le développé (ou sur une face plane) &gt; Exporter en DXF / DWG. Tu peux ensuite le reprendre dans le Dessin 2D.<br>Un DXF 3D fait de solides (ACIS) ne peut pas s'ouvrir ici : exporte la pièce en STL.</p>
       </div>
@@ -2132,7 +2164,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.5.4</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.5.5</span></p>
   <p class="histo"><a class="btn alt" href="historique.html">Historique du travail</a></p>
   <p class="createur">Créé par <b>Bryan-Carter Douglas</b>, chaudronnier soudeur</p>
 </div>
@@ -4802,7 +4834,7 @@ function murResRender() {
     '<div class="tile"><div class="v">' + fmt(kg, 0) + '<small>kg</small></div><div class="l">Poids total estimé</div></div>' +
     (pack && pack.sheets.length ? '<div class="tile"><div class="v">' + pack.sheets.length + '<small>feuilles</small></div><div class="l">Panneaux à découper</div></div>' : '') + '</div>';
   html += '<section class="panel"><div class="figcap"><strong>Aperçu 3D</strong><span class="rotbtns"><button type="button" data-rot="-30" aria-label="Pivoter vers la gauche">◀</button><button type="button" data-rot="30" aria-label="Pivoter vers la droite">▶</button><button type="button" data-rot="0">Vue d\'origine</button></span></div>' +
-    '<div class="figure" id="isoFig" style="touch-action:none;cursor:grab">' + murIsoSVG() + '</div><p class="note">Glisse l\'image avec le doigt ou la souris pour la tourner.</p></section>';
+    '<div class="figure" id="isoFig" style="touch-action:none;cursor:grab">' + murIsoSVG() + '</div><p class="note">Glisse l\'image pour la tourner. Pour la déplacer : deux doigts, ou clic droit à la souris. Molette ou deux doigts : zoom.</p></section>';
   html += '<section class="panel"><h2>Vue de face du mur</h2><div class="figure">' + murFrontSVG(R, c) + '</div><p class="note">Cotes en millimètres, mesurées hors tout (panneaux et poignées compris).</p></section>';
   html += '<section class="panel csprint"><h2>Débit de tout le mur</h2><p class="note">Toutes les pièces regroupées par tube, réparties ensemble dans les barres.</p>' + CutSheet.block('mur', sh.sheet) + '</section>';
   if (pack) {
@@ -4831,10 +4863,11 @@ function murResRender() {
   const fig = el('isoFig');
   let drag = null, queued = false;
   const redraw = function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; if (murLast) fig.innerHTML = murIsoSVG(); }); };
+  const entiere = vueMeuble(fig);
   Array.prototype.forEach.call(box.querySelectorAll('[data-rot]'), function (b) {
-    b.onclick = function () { const d = +b.getAttribute('data-rot'); if (d) murAz += d; else { murAz = -25; murEl = 20; } redraw(); };
+    b.onclick = function () { const d = +b.getAttribute('data-rot'); if (d) murAz += d; else { murAz = -25; murEl = 20; entiere(); } redraw(); };
   });
-  fig.onpointerdown = function (ev) { drag = { x: ev.clientX, y: ev.clientY, az: murAz, el: murEl }; try { fig.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } };
+  fig.onpointerdown = function (ev) { if (!ev.isPrimary || sourisDeplace(ev)) { drag = null; return; } drag = { x: ev.clientX, y: ev.clientY, az: murAz, el: murEl }; try { fig.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } };
   fig.onpointermove = function (ev) { if (!drag) return; murAz = drag.az + (ev.clientX - drag.x) * 0.6; murEl = Math.max(8, Math.min(85, drag.el + (ev.clientY - drag.y) * 0.4)); redraw(); };
   fig.onpointerup = fig.onpointercancel = function () { drag = null; };
   if (el('murSheetSel')) el('murSheetSel').onchange = function () { murSheetSel = el('murSheetSel').value; murResRender(); };
@@ -5651,8 +5684,9 @@ function casResults() {
   const fig = el('isoFig');
   let drag = null, queued = false;
   const redraw = function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; if (casLast) fig.innerHTML = casIsoSVG(); }); };
-  Array.prototype.forEach.call(box.querySelectorAll('[data-rot]'), function (b) { b.onclick = function () { casAz += +b.getAttribute('data-rot'); redraw(); }; });
-  fig.onpointerdown = function (ev) { drag = { x: ev.clientX, y: ev.clientY, az: casAz, el: casEl }; try { fig.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } };
+  const entiere = vueMeuble(fig);
+  Array.prototype.forEach.call(box.querySelectorAll('[data-rot]'), function (b) { b.onclick = function () { const d = +b.getAttribute('data-rot'); casAz += d; if (!d) entiere(); redraw(); }; });
+  fig.onpointerdown = function (ev) { if (!ev.isPrimary || sourisDeplace(ev)) { drag = null; return; } drag = { x: ev.clientX, y: ev.clientY, az: casAz, el: casEl }; try { fig.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } };
   fig.onpointermove = function (ev) { if (!drag) return; casAz = drag.az + (ev.clientX - drag.x) * 0.6; casEl = Math.max(8, Math.min(85, drag.el + (ev.clientY - drag.y) * 0.4)); redraw(); };
   fig.onpointerup = fig.onpointercancel = function () { drag = null; };
   el('caOpen').onchange = function () { casOpen = el('caOpen').checked; redraw(); };
@@ -5946,7 +5980,7 @@ function isoSVG(p, azArg, elArg, opt) {
   }
   /* vue haute : 50 % de la hauteur de l'écran, pour viser facilement avec le doigt */
   const isoBox = typeof document !== 'undefined' && document.getElementById('isoFig'), isoW = (isoBox && isoBox.clientWidth) || 360;
-  const hTall = Math.max(hMax, (wMax + 2 * pad) * ((document.body.classList.contains('split3d') || (window.matchMedia && matchMedia('(orientation: landscape) and (max-height: 520px)').matches)) ? ((isoBox && isoBox.clientHeight) || window.innerHeight) : Math.min(window.innerHeight * 0.5, 640)) / isoW - 2 * pad);
+  const hTall = Math.max(hMax, (wMax + 2 * pad) * ((isoBox && getComputedStyle(isoBox).position === 'fixed') ? (isoBox.clientHeight || window.innerHeight) : Math.min(window.innerHeight * 0.5, 640)) / isoW - 2 * pad);
   const vb = [(c0 + c1) / 2 - wMax / 2 - pad, (d0 + d1) / 2 - hTall / 2 - pad, wMax + 2 * pad, hTall + 2 * pad].map(function (v) { return v.toFixed(1); }).join(' ');
   return '<svg viewBox="' + vb + '" role="img" aria-label="' + (opt.label || 'Aperçu 3D du meuble, pivotable') + '">' + out + '</svg>';
 }
@@ -6359,11 +6393,13 @@ function noticeHtml(p) {
 
 // ---------- Prix estimé avec les prix de la personne ----------
 const PRICE_KEY = 'lpb.prix';
-const priceGet = function () { try { return JSON.parse(localStorage.getItem(PRICE_KEY)) || {}; } catch (e) { return priceMem; } };
-let priceMem = {};
-const priceSet = function (k, v) { const all = priceGet(); if (v === '') delete all[k]; else all[k] = v; priceMem = all; try { localStorage.setItem(PRICE_KEY, JSON.stringify(all)); } catch (e) { /* mémoire bloquée : on garde pour cette fois */ } };
+// tes prix en francs sont rangés à part : ceux tapés en euros ne sont jamais mélangés avec eux
+const priceBox = function () { return priceCountry() === 'CH' ? PRICE_KEY + '.chf' : PRICE_KEY; };
+const priceGet = function () { try { return JSON.parse(localStorage.getItem(priceBox())) || {}; } catch (e) { return priceMem[priceBox()] || {}; } };
+const priceMem = {};
+const priceSet = function (k, v) { const all = priceGet(); if (v === '') delete all[k]; else all[k] = v; priceMem[priceBox()] = all; try { localStorage.setItem(priceBox(), JSON.stringify(all)); } catch (e) { /* mémoire bloquée : on garde pour cette fois */ } };
 // Prix repères relevés sur des sites de vente en ligne le 30/12 : [prix en euros, vendeur, détail, adresse, charge en kg (roulettes)].
-// Aucune estimation : un article sans prix trouvé reste vide. Prix suisses convertis à 1 € = 0,9326 CHF.
+// Aucune estimation : un article sans prix trouvé reste vide. Côté Suisse tout est affiché en francs (1 € = 0,9326 CHF).
 const PRICE_DAY = '30/12';
 const PRICE_PAYS = 'lpb.prix.pays';
 const PRICE_REF = (function () {
@@ -6459,6 +6495,8 @@ const PRICE_REF = (function () {
   CH['goujon M10'] = [2.25, 'Hornbach', 'Tox M10 × 105, 25 pièces à 52,50 CHF : vérifie la résistance sur la notice', 'https://www.hornbach.ch/de/c/eisenwaren/befestigungstechnik/duebel/S6682/'];
   CH['primaire'] = [15.49, 'Hornbach', 'antirouille grise, 2 L à 28,90 CHF', HB + 'hornbach-rostschutzgrundierung-grau-2-l/5780556/'];
   CH['peinture'] = [20.57, 'Hornbach', '3 en 1 (sert aussi de primaire), 2,5 L à 47,95 CHF : vérifie la couleur', HB + 'hornbach-metallschutzlack-3in1-matt-anthrazit-2-5-l/10022368/'];
+  // les prix suisses ci-dessus sont notés en euros : retour aux francs du magasin, au même cours
+  Object.keys(CH).forEach(function (k) { CH[k][0] = Math.round(CH[k][0] * 93.26) / 100; });
   return { FR: FR, CH: CH };
 })();
 let priceCountryMem = '';
@@ -6477,7 +6515,8 @@ function priceRef(country, r) {
   }
   return { v: ref[0], shop: ref[1], note: ref[2], url: ref[3] };
 }
-const euro = function (x) { return x.toFixed(2).replace('.', ',') + ' €'; };
+const priceUnit = function () { return priceCountry() === 'CH' ? 'CHF' : '€'; };
+const euro = function (x) { return x.toFixed(2).replace('.', ',') + ' ' + priceUnit(); };
 function priceRows(p) {
   const by = {}, R = [];
   hardware(p).forEach(function (h) {
@@ -6491,7 +6530,7 @@ function priceRows(p) {
     if (/^m2 /.test(r.key)) { const e = r.key.split(' ').pop(); r.name = (/^m2 ctp/.test(r.key) ? 'Contreplaqué' : p.matLabel) + ', épaisseur ' + e.replace('.', ',') + ' mm'; } });
   return R;
 }
-const priceRead = function (t) { return parseFloat(String(t || '').replace(/\s|€/g, '').replace(',', '.')); };
+const priceRead = function (t) { return parseFloat(String(t || '').replace(/\s|€|chf|fr\.?/gi, '').replace(',', '.')); };
 function priceTotal(p) {
   const all = priceGet(), country = priceCountry(); let sum = 0, missing = 0, filled = 0, refs = 0;
   const lines = priceRows(p).map(function (r) {
@@ -6508,11 +6547,11 @@ function priceInner(p) {
   const btn = function (c, t) { return '<button type="button" data-pref="' + c + '" aria-pressed="' + (country === c) + '">' + t + '</button>'; };
   return '<div class="pref noprint" role="group" aria-label="Remplir les prix"><b>Remplir les prix</b>' + btn('FR', 'France') + btn('CH', 'Suisse') + btn('', 'Non') + '</div>' +
     '<p class="note" style="margin-top:0">Écris <b>tes</b> prix (devis, ticket, catalogue) : ils restent dans ton téléphone et ne sont jamais remplacés. ' +
-    (country ? 'Les cases grises sont des <b>prix repères</b> relevés en ligne le ' + PRICE_DAY + (country === 'CH' ? ', en euros (1 € = 0,93 CHF)' : '') + ' : ils changent, vérifie avant d\'acheter.' : 'Ou choisis un pays pour voir des prix repères dans les cases vides.') + '</p>' +
+    (country ? 'Les cases grises sont des <b>prix repères</b> relevés en ligne le ' + PRICE_DAY + (country === 'CH' ? ', en francs suisses (CHF)' : '') + ' : ils changent, vérifie avant d\'acheter.' : 'Ou choisis un pays pour voir des prix repères dans les cases vides.') + '</p>' +
     '<div class="prices">' + priceRows(p).map(function (r, n) {
       const f = priceRef(country, r);
       return '<div class="prow"><label for="' + idp + 'pr' + n + '"><b>' + esc(r.name) + '</b><small>' + (r.unit ? 'environ ' + fmt(r.pq, 2) + ' ' + r.unit : fmt(r.pq) + (r.price === 'la barre' ? ' barre' : r.price === 'la paire' ? ' paire' : ' pièce') + (r.pq > 1 ? 's' : '')) + '</small></label>' +
-        '<span class="pin"><input id="' + idp + 'pr' + n + '" type="text" inputmode="decimal" autocomplete="off" data-pk="' + esc(r.key) + '" value="' + esc(all[r.key] || '') + '"' + (f ? ' placeholder="' + f.v.toFixed(2).replace('.', ',') + '"' : '') + '><small>€ ' + r.price + '</small></span>' +
+        '<span class="pin"><input id="' + idp + 'pr' + n + '" type="text" inputmode="decimal" autocomplete="off" data-pk="' + esc(r.key) + '" value="' + esc(all[r.key] || '') + '"' + (f ? ' placeholder="' + f.v.toFixed(2).replace('.', ',') + '"' : '') + '><small>' + priceUnit() + ' ' + r.price + '</small></span>' +
         '<span class="psum">' + (T.lines[n] === null ? '' : euro(T.lines[n])) + '</span>' +
         (!country ? '' : f ? '<small class="psrc"' + (all[r.key] ? ' hidden' : '') + '>Repère : <a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.shop) + '</a>, ' + esc(f.note) + '</small>'
           : '<small class="psrc">Pas de prix repère pour cet article.</small>') + '</div>';
@@ -7830,8 +7869,9 @@ function render() {
     if (el('drOpen')) el('drOpen').onchange = function () { furnDrOpen = el('drOpen').checked; redraw(); };
     el('rotL').onclick = function () { viewAz -= 30; redraw(); };
     el('rotR').onclick = function () { viewAz += 30; redraw(); };
-    el('rotReset').onclick = function () { viewAz = 0; viewEl = 35.26; redraw(); };
-    fig.onpointerdown = function (ev) { drag = { x: ev.clientX, y: ev.clientY, az: viewAz, el: viewEl }; try { fig.setPointerCapture(ev.pointerId); } catch (err) { /* ignore */ } fig.style.cursor = 'grabbing'; };
+    const entiere = vueMeuble(fig);
+    el('rotReset').onclick = function () { viewAz = 0; viewEl = 35.26; redraw(); entiere(); };
+    fig.onpointerdown = function (ev) { if (!ev.isPrimary || sourisDeplace(ev)) { drag = null; return; } drag = { x: ev.clientX, y: ev.clientY, az: viewAz, el: viewEl }; try { fig.setPointerCapture(ev.pointerId); } catch (err) { /* ignore */ } fig.style.cursor = 'grabbing'; };
     fig.onpointermove = function (ev) { if (!drag) return; viewAz = drag.az + (ev.clientX - drag.x) * 0.6; viewEl = Math.max(8, Math.min(85, drag.el + (ev.clientY - drag.y) * 0.4)); redraw(); };
     fig.onpointerup = fig.onpointercancel = function () { drag = null; fig.style.cursor = 'grab'; };
   })();
@@ -8394,7 +8434,8 @@ function updateTubeUI() {
     const box = el('pFig'); let drag = null, queued = false;
     box.style.touchAction = 'none'; box.style.cursor = 'grab';
     const redraw = function () { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; piquageFig(); }); };
-    box.addEventListener('pointerdown', function (ev) { drag = { x: ev.clientX, y: ev.clientY, az: pAz, el: pEl }; try { box.setPointerCapture(ev.pointerId); } catch (err) { /* ignore */ } box.style.cursor = 'grabbing'; });
+    vueLibre(box, { z: 1, x: 0, y: 0 });
+    box.addEventListener('pointerdown', function (ev) { if (!ev.isPrimary || sourisDeplace(ev)) { drag = null; return; } drag = { x: ev.clientX, y: ev.clientY, az: pAz, el: pEl }; try { box.setPointerCapture(ev.pointerId); } catch (err) { /* ignore */ } box.style.cursor = 'grabbing'; });
     box.addEventListener('pointermove', function (ev) {
       if (!drag) return;
       pAz = drag.az + (ev.clientX - drag.x) * 0.7;
@@ -8409,6 +8450,73 @@ function updateTubeUI() {
 
 })();
 
+
+/* ---------- Figures 3D : déplacer et zoomer (souris ou deux doigts) ---------- */
+// bouton droit, molette enfoncée ou Maj + glisser : on déplace au lieu de tourner
+function sourisDeplace(ev) { return ev.pointerType === 'mouse' && (ev.button === 1 || ev.button === 2 || ev.shiftKey); }
+function sansMenu(box) {
+  box.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+  box.addEventListener('mousedown', function (ev) { if (ev.button === 1) ev.preventDefault(); });   // pas de défilement automatique
+}
+// pour les vues dessinées en un seul SVG : on agit sur le cadrage (viewBox), qui est reposé après chaque redessin
+function vueLibre(fig, v) {
+  const base = function (svg) { if (!svg.dataset.vb) svg.dataset.vb = svg.getAttribute('viewBox'); return svg.dataset.vb.split(/[ ,]+/).map(Number); };
+  const pose = function () {
+    const svg = fig.querySelector('svg'); if (!svg) return;
+    const b = base(svg), w = b[2] / v.z, h = b[3] / v.z;
+    svg.setAttribute('viewBox', [b[0] + (b[2] - w) / 2 - v.x * b[2], b[1] + (b[3] - h) / 2 - v.y * b[3], w, h].join(' '));
+  };
+  const mesure = function () {
+    const svg = fig.querySelector('svg'); if (!svg) return null;
+    const r = svg.getBoundingClientRect(), b = base(svg); if (!r.width || !r.height) return null;
+    return { r: r, b: b, k: Math.max(b[2] / r.width, b[3] / r.height) };   // unités du dessin par pixel, à l'échelle 1
+  };
+  const deplace = function (dx, dy) { const m = mesure(); if (!m) return; v.x += dx * m.k / v.z / m.b[2]; v.y += dy * m.k / v.z / m.b[3]; pose(); };
+  const zoome = function (f, cx, cy) {
+    const m = mesure(); if (!m) return;
+    const z1 = Math.max(0.5, Math.min(12, v.z * f)), ex = cx - m.r.left - m.r.width / 2, ey = cy - m.r.top - m.r.height / 2;
+    v.x += ex * m.k * (1 / z1 - 1 / v.z) / m.b[2]; v.y += ey * m.k * (1 / z1 - 1 / v.z) / m.b[3]; v.z = z1; pose();
+  };
+  const pts = {}; let pan = null, pince = null;
+  const deux = function () { const k = Object.keys(pts); return k.length >= 2 ? [pts[k[0]], pts[k[1]]] : null; };
+  fig.addEventListener('pointerdown', function (ev) {
+    pts[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+    const t = deux();
+    if (t) { pan = null; pince = { d: Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y) || 1, mx: (t[0].x + t[1].x) / 2, my: (t[0].y + t[1].y) / 2 }; }
+    else if (sourisDeplace(ev)) pan = { x: ev.clientX, y: ev.clientY };
+    try { fig.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+  });
+  fig.addEventListener('pointermove', function (ev) {
+    if (!pts[ev.pointerId]) return;
+    pts[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+    const t = deux();
+    if (t && pince) {
+      const d = Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y) || 1, mx = (t[0].x + t[1].x) / 2, my = (t[0].y + t[1].y) / 2;
+      deplace(mx - pince.mx, my - pince.my); zoome(d / pince.d, mx, my); pince = { d: d, mx: mx, my: my };
+    } else if (pan) { deplace(ev.clientX - pan.x, ev.clientY - pan.y); pan = { x: ev.clientX, y: ev.clientY }; }
+  });
+  const fin = function (ev) { delete pts[ev.pointerId]; if (!deux()) pince = null; pan = null; };
+  fig.addEventListener('pointerup', fin); fig.addEventListener('pointercancel', fin);
+  fig.addEventListener('wheel', function (ev) { ev.preventDefault(); zoome(ev.deltaY < 0 ? 1.15 : 1 / 1.15, ev.clientX, ev.clientY); }, { passive: false });
+  sansMenu(fig);
+  new MutationObserver(pose).observe(fig, { childList: true });
+  pose();
+  return function () { v.z = 1; v.x = 0; v.y = 0; pose(); };
+}
+// le cadrage des meubles reste quand on change une cote, et repart à zéro quand on change de modèle
+const isoVue = { z: 1, x: 0, y: 0, k: '' };
+function vueMeuble(fig) {
+  const k = current ? String(current.id || current.name || current.fixed || '') : '';
+  if (k !== isoVue.k) { isoVue.k = k; isoVue.z = 1; isoVue.x = 0; isoVue.y = 0; }
+  return vueLibre(fig, isoVue);
+}
+// on imprime toujours la pièce entière
+window.addEventListener('beforeprint', function () {
+  Array.prototype.forEach.call(document.querySelectorAll('svg[data-vb]'), function (s) { s.dataset.vz = s.getAttribute('viewBox'); s.setAttribute('viewBox', s.dataset.vb); });
+});
+window.addEventListener('afterprint', function () {
+  Array.prototype.forEach.call(document.querySelectorAll('svg[data-vz]'), function (s) { s.setAttribute('viewBox', s.dataset.vz); delete s.dataset.vz; });
+});
 
 /* ---------- Figures 3D des outils d'atelier : onglet, vis et perçage, décalage, cintrage, escalier, barreaux ---------- */
 (function viz3d() {
@@ -8584,11 +8692,19 @@ function updateTubeUI() {
     const box = el(id); if (!box) return function () {};
     box.classList.add('fig3'); let q = false;
     if (!(state.zoom > 0)) { state.zoom = 1; state.px = 0; state.py = 0; }
-    const paint = function () { state.bw = box.clientWidth || Math.min(window.innerWidth - 40, 1100); state.tall = (document.body.classList.contains('split3d') || (window.matchMedia && matchMedia('(orientation: landscape) and (max-height: 520px)').matches)) ? (box.clientHeight || window.innerHeight) : Math.min(window.innerHeight * 0.5, 640); RV = state; try { box.innerHTML = draw(state.az, state.el) || ''; } finally { RV = null; } };
+    const paint = function () { state.bw = box.clientWidth || Math.min(window.innerWidth - 40, 1100); state.tall = getComputedStyle(box).position === 'fixed' ? (box.clientHeight || window.innerHeight) : Math.min(window.innerHeight * 0.5, 640); RV = state; try { box.innerHTML = draw(state.az, state.el) || ''; } finally { RV = null; } };
     const redraw = function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; paint(); }); };
     /* zoom autour d'un point de l'écran (coordonnées de la vue) */
-    const scale = function () { const sv = box.querySelector('svg'); return sv && sv.clientWidth ? (state.vw || 380) / sv.clientWidth : 1; };
-    const at = function (cx, cy) { const sv = box.querySelector('svg'), b = sv ? sv.getBoundingClientRect() : box.getBoundingClientRect(), k = scale(); return [(cx - b.left) * k, (cy - b.top) * k]; };
+    /* le dessin garde ses proportions dans sa place : des marges peuvent rester sur les côtés ou en haut */
+    const scale = function () {
+      const sv = box.querySelector('svg'); if (!sv || !sv.clientWidth || !sv.clientHeight) return 1;
+      const v = sv.viewBox.baseVal; return Math.max(v.width / sv.clientWidth, v.height / sv.clientHeight);
+    };
+    const at = function (cx, cy) {
+      const sv = box.querySelector('svg'); if (!sv) return [0, 0];
+      const b = sv.getBoundingClientRect(), k = scale(), v = sv.viewBox.baseVal;
+      return [(cx - b.left - (b.width - v.width / k) / 2) * k, (cy - b.top - (b.height - v.height / k) / 2) * k];
+    };
     const zoomAt = function (f, sx, sy) {
       const z0 = state.zoom, z1 = Math.max(0.5, Math.min(25, z0 * f)), mx = (state.vw || 380) / 2, my = state.cy || 126;
       if (sx == null) { sx = mx; sy = my; }
@@ -8603,6 +8719,7 @@ function updateTubeUI() {
       try { box.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
       const t = two();
       if (t) { drag = null; pinch = { d: Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y) || 1, mx: (t[0].x + t[1].x) / 2, my: (t[0].y + t[1].y) / 2 }; }
+      else if (sourisDeplace(ev)) drag = { move: true, x: ev.clientX, y: ev.clientY, px: state.px, py: state.py };
       else drag = { x: ev.clientX, y: ev.clientY, az: state.az, el: state.el };
     });
     box.addEventListener('pointermove', function (ev) {
@@ -8616,20 +8733,28 @@ function updateTubeUI() {
         return;
       }
       if (!drag) return;
+      if (drag.move) { const k = scale(); state.px = drag.px + (ev.clientX - drag.x) * k; state.py = drag.py + (ev.clientY - drag.y) * k; redraw(); return; }
       state.az = drag.az + (ev.clientX - drag.x) * 0.7; state.el = Math.max(-80, Math.min(85, drag.el + (ev.clientY - drag.y) * 0.5)); redraw();
     });
     const end = function (ev) { delete pts[ev.pointerId]; if (!two()) pinch = null; drag = null; };
     box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
     box.addEventListener('wheel', function (ev) { ev.preventDefault(); const c = at(ev.clientX, ev.clientY); zoomAt(ev.deltaY < 0 ? 1.15 : 1 / 1.15, c[0], c[1]); }, { passive: false });
+    sansMenu(box);
     /* boutons de zoom sous la vue */
     const bar = document.createElement('div'); bar.className = 'zoombar';
-    bar.innerHTML = '<button type="button" data-z="in" aria-label="Zoomer">+</button><button type="button" data-z="out" aria-label="Dézoomer">−</button><button type="button" data-z="0">Vue entière</button><span class="note">Un doigt : tourner · deux doigts ou molette : zoomer et déplacer</span>';
+    bar.innerHTML = '<button type="button" data-z="in" aria-label="Zoomer">+</button><button type="button" data-z="out" aria-label="Dézoomer">−</button><button type="button" data-z="0">Vue entière</button><span class="note n-doigt">Un doigt : tourner · deux doigts : zoomer et déplacer</span><span class="note n-souris">Glisser : tourner · clic droit : déplacer · molette : zoomer</span>';
     bar.addEventListener('click', function (ev) {
       const b = ev.target.closest('button'); if (!b) return;
       if (b.dataset.z === 'in') zoomAt(1.4); else if (b.dataset.z === 'out') zoomAt(1 / 1.4); else { state.zoom = 1; state.px = 0; state.py = 0; redraw(); }
     });
     box.insertAdjacentElement('afterend', bar);
-    let rw = 0; window.addEventListener('resize', function () { if (box.clientWidth && box.clientWidth !== rw) { rw = box.clientWidth; redraw(); } });
+    let rw = 0, rh = 0;
+    const retaille = function () {
+      const h = getComputedStyle(box).position === 'fixed' ? box.clientHeight : 0;
+      if (box.clientWidth && (box.clientWidth !== rw || h !== rh)) { rw = box.clientWidth; rh = h; redraw(); }
+    };
+    window.addEventListener('resize', retaille);
+    if (window.ResizeObserver) new ResizeObserver(retaille).observe(box);
     paint();
     return redraw;
   }
@@ -15948,7 +16073,7 @@ window.addEventListener('load', hubNom);
     let h = '<p><b>' + esc(info.name) + '</b> · ' + Mo.F.length + ' faces · ' + Mo.E.length + ' arêtes</p>';
     h += '<p>Encombrement : <b>X ' + nf(bb[3] - bb[0], 1) + ' × Y ' + nf(bb[4] - bb[1], 1) + ' × Z ' + nf(bb[5] - bb[2], 1) + '</b>' + (u || ' (unité du fichier)') + '</p>';
     if (info.warn) h += '<p class="note">' + esc(info.warn) + '</p>';
-    h += '<p class="note">Un doigt fait tourner la pièce, deux doigts la déplacent et zooment. Double touche pour recentrer.</p>';
+    h += '<p class="note">Un doigt fait tourner la pièce, deux doigts la déplacent et zooment. Double touche pour recentrer. À la souris : clic droit pour déplacer, molette pour zoomer.</p>';
     $('dvInfo').innerHTML = h;
     setView('iso');
   }
@@ -17437,7 +17562,7 @@ window.addEventListener('load', hubNom);
     const prev = modeNow; modeNow = m; $('dvBox').classList.toggle('dvasm', m === 'asm');
     $('dw2Panel').hidden = m !== '2d'; $('dv3Panel').hidden = m !== '3d'; $('asmPanel').hidden = m !== 'asm';
     if (m === 'asm' && prev !== 'asm') setTimeout(function () { asmUpdate(true); }, 0);
-    if (m === '3d' && prev === 'asm') { S3.M = null; $('dvInfo').innerHTML = '<p class="note">Un doigt fait tourner la pièce, deux doigts la déplacent et zooment. Double touche pour recentrer.</p>'; }
+    if (m === '3d' && prev === 'asm') { S3.M = null; $('dvInfo').innerHTML = '<p class="note">Un doigt fait tourner la pièce, deux doigts la déplacent et zooment. Double touche pour recentrer. À la souris : clic droit pour déplacer, molette pour zoomer.</p>'; }
     Array.prototype.forEach.call(document.querySelectorAll('#dwModes button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-dwm') === m ? 'true' : 'false'); });
     lsSet('lpb-dwm', m);
     requestAnimationFrame(function () { if (m === '2d') draw2(); else draw3(); });
