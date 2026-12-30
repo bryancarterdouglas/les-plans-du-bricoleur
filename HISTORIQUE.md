@@ -4,13 +4,13 @@
 
 ## En bref
 
-En 39 jours, du 22 novembre au 30 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 113 versions publiées.
+En 39 jours, du 22 novembre au 30 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 114 versions publiées.
 
 |  | Le 22 novembre | Le 30 décembre |
 | --- | --- | --- |
-| Version | 1.0.0 | 1.5.6 |
-| Lignes de code de la page principale | 2 151 | 17 935 |
-| Ce qu’on peut faire | des plans de meubles en tube | 24 outils et modèles, dans 5 sections |
+| Version | 1.0.0 | 1.6.0 |
+| Lignes de code de la page principale | 2 151 | 18 069 |
+| Ce qu’on peut faire | des plans de meubles en tube | 25 outils et modèles, dans 5 sections |
 | Vidéos dans l’appli | aucune | 12 |
 
 Les idées, le savoir-faire et les essais viennent de Bryan-Carter Douglas, chaudronnier soudeur. Le code a été écrit avec l’aide de Claude, une intelligence artificielle.
@@ -31,7 +31,7 @@ L’appli a 5 sections. Elle marche hors ligne et s’installe sur le téléphon
 | --- | --- |
 | Meubles | Composer son meuble par colonnes et cases, avec les étapes en images ; établis, armoires, servantes, mur d’atelier ; étagères de rangement ; caisse à outils modulable ; panneaux en acier, inox ou alu et tiroirs complets. |
 | Garde-corps | Droit ou en angle, escalier, colimaçon ; prise de cotes chez le client ; particulier ou industriel ; vue éclatée, pièces cotées et étapes de fabrication en images ; vue en vrai, à taille réelle, avec la caméra d’un téléphone Android. |
-| Outils d’atelier | Millimètres et pouces, angle d’onglet, taraudage, écrous à sertir Tubtara, tuyauterie, tôle pliée. |
+| Outils d’atelier | Chiffrage d’un travail (temps et prix) ; millimètres et pouces, angle d’onglet, taraudage, écrous à sertir Tubtara, tuyauterie, tôle pliée. |
 | Soudure | Réglages TIG, MIG, MAG et MMA ; chalumeau ; déformation avant et après soudure. |
 | Dessin | Dessin 2D (DXF, DWG), assemblage de supports, ouverture des fichiers 3D (STEP, STL, DXF). |
 
@@ -47,6 +47,7 @@ La plus récente est en haut. Chaque ligne est une mise en ligne.
 
 | Date | Version | Ce qui a changé |
 | --- | --- | --- |
+| 30/12 | 1.6.0 | Outils d’atelier : nouvel outil « Chiffrage » en francs suisses (temps, tarif à l’heure avec repères de la métallerie, matière, TVA) et comparaison avec le temps réel après le chantier |
 | 30/12 | 1.5.6 | Garde-corps : la main courante dépasse le dernier poteau de 50 mm (réglable) à chaque bout libre, avec un bouchon à taper au maillet, en droit, escalier et colimaçon |
 | 30/12 | 1.5.5 | Sur ordinateur : page en paysage (3D à gauche, réglages à droite) et vues 3D qu’on déplace à la souris. Prix en francs suisses quand on choisit Suisse. |
 | 30/12 | 1.5.4 | Liste d’achat et prix : boutons France et Suisse pour remplir des prix repères, dans les meubles et dans le garde-corps (droit, escalier, colimaçon) |

@@ -1073,6 +1073,21 @@ button.hubc:disabled:hover{border-color:var(--line)}
 @media screen and (min-width:1000px) and (max-width:1450px) and (min-height:521px) and (hover:hover) and (pointer:fine){
   body:not(.split3d):is(:has(#cat-garde:not([hidden]):not(.choix)),:has(#cat-meubles:not([hidden]):not(.choix) #isoFig),:has(#cat-outils:not([hidden]):not(.choix) .tgrp:not([hidden]) .fig3)) nav.menu.cattabs button{flex-direction:column;gap:3px;font-size:11px}
 }
+/* chiffrage */
+.chfl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:end;border-bottom:1px solid var(--line);margin-bottom:12px}
+.chfl .chft{grid-column:1 / -1;margin-bottom:0}
+.chfl input{width:100%;min-width:0;min-height:44px;font-size:15px}
+.chfl input[type=text]{color:var(--ink);border:1px solid var(--line);padding:8px 9px;font-family:var(--font-body)}
+.chfx{min-height:44px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--muted);font-size:16px;padding:0}
+.chfck{display:flex;gap:10px;align-items:center;min-height:44px;margin-bottom:8px;font-size:14px}
+.chfck input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+.chfprix{margin:12px 0 4px;padding:14px;border:2px solid var(--accent);border-radius:12px;text-align:center}
+.chfprix span,.chfprix small{display:block;color:var(--muted)}
+.chfprix b{display:block;font:400 40px/1.15 var(--font-display);letter-spacing:.02em;color:var(--ink)}
+#chfOut .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+#chfOut .tile{padding:8px 6px}
+#chfOut .tile .v{font-size:22px}
+#chfOut .tile .v small{display:block;margin:0}
 </style>
 
 </head>
@@ -1634,9 +1649,10 @@ button.hubc:disabled:hover{border-color:var(--line)}
   <section class="catpanel" id="cat-outils" data-site="outils" hidden>
     <div class="sec-head" id="atelier"><div class="eyebrow">Atelier</div><h2 class="ens" data-ens="outils"><span class="ens-t">Outils d'atelier</span></h2></div>
   <div class="hubbar noprint"><button type="button" class="hubback">‹ Retour</button><b class="hubnom"></b></div>
-  <div class="hubp noprint"><p class="hubq">De quel outil as-tu besoin ?</p><div class="hubg deux"><button type="button" class="hubc" data-hub="onglet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h17l-6 6H3zM20 4v16h-6V10"/></svg><span class="hubt"><b>Onglet</b><span>angle de coupe des tubes</span></span></button><button type="button" class="hubc" data-hub="tubtara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4zM8 7v13h8V7M8 12h8M8 15h8"/></svg><span class="hubt"><b>Tubtara</b><span>écrous à sertir : perçage</span></span></button><button type="button" class="hubc" data-hub="percage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3M9 5h6v4H9zM10 9v10l2 3 2-3V9M10 13l4-2M10 16l4-2M10 19l4-2"/></svg><span class="hubt"><b>Taraudage</b><span>foret avant de tarauder</span></span></button><button type="button" class="hubc" data-hub="tuyau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h8a8 8 0 018 8v8h-6v-8a2 2 0 00-2-2H3z"/></svg><span class="hubt"><b>Tuyauterie</b><span>piquage, cintrage, décalage</span></span></button><button type="button" class="hubc" data-hub="pliage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h8l6-11h4M3 20h10l6-11h2"/></svg><span class="hubt"><b>Tôle pliée</b><span>développé et vue 3D</span></span></button><button type="button" class="hubc" data-hub="photo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="hubt"><b>Photo</b><span>mesurer sur une photo</span></span><em class="hubtot">Bientôt</em></button><button type="button" class="hubc" data-hub="conv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v8H3zM7 8v3M11 8v5M15 8v3M19 8v5"/></svg><span class="hubt"><b>mm / pouces</b><span>convertir les mesures</span></span></button></div></div>
+  <div class="hubp noprint"><p class="hubq">De quel outil as-tu besoin ?</p><div class="hubg deux"><button type="button" class="hubc" data-hub="chiffrage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 6h8v3H8zM8 13h2M14 13h2M8 17h2M14 17h2"/></svg><span class="hubt"><b>Chiffrage</b><span>temps et prix en francs suisses</span></span></button><button type="button" class="hubc" data-hub="onglet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h17l-6 6H3zM20 4v16h-6V10"/></svg><span class="hubt"><b>Onglet</b><span>angle de coupe des tubes</span></span></button><button type="button" class="hubc" data-hub="tubtara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v3H4zM8 7v13h8V7M8 12h8M8 15h8"/></svg><span class="hubt"><b>Tubtara</b><span>écrous à sertir : perçage</span></span></button><button type="button" class="hubc" data-hub="percage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3M9 5h6v4H9zM10 9v10l2 3 2-3V9M10 13l4-2M10 16l4-2M10 19l4-2"/></svg><span class="hubt"><b>Taraudage</b><span>foret avant de tarauder</span></span></button><button type="button" class="hubc" data-hub="tuyau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h8a8 8 0 018 8v8h-6v-8a2 2 0 00-2-2H3z"/></svg><span class="hubt"><b>Tuyauterie</b><span>piquage, cintrage, décalage</span></span></button><button type="button" class="hubc" data-hub="pliage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h8l6-11h4M3 20h10l6-11h2"/></svg><span class="hubt"><b>Tôle pliée</b><span>développé et vue 3D</span></span></button><button type="button" class="hubc" data-hub="photo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="hubt"><b>Photo</b><span>mesurer sur une photo</span></span><em class="hubtot">Bientôt</em></button><button type="button" class="hubc" data-hub="conv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v8H3zM7 8v3M11 8v5M15 8v3M19 8v5"/></svg><span class="hubt"><b>mm / pouces</b><span>convertir les mesures</span></span></button></div></div>
     <div class="beads" aria-hidden="true"></div>
     <nav class="cats hubdup" id="toolCats" aria-label="Catégories d'outils">
+      <button type="button" data-tcat="chiffrage" aria-pressed="false">Chiffrage</button>
       <button type="button" data-tcat="onglet" aria-pressed="true">Onglet</button>
       <button type="button" data-tcat="tubtara" aria-pressed="false">Tubtara</button>
       <button type="button" data-tcat="percage" aria-pressed="false">Taraudage</button>
@@ -1646,6 +1662,32 @@ button.hubc:disabled:hover{border-color:var(--line)}
       <button type="button" data-tcat="conv" aria-pressed="false">mm / pouces</button>
     </nav>
     <div class="panel" id="tools" aria-label="Outils">
+    <div class="tgrp tone" data-tg="chiffrage" hidden>
+      <div class="sub">Le temps</div>
+      <p class="hint">Chiffrage en francs suisses : remplis de haut en bas, le prix se calcule tout seul. Tout reste dans ton téléphone.</p>
+      <div class="field"><label for="chfPrep">Préparation (minutes)</label><input id="chfPrep" type="number" inputmode="decimal" min="0" step="any" placeholder="ex. 30"></div>
+      <div id="chfLines"></div>
+      <p><button type="button" class="btn alt" id="chfAdd">+ Ajouter une opération</button></p>
+      <label class="chfck"><input type="checkbox" id="chfPause"><span>Ajouter 8 % (si tu as chronométré sans les pauses)</span></label>
+      <h3 class="sub">Le tarif à l'heure</h3>
+        <div class="field"><label for="chfCat">Qui travaille</label><select id="chfCat"><option value="0">Aide</option><option value="1">Aide-constructeur (AFP)</option><option value="2" selected>Constructeur métallique (CFC)</option><option value="3">Chef d'équipe</option><option value="4">Chef d'atelier et de montage</option><option value="5">Maître constructeur</option></select></div>
+        <div class="field"><label for="chfBase">Région</label><select id="chfBase"><option value="0">Campagne</option><option value="1" selected>Agglomération</option><option value="2">Ville</option></select></div>
+      <label class="chfck"><input type="checkbox" id="chfSup"><span>Supplément atelier ou véhicule : + 13 CHF/h</span></label>
+      <div class="field"><label for="chfTaux">Ton tarif (CHF/h, hors TVA)</label><input id="chfTaux" type="number" inputmode="decimal" min="0" step="any"></div>
+      <p class="hint" id="chfSrc">Case grise = tarif repère de la métallerie. Écris ton tarif pour le remplacer. Repères : <a href="https://www.metaltec-ekim.ch/content/pdf/Verrechnungsansaetze_2025_Produktion_Montage.pdf" target="_blank" rel="noopener">Metaltec Suisse, décembre 2025</a> (document en allemand). Ce sont des exemples : chaque entreprise calcule ses propres tarifs.</p>
+      <h3 class="sub">La matière</h3>
+      <div class="row2">
+        <div class="field"><label for="chfMat">Matière (CHF, hors TVA)</label><input id="chfMat" type="number" inputmode="decimal" min="0" step="any" placeholder="ex. 200"></div>
+        <div class="field"><label for="chfMaj">Marge sur la matière (%)</label><input id="chfMaj" type="number" inputmode="decimal" min="0" max="500" step="any" placeholder="0"></div>
+      </div>
+      <label class="chfck"><input type="checkbox" id="chfTva" checked><span>Ajouter la TVA 8,1 % (si tu la factures)</span></label>
+      <h3 class="sub">Le prix</h3>
+      <div id="chfOut" aria-live="polite"></div>
+      <h3 class="sub">Après le chantier</h3>
+      <div class="field"><label for="chfReel">Heures vraiment passées</label><input id="chfReel" type="number" inputmode="decimal" min="0" step="any" placeholder="ex. 4,5"></div>
+      <div id="chfApres" aria-live="polite"></div>
+      <p><button type="button" class="btn alt" id="chfReset">Tout effacer</button></p>
+    </div>
     <div class="tgrp tone" data-tg="onglet">
         <div class="sub">Onglet entre deux tubes</div>
         <div class="row2">
@@ -2165,7 +2207,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.5.6</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.6.0</span></p>
   <p class="histo"><a class="btn alt" href="historique.html">Historique du travail</a></p>
   <p class="createur">Créé par <b>Bryan-Carter Douglas</b>, chaudronnier soudeur</p>
 </div>
@@ -13837,6 +13879,98 @@ window.addEventListener('load', hubNom);
     if (t) showCat(t, { noScroll: true, noHash: true, hub: true });
     else if (modelById(h)) showCat('meubles', { noScroll: true, noHash: true });
   });
+})();
+</script>
+<script>
+/* ===================== Chiffrage en francs suisses (Outils d'atelier) =====================
+   Repères : tarifs de facturation de la construction métallique, Metaltec Suisse, décembre 2025,
+   en CHF de l'heure hors TVA. Lignes = P1 à P6 ; colonnes = base 1 (campagne), 2 (agglomération), 3 (ville).
+   Ces tarifs comprennent déjà salaires, charges, frais de l'entreprise et bénéfice (13,27 CHF/h). */
+(function () {
+  const box = el('chfLines'); if (!box) return;
+  const TARIF = [[126, 136, 147], [128, 138, 148], [130, 140, 151], [138, 149, 160], [143, 154, 166], [159, 172, 184]];
+  const SUP = 13, BENEF = 13.27, TVA = 0.081, KEY = 'lpb.chiffrage';
+  const IDS = ['chfPrep', 'chfCat', 'chfBase', 'chfTaux', 'chfMat', 'chfMaj', 'chfReel'], CK = ['chfPause', 'chfSup', 'chfTva'];
+  let seq = 0;
+  const lire = function (v) { const x = parseFloat(String(v).replace(',', '.')); return x > 0 && isFinite(x) ? x : 0; };
+  const chf = function (x) { return x.toLocaleString('fr-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace('.', ','); };
+  const duree = function (min) { const m = Math.round(min); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + ('0' + (m % 60)).slice(-2); };
+  function ligne(d) {
+    const n = ++seq, row = document.createElement('div');
+    row.className = 'chfl';
+    row.innerHTML = '<div class="field chft"><label for="chfT' + n + '">Opération</label><input id="chfT' + n + '" type="text" autocomplete="off" maxlength="60" data-k="t" placeholder="ex. poteaux à couper et souder"></div>' +
+      '<div class="field"><label for="chfQ' + n + '">Quantité</label><input id="chfQ' + n + '" type="number" inputmode="decimal" min="0" step="any" data-k="q" placeholder="1"></div>' +
+      '<div class="field"><label for="chfM' + n + '">Minutes chacun</label><input id="chfM' + n + '" type="number" inputmode="decimal" min="0" step="any" data-k="m" placeholder="ex. 15"></div>' +
+      '<button type="button" class="chfx" aria-label="Enlever cette ligne">✕</button>';
+    if (d) Array.prototype.forEach.call(row.querySelectorAll('input'), function (i) { i.value = d[i.getAttribute('data-k')] || ''; });
+    box.appendChild(row);
+  }
+  const lignes = function () {
+    return Array.prototype.map.call(box.querySelectorAll('.chfl'), function (row) {
+      const d = {}; Array.prototype.forEach.call(row.querySelectorAll('input'), function (i) { d[i.getAttribute('data-k')] = i.value; }); return d;
+    });
+  };
+  function garder() {
+    const st = { l: lignes() };
+    IDS.forEach(function (id) { st[id] = el(id).value; });
+    CK.forEach(function (id) { st[id] = el(id).checked; });
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* mémoire bloquée */ }
+  }
+  function calcul() {
+    const repere = TARIF[+el('chfCat').value][+el('chfBase').value] + (el('chfSup').checked ? SUP : 0);
+    el('chfTaux').placeholder = String(repere);
+    const sien = lire(el('chfTaux').value), taux = sien || repere;
+    let min = lire(el('chfPrep').value), manque = 0;
+    lignes().forEach(function (d) {
+      const m = lire(d.m), q = d.q === '' ? 1 : lire(d.q);
+      if (m) min += q * m; else if (d.t || d.q) manque++;
+    });
+    if (el('chfPause').checked) min *= 1.08;
+    const h = min / 60, travail = h * taux, matiere = lire(el('chfMat').value) * (1 + lire(el('chfMaj').value) / 100);
+    const ht = travail + matiere, tva = el('chfTva').checked ? ht * TVA : 0;
+    const oubli = manque ? '<p class="note" style="color:var(--accent)">Il manque les minutes sur ' + manque + ' ligne' + (manque > 1 ? 's' : '') + '.</p>' : '';
+    if (!(ht > 0)) el('chfOut').innerHTML = oubli + '<p class="note">Écris le temps d\'une opération pour voir le prix.</p>';
+    else {
+      const tuile = function (v, u, l) { return '<div class="tile"><div class="v">' + v + (u ? '<small>' + u + '</small>' : '') + '</div><div class="l">' + l + '</div></div>'; };
+      el('chfOut').innerHTML = oubli + '<div class="tiles">' + tuile(duree(min), '', 'Temps') + tuile(chf(travail), 'CHF', 'Travail') + tuile(chf(matiere), 'CHF', 'Matière') + '</div>' +
+        '<div class="chfprix"><span>Prix pour le client</span><b>' + chf(ht + tva) + ' CHF</b><small>' + (tva ? 'TVA comprise (' + chf(tva) + ' CHF) · ' + chf(ht) + ' CHF sans TVA' : 'sans TVA') + '</small></div>' +
+        (h > 0 ? '<p class="note">Travail : ' + duree(min) + ' × ' + chf(taux) + ' CHF de l\'heure (' + (sien ? 'ton tarif' : 'tarif repère') + ').</p>' : '') +
+        (h > 0 && !sien ? '<p class="note">Bénéfice compris dans ce tarif repère : environ <b>' + chf(h * BENEF) + ' CHF</b>. Si ton entreprise a les mêmes frais que l\'entreprise modèle, ne baisse pas ton prix de plus que ça.</p>' : '');
+    }
+    const reel = lire(el('chfReel').value);
+    let ap = '<p class="note">Écris ici le temps réel : tu verras si tu avais assez compté.</p>';
+    if (reel && h > 0) {
+      const d = reel - h;
+      if (d > 1 / 60) ap = '<p class="note" style="color:var(--ink)">Tu as passé <b>' + duree(d * 60) + ' de plus</b> que prévu : ' + chf(d * taux) + ' CHF de travail en plus (perdus si ton prix était fixe). La prochaine fois, compte ' + Math.ceil((reel / h - 1) * 100 - 1e-6) + ' % de temps en plus.</p>';
+      else if (d < -1 / 60) ap = '<p class="note" style="color:var(--ink)">Tu as passé <b>' + duree(-d * 60) + ' de moins</b> que prévu : bien compté.</p>';
+      else ap = '<p class="note" style="color:var(--ink)">Pile dans les temps.</p>';
+    } else if (reel) ap = '<p class="note">Remplis d\'abord le temps prévu, en haut.</p>';
+    el('chfApres').innerHTML = ap;
+  }
+  function charger() {
+    let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { st = {}; }
+    IDS.forEach(function (id) { if (typeof st[id] === 'string' && st[id] !== '') el(id).value = st[id]; });
+    CK.forEach(function (id) { if (typeof st[id] === 'boolean') el(id).checked = st[id]; });
+    const l = Array.isArray(st.l) && st.l.length ? st.l.slice(0, 60) : [null];
+    l.forEach(ligne);
+  }
+  const grp = box.closest('.tgrp');
+  ['input', 'change'].forEach(function (ev) { grp.addEventListener(ev, function () { calcul(); garder(); }); });
+  el('chfAdd').addEventListener('click', function () { if (box.children.length < 60) { ligne(); calcul(); garder(); box.lastChild.querySelector('input').focus(); } });
+  box.addEventListener('click', function (ev) {
+    const b = ev.target.closest('.chfx'); if (!b) return;
+    b.parentNode.remove(); if (!box.children.length) ligne();
+    calcul(); garder();
+  });
+  let sur = 0;   // « Tout effacer » demande deux appuis, pour ne rien perdre par erreur
+  el('chfReset').addEventListener('click', function () {
+    const b = this;
+    if (!sur) { b.textContent = 'Appuie encore pour effacer'; sur = setTimeout(function () { sur = 0; b.textContent = 'Tout effacer'; }, 4000); return; }
+    clearTimeout(sur); sur = 0; b.textContent = 'Tout effacer';
+    ['chfPrep', 'chfTaux', 'chfMat', 'chfMaj', 'chfReel'].forEach(function (id) { el(id).value = ''; });   // qui, région, TVA : gardés
+    el('chfPause').checked = false; box.innerHTML = ''; ligne(); calcul(); garder();
+  });
+  charger(); calcul();
 })();
 </script>
 <script>/*DW-JS-START*/
