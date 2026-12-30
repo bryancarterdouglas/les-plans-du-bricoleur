@@ -599,6 +599,10 @@ details.adv[open]>summary::before{content:"–"}
 details.adv[open]{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
 details.adv>.in{padding:2px 14px 4px}
 details.fold{margin-top:22px}
+#priceOut td.pays,#priceOut th{white-space:nowrap}
+#priceOut td.pfour{white-space:normal;min-width:130px}
+#priceOut .pdet{display:block;font-size:.82em;opacity:.75;line-height:1.35}
+@media (max-width:600px){#priceOut .pbarc{display:none}#priceOut th,#priceOut td{padding-left:4px;padding-right:4px}#priceOut th{white-space:normal}}
 details.fold>summary{cursor:pointer;list-style:none;font:400 26px var(--font-display);letter-spacing:.04em;text-transform:uppercase}
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary::before{content:"+";display:inline-block;width:1.1em;color:var(--accent)}
@@ -2120,7 +2124,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.5.2</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.5.3</span></p>
   <p class="histo"><a class="btn alt" href="historique.html">Historique du travail</a></p>
   <p class="createur">Créé par <b>Bryan-Carter Douglas</b>, chaudronnier soudeur</p>
 </div>
@@ -4256,49 +4260,78 @@ const NORMS = {
     role: 'Partie 1 : conditions de livraison. Partie 2 : tolérances, dimensions et caractéristiques de section. Demande à ton fournisseur des tubes conformes.' }
 };
 
-// Relevés de prix : 15 novembre 2026, sites des fournisseurs, prix publics. Les prix changent : à vérifier avant d'acheter.
+// Relevés de prix : 15 novembre 2026 (30 décembre pour les lignes datées), sites des fournisseurs, prix publics. Monnaies converties au cours BCE du 16/12/2026. Les prix changent : à vérifier avant d'acheter.
 const PRICE_DATE = '15 novembre 2026';
 const PRICES = {
-  tube: { unit: '€/m', note: 'Prix au mètre ramenés depuis la longueur vendue. Sauf mention contraire, TTC (TVA du pays comprise). Le cas échéant, la coupe à la longueur est indiquée.',
+  tube: { unit: '€/m', moyenne: true, note: 'Prix au mètre ramenés depuis la longueur vendue. Sauf mention contraire, TTC (TVA du pays comprise). Le cas échéant, la coupe à la longueur est indiquée. Les prix en zł, en £ et en CHF sont convertis au cours de la Banque centrale européenne du 16 décembre 2026.',
     rows: [
-      { c: 'Allemagne', s: 'Metallshopper', p: 'Acier laminé à froid, coupe sur mesure et angles de scie au choix', v: 9.24, url: 'https://metallshopper.de/stahlrohr-vierkant-40x40x3' },
-      { c: 'Allemagne', s: 'Metallshopper', p: 'Acier noir (laminé à chaud), coupe sur mesure', v: 11.59, url: 'https://metallshopper.de/Stahlrohr-vierkant-schwarz-40x40x3' },
+      { c: 'Pologne', s: 'BAT', p: '15,90 zł le mètre (1 € = 4,47 zł) (30/12)', v: 3.56, url: 'https://bat.pl/Profil-40-x-40-x-3-mm/pr40403-xx' },
+      { c: 'Pologne', s: 'Hutniczy', p: '20,05 zł le mètre en longueur du commerce (1 € = 4,47 zł) (30/12)', v: 4.49, url: 'https://hutniczy.pl/ksztaltowniki-profile-zamkniete/kwadratowe/ksztaltownik-40x40x30-mm-s235-mb/' },
+      { c: 'Espagne', s: 'Incafe 2000', p: 'Barre de 6 m à 35,48 € (30/12)', v: 5.91, url: 'https://www.incafe2000.com/Esp/p/tubo_cuadrado_40x40x3' },
+      { c: 'Espagne', s: 'Leroy Merlin (vendeur Hierros Díaz)', p: '6 m en 3 barres de 2 m à 41,13 €, en ligne (30/12)', v: 6.86, url: 'https://www.leroymerlin.es/productos/ferreteria-y-seguridad/perfiles-pletinas-chapas-y-rejillas/perfiles/perfil-acero/perfiles-tubulares-cuadrados-de-hierro-p.html' },
+      { c: 'Italie', s: 'Longhi', p: '6 m en 3 barres de 2 m à 40,46 € (30/12)', v: 6.74, url: 'https://www.longhisrl.com/shop/tubolari-quadri/178-tubolare-ferro-40x40x3-mm-quadro-barra-profilo-3-pezzi-da-2-metri.html' },
+      { c: 'Royaume-Uni', s: 'The Metal Store', p: 'Barre de 6 m à 90 £ (1 € = 0,839 £) (30/12)', v: 17.88, url: 'https://www.themetalstore.co.uk/products/6-metre-lengths-box-section-3mm' },
+      { c: 'Allemagne', s: 'Metallshopper', p: 'À partir de : acier laminé à froid, coupe sur mesure et angles de scie au choix', v: 9.24, url: 'https://metallshopper.de/stahlrohr-vierkant-40x40x3' },
+      { c: 'Allemagne', s: 'Metallshopper', p: 'À partir de : acier noir (laminé à chaud), coupe sur mesure', v: 11.59, url: 'https://metallshopper.de/Stahlrohr-vierkant-schwarz-40x40x3' },
+      { c: 'Suisse', s: 'Engel', p: 'Tarif catalogue 11,25 CHF le mètre HT (de 1 à 99 m, barre de 6 m), TVA 8,1 % ajoutée ; tarif peut-être ancien (1 € = 0,93 CHF) (30/12)', v: 13.04, url: 'https://shop.engel.ch/product/94.3125' },
       { c: 'France', s: 'Cap Métal (Milhaud)', p: 'Barre de 6 m à 60,90 €', v: 10.15, url: 'https://www.cap-metal.fr/fr/catalog-3/acier/tube-carre' },
       { c: 'France', s: 'Castorama (Comment Fer)', p: 'Longueur 3 m à 41,66 €', v: 13.89, url: 'https://www.castorama.fr/vb/tube-carre-acier' },
       { c: 'France', s: 'Leroy Merlin (vendeur LeMétal)', p: 'Longueur 2,50 m à 38 €', v: 15.20, url: 'https://www.leroymerlin.fr/produits/quincaillerie/quincaillerie-du-meuble/charniere-fiche-et-paumelle/paumelle-de-porte-paumelle-de-meuble/tube-carre-40-p.html' },
-      { c: 'France', s: 'Acier Détail Découpe', p: 'Acier E24 laminé, prix au mètre (taxe non précisée)', v: 15.60, url: 'https://www.acier-detail-decoupe.fr/collections/tube-acier' }
+      { c: 'France', s: 'Acier Détail Découpe', p: 'Acier E24 laminé, prix au mètre (taxe non précisée)', v: 15.60, hors: true, url: 'https://www.acier-detail-decoupe.fr/collections/tube-acier' }
     ],
     other: [
-      'Espagne, Obramat : seulement le 40×40×1,5 mm (3,64 €/m en 6 m), trop fin pour du mobilier chargé.',
-      'Suisse, Hornbach : tube alu 40×40×2 à 27,25 CHF/m ; pas de tube acier carré 40×40×3 trouvé. Dubat SA (Villars-Sainte-Croix) : prix sur demande.',
+      'Suisse : Dubat SA (Villars-Sainte-Croix) donne ses prix sur demande ; chez Hornbach, seulement du tube alu 40×40×2 (27,25 CHF/m).',
       'Pays-Bas, Hornbach : tube alu 40×40×2 à 19,98 €/m ; les grossistes de tube EN 10219 (Ehorst, Van Leeuwen) affichent leurs prix après connexion.',
       'Belgique / Luxembourg, Mecafluid : catalogue pro HT (21 %), je n\'ai pas le 40×40×3.',
-      'Italie, Marcegaglia : liste de prix du fabricant en €/100 m, départ usine.'
+      'Autriche et Portugal : pas encore de prix utilisable pour le 40×40×3.'
     ] },
-  ctp: { unit: '€/m²', note: 'Seule la France est relevée pour l\'instant. Prix TTC. Panneaux entiers (244 × 122 cm) ou découpe sur mesure.',
+  ctp: { unit: '€/m²', note: 'Prix TTC, en panneaux entiers ou en découpe sur mesure. Les bois diffèrent (pin, multiplex) : compare à qualité égale. Les lignes « pas 18 » sont là pour information. Les prix en CHF sont convertis au cours de la Banque centrale européenne du 16 décembre 2026.',
     rows: [
+      { c: 'Allemagne', s: 'Hornbach', p: 'Contreplaqué pin maritime 18 mm, 250 × 125 cm (94 € la pièce) (30/12)', v: 30.08, url: 'https://www.hornbach.de/shop/Sperrholz-Seekiefer-II-III-18x1250x2500-mm/5194467/artikel.html' },
+      { c: 'Autriche', s: 'Hornbach', p: 'Multiplex 18 mm, 250 × 122 cm (137,10 € la pièce) (30/12)', v: 44.95, url: 'https://www.hornbach.at/conf/multiplexplatte-platte-unbehandelt-holz-2500-x-1220-x-18-mm/10578443/' },
+      { c: 'Espagne', s: 'Obramat', p: 'Contreplaqué pin 15 mm (pas 18), 244 × 122 cm (54 € la pièce) (30/12)', v: 18.12, hors: true, url: 'https://www.obramat.es/productos/tablero-contrachapado-de-pino-fenolico-244x122x1-5cm-25150651.html' },
+      { c: 'Suisse', s: 'Hornbach', p: 'Contreplaqué bouleau filmé 18 mm, 250 × 125 cm (160 CHF la pièce, 1 € = 0,93 CHF) (30/12)', v: 54.90, url: 'https://www.hornbach.ch/de/conf/premium-siebdrucksperrholz-sieb-film-2500-x-1250-x-18-mm-zuschnitt-online-reservierbar/12052568/' },
+      { c: 'Suisse', s: 'Jumbo', p: 'Contreplaqué sapin rouge II/III 18 mm, 64,95 CHF le m² (1 € = 0,93 CHF) (30/12)', v: 69.64, url: 'https://www.jumbo.ch/fr/construction-renovation/bois/panneaux-de-bois--decoupe-du-bois/panneaux-en-bois-massif/contreplaque/contreplaque-epicea-18-mm/p/3469106' },
       { c: 'France', s: 'Brico Dépôt', p: 'Contreplaqué 18 mm, 244 × 122 cm (112,50 € la pièce)', v: 37.79, url: 'https://www.bricodepot.fr/p/3663602840565/panneau-contreplaque-l-244-x-l-122-cm-x-ep-18-mm' },
-      { c: 'France', s: 'Leroy Merlin', p: 'Contreplaqué 15 mm (pas 18), découpe sur mesure', v: 39.90, url: 'https://www.leroymerlin.fr/produits/panneau-contreplaque-ordinaire-ep-15-mm-decoupe-sur-mesure-67392850.html' }
-    ], other: ['Autres pays : pas encore relevé.'] },
-  slides: { unit: '€ la paire', note: 'Seule la France est relevée pour l\'instant. Prix TTC. Les charges et longueurs varient : compare à capacité égale.',
+      { c: 'France', s: 'Leroy Merlin', p: 'Contreplaqué 15 mm (pas 18), découpe sur mesure', v: 39.90, hors: true, url: 'https://www.leroymerlin.fr/produits/panneau-contreplaque-ordinaire-ep-15-mm-decoupe-sur-mesure-67392850.html' }
+    ], other: ['Les autres pays : pas encore relevés.'] },
+  slides: { unit: '€ la paire', note: 'Prix TTC. Les charges, longueurs et marques varient : compare à capacité et qualité égales. Les prix en CHF sont convertis au cours de la Banque centrale européenne du 16 décembre 2026.',
     rows: [
+      { c: 'Suisse', s: 'Hornbach (Hettich)', p: '550 mm, 45 kg, sortie totale, 2 pièces à 47,95 CHF (1 € = 0,93 CHF) (30/12)', v: 51.42, url: 'https://www.hornbach.ch/de/p/hettich-schubladenschiene-vollauszug-550-mm-chromatiert-9118110-2-stueck/8675863/' },
+      { c: 'Allemagne', s: 'RS (Accuride)', p: '600 mm, 50 kg, sortie totale, fermeture automatique (30/12)', v: 61.61, url: 'https://de.rs-online.com/web/p/schubladenschienen/6664782' },
       { c: 'France', s: 'Leroy Merlin (vendeur Dentroilmobile)', p: '600 mm, 50 kg, sortie totale', v: 13.90, url: 'https://www.leroymerlin.fr/produits/600mm-paire-de-coulisses-pour-tiroir-a-billes-h-45mm-sortie-totale-avec-fermeture-standard-guides-rails-coulissants-portee-50kg-84639744.html' },
       { c: 'France', s: 'Bricozor (Accuride)', p: '45 kg, sortie totale, à partir de', v: 42.40, url: 'https://www.bricozor.com/coulisses-billes-telescopiques-3832do-tiroirs-montage-lateral-charge-45-kg-sortie-totale-accuride.html' }
-    ], other: ['Autres pays : pas encore relevé.'] }
+    ], other: ['Les autres pays : pas encore relevés.'] }
 };
 
+// Moyenne des prix relevés, pays par pays (sans les lignes dont la taxe n'est pas précisée)
+function moyennePays(rows, unit) {
+  const t = {};
+  rows.forEach(function (r) {
+    if (r.hors) return;
+    if (!t[r.c]) t[r.c] = { somme: 0, n: 0 };
+    t[r.c].somme += r.v; t[r.c].n += 1;
+  });
+  const liste = Object.keys(t).map(function (c) { return { c: c, m: t[c].somme / t[c].n, n: t[c].n }; }).sort(function (a, b) { return a.m - b.m; });
+  return '<div class="sub">Moyenne par pays</div><div class="tablewrap"><table><thead><tr><th>Pays</th><th class="n">' + unit + '</th><th class="n">Prix relevés</th></tr></thead><tbody>' +
+    liste.map(function (l) { return '<tr><td>' + l.c + '</td><td class="n">' + l.m.toFixed(2).replace('.', ',') + '</td><td class="n">' + l.n + '</td></tr>'; }).join('') +
+    '</tbody></table></div><p class="note">C\'est la moyenne des seuls prix trouvés, pas un prix officiel du pays. Avec 1 ou 2 prix, ce n\'est qu\'un ordre d\'idée. Les prix dont la taxe n\'est pas précisée ne comptent pas.</p>';
+}
 function renderPrices() {
   const key = el('priceItem').value, d = PRICES[key];
   const rows = d.rows.slice().sort(function (a, b) { return a.v - b.v; });
-  const max = Math.max.apply(null, rows.map(function (r) { return r.v; })), min = rows[0].v;
-  let h = '<div class="tablewrap"><table><thead><tr><th>Pays</th><th>Fournisseur</th><th>Détail</th><th class="n">' + d.unit + '</th><th></th></tr></thead><tbody>' +
-    rows.map(function (r, n) {
-      return '<tr><td>' + r.c + '</td><td><a href="' + r.url + '" target="_blank" rel="noopener">' + r.s + '</a></td><td style="white-space:normal">' + r.p + '</td><td class="n' + (n === 0 ? ' cheap' : '') + '">' + r.v.toFixed(2).replace('.', ',') + '</td><td><div class="ptrack"><div class="pbar" style="width:' + Math.max(2, r.v / max * 100).toFixed(0) + '%"></div></div></td></tr>';
+  const max = Math.max.apply(null, rows.map(function (r) { return r.v; }));
+  const comparables = rows.filter(function (r) { return !r.hors; });
+  const min = comparables[0].v, haut = comparables[comparables.length - 1].v;
+  let h = '<div class="tablewrap"><table><thead><tr><th>Pays</th><th>Fournisseur et détail</th><th class="n">' + d.unit + '</th><th class="pbarc"></th></tr></thead><tbody>' +
+    rows.map(function (r) {
+      return '<tr><td class="pays">' + r.c + '</td><td class="pfour"><a href="' + r.url + '" target="_blank" rel="noopener">' + r.s + '</a><span class="pdet">' + r.p + '</span></td><td class="n' + (r === comparables[0] ? ' cheap' : '') + '">' + r.v.toFixed(2).replace('.', ',') + '</td><td class="pbarc"><div class="ptrack"><div class="pbar" style="width:' + Math.max(2, r.v / max * 100).toFixed(0) + '%"></div></div></td></tr>';
     }).join('') + '</tbody></table></div>';
   const countries = {};
-  rows.forEach(function (r) { countries[r.c] = true; });
-  if (rows.length > 1) h += '<p class="note">Écart entre le moins cher et le plus cher : ' + fmt(max / min, 1) + ' fois. ' + Object.keys(countries).length + ' pays comparé' + (Object.keys(countries).length > 1 ? 's' : '') + '.</p>';
-  h += '<p class="note">' + d.note + ' Relevé du ' + PRICE_DATE + '. Les prix changent et les frais de port ne sont pas inclus : vérifie sur le site du fournisseur avant de commander.</p>';
+  comparables.forEach(function (r) { countries[r.c] = true; });
+  if (comparables.length > 1) h += '<p class="note">Écart entre le moins cher et le plus cher : ' + fmt(haut / min, 1) + ' fois. ' + Object.keys(countries).length + ' pays comparé' + (Object.keys(countries).length > 1 ? 's' : '') + '.</p>';
+  h += '<p class="note">' + d.note + ' Relevé du ' + PRICE_DATE + ', sauf date entre parenthèses sur la ligne. Les prix changent et les frais de port ne sont pas inclus : vérifie sur le site du fournisseur avant de commander.</p>';
+  if (d.moyenne) h += moyennePays(rows, d.unit);
   if (d.other.length) h += '<div class="sub">Non comparable ou pas de prix utilisable</div><ul class="clean">' + d.other.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
   el('priceOut').innerHTML = h;
 }
