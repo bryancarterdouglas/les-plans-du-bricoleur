@@ -1521,7 +1521,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
     <div id="gcSidesRow"><div id="gcSidesList"></div>
       <div class="row2" id="gcCornF"><div class="field"><label for="gcCorn">Poteaux dans les angles</label><select id="gcCorn"><option value="0" selected>Un poteau dans l'angle</option><option value="1">Deux poteaux écartés de l'angle</option></select></div><div class="field" id="gcCornDF"><label for="gcCornD">Écart depuis le point d'angle (mm)</label><input id="gcCornD" type="number" inputmode="decimal" value="120" step="10" min="50" max="1500"></div></div>
       <div class="dwacts" style="margin-top:4px"><button type="button" id="gcSideAdd">+ Ajouter un côté</button> <button type="button" id="gcSideDel">Retirer le dernier côté</button></div>
-      <p class="hint">Ajoute des côtés pour un garde-corps qui tourne. Chaque côté se mesure sur l'axe des poteaux, d'un angle à l'autre ; au bout libre, jusqu'à l'extérieur du dernier poteau. Le virage dit de combien on tourne vers la gauche, la dalle à gauche : 0° = tout droit, 45° = pan coupé, 90° = angle droit, 270° = angle droit vers la droite.</p></div>
+      <p class="hint">Ajoute des côtés pour un garde-corps qui tourne. Chaque côté se mesure sur l'axe des poteaux, d'un angle à l'autre ; au bout libre, jusqu'à l'extérieur du dernier poteau (la main courante dépasse ensuite de la longueur réglée à l'étape 03). Le virage dit de combien on tourne vers la gauche, la dalle à gauche : 0° = tout droit, 45° = pan coupé, 90° = angle droit, 270° = angle droit vers la droite.</p></div>
     </div>
     <div id="kEs" hidden>
         <p class="hint" style="margin-top:0">Le garde-corps suit la pente, parallèle à la ligne des nez de marche. Il reprend la norme, le remplissage, la matière, les 4 profils et le support de main courante de l'étape 03, la platine de l'étape 04 et l'usage de l'étape 05. Pour le garde-corps du palier, fais un projet « Droit ».</p>
@@ -1553,7 +1553,8 @@ button.hubc:disabled:hover{border-color:var(--line)}
       <div class="field"><label for="gcGap">Vide maximal (mm)</label><input id="gcGap" type="number" inputmode="decimal" value="110" step="1"></div>
     </div>
     <div id="gcEls"></div>
-    <div class="row2"><div class="field"><label for="gcTop">Haut des poteaux, sous la main courante</label><select id="gcTop"><option value="gl" selected>Soudé directement (gueule de loup sur main courante ronde)</option><option value="sup">Support : bouchon + fer rond + platine cintrée, 2 rivets pop</option></select></div></div>
+    <div class="row2"><div class="field"><label for="gcTop">Haut des poteaux, sous la main courante</label><select id="gcTop"><option value="gl" selected>Soudé directement (gueule de loup sur main courante ronde)</option><option value="sup">Support : bouchon + fer rond + platine cintrée, 2 rivets pop</option></select></div><div class="field" id="gcDepF"><label for="gcDep">Main courante : dépassement au bout libre (mm)</label><input id="gcDep" type="number" inputmode="decimal" value="50" step="10" min="0" max="300"></div></div>
+    <p class="hint" id="gcDepH" style="margin-top:0">La main courante dépasse le dernier poteau de cette longueur (mesurée dessous), fermée par un bouchon du commerce à taper au maillet. 0 = à ras.</p>
     <div id="gcSupF">
       <div class="row3">
         <div class="field"><label for="gcSupD">Fer rond : diamètre (mm)</label><input id="gcSupD" type="number" inputmode="decimal" value="16" step="1" min="8"></div>
@@ -2164,7 +2165,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.5.5</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.5.6</span></p>
   <p class="histo"><a class="btn alt" href="historique.html">Historique du travail</a></p>
   <p class="createur">Créé par <b>Bryan-Carter Douglas</b>, chaudronnier soudeur</p>
 </div>
@@ -2176,7 +2177,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
   const LIBRE = /^(cvMm|cvIn)$/;   // convertisseur : négatif permis. « Dessin » est exclu en entier (coordonnées et angles libres)
   const MAXI = [
     [/^(lg|fr|gcPost|gcRail|gcBar|gcLow)[AB]$/, 300], [/^(lg|fr|gcPost|gcRail|gcBar|gcLow)T$/, 30],
-    [/^(gcPlW|gcPlH|gcPlHx|gcPlHy)$/, 1000], [/^(gcPlE|plE)$/, 50], [/^(gcPlD|gcPlT)$/, 100], [/^gcSupW$/, 200], [/^gcSupL$/, 400], [/^gcSupT$/, 20], [/^gcSupH$/, 500], [/^gcSupD$/, 60], [/^gcSupR$/, 10],
+    [/^(gcPlW|gcPlH|gcPlHx|gcPlHy)$/, 1000], [/^(gcPlE|plE)$/, 50], [/^(gcPlD|gcPlT)$/, 100], [/^gcSupW$/, 200], [/^gcSupL$/, 400], [/^gcSupT$/, 20], [/^gcSupH$/, 500], [/^gcSupD$/, 60], [/^gcSupR$/, 10], [/^gcDep$/, 300],
     [/^(gcL|gcSL\d+|mcB\d+|mcH\d+|mcD\d+)$/, 100000], [/^gcGap$/, 2000], [/^(mcFin|mcJeu|esLowGap|csLowGap|esFinM|csFinM)$/, 500],
     [/^(esm|csm)F[bhm]$/, 500], [/^(esm|csm)N$|^(esN|csN|csmTour)$/, 100], [/^csPhi$/, 90], [/^csmTour$/, 60],
     [/^(gcSpan|esSpan|csSpan)$/, 20000], [/^gcH$/, 10000],
@@ -9668,7 +9669,10 @@ window.addEventListener('afterprint', function () {
     const enInox = function (mk) { return /inox/i.test(MATS[mk][0]) ? ' inox' : ''; };
     const achatRivet = function (S, n, R) { return ligne('Rivets pop Ø' + d2(S.rv) + enInox(R.mk), 'rivet Ø' + d2(S.rv) + enInox(R.mk), 'la pièce', n); };
     const achatCoude = function (R, arc, n) { return ligne('Coude à souder ' + arc + '°, Ø' + d2(R.p) + ' × ' + d2(R.t || 2) + ' mm' + metalTxt(R.mk), 'coude ' + arc + ' Ø' + d2(R.p) + mkCle(R.mk), 'la pièce', n); };
-    const achatEmbout = function (R, n) { return ligne('Bouchons de main courante, ' + (R.round ? 'tube rond Ø' + d2(R.p) : d2(R.p) + ' × ' + d2(R.q)) + ' mm', 'embout ' + (R.round ? 'Ø' + d2(R.p) : d2(R.p) + '×' + d2(R.q)) + mkCle(R.mk), 'la pièce', n); };
+    /* main courante : longueur qui dépasse le poteau à un bout libre (mesurée sous le tube) */
+    const depMC = function () { const v = num('gcDep'); return isFinite(v) ? Math.min(300, Math.max(0, v)) : 50; };
+    const depTxt = function (o, n) { return !n ? '' : (o > 0 ? 'dépasse le poteau de ' + n0(o) + ' mm' : 'à ras du poteau') + (n > 1 ? ' à chaque bout' : ' au bout libre'); };
+    const achatEmbout = function (R, n) { return ligne('Bouchons de main courante à taper au maillet, ' + (R.round ? 'tube rond Ø' + d2(R.p) : d2(R.p) + ' × ' + d2(R.q)) + ' mm', 'embout ' + (R.round ? 'Ø' + d2(R.p) : d2(R.p) + '×' + d2(R.q)) + mkCle(R.mk), 'la pièce', n); };
     const achatPlatine = function (w, h, t, pl, n, mk) { const nh = HOLES[pl.N].length; return ligne('Platines de poteau ' + n0(w) + ' × ' + n0(h) + ' × ' + d2(t) + ', ' + nh + ' trous Ø' + d2(pl.D) + metalTxt(mk), 'platine ' + n0(Math.min(w, h)) + '×' + n0(Math.max(w, h)) + '×' + d2(t) + ' ' + nh + mkCle(mk), 'la pièce', n); };
     const achatBouchon = function (a, b, t, n, mk) { return ligne('Bouchons du haut des poteaux ' + n0(a) + ' × ' + n0(b) + ' × ' + d2(t) + metalTxt(mk), 'bouchon ' + n0(a) + '×' + n0(b) + '×' + d2(t) + mkCle(mk), 'la pièce', n); };
     const achatSupport = function (l, w, t, R, n) { return ligne('Platines sous la main courante ' + n0(l) + ' × ' + n0(w) + ' × ' + d2(t) + (R.round ? ', à cintrer' : '') + metalTxt(R.mk), 'platine support ' + n0(l) + '×' + n0(w) + '×' + d2(t) + mkCle(R.mk), 'la pièce', n); };
@@ -9932,17 +9936,19 @@ window.addEventListener('afterprint', function () {
       /* chaque angle : tout droit (aboutée), coude du commerce (tube rond, virage de 90° au plus), ou onglet */
       cinfo.forEach(function (k) { k.kind = k.phi < 0.5 ? 'droit' : (rElb && (k.phi <= 90.5 || (k.off && k.phi <= 150.5))) ? 'coude' : 'onglet'; k.arc = k.kind === 'coude' ? (k.phi <= 90.5 ? (Math.abs(k.phi - 45) < 0.6 ? 45 : 90) : 180) : 0; k.T = k.kind === 'coude' ? rElb * k.t : 0; k.ext = k.kind === 'onglet' ? rail.q / 2 * k.t : 0; });
       const useElb = cinfo.some(function (k) { return k.kind === 'coude'; });
+      const dep = posed ? 0 : depMC(), nLibres = posed || closed ? 0 : 2;
       if (posed) push('Main courante entre poteaux', rail, 1, c);
       else {
         const endTxt = function (k) { return !k ? '' : k.kind === 'droit' ? 'coupe droite aboutée' : k.kind === 'coude' ? 'coupe droite au coude' : 'onglet à ' + f1(k.phi / 2) + '°'; };
         byLen(sides.map(function (sd) {
-          const ends = [sd.k0, sd.k1].filter(Boolean);
-          if (!ends.length) return { len: sd.L, qty: 1 };
-          const len = sd.L - ends.reduce(function (t, k) { return t + k.T; }, 0) + ends.reduce(function (t, k) { return t + k.ext; }, 0);
+          const ends = [sd.k0, sd.k1].filter(Boolean), libres = 2 - ends.length, dt = depTxt(dep, libres);
+          if (!ends.length) return { len: sd.L + 2 * dep, qty: 1, tag: dt };
+          const len = sd.L - ends.reduce(function (t, k) { return t + k.T; }, 0) + ends.reduce(function (t, k) { return t + k.ext; }, 0) + libres * dep;
           const miter = ends.some(function (k) { return k.kind === 'onglet'; });
-          const tag = [endTxt(sd.k0), endTxt(sd.k1)].filter(Boolean).join(' / ');
+          const tag = [endTxt(sd.k0), endTxt(sd.k1)].filter(Boolean).join(' / ') + (dt ? ', ' + dt : '');
           return { len: len, qty: 1, tag: tag, cut: miter ? { a1: sd.k0 && sd.k0.kind === 'onglet' ? sd.k0.phi / 2 : 0, a2: sd.k1 && sd.k1.kind === 'onglet' ? sd.k1.phi / 2 : 0, Lmin: len - 2 * ends.reduce(function (t, k) { return t + k.ext; }, 0) } : null };
         })).forEach(function (g) { push('Main courante', rail, g.qty, g.len, g.tag ? g.tag + (g.cut ? ', longueur à l\'extérieur de l\'angle' : '') : '', g.cut); });
+        if (nLibres && rail.tube) acc.push({ name: 'Bouchons de main courante à taper au maillet', det: rail.label, qty: nLibres, kg: 0, achat: [achatEmbout(rail, nLibres)] });
         const el2 = {};
         cinfo.forEach(function (k) { if (k.kind !== 'coude') return; const std = Math.abs(k.phi - 90) < 0.6 ? '90' : Math.abs(k.phi - 45) < 0.6 ? '45' : 'cut'; const key = std === 'cut' ? 'cut' + k.arc + '_' + Math.round(k.phi) : std; (el2[key] = el2[key] || { std: std, phi: k.phi, arc: k.arc, n: 0 }).n++; });
         Object.keys(el2).forEach(function (key) {
@@ -10022,7 +10028,7 @@ window.addEventListener('afterprint', function () {
         g.lens.sort(function (a, b) { return b - a; }).forEach(function (l) { const b = bins.find(function (x) { return x + l + KERF <= BAR + KERF + 1e-9; }); if (b === undefined) bins.push(l + KERF); else bins[bins.indexOf(b)] = b + l + KERF; });
         return { name: g.pr.label + (g.pr.mk !== genK ? ' · ' + g.pr.m[0] : (Object.keys(used).length > 1 ? ' · ' + g.pr.m[0] : '')), bars: bins.length, join: g.join, prof: g.pr.label, mk: g.pr.mk };
       });
-      const res = { pliFace: pliFace && !posed && ph > 0, supOn: supOn, SUP: SUP, zPost: zPost, cornOn: cornOn, cornD: cornD, shape: shape, closed: closed, pts: pts, cinfo: cinfo, Ls: Ls, sides: sides, postX: postX, postAt: postAt, mods: mods, plSide: plSide, corners: corners, rElb: rElb, useElb: useElb, acc: acc, gls: gls, norm: el('gcNorm').value, vide: vide, posed: posed, L: L, H: H, fl: fl, fillK: fillK, genK: genK, gen: gen, post: post, rail: rail, br: br, low: low, ph: ph, pt: pt, nP: nP, s: s, c: c, nS: nS, zTop: zTop, zLow: zLow, nb: nb, gReal: gReal, mL: mL, gV: gV, gmax: gmax, rows: rows, total: tot, usedK: Object.keys(used), buy: buy, needFl: needFl, fix: fix, chant: chant, drop: drop, plW: plW, plH: plH, plT: plT, plHx: plHx, plHy: plHy, plN: plN, plD: plD, plPos: plPos, plZ: plZ, zBot: zBot, holesBad: holesBad, flRaw: flRaw };
+      const res = { dep: dep, nLibres: nLibres, pliFace: pliFace && !posed && ph > 0, supOn: supOn, SUP: SUP, zPost: zPost, cornOn: cornOn, cornD: cornD, shape: shape, closed: closed, pts: pts, cinfo: cinfo, Ls: Ls, sides: sides, postX: postX, postAt: postAt, mods: mods, plSide: plSide, corners: corners, rElb: rElb, useElb: useElb, acc: acc, gls: gls, norm: el('gcNorm').value, vide: vide, posed: posed, L: L, H: H, fl: fl, fillK: fillK, genK: genK, gen: gen, post: post, rail: rail, br: br, low: low, ph: ph, pt: pt, nP: nP, s: s, c: c, nS: nS, zTop: zTop, zLow: zLow, nb: nb, gReal: gReal, mL: mL, gV: gV, gmax: gmax, rows: rows, total: tot, usedK: Object.keys(used), buy: buy, needFl: needFl, fix: fix, chant: chant, drop: drop, plW: plW, plH: plH, plT: plT, plHx: plHx, plHy: plHy, plN: plN, plD: plD, plPos: plPos, plZ: plZ, zBot: zBot, holesBad: holesBad, flRaw: flRaw };
       res.load = loadCalc(res, tot);
       return res;
     }
@@ -10252,6 +10258,17 @@ window.addEventListener('afterprint', function () {
       if (Math.abs(b[2] - a[2]) > Math.abs(b[0] - a[0])) sc.box([a[0] - prof.p / 2, a[1] - prof.q / 2, Math.min(a[2], b[2])], [a[0] + prof.p / 2, a[1] + prof.q / 2, Math.max(a[2], b[2])], hue, sat);
       else sc.box([Math.min(a[0], b[0]), a[1] - prof.q / 2, a[2] - prof.p / 2], [Math.max(a[0], b[0]), a[1] + prof.q / 2, a[2] + prof.p / 2], hue, sat);
     };
+    /* bouchon à taper au maillet, au bout libre d'une main courante creuse : P = centre de la coupe, dir = vers l'extérieur */
+    const bouchonMC = function (sc, P, dir, pr, qa) {
+      if (!pr.tube) return;
+      const i0 = sc.items.length, Q = add(P, mul(dir, 6));
+      if (pr.round) sc.loft([ring(P, dir, pr.p / 2, 14), ring(Q, dir, pr.p / 2, 14)], 220, 14, false, true);
+      else {
+        const u = qa || [0, 1, 0], pa = norm(cross(u, dir)), sec = function (c) { return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (w) { return add(c, add(mul(pa, w[0] * pr.p / 2), mul(u, w[1] * pr.q / 2))); }); };
+        sc.loft([sec(P), sec(Q)], 220, 14, false, true);
+      }
+      for (let i = i0; i < sc.items.length; i++) sc.items[i].lum = -16;
+    };
     /* repère de chaque côté : origine, sens de marche u, intérieur w (dalle) ; on tourne à gauche à chaque angle */
     const frames = function (r) {
       const out = []; let O = [0, 0, 0], ang = 0;
@@ -10322,8 +10339,10 @@ window.addEventListener('afterprint', function () {
         }
         /* main courante : droite, puis coude ou onglet dans les angles */
         const zr = r.H - r.rail.p / 2, cut = function (k) { return k.kind === 'coude' ? k.T : -k.ext; };
-        const x0 = sd.k0 ? cut(sd.k0) : (r.posed ? pp : 0), x1 = sd.k1 ? sd.L - cut(sd.k1) : (r.posed ? sd.L - pp : sd.L);
+        const x0 = sd.k0 ? cut(sd.k0) : (r.posed ? pp : -r.dep), x1 = sd.k1 ? sd.L - cut(sd.k1) : (r.posed ? sd.L - pp : sd.L + r.dep);
         member(sc, [x0, 0, zr], [x1, 0, zr], r.rail, hR, sR, 16);
+        if (!r.posed && !sd.k0) bouchonMC(sc, [x0, 0, zr], [-1, 0, 0], r.rail);
+        if (!r.posed && !sd.k1) bouchonMC(sc, [x1, 0, zr], [1, 0, 0], r.rail);
         /* remplissage, module par module */
         r.mods.forEach(function (m) {
           if (m.side !== si) return;
@@ -10401,6 +10420,7 @@ window.addEventListener('afterprint', function () {
       let h = '<p class="note" style="color:var(--ink)">' + (r.posed ? '<b>Entre deux poteaux déjà posés</b>, vide libre ' + n0(r.c) + ' mm : ' : '<b>' + r.nP + ' poteaux</b> de ' + n0(r.zTop - r.zBot) + ' mm (' + (r.fix === 'chant' ? 'fixés sur le chant de la dalle de ' + n0(r.chant) + ' mm d\'épaisseur, bas du poteau à ' + n0(r.drop) + ' mm sous le dessus, haut de la platine à ' + n0(r.plZ) + ' mm' : r.fix === 'top' ? 'platine sur le dessus' : 'scellés sur ' + n0(r.drop) + ' mm') + '), entraxe ' + (r.sides.length > 1 && r.sides.some(function (sd) { return Math.abs(sd.s - r.s) > 0.5; }) ? 'jusqu\'à ' : '') + n0(r.s) + ' mm (vide libre entre poteaux ' + n0(r.c) + ' mm), ') + fillTxt + '</p>';
       if (r.sides.length > 1) h += '<p class="note" style="color:var(--ink)"><b>Garde-corps à ' + r.shape + '</b> : ' + r.sides.map(function (sd, i) { return (i ? 'virage de ' + f1(r.cinfo[i - 1].th) + '°, ' : '') + 'côté ' + (i + 1) + ' ' + n0(sd.L) + ' mm (' + sd.n + ' poteaux, entraxe ' + n0(sd.s) + ')'; }).join(', ') + '. Côtés mesurés sur l\'axe des poteaux' + (function () { const nS2 = r.cinfo.filter(function (k) { return !k.off; }).length, nO = r.corners - nS2; return (nS2 ? ' ; ' + nS2 + ' poteau' + (nS2 > 1 ? 'x' : '') + ' d\'angle commun' + (nS2 > 1 ? 's' : '') + ' aux deux côtés' : '') + (nO ? ' ; ' + nO + ' angle' + (nO > 1 ? 's' : '') + ' sans poteau, avec 2 poteaux écartés de ' + n0(r.cornD) + ' mm' : ''); })() + '. Longueur développée ' + n0(r.L) + ' mm.</p>';
       if (!r.posed) h += '<p class="note" style="color:var(--ink)"><b>Hors tout, du bas du poteau au dessus de la main courante : ' + n0(r.H - r.zBot) + ' mm</b> (poteau ' + n0(r.zPost - r.zBot) + ' mm + ' + (r.supOn ? 'support ' + n0(r.zTop - r.zPost) + ' mm + ' : '') + 'main courante ' + n0(r.rail.p) + ' mm). <b>Cotes de pose</b> (0 = dessus de dalle) : ' + (r.fillK === 'v' ? 'dessous de la lisse basse à ' + n0(r.zLow) + ' mm, ' : '') + 'haut des poteaux à ' + n0(r.zPost) + ' mm, dessus de main courante à ' + n0(r.H) + ' mm. <b>Sur un poteau de ' + n0(r.zPost - r.zBot) + ' mm, mesuré depuis son bas</b> : ' + (r.fillK === 'v' ? 'dessous de la lisse basse à ' + n0(r.zLow - r.zBot) + ' mm (soit ' + n0(r.zPost - r.zLow) + ' mm sous le haut du poteau), ' : '') + 'dessus du poteau à ' + n0(r.zPost - r.zBot) + ' mm, dessus de la main courante à ' + n0(r.H - r.zBot) + ' mm.</p>';
+      if (r.nLibres) h += '<p class="note" style="color:var(--ink)"><b>Main courante</b> : ' + depTxt(r.dep, r.nLibres) + ' (compris dans les longueurs)' + (r.rail.tube ? ', fermée par un bouchon à taper au maillet' : '') + '.</p>';
       h += '<div class="tablewrap"><table><thead><tr><th>Pièce</th><th>Qté</th><th>Longueur (mm)</th><th>Poids (kg)</th></tr></thead><tbody>' + r.rows.map(function (x) { return '<tr><td>' + x.name + '</td><td>' + x.qty + '</td><td>' + (x.dim || n0(x.len)) + '</td><td>' + (x.kg ? f1(x.kg) : '—') + '</td></tr>'; }).join('') +
         r.acc.map(function (x) { return '<tr><td>À acheter : ' + x.name + ' (' + x.det + ')</td><td>' + x.qty + '</td><td>—</td><td>' + (x.kg ? f1(x.kg) : '—') + '</td></tr>'; }).join('') +
         '</tbody><tfoot><tr><th colspan="3">Total (' + matLabel(r) + ')</th><th>' + f1(r.total) + ' kg</th></tr></tfoot></table></div>';
@@ -10435,7 +10455,8 @@ window.addEventListener('afterprint', function () {
         else for (let m2 = 0; m2 < r.mL; m2++) { const z = r.zLow + r.gV * (m2 + 1) + r.br.p * m2; R.push({ l: 'LISSES', x0: xc - k.Lz, x1: xc + k.Lz, y0: z, y1: z + r.br.p }); }
         if (r.ph && !r.pliFace) R.push({ l: 'PLINTHE', x0: xc - k.Lz, x1: xc + k.Lz, y0: r.fl, y1: r.fl + r.ph });
       });
-      R.push({ l: 'MAIN_COURANTE', x0: r.posed ? p : 0, x1: r.posed ? r.L - p : r.L, y0: r.H - r.rail.p, y1: r.H });
+      const oMC = r.nLibres ? r.dep : 0;
+      R.push({ l: 'MAIN_COURANTE', x0: r.posed ? p : -oMC, x1: r.posed ? r.L - p : r.L + oMC, y0: r.H - r.rail.p, y1: r.H });
       r.mods.forEach(function (m) {
         const xa = m.xa, xb = m.xb;
         if (r.fillK === 'v') {
@@ -10466,7 +10487,8 @@ window.addEventListener('afterprint', function () {
       const plR = g.R.reduce(function (m, q) { return q.l === 'PLATINES' ? Math.max(m, q.x1) : m; }, L);
       const v = function (x, a, b, s) { if (Math.abs(b - a) > 0.5) D.push({ k: 'v', x: x, a: Math.min(a, b), b: Math.max(a, b), s: s, ht: Math.max(a, b) <= 0.5 }); };
       const hz = function (y, a, b, s) { if (Math.abs(b - a) > 0.5) D.push({ k: 'h', y: y, a: a, b: b, s: s }); };
-      const xl = [-40 * f, -100 * f, -160 * f], xr0 = Math.max(L, plR), xr = [xr0 + 50 * f, xr0 + 110 * f, xr0 + 170 * f];
+      const oMC = r.nLibres ? r.dep : 0;
+      const xl = [-40 * f - oMC, -100 * f - oMC, -160 * f - oMC], xr0 = Math.max(L + oMC, plR), xr = [xr0 + 50 * f, xr0 + 110 * f, xr0 + 170 * f];
       v(xl[0], 0, r.H, 'hauteur ' + n0(r.H));
       if (!r.posed) { v(xr[0], r.zBot, r.zPost, 'poteau ' + n0(r.zPost - r.zBot)); v(xr[1], r.zBot, r.H, 'hors tout ' + n0(r.H - r.zBot)); }
       if (r.fillK === 'v') {
@@ -10535,7 +10557,7 @@ window.addEventListener('afterprint', function () {
       const W = 700, y0 = Math.min(0, r.zBot, r.fix === 'chant' ? -r.chant : 0), fit = function (xa, xb, ya, yb2) { return Math.min((W - 20) / (xb - xa), 470 / (yb2 - ya)); };
       let k = fit(-250, r.L + 200, y0 - 175, r.H + 90), f = Math.max(1, 14 / (42 * k));
       for (let it = 0; it < 3; it++) { k = fit(-160 * f - 110 / k, r.L + 260 * f + 160, y0 - 190 * f, r.H + 90); f = Math.max(1, 14 / (42 * k)); }
-      const g = elev(r), D = elevDims(r, f), xMin = -160 * f - 110 / k, xMax = Math.max(r.L, g.R.reduce(function (m, q) { return Math.max(m, q.x1); }, 0)) + 200 * f + 80 / k, yMin = y0 - 190 * f, yMax = r.H + 45 + 22 / k;
+      const g = elev(r), D = elevDims(r, f), xMin = -160 * f - 110 / k - (r.nLibres ? r.dep : 0), xMax = Math.max(r.L, g.R.reduce(function (m, q) { return Math.max(m, q.x1); }, 0)) + 200 * f + 80 / k, yMin = y0 - 190 * f, yMax = r.H + 45 + 22 / k;
       k = fit(xMin, xMax, yMin, yMax);
       const Hh = (yMax - yMin) * k + 10;
       const X = function (x) { return ((x - xMin) * k + 10).toFixed(1); }, Y = function (y) { return ((yMax - y) * k + 5).toFixed(1); };
@@ -10547,7 +10569,7 @@ window.addEventListener('afterprint', function () {
       g.C.forEach(function (c) { h += '<circle cx="' + X(c.x) + '" cy="' + Y(c.y) + '" r="' + Math.max(1, c.r * k).toFixed(1) + '" fill="none" stroke="#e8590c" stroke-width="0.8"/>'; });
       /* cotes */
       const tx = function (x, y, t, a) { return '<text x="' + x + '" y="' + y + '" font-size="10" text-anchor="' + (a || 'middle') + '" fill="#16202c">' + t + '</text>'; };
-      h += '<line x1="' + X(0) + '" y1="' + Y(r.H + 45) + '" x2="' + X(r.L) + '" y2="' + Y(r.H + 45) + '" stroke="#e8590c" stroke-width="1"/>' + tx(((+X(0) + +X(r.L)) / 2).toFixed(1), (+Y(r.H + 45) - 4).toFixed(1), r.posed ? 'vide libre ' + n0(r.c) + ' mm' : (r.sides.length > 1 ? 'longueur développée ' + n0(r.L) + ' mm (côtés ' + r.Ls.map(n0).join(' + ') + (r.closed ? ', fermé : le bout rejoint le 1er poteau' : r.cinfo.some(function (k) { return !k.off; }) ? ', poteaux d\'angle comptés une fois' : ', poteaux écartés des angles') + ')' : 'longueur ' + n0(r.L) + ' mm'), 'middle');
+      h += '<line x1="' + X(0) + '" y1="' + Y(r.H + 45) + '" x2="' + X(r.L) + '" y2="' + Y(r.H + 45) + '" stroke="#e8590c" stroke-width="1"/>' + tx(((+X(0) + +X(r.L)) / 2).toFixed(1), (+Y(r.H + 45) - 4).toFixed(1), r.posed ? 'vide libre ' + n0(r.c) + ' mm' : (r.sides.length > 1 ? 'longueur développée ' + n0(r.L) + ' mm (côtés ' + r.Ls.map(n0).join(' + ') + (r.closed ? ', fermé : le bout rejoint le 1er poteau' : r.cinfo.some(function (k) { return !k.off; }) ? ', poteaux d\'angle comptés une fois' : ', poteaux écartés des angles') + ')' : 'longueur ' + n0(r.L) + ' mm') + (r.nLibres && r.dep ? ' · main courante : + ' + n0(r.dep) + ' mm à chaque bout libre' : ''), 'middle');
       D.forEach(function (d) {
         if (d.k === 'v') { const x = +X(d.x), y1 = +Y(d.a), y2 = +Y(d.b); h += '<line x1="' + x + '" y1="' + y1 + '" x2="' + x + '" y2="' + y2 + '" stroke="#e8590c" stroke-width="0.9"/><line x1="' + (x - 3) + '" y1="' + y1 + '" x2="' + (x + 3) + '" y2="' + y1 + '" stroke="#e8590c" stroke-width="0.9"/><line x1="' + (x - 3) + '" y1="' + y2 + '" x2="' + (x + 3) + '" y2="' + y2 + '" stroke="#e8590c" stroke-width="0.9"/>' + ((d.ht || Math.abs(y1 - y2) < d.s.length * 4.6 + 4) ? '<text x="' + (d.x > r.L / 2 ? x + 6 : x - 6).toFixed(1) + '" y="' + ((y1 + y2) / 2 + 3).toFixed(1) + '" font-size="8.5" text-anchor="' + (d.x > r.L / 2 ? 'start' : 'end') + '" fill="#16202c">' + d.s + '</text>' : '<text transform="translate(' + (x - 3).toFixed(1) + ',' + ((y1 + y2) / 2).toFixed(1) + ') rotate(-90)" font-size="8.5" text-anchor="middle" fill="#16202c">' + d.s + '</text>'); }
         else { const y = +Y(d.y), x1 = +X(d.a), x2 = +X(d.b); h += '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" stroke="#e8590c" stroke-width="0.9"/><line x1="' + x1 + '" y1="' + (y - 3) + '" x2="' + x1 + '" y2="' + (y + 3) + '" stroke="#e8590c" stroke-width="0.9"/><line x1="' + x2 + '" y1="' + (y - 3) + '" x2="' + x2 + '" y2="' + (y + 3) + '" stroke="#e8590c" stroke-width="0.9"/><text x="' + ((x1 + x2) / 2).toFixed(1) + '" y="' + (y - 3).toFixed(1) + '" font-size="8.5" text-anchor="middle" fill="#16202c">' + d.s + '</text>'; }
@@ -10678,6 +10700,8 @@ window.addEventListener('afterprint', function () {
       ['A', 'B', 'T'].forEach(function (s) { el(id + s).addEventListener('input', function () { syncPreset(e.k); refreshAll(); }); });
       el(id + 'M').addEventListener('change', refreshAll); el(id + 'O').addEventListener('change', refreshAll);
     });
+    /* le dépassement ne sert pas quand la main courante se pose entre des poteaux déjà en place (droit) */
+    const showDep = function () { const off = el('gcKind').value === 'd' && el('gcMode').value === 'pose'; el('gcDepF').style.display = off ? 'none' : ''; el('gcDepH').style.display = off ? 'none' : ''; };
     const showFix = function () {
       const mode = el('gcMode').value, vide = mode !== 'tot', posed = mode === 'pose', f = el('gcFix').value;
       el('gcFixRow').style.display = posed ? 'none' : ''; el('gcLoadF').style.display = posed ? 'none' : ''; el('gcQxF').style.display = el('gcQcat').value === 'x' ? '' : 'none'; el('gcSpanF').style.display = vide ? 'none' : ''; el('gcPlateRow').style.display = posed ? 'none' : '';
@@ -10685,6 +10709,7 @@ window.addEventListener('afterprint', function () {
       el('gcSidesRow').style.display = vide ? 'none' : ''; el('gcSideDel').style.display = nSides ? '' : 'none';
       el('gcCornF').style.display = nSides ? '' : 'none'; el('gcPliF').style.display = parseFloat(el('gcPl').value) > 0 ? '' : 'none'; el('gcCornDF').style.display = el('gcCorn').value === '1' ? '' : 'none';
       el('gcSupF').style.display = el('gcTop').value === 'sup' ? '' : 'none';
+      showDep();
       el('gcLL').textContent = vide ? 'Vide libre entre poteaux (mm)' : !nSides ? 'Longueur totale (mm)' : 'Côté 1 (mm)';
       el('gcNormH').textContent = NORMS[el('gcNorm').value];
       const hr = el('gcHRef'), fr = el('gcFloorRef');
@@ -10739,7 +10764,7 @@ window.addEventListener('afterprint', function () {
       list.insertAdjacentHTML('beforeend', sideRow(n, 3000, 90)); refreshAll(); mcSync();
     });
     el('gcSideDel').addEventListener('click', function () { const rows = el('gcSidesList').querySelectorAll('.gcSide'); if (rows.length) { rows[rows.length - 1].remove(); refreshAll(); mcSync(); } });
-    ['gcTop', 'gcCorn', 'gcCornD', 'gcSupD', 'gcSupH', 'gcSupR', 'gcSupW', 'gcSupL', 'gcSupT'].forEach(function (id) { const n = el(id); n.addEventListener('input', refreshAll); n.addEventListener('change', refreshAll); });
+    ['gcTop', 'gcDep', 'gcCorn', 'gcCornD', 'gcSupD', 'gcSupH', 'gcSupR', 'gcSupW', 'gcSupL', 'gcSupT'].forEach(function (id) { const n = el(id); n.addEventListener('input', refreshAll); n.addEventListener('change', refreshAll); });
     el('gcSidesList').addEventListener('input', refreshAll);
 
     /* ---------- prise de cotes chez le client : relevé, report dans les dimensions, fiche à faire signer ---------- */
@@ -10981,10 +11006,14 @@ window.addEventListener('afterprint', function () {
       /* main courante */
       const rx0 = P[0].x - post.p / 2, rx1 = P[nP - 1].x + post.p / 2, pliLen = (rx1 - rx0) / cosA;
       /* main courante prolongée dans la pente jusqu'au point où elle atteint la hauteur du palier, puis coude */
-      const HpL = ind ? 1100 : 1000, dzL = HpL - Hr, xcL = dzL > 0 ? dzL / tanA : 0, rxE = dzL > 0 ? Math.max(rx1, Lh + xcL) : rx1, railLen = (rxE - rx0) / cosA;
-      if (rxE > rx1 + 1) push('Main courante', rail, 1, railLen, 'en bas : coupe droite d\'équerre à la pente et bouchon ; en haut : onglet à ' + f1(aDeg / 2) + '° pour le coude vers le palier (prolongée de ' + n0((rxE - rx1) / cosA) + ' mm après le dernier poteau)');
-      else push('Main courante', rail, 1, railLen, 'coupes droites d\'équerre à la pente, bouchons aux deux bouts');
-      acc.push({ name: 'Bouchons ou embouts de main courante', det: rail.label, qty: (rxE > rx1 + 1 ? 1 : 2) * nSides, achat: [achatEmbout(rail, (rxE > rx1 + 1 ? 1 : 2) * nSides)] });
+      const HpL = ind ? 1100 : 1000, dzL = HpL - Hr, xcL = dzL > 0 ? dzL / tanA : 0, rxE = dzL > 0 ? Math.max(rx1, Lh + xcL) : rx1;
+      /* bouts libres : coupe d'équerre à la pente, le dessous du tube dépasse le poteau de « dep » (sans quoi la coupe en biais le laisse en retrait) */
+      const dep = depMC(), coude = rxE > rx1 + 1, demi = rail.p / 2 * tanA;
+      const mcX0 = rx0 - (dep + demi) * cosA, mcX1 = coude ? rxE : rx1 + (dep - demi) * cosA, railLen = (mcX1 - mcX0) / cosA;
+      const bouche = rail.tube ? ', bouchon à taper au maillet' : '';
+      if (coude) push('Main courante', rail, 1, railLen, 'en bas : coupe droite d\'équerre à la pente, ' + depTxt(dep, 1) + bouche + ' ; en haut : onglet à ' + f1(aDeg / 2) + '° pour le coude vers le palier (prolongée de ' + n0((rxE - rx1) / cosA) + ' mm après le dernier poteau)');
+      else push('Main courante', rail, 1, railLen, 'coupes droites d\'équerre à la pente, ' + depTxt(dep, 2) + bouche);
+      if (rail.tube) acc.push({ name: 'Bouchons de main courante à taper au maillet', det: rail.label, qty: (coude ? 1 : 2) * nSides, achat: [achatEmbout(rail, (coude ? 1 : 2) * nSides)] });
       /* remplissage */
       let gReal = 0, nbTot = 0, mL = 0, gV = 0, gap0e = gap0;
       /* plinthe rampante soudée devant les poteaux, côté vide, 10 mm au-dessus de la ligne des nez */
@@ -11089,7 +11118,7 @@ window.addEventListener('afterprint', function () {
       const rank = { err: 0, warn: 1, ok: 2 };
       chk.forEach(function (x, i) { x.i = i; }); chk.sort(function (a, b) { return rank[a.l] - rank[b.l] || a.i - b.i; });
       const Hp = ind ? 1100 : 1000, dz = Hp - Hr, xc = dz > 0 ? dz / tanA : 0;
-      return { H: H, n: n, h: h, g: g, W: W, Hr: Hr, A: A, aDeg: aDeg, cosA: cosA, tanA: tanA, nT: nT, Lh: Lh, P: P, nP: nP, mods: mods, sMax: sMax, fillK: fillK, mL: mL, gV: gV, gap0: gap0e, beton: beton, pai: pai, gReal: gReal, nbTot: nbTot, fixK: fixK, sideK: sideK, rxE: rxE, nSides: nSides, drop: drop, edge: edge, post: post, rail: rail, br: br, low: low, pli: pli, plGap: plGap, finM: finM, supOn: supOn, SUP: SUP, stack: stack, pl: pl, plW: plW, plH: plH, plT: plT, rows: rows, acc: acc, plates: plates, buy: buy, tot: tot, chk: chk, railLen: railLen, rx0: rx0, rx1: rx1, nez: nez, rUnder: rUnder, Hp: Hp, xc: xc, load: load, ind: ind };
+      return { dep: dep, mcX0: mcX0, mcX1: mcX1, mcCoude: coude, H: H, n: n, h: h, g: g, W: W, Hr: Hr, A: A, aDeg: aDeg, cosA: cosA, tanA: tanA, nT: nT, Lh: Lh, P: P, nP: nP, mods: mods, sMax: sMax, fillK: fillK, mL: mL, gV: gV, gap0: gap0e, beton: beton, pai: pai, gReal: gReal, nbTot: nbTot, fixK: fixK, sideK: sideK, rxE: rxE, nSides: nSides, drop: drop, edge: edge, post: post, rail: rail, br: br, low: low, pli: pli, plGap: plGap, finM: finM, supOn: supOn, SUP: SUP, stack: stack, pl: pl, plW: plW, plH: plH, plT: plT, rows: rows, acc: acc, plates: plates, buy: buy, tot: tot, chk: chk, railLen: railLen, rx0: rx0, rx1: rx1, nez: nez, rUnder: rUnder, Hp: Hp, xc: xc, load: load, ind: ind };
     }
     let esLast = null;
     function esTable() {
@@ -11152,7 +11181,8 @@ window.addEventListener('afterprint', function () {
           else sc.box([q.x - r.plW / 2, y - out * (r.post.q / 2 + r.plT), q.base], [q.x + r.plW / 2, y - out * r.post.q / 2, q.base + r.plH], hP, sP);
           if (r.supOn) member(sc, [q.x, y, q.top + r.SUP.cap], [q.x, y, q.top + r.SUP.cap + r.SUP.L], { round: true, p: r.SUP.d, q: r.SUP.d }, hP, sP, 10);
         });
-        beam(sc, [r.rx0, y, zA(r.rx0)], [r.rxE, y, zA(r.rxE)], r.rail, hR, sR);
+        beam(sc, [r.mcX0, y, zA(r.mcX0)], [r.mcX1, y, zA(r.mcX1)], r.rail, hR, sR);
+        { const u = [r.cosA, 0, Math.sin(r.A)]; bouchonMC(sc, [r.mcX0, y, zA(r.mcX0)], mul(u, -1), r.rail); if (!r.mcCoude) bouchonMC(sc, [r.mcX1, y, zA(r.mcX1)], u, r.rail); }
         if (r.pli) { const yp = y + out * (r.post.q / 2 + r.pli.q / 2), zp = function (x) { return r.nez(x) + (r.plGap + r.pli.p / 2) / r.cosA; }; beam(sc, [r.rx0, yp, zp(r.rx0)], [r.rx1, yp, zp(r.rx1)], { round: false, p: r.pli.p, q: r.pli.q }, r.pli.m[2], r.pli.m[3]); }
         r.mods.forEach(function (m) {
           const ea = contre(m.xa, m.xa - r.post.p / 2), eb = contre(m.xb, m.xb + r.post.p / 2);
@@ -11193,7 +11223,7 @@ window.addEventListener('afterprint', function () {
       s += '<line x1="' + X(0) + '" y1="' + Z(r.h) + '" x2="' + X(r.Lh) + '" y2="' + Z(r.H) + '" stroke="#e8590c" stroke-dasharray="5 4" stroke-width="1"/>';
       r.P.forEach(function (q) { s += '<line x1="' + X(q.x) + '" y1="' + Z(q.base) + '" x2="' + X(q.x) + '" y2="' + Z(q.top) + '" stroke="#16202c" stroke-width="' + Math.max(2, r.post.p * k).toFixed(1) + '"/>'; });
       const zA = function (x) { return r.rUnder(x) + r.rail.p / r.cosA / 2; };
-      s += '<line x1="' + X(r.rx0) + '" y1="' + Z(zA(r.rx0)) + '" x2="' + X(r.rxE) + '" y2="' + Z(zA(r.rxE)) + '" stroke="#16202c" stroke-width="' + Math.max(2.5, r.rail.p * k).toFixed(1) + '"/>';
+      s += '<line x1="' + X(r.mcX0) + '" y1="' + Z(zA(r.mcX0)) + '" x2="' + X(r.mcX1) + '" y2="' + Z(zA(r.mcX1)) + '" stroke="#16202c" stroke-width="' + Math.max(2.5, r.rail.p * k).toFixed(1) + '"/>';
       const thin = function (xa, xb, za, th, col) { s += '<polygon points="' + [[xa, za(xa)], [xb, za(xb)], [xb, za(xb) + th / r.cosA], [xa, za(xa) + th / r.cosA]].map(function (p2) { return X(p2[0]) + ',' + Z(p2[1]); }).join(' ') + '" fill="' + col + '" stroke="none"/>'; };
       r.mods.forEach(function (m) {
         if (r.fillK === 'v') {
@@ -11222,7 +11252,11 @@ window.addEventListener('afterprint', function () {
       /* poteaux, main courante, remplissage, plinthe */
       r.P.forEach(function (p) { const w = r.post.p / 2; q('POTEAUX', [[p.x - w, p.base], [p.x + w, p.base], [p.x + w, p.top], [p.x - w, p.top]]); if (r.fixK === 'marche') q('PLATINES', [[p.x - r.plH / 2, p.zb], [p.x + r.plH / 2, p.zb], [p.x + r.plH / 2, p.zb + r.plT], [p.x - r.plH / 2, p.zb + r.plT]]); });
       const band = function (l, xa, xb, za, th) { q(l, [[xa, za(xa)], [xb, za(xb)], [xb, za(xb) + th / r.cosA], [xa, za(xa) + th / r.cosA]]); };
-      band('MAIN_COURANTE', r.rx0, r.rxE, r.rUnder, r.rail.p);
+      {   /* bouts libres coupés d'équerre à la pente ; au coude, coupe verticale */
+        const nx = r.rail.p / 2 * Math.sin(r.A), nz = r.rail.p / 2 * r.cosA, za = function (xx) { return r.rUnder(xx) + r.rail.p / 2 / r.cosA; };
+        const haut = r.mcCoude ? [[r.mcX1, r.rUnder(r.mcX1)], [r.mcX1, r.rUnder(r.mcX1) + r.rail.p / r.cosA]] : [[r.mcX1 + nx, za(r.mcX1) - nz], [r.mcX1 - nx, za(r.mcX1) + nz]];
+        q('MAIN_COURANTE', [[r.mcX0 + nx, za(r.mcX0) - nz], haut[0], haut[1], [r.mcX0 - nx, za(r.mcX0) + nz]]);
+      }
       r.mods.forEach(function (m) {
         if (r.fillK === 'v') {
           const zl = function (xx) { return r.nez(xx) + r.gap0 / r.cosA; };
@@ -11231,7 +11265,7 @@ window.addEventListener('afterprint', function () {
         } else for (let k = 0; k < r.mL; k++) { const off = (r.gap0 + k * (r.br.p + r.gV)) / r.cosA; band('LISSES', m.xa, m.xb, function (xx) { return r.nez(xx) + off; }, r.br.p); }
       });
       if (r.pli) band('PLINTHE', r.rx0, r.rx1, function (xx) { return r.nez(xx) + r.plGap / r.cosA; }, r.pli.p);
-      Tx.push({ l: 'NOTES', x: 0, y: -160, h: 40, t: esTitle(r) }, { l: 'NOTES', x: 0, y: -230, h: 30, t: 'Pente ' + f1(r.aDeg) + ' deg, marches ' + f1(r.h) + ' x ' + n0(r.g) + ' mm, main courante ' + n0(r.Hr) + ' mm au nez. Cotes en mm.' });
+      Tx.push({ l: 'NOTES', x: 0, y: -160, h: 40, t: esTitle(r) }, { l: 'NOTES', x: 0, y: -230, h: 30, t: 'Pente ' + f1(r.aDeg) + ' deg, marches ' + f1(r.h) + ' x ' + n0(r.g) + ' mm, main courante ' + n0(r.Hr) + ' mm au nez, depassement ' + n0(r.dep) + ' mm sous le tube au bout libre. Cotes en mm.' });
       Ln.push({ l: 'COTES', x0: r.Lh + 700, y0: 0, x1: r.Lh + 700, y1: r.H }); Tx.push({ l: 'COTES', x: r.Lh + 730, y: r.H / 2, h: 30, t: 'H ' + n0(r.H) });
       return dxfDoc(P, Ln, Tx);
     };
@@ -11313,9 +11347,11 @@ window.addEventListener('afterprint', function () {
         const helix = { R: R, pitch: pitch, rho: rho, beta: bD };
         const dLp = supOn ? 0 : sadlPente(rail, post, tb);
         push('Poteaux', post, nP, P[0].L + dLp, (supOn ? 'coupes droites, bouchon soudé en haut' : 'en haut : biais à ' + f1(bD) + '°' + (rail.round ? ' et gueule de loup Ø' + d2(rail.p) + (post.round ? ' (gabarit plus bas)' : ' (cotes de traçage plus bas)') : '') + ', longueur à l\'arête la plus longue (' + n0(P[0].L) + ' à l\'axe)') + (chant ? ' ; en bas : coupe droite, platine sur le chant' : ' ; en bas : coupe droite sur platine'), supOn ? null : { a1: 0, a2: bD, Lmin: P[0].L - dLp, face: post.p }, !supOn && rail.round ? 'gueule de loup inclinée Ø' + d2(rail.p) + ' en haut' : '');
-        const T0 = P[0].t - pa / 2, T1 = P[nP - 1].t + pa / 2, railLen = (T1 - T0) * R / cb;
-        push('Main courante cintrée en hélice', rail, 1, railLen, 'rayon à l\'axe ' + n0(R) + ' mm, pas ' + n0(pitch) + ' mm, rayon de cintrage ' + n0(rho) + ' mm ; coupes d\'équerre, bouchons');
-        acc.push({ name: 'Bouchons de main courante' + tag, det: rail.label, qty: 2, achat: [achatEmbout(rail, 2)] });
+        const T0 = P[0].t - pa / 2, T1 = P[nP - 1].t + pa / 2;
+        /* aux deux bouts, le dessous du tube dépasse le poteau de « dep » (même calcul que l'escalier droit, le long de l'hélice) */
+        const dep = depMC(), demiP = rail.p / 2 * Math.tan(tb), mT0 = T0 - (dep + demiP) * cb / R, mT1 = T1 + (dep - demiP) * cb / R, railLen = (mT1 - mT0) * R / cb;
+        push('Main courante cintrée en hélice', rail, 1, railLen, 'rayon à l\'axe ' + n0(R) + ' mm, pas ' + n0(pitch) + ' mm, rayon de cintrage ' + n0(rho) + ' mm ; coupes d\'équerre, ' + depTxt(dep, 2) + (rail.tube ? ', bouchons à taper au maillet' : ''));
+        if (rail.tube) acc.push({ name: 'Bouchons de main courante à taper au maillet' + tag, det: rail.label, qty: 2, achat: [achatEmbout(rail, 2)] });
         let gReal = 0, nbTot = 0, mL = 0, gV = 0, g0s = null;
         if (fillK === 'v') {
           const barL = Hr - (rail.p + gap0 + low.p) / cb + (sadl(rail, br.q) + sadl(low, br.q)) / cb;
@@ -11376,7 +11412,7 @@ window.addEventListener('afterprint', function () {
         if (!chant && plH > arc * 0.8) yel('Côté ' + lab2 + ' : platine de ' + n0(plH) + ' mm pour ' + n0(arc) + ' mm de marche au rayon des poteaux : elle risque de déborder de la marche.');
         if (railLen > BAR) yel('Côté ' + lab2 + ' : main courante de ' + n0(railLen) + ' mm, plus longue qu\'une barre de 6 m. Raccord sur un poteau (manchon), cintré en deux morceaux.');
         let load = null;
-        S.push({ g0: g0s, pliS: pliS, lab2: lab2, sd: sd, ext: ext, chant: chant, R: R, arc: arc, beta: bD, cb: cb, P: P, nP: nP, mods: mods, sMax: sMax, gReal: gReal, nbTot: nbTot, mL: mL, gV: gV, helix: helix, railLen: railLen, T0: T0, T1: T1, nez: nez, rUnder: rUnder, load: load });
+        S.push({ g0: g0s, pliS: pliS, lab2: lab2, sd: sd, ext: ext, chant: chant, R: R, arc: arc, beta: bD, cb: cb, P: P, nP: nP, mods: mods, sMax: sMax, gReal: gReal, nbTot: nbTot, mL: mL, gV: gV, helix: helix, railLen: railLen, T0: T0, T1: T1, mT0: mT0, mT1: mT1, dep: dep, nez: nez, rUnder: rUnder, load: load });
       }
       /* contrôles de l'escalier */
       const Rf = (rF + Rx) / 2, gf = Rf * phi, M2 = 2 * h + gf, perTurn = 360 / phiD, ech = perTurn * h - 40;
@@ -11520,7 +11556,9 @@ window.addEventListener('afterprint', function () {
           else helixLoft(r.Rx + 20, 0, r.nT * r.phi, function (t) { return s.nez(t) - r.drop - 80 + 0; }, { round: false, p: r.drop + 260, q: 40 }, 30, 14);
           sc.noStep = false;
         }
-        helixLoft(s.R, s.T0, s.T1, function (t) { return s.rUnder(t) + r.rail.p / s.cb / 2; }, r.rail, hR, sR);
+        const zRail = function (t) { return s.rUnder(t) + r.rail.p / s.cb / 2; }, ptR = function (t) { return [s.R * Math.cos(ang(t)), s.R * Math.sin(ang(t)), zRail(t)]; };
+        helixLoft(s.R, s.mT0, s.mT1, zRail, r.rail, hR, sR);
+        [[s.mT0, -1], [s.mT1, 1]].forEach(function (b) { bouchonMC(sc, ptR(b[0]), mul(norm(sub(ptR(b[0] + 1e-3), ptR(b[0]))), b[1]), r.rail, [Math.cos(ang(b[0])), Math.sin(ang(b[0])), 0]); });
         if (s.pliS) { const cbp = Math.cos(Math.atan(r.h / (s.pliS.R * r.phi))); helixLoft(s.pliS.R, s.T0, s.T1, function (t) { return s.nez(t) + (s.pliS.gap + r.pli.p / 2) / cbp; }, { round: false, p: r.pli.p, q: r.pli.q }, r.pli.m[2], r.pli.m[3]); }
         s.mods.forEach(function (q) {
           const ea = csContre(r.post, ang, s.R, q.ta, q.ta - demi), eb = csContre(r.post, ang, s.R, q.tb, q.tb + demi);
@@ -11547,7 +11585,7 @@ window.addEventListener('afterprint', function () {
       s += '<circle cx="' + c + '" cy="' + c + '" r="' + (r.Rx * k).toFixed(1) + '" fill="none" stroke="#5d6877"/><circle cx="' + c + '" cy="' + c + '" r="' + Math.max(2, r.rF * k).toFixed(1) + '" fill="#cfd6de" stroke="#5d6877"/>';
       for (let i = 0; i <= r.nT; i++) { const a = P(r.rF, i * r.phi), b = P(r.Rx, i * r.phi); s += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="#8a94a3" stroke-width="0.8"/>'; if (i < r.nT && (i % 2 === 0 || r.nT < 12)) { const tx = P(r.Rx * 0.8, (i + 0.5) * r.phi); s += '<text x="' + tx[0] + '" y="' + (+tx[1] + 3) + '" font-size="8" text-anchor="middle" fill="#5d6877">' + (i + 1) + '</text>'; } }
       r.S.forEach(function (sd) {
-        let d = ''; for (let i = 0; i <= 40; i++) { const q = P(sd.R, sd.T0 + (sd.T1 - sd.T0) * i / 40); d += (i ? ' L' : 'M') + q[0] + ' ' + q[1]; }
+        let d = ''; for (let i = 0; i <= 40; i++) { const q = P(sd.R, sd.mT0 + (sd.mT1 - sd.mT0) * i / 40); d += (i ? ' L' : 'M') + q[0] + ' ' + q[1]; }
         s += '<path d="' + d + '" fill="none" stroke="#e8590c" stroke-width="2"/>';
         sd.P.forEach(function (q) { const p = P(sd.R, q.t); s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.5" fill="#16202c"/>'; });
       });
@@ -11563,7 +11601,7 @@ window.addEventListener('afterprint', function () {
       arcL('CONTOUR', r.Rx, 0, 2 * Math.PI); arcL('FUT', r.rF, 0, 2 * Math.PI);
       for (let i = 0; i <= r.nT; i++) { const a = at(r.rF, i * r.phi), b = at(r.Rx, i * r.phi); Ln.push({ l: 'MARCHES', x0: a[0], y0: a[1], x1: b[0], y1: b[1] }); if (i < r.nT) { const m = at(r.Rx * 0.82, (i + 0.5) * r.phi); Tx.push({ l: 'MARCHES', x: m[0], y: m[1], h: 40, t: String(i + 1) }); } }
       r.S.forEach(function (s) {
-        arcL('MAIN_COURANTE', s.R, s.T0, s.T1);
+        arcL('MAIN_COURANTE', s.R, s.mT0, s.mT1);
         if (s.pliS) arcL('PLINTHE', s.pliS.R, s.T0, s.T1);
         s.P.forEach(function (q) { const c = at(s.R, q.t), u = [Math.cos(sg * q.t), Math.sin(sg * q.t)], v = [-u[1], u[0]], hp = r.post.p / 2, hq = r.post.q / 2; P.push({ l: 'POTEAUX', pts: [[-hp, -hq], [hp, -hq], [hp, hq], [-hp, hq]].map(function (w) { return [c[0] + v[0] * w[0] + u[0] * w[1], c[1] + v[1] * w[0] + u[1] * w[1]]; }) }); Tx.push({ l: 'POTEAUX', x: c[0] + u[0] * 60, y: c[1] + u[1] * 60, h: 30, t: 'M' + q.k }); });
       });
@@ -11604,7 +11642,7 @@ window.addEventListener('afterprint', function () {
       return true;
     };
     const applyKind = function () {
-      const k = el('gcKind').value, cat = el('cat-garde'); cat.dataset.kind = k;
+      const k = el('gcKind').value, cat = el('cat-garde'); cat.dataset.kind = k; showDep();
       const show = function (id, on) { const n = el(id); if (n) n.hidden = !on; };
       show('mDroitA', k === 'd'); show('mDroitB', k === 'd'); show('esMes', k === 'es'); show('csMes', k === 'cs');
       show('kDroit', k === 'd'); show('kEs', k === 'es'); show('kCs', k === 'cs');
@@ -11795,7 +11833,7 @@ window.addEventListener('afterprint', function () {
         if (posed) h += fabNote('Hauteurs depuis le dessus de la dalle : ' + fabMarkNote([[r.zLow, v ? 'dessous de la lisse basse' : 'bas du remplissage'], [r.H, 'dessus de la main courante']]));
         if (v) h += lowBars();
         R.find(v ? /^Barreaux/ : /^Lisses/).forEach(function (c) { h += fabH(c.rep + ' · ' + (v ? 'Barreau' : 'Lisse') + (/angle/.test(c.name) ? ' d\'angle' : '') + ' × ' + c.qty + ' : ' + f1(c.L) + ' mm') + fabBar(c.L, [], c.a1, c.a2) + fabNote(/gueule de loup/.test(c.name) ? 'Gueule de loup ' + (v ? 'aux bouts indiqués sur la feuille de débit' : 'aux deux bouts') + ', longueur prise aux pointes.' : c.a1 || c.a2 ? 'Onglet côté angle, longueur à l\'extérieur.' : 'Coupes droites.'); });
-        R.find(/^Main courante/).forEach(function (c) { h += fabH(c.rep + ' · Main courante × ' + c.qty + ' : ' + f1(c.L) + ' mm') + fabBar(c.L, [], c.a1, c.a2) + fabNote(c.a1 || c.a2 ? 'Onglet côté angle, longueur à l\'extérieur.' : 'Coupes droites.'); });
+        R.find(/^Main courante/).forEach(function (c) { h += fabH(c.rep + ' · Main courante × ' + c.qty + ' : ' + f1(c.L) + ' mm') + fabBar(c.L, [], c.a1, c.a2) + fabNote((c.a1 || c.a2 ? 'Onglet côté angle, longueur à l\'extérieur.' : 'Coupes droites.') + (r.nLibres && /dépasse|à ras/.test(c.name) ? ' Au bout libre, elle ' + (r.dep ? 'dépasse le dernier poteau de <b>' + n0(r.dep) + ' mm</b>' : 'arrive à ras du poteau') + '.' : '')); });
         R.find(/^Plinthe/).forEach(function (c) { h += fabH(c.rep + ' · Plinthe × ' + c.qty + ' : ' + f1(c.L) + ' mm') + fabBar(c.L, [], c.a1, c.a2); });
         r.acc.forEach(function (a) { if (/^Coude/.test(a.name)) h += fabNote('<b>À acheter : ' + a.qty + ' × ' + a.name + '</b>'); });
         sh.plates.forEach(function (c) { if (c.name !== 'Platine de poteau') h += fabNote('<b>' + c.rep + '</b> · ' + c.name + ' × ' + c.qty + ' : ' + f1(c.a) + ' × ' + f1(c.b) + ' × ' + d2(c.t) + ' mm' + (c.holes ? ', ' + c.holes : '')); });
@@ -11855,7 +11893,7 @@ window.addEventListener('afterprint', function () {
         if (r.fillK === 'hp') S.push(['Poser la tôle du bas', view(['A', 'C', 'E', 'S'], ['T']), 'Pointe la tôle ' + rep.tole + ' par petits points pour ne pas la voiler.']);
       }
       const diag = v ? ' Contrôle que les deux diagonales de chaque module sont égales' + (types.length === 1 ? ' (environ ' + n0(Math.hypot(m.c, r.zTop - r.zLow)) + ' mm).' : '.') : ' Contrôle que les deux diagonales de chaque module sont égales.';
-      S.push(['Poser la main courante', view(v ? ['A', 'C', 'D', 'E', 'S'] : ['A', 'C', 'E', 'T', 'S'], ['B']), fabBois(r.rail) ? fabBoisMC + diag : r.supOn ? 'Pose la main courante ' + rep.rail + ' sur les platines des supports, perce et rivette (2 rivets par poteau).' + diag : 'Main courante ' + rep.rail + ' sur ' + (posed ? 'les barreaux et entre les poteaux' : 'les poteaux') + '.' + diag + ' Pointe tout, puis soude par petits cordons alternés pour ne pas tordre.']);
+      S.push(['Poser la main courante', view(v ? ['A', 'C', 'D', 'E', 'S'] : ['A', 'C', 'E', 'T', 'S'], ['B']), fabBois(r.rail) ? fabBoisMC + diag : r.supOn ? 'Pose la main courante ' + rep.rail + ' sur les platines des supports, perce et rivette (2 rivets par poteau).' + diag : 'Main courante ' + rep.rail + ' sur ' + (posed ? 'les barreaux et entre les poteaux' : 'les poteaux') + '.' + diag + ' Pointe tout, puis soude par petits cordons alternés pour ne pas tordre.' + (r.nLibres ? ' Au bout libre, la main courante ' + (r.dep ? 'dépasse le dernier poteau de <b>' + n0(r.dep) + ' mm</b>.' : 'arrive à ras du poteau.') + (r.rail.tube ? ' Les bouchons se tapent au maillet après la finition.' : '') : '')]);
       if (r.ph) S.push(['Souder la plinthe', view(v ? ['A', 'B', 'C', 'D', 'E', 'S'] : ['A', 'B', 'C', 'E', 'T', 'S'], ['P']), r.pliFace ? 'Plinthe ' + rep.pli + ' devant les poteaux, côté vide, d\'un seul morceau par côté. Son dessous à <b>' + f1(r.fl - r.zBot) + ' mm</b> du bas des poteaux.' : 'Plinthe ' + rep.pli + ' entre les poteaux, son dessous à <b>' + f1(r.fl - (posed ? 0 : r.zBot)) + ' mm</b> ' + (posed ? 'au-dessus de la dalle.' : 'du bas des poteaux.')]);
       S.push(['Finition', '', fabFinish([r.post, r.rail, br, r.low])]);
       const posing = posed ? 'Présente le panneau entre les poteaux en place, bas à ' + n0(r.zLow) + ' mm au-dessus de la dalle, cale de niveau puis fixe.' : r.fix === 'chant' ? 'Cale le garde-corps de niveau et d\'aplomb contre le chant, marque les trous, perce et cheville en suivant la notice de la cheville.' : r.fix === 'top' ? 'Cale sur la dalle, de niveau et d\'aplomb, marque les trous, perce et cheville. Étanche autour des platines et des chevilles.' : r.fix === 'seal' ? 'Place les poteaux dans les trous (' + n0(r.drop) + ' mm de profondeur), cale d\'aplomb et scelle en suivant la notice du produit.' : 'Fixe les poteaux selon ton support, de niveau et d\'aplomb.';
@@ -11935,7 +11973,7 @@ window.addEventListener('afterprint', function () {
         postPcs.forEach(function (c) { h += fabH(c.rep + ' · Poteau × ' + c.qty + ' : ' + f1(c.L) + ' mm') + postBar(c); });
         if (v) types.forEach(function (t) { const L = (t.D + 2 * sadl(post, r.low.q)) / cosA; h += fabH(fabNear(R.find(/^Lisse basse/), L) + ' · Lisse basse ' + f1(L) + ' mm' + which(t)) + fabBar(L, lowMarks(t), r.aDeg, r.aDeg, true) + fabNote('Trace le bord de chaque barreau <b>côté bas de l\'escalier</b>, depuis ' + (post.round ? 'la pointe du ' : 'le ') + 'bout bas. ' + t.nb + ' barreaux, vide ' + f1(t.g) + ' mm à l\'horizontale.'); });
         R.find(v ? /^Barreaux/ : /^Lisses/).forEach(function (c) { h += fabH(c.rep + ' · ' + (v ? 'Barreau' : 'Lisse') + ' × ' + c.qty + ' : ' + f1(c.L) + ' mm') + fabBar(c.L, [], c.a1, c.a2, true) + fabNote('Coupes en biais à ' + f1(r.aDeg) + '°, parallèles.' + (/gueule de loup/.test(c.name) ? ' Gueule de loup : voir la feuille de débit.' : '')); });
-        R.find(/^Main courante/).forEach(function (c) { h += fabH(c.rep + ' · Main courante × ' + c.qty + ' : ' + f1(c.L) + ' mm') + fabBar(c.L, [], 0, 0) + fabNote('Bouts : voir la feuille de débit (coude vers le palier si elle est prolongée).'); });
+        R.find(/^Main courante/).forEach(function (c) { h += fabH(c.rep + ' · Main courante × ' + c.qty + ' : ' + f1(c.L) + ' mm') + fabBar(c.L, [], 0, 0) + fabNote('Bouts coupés d\'équerre à la pente. En bas, le 1er poteau commence à <b>' + n0(r.dep) + ' mm</b> du bout, mesuré sous la main courante. ' + (r.mcCoude ? 'En haut : coude vers le palier (voir la feuille de débit).' : 'En haut, même dépassement après le dernier poteau.')); });
         R.find(/^Plinthe/).forEach(function (c) { h += fabH(c.rep + ' · Plinthe × ' + c.qty + ' : ' + f1(c.L) + ' mm') + fabBar(c.L, [], c.a1, c.a2, true); });
         h += fabH(rep.plate + ' · Platine × ' + r.nP * r.nSides) + fabPlate(plateArg);
         return h;
@@ -11968,7 +12006,7 @@ window.addEventListener('afterprint', function () {
         S.push(['Tracer les poteaux', function () { return postPcs[0] ? postBar(postPcs[0]) : ''; }, 'Trace tous les poteaux avant de les poser sur le tracé de pente.']);
         S.push(['Souder les lisses entre les poteaux', view(['A', 'E', 'S'], ['C']), 'Poteaux d\'aplomb sur le tracé ; entre eux, à l\'horizontale : ' + fabEntre(types, 'D') + '. Pointe les lisses ' + rep.fill + ' à leurs repères.']);
       }
-      S.push(['Poser la main courante', view(['A', 'C', 'D', 'E', 'S'], ['B']), fabBois(r.rail) ? fabBoisMC : r.supOn ? 'Pose la main courante ' + rep.rail + ' sur les supports, perce et rivette.' : 'Main courante ' + rep.rail + ' sur les poteaux, parallèle à la pente. Pointe tout, contrôle l\'aplomb, puis soude par petits cordons alternés.']);
+      S.push(['Poser la main courante', view(['A', 'C', 'D', 'E', 'S'], ['B']), fabBois(r.rail) ? fabBoisMC : r.supOn ? 'Pose la main courante ' + rep.rail + ' sur les supports, perce et rivette.' : 'Main courante ' + rep.rail + ' sur les poteaux, parallèle à la pente, ' + (r.dep ? '<b>' + n0(r.dep) + ' mm</b> dépassant sous le 1er poteau' : 'à ras du 1er poteau') + '. Pointe tout, contrôle l\'aplomb, puis soude par petits cordons alternés.' + (r.rail.tube ? ' Les bouchons se tapent au maillet après la finition.' : '')]);
       if (r.pli) S.push(['Souder la plinthe', view(['A', 'B', 'C', 'D', 'E', 'S'], ['P']), 'Plinthe ' + rep.pli + ' devant les poteaux, côté vide. Son dessous à <b>' + f1(baseOff + r.plGap / cosA) + ' mm</b> du bas des poteaux (à l\'axe).']);
       if (r.sideK === '2') S.push(['Faire le deuxième côté', '', 'Même chose en miroir : les platines' + (r.pli ? ' et la plinthe' : '') + ' passent de l\'autre côté.']);
       S.push(['Finition', '', fabFinish([post, r.rail, br, r.low])]);
@@ -12029,7 +12067,7 @@ window.addEventListener('afterprint', function () {
       };
       const postBar = function (sd) { const c = names(/^Poteaux/, sd)[0]; if (!c) return ''; const k = postMarks(sd); return fabBar(c.L, k.map(function (q) { return q[0]; }), 0, c.a2) + fabNote('Cotes depuis le <b>bas</b> du poteau, à l\'axe : ' + fabMarkNote(k)); };
       /* la main courante : repères des axes de poteaux, depuis le bas, sur la longueur développée */
-      const railMarks = function (sd) { return sd.P.map(function (q) { return (q.t - sd.T0) * sd.R / sd.cb; }); };
+      const railMarks = function (sd) { return sd.P.map(function (q) { return (q.t - sd.mT0) * sd.R / sd.cb; }); };
       const lowTypes = function (sd) {
         const out = []; sd.mods.forEach(function (q, i) { const L = ((q.tb - q.ta) * sd.R + 2 * sadl(post, r.low.q)) / sd.cb, t = out.filter(function (a) { return Math.round(a.L) === Math.round(L); })[0]; if (t) t.ids.push(i + 1); else if (L > 0) out.push({ L: L, nb: q.nb || 0, g: q.g || 0, ids: [i + 1] }); });
         return out;
@@ -12089,7 +12127,7 @@ window.addEventListener('afterprint', function () {
         Sx.push(['Tracer les poteaux', function () { return postBar(s); }, 'Trace tous les poteaux avant de les monter.']);
         Sx.push(['Souder les lisses entre les poteaux', view(['A', 'E', 'S'], ['C']), 'Poteaux d\'aplomb sur leurs points du tracé, puis lisses cintrées à leurs repères.']);
       }
-      Sx.push(['Poser la main courante', view(['A', 'C', 'D', 'E', 'S'], ['B']), fabBois(r.rail) ? fabBoisMC : r.supOn ? 'Pose la main courante sur les supports, perce et rivette.' : 'Main courante sur les poteaux, à ses repères. Pointe tout, contrôle l\'aplomb, puis soude par petits cordons alternés.']);
+      Sx.push(['Poser la main courante', view(['A', 'C', 'D', 'E', 'S'], ['B']), fabBois(r.rail) ? fabBoisMC : r.supOn ? 'Pose la main courante sur les supports, perce et rivette.' : 'Main courante sur les poteaux, à ses repères (elle dépasse de <b>' + n0(s.dep) + ' mm</b> à chaque bout). Pointe tout, contrôle l\'aplomb, puis soude par petits cordons alternés.' + (r.rail.tube ? ' Les bouchons se tapent au maillet après la finition.' : '')]);
       if (s.pliS) Sx.push(['Souder la plinthe', view(['A', 'B', 'C', 'D', 'E', 'S'], ['P']), 'Plinthe devant les poteaux, côté vide. Son dessous à <b>' + f1(postMarks(s).filter(function (q) { return q[1] === 'dessous de la plinthe'; }).map(function (q) { return q[0]; })[0] || 0) + ' mm</b> du bas des poteaux (à l\'axe).']);
       if (two) Sx.push(['Faire le côté ' + r.S[1].lab2, '', 'Même méthode, avec ses propres cotes (voir « Les pièces cotées »).']);
       Sx.push(['Finition', '', fabFinish([post, r.rail, br, r.low])]);
