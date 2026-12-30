@@ -173,8 +173,16 @@ ol.notice{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:
 #colorX{width:100%;height:44px;padding:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer}
 .psum{text-align:right;font-family:var(--font-mono);font-size:14px}
 .psum:empty{display:none}
+.psrc{grid-column:1/-1;overflow-wrap:anywhere}
+.psrc[hidden]{display:none}
+.pref{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px;max-width:420px}
+.pref b{grid-column:1/-1}
+.pref button{min-height:48px;padding:6px 4px}
+.pref button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pin input::placeholder{color:var(--muted);font-style:italic;opacity:1}
 .ptotal{font-size:19px;margin:12px 0 4px}
 @media (max-width:520px){.prow{grid-template-columns:minmax(0,1fr) auto}.psum{grid-column:2}.prow label{grid-row:span 2}}
+@media print{.pin input[type=text]{background:#fff!important;color:#000!important;-webkit-text-fill-color:#000;border:1px solid #999!important;min-height:0;padding:2px 6px}.pin input::placeholder{color:#333!important;-webkit-text-fill-color:#333}}
 .rubber-t{fill:#565c66} .rubber-r{fill:#3b4048} .rubber-f{fill:#262a30} .hole{fill:#0b1a2a;opacity:.55;stroke:none}
 .flat-rubber{fill:#3b4048}
 .hi-t{fill:#5ff0e0} .hi-r{fill:#22c9bd} .hi-f{fill:#149a92}
@@ -2124,7 +2132,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.5.3</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.5.4</span></p>
   <p class="histo"><a class="btn alt" href="historique.html">Historique du travail</a></p>
   <p class="createur">Créé par <b>Bryan-Carter Douglas</b>, chaudronnier soudeur</p>
 </div>
@@ -6354,6 +6362,121 @@ const PRICE_KEY = 'lpb.prix';
 const priceGet = function () { try { return JSON.parse(localStorage.getItem(PRICE_KEY)) || {}; } catch (e) { return priceMem; } };
 let priceMem = {};
 const priceSet = function (k, v) { const all = priceGet(); if (v === '') delete all[k]; else all[k] = v; priceMem = all; try { localStorage.setItem(PRICE_KEY, JSON.stringify(all)); } catch (e) { /* mémoire bloquée : on garde pour cette fois */ } };
+// Prix repères relevés sur des sites de vente en ligne le 30/12 : [prix en euros, vendeur, détail, adresse, charge en kg (roulettes)].
+// Aucune estimation : un article sans prix trouvé reste vide. Prix suisses convertis à 1 € = 0,9326 CHF.
+const PRICE_DAY = '30/12';
+const PRICE_PAYS = 'lpb.prix.pays';
+const PRICE_REF = (function () {
+  const LM = 'https://www.leroymerlin.fr/produits/', PB = LM + 'menuiserie/panneau-planche-et-materiaux-bois/panneau-bois-agglomere-mdf/';
+  const CAP = 'https://www.cap-metal.fr/fr/catalog-3/acier/tube-carre', MINE = 'https://www.laminedefer.fr/', HB = 'https://www.hornbach.ch/de/p/';
+  const JB = 'https://www.jumbo.ch/fr/construction-renovation/bois/';
+  const tube = function (d) { return 'barre Tube carré ' + d + ' 6000 Acier S235'; };
+  const tole1 = [31.65, 'La Mine de Fer', 'tôle pleine 2000 × 1000 à 63,30 €, perçage non compris', MINE + '12-fer-acier?page=3'];
+  const tole15 = [43.25, 'La Mine de Fer', 'tôle pleine 2000 × 1000 à 86,50 €, perçage non compris', MINE + '12-fer-acier?page=3'];
+  const FR = {
+    'barre plat 20x3 6000 Acier S235': [13.56, 'La Mine de Fer', '6 m à 2,26 € le mètre, tarif peut-être ancien', MINE + '63-plat'],
+    'plat 20': [2.26, 'La Mine de Fer', 'au mètre, tarif peut-être ancien', MINE + '63-plat'],
+    'plat 35': [6.16, 'Le Bon Métal', '35 × 3, au mètre', 'https://www.lebonmetal.com/fr/34-profile-acier'],
+    'corniere 30': [6.50, 'La Mine de Fer', '30 × 30 × 3, au mètre', MINE + '64-corniere'],
+    'm2 ctp 10': [16.36, 'Leroy Merlin', 'panneau 250 × 122 à 49,90 €', PB + 'panneau-bois-recoupable/contreplaque-pas-cher-p.html'],
+    'm2 ctp 15': [26.20, 'Leroy Merlin', 'panneau à 79,90 €', PB + 'panneau-bois-predecoupe/contreplaque-prix-p.html'],
+    'm2 ctp 18': [37.79, 'Brico Dépôt', 'panneau 244 × 122', 'https://www.bricodepot.fr/p/3663602840565/panneau-contreplaque-l-244-x-l-122-cm-x-ep-18-mm'],
+    'm2 ctp 22': [68.52, 'Leroy Merlin', 'okoumé (extérieur), panneau à 209 €', PB + 'panneau-bois-recoupable/densite-contreplaque-okoume-p.html'],
+    'm2 bois 22': [57.03, 'Leroy Merlin', 'chêne lamellé 160 × 80 cm à 73 €', LM + 'cuisine/plan-de-travail-et-credence/plan-de-travail-de-cuisine/lamelle-colle-chene-40-mm-p.html'],
+    'm2 bois 25': [46.09, 'Brico Dépôt', 'hêtre de 26 mm, 250 × 65 cm à 74,90 €', 'https://www.bricodepot.fr/p/3461870000045/plan-de-travail-hetre-massif-non-huile-bord-droit-ep-26-mm-250-x-65-cm'],
+    'm2 bois 40': [88.71, 'Brico Dépôt', 'hêtre 300 × 62 × 4 cm à 165 €', 'https://www.bricodepot.fr/produits/cuisine/meuble-et-amenagement-de-cuisine-sur-mesure/plan-de-travail-et-accessoires/plan-de-travail/plan-de-travail-bois-massif'],
+    'coulisse 400': [16.34, 'Leroy Merlin', 'la paire Emuca, hauteur 45 mm', LM + 'rangement-dressing/dressing/caisson-tiroir-et-porte-modulable/tiroir-et-tablette-pour-caisson-de-rangement/coulisse-tiroir-800-mm-sortie-totale-p.html'],
+    'coulisse 450': [17.57, 'Leroy Merlin', 'la paire Emuca, hauteur 45 mm', LM + 'rangement-dressing/dressing/caisson-tiroir-et-porte-modulable/tiroir-et-tablette-pour-caisson-de-rangement/coulisse-tiroir-800-mm-sortie-totale-p.html'],
+    'coulisse 500': [10.90, 'Leroy Merlin', 'la paire Evotrade, hauteur 45 mm, 50 kg', LM + 'quincaillerie/quincaillerie-du-meuble/compas-verin-coulisseau-coulisse/coulisse-pour-tiroir/coulisse-a-bille-sortie-totale-p.html'],
+    'coulisse 550': [19.99, 'Leroy Merlin', 'la paire, hauteur 45 mm', LM + 'quincaillerie/quincaillerie-du-meuble/compas-verin-coulisseau-coulisse/coulisse-pour-tiroir/glissiere-sortie-totale-p.html'],
+    'taquet': [0.23, 'Leroy Merlin', 'lot de 20 taquets pour crémaillère à 4,59 €', LM + 'meuble-rangement/meuble/bibliotheque-et-etagere/fixation-etagere/console-et-cremaillere/systeme-cremaillere-a-taquet/'],
+    'charniere': [4.00, 'Bricozor', 'Hettich pour porte en bois, « à partir de », embase non comprise', 'https://www.bricozor.com/ameublement/'],
+    'serrure': [4.64, 'Leroy Merlin', 'lot de 4 à 18,57 €', LM + 'quincaillerie/quincaillerie-du-meuble/serrure-verrou-aimant-et-loqueteau-de-meuble/serrure-de-meuble-et-vitrine/serrure-meuble-p.html'],
+    'verin': [6.07, 'Cdiscount', 'lot de 2 vérins de 60 N à 12,14 € : choisis la force qu\'il te faut', 'https://www.cdiscount.com/bricolage/r-verin+pour+meuble.html'],
+    'sertir': [0.16, 'Leroy Merlin', 'lot de 100 écrous M6 à 15,52 €', LM + 'quincaillerie/cheville-vis-clou-et-boulon/ecrou/ecrou-a-sertir-m6-p.html'],
+    'pied reglable': [1.25, 'Embouts et Bouchons', 'le pied seul (tige M10), sans embout ni écrou, à partir de 1,04 € hors TVA', 'https://www.embouts-et-bouchons.fr/pied-reglable-avec-tige-filetee-m8-m10/'],
+    'platine': [4.90, 'LeMétal', '100 × 100 × 5 percée', 'https://lemetal.fr/platine.html'],
+    'roulette': [23.33, 'RS', 'Tente Ø 125 pivotante avec frein, 80 kg, à platine', 'https://fr.rs-online.com/web/p/roulettes-industrielles/0292544', 80],
+    'primaire': [25.88, 'Leroy Merlin', 'Owatrol Rustol, 2,5 L à 64,70 €', LM + 'peinture-droguerie/peinture-lasure-et-traitement-exterieur/peinture-fer-et-antirouille/primaire-antirouille-p.html'],
+    'peinture': [14.40, 'Leroy Merlin', 'peinture fer antirouille Loxxo, 2,5 L à 35,99 € : vérifie la couleur', LM + 'peinture-droguerie/peinture-lasure-et-traitement-exterieur/peinture-fer-et-antirouille/primaire-antirouille-fer-p.html']
+  };
+  FR[tube('25×25×2')] = [28.90, 'Cap Métal', 'barre de 6 m', CAP];
+  FR[tube('30×30×2')] = [32.20, 'Cap Métal', 'barre de 6 m', CAP];
+  FR[tube('40×40×3')] = [60.90, 'Cap Métal', 'barre de 6 m', CAP];
+  FR[tube('50×50×3')] = [72.50, 'Cap Métal', 'barre de 6 m', CAP];
+  FR['tole Acier S235 1'] = FR['m2 acier 1'] = tole1;
+  FR['tole Acier S235 1.5'] = FR['m2 acier 1.5'] = tole15;
+  // garde-corps : barres de 6 m, tiges, accessoires
+  const COMPTOIR = 'https://le-comptoir-du-metal.fr/acier/barre-acier/fer-rond-plein-acier/', PLEIN = MINE + '154-barre-acier-lamine';
+  const barre = function (d) { return 'barre ' + d + ' 6000 Acier S235'; };
+  FR[tube('20×20×2')] = [22.30, 'Cap Métal', 'barre de 6 m', CAP];
+  FR[tube('40×40×2')] = [45.70, 'Cap Métal', 'barre de 6 m', CAP];
+  [['26,9×2', 46.20, '7,70'], ['30×2', 46.80, '7,80'], ['33,7×2', 55.20, '9,20'], ['40×2', 57.30, '9,55']].forEach(function (q) {
+    FR[barre('Tube rond Ø' + q[0])] = [q[1], 'La Mine de Fer', '6 m à ' + q[2] + ' € le mètre', MINE + '60-tube-rond'];
+  });
+  FR[barre('Tube rond Ø42,4×2')] = [60.60, 'La Mine de Fer', '6 m à 10,10 € le mètre', MINE + 'fer-acier/126-tube-rond-424x2.html'];
+  [['8', 1.92], ['10', 2.34], ['12', 3.51], ['14', 4.54], ['16', 6.22], ['20', 9.05]].forEach(function (q) {
+    const m = q[1].toFixed(2).replace('.', ',') + ' € le mètre';
+    FR[barre('Rond plein Ø' + q[0])] = [Math.round(q[1] * 600) / 100, 'Le Comptoir du Métal', '6 m à ' + m, COMPTOIR];
+    FR['tige Ø' + q[0]] = [q[1], 'Le Comptoir du Métal', 'rond plein au mètre', COMPTOIR];
+  });
+  FR[barre('Carré plein 12×12')] = [38.76, 'La Mine de Fer', '6 m à 6,46 € le mètre', PLEIN];
+  FR[barre('Carré plein 14×14')] = [44.40, 'La Mine de Fer', '6 m à 7,40 € le mètre', PLEIN];
+  FR[barre('Plat 20×3')] = FR['barre plat 20x3 6000 Acier S235'];
+  FR['platine 150×150×8 4'] = [14.00, 'Maison du Fer', '150 × 150 × 8,5 à 4 trous Ø11 : à repercer si ta cheville est plus grosse', 'https://maisondufer.com/fr/platine/3108-platine-150-x-150-ep-85-mm-trous-9999004167394.html'];
+  FR['goujon M12'] = [2.49, 'Leroy Merlin', 'Spit Ø12 × 100, boîte de 16 à 39,90 € : vérifie la résistance sur la notice', LM + 'quincaillerie/cheville-vis-clou-et-boulon/cheville/cheville-materiau-plein/goujon-p.html'];
+  FR['coude 90 Ø42,4'] = [4.60, 'La Mine de Fer', 'coude à souder 42,4 : vérifie le rayon', MINE + 'coude/1056-coude-424-3d.html'];
+  FR['embout Ø42,4'] = [1.04, 'La Mine de Fer', 'embout pour tube rond 42', MINE + 'fer-acier/126-tube-rond-424x2.html'];
+  FR['tole Acier S235 2'] = [31.56, 'Maison du Fer', 'tôle 2000 × 1000 × 2 à 63,12 €', 'https://maisondufer.com/fr/tole-acier/1792-tole-acier-2000-x-1000-x-20-10-3660004751390.html'];
+  const CH = {
+    'm2 ctp 8': [64.28, 'Jumbo', 'hêtre, 59,95 CHF le m²', JB + 'panneaux-de-bois--decoupe-du-bois/panneaux-en-bois-massif/contreplaque/contreplaque-hetre-8-mm/p/3469863'],
+    'm2 ctp 10': [64.28, 'Jumbo', 'hêtre, 59,95 CHF le m²', JB + 'decoupe-du-bois/panneaux-contreplaques/panneau-contreplaque-en-hetre-10-mm/p/3469864'],
+    'm2 ctp 15': [37.00, 'Hornbach', 'pin, 34,51 CHF le m²', HB + 'sperrholzplatte-kiefer-roh-b-bb-15-mm-1200x600-mm/10053587/'],
+    'm2 ctp 18': [54.90, 'Hornbach', 'bouleau filmé 250 × 125 cm à 160 CHF', 'https://www.hornbach.ch/de/conf/premium-siebdrucksperrholz-sieb-film-2500-x-1250-x-18-mm-zuschnitt-online-reservierbar/12052568/'],
+    'm2 bois 25': [149.05, 'Jumbo', 'hêtre de 26 mm, 139 CHF le m², tarif peut-être ancien', JB + 'decoupe-du-bois/panneaux-lamelles-colles/oecoplan-panneau-lamelle-colle-en-hetre-26-mm/p/3890951'],
+    'coulisse 400': [57.80, 'Hornbach', 'Hettich avec amortisseur, 35 kg, 53,90 CHF la paire', HB + 'hettich-schubladenschiene-vollauszug-400-mm-mit-anschlagdaempfung-chromatiert-9126921-2-stueck/8663043/'],
+    'coulisse 450': [44.98, 'Hornbach', 'Hettich 45 kg, 41,95 CHF la paire', HB + 'hettich-schubladenschiene-vollauszug-450-mm-chromatiert-2-stueck/3077712/'],
+    'coulisse 500': [48.20, 'Hornbach', 'Hettich 45 kg, 44,95 CHF la paire', HB + 'hettich-schubladenschiene-vollauszug-500-mm-chromatiert-2-stueck/3505597/'],
+    'coulisse 550': [51.42, 'Hornbach', 'Hettich 45 kg, 47,95 CHF la paire', HB + 'hettich-schubladenschiene-vollauszug-550-mm-chromatiert-9118110-2-stueck/8675863/'],
+    'poignee': [11.53, 'Jumbo', 'poignée Siro, 10,75 CHF', 'https://www.jumbo.ch/fr/gros-outillage-atelier/ferrures-boites-aux-lettres/ferrures/boutons-et-poignees/poignee-de-meuble/p/6899324'],
+    'roulette': [28.15, 'Hornbach', 'Tarrox Ø 125 pivotante à frein, 100 kg, 26,25 CHF', HB + 'transport-geraete-lenkrolle-tarrox-bis-100-kg-mit-platte-und-totalfeststeller-125-x-157-x-37-mm/6058600/', 100],
+    'roulette fixe': [15.66, 'Hornbach', 'Tarrox Ø 125 fixe, 100 kg, 14,60 CHF', 'https://www.hornbach.ch/de/c/eisenwaren/raeder-moebelrollen/S7113/f/Ausf%C3%BChrung=Bockrolle', 100]
+  };
+  CH[tube('40×40×3')] = [78.24, 'Engel', '6 m à 11,25 CHF le mètre hors TVA, TVA 8,1 % ajoutée, tarif peut-être ancien', 'https://shop.engel.ch/product/94.3125'];
+  // Engel (liste 2023, hors TVA) : francs × 1,081 (TVA) ÷ 0,9326
+  const ENGEL = 'https://www.engel.ch/wp-content/uploads/2023/05/Stahlpreisliste-DE.pdf';
+  const engel = function (cle, v, detail) { CH[cle] = [v, 'Engel', detail + ' hors TVA, TVA 8,1 % ajoutée, liste de 2023', ENGEL]; };
+  [['20×20×2', 35.47, '5,10'], ['25×25×2', 40.69, '5,85'], ['30×30×2', 49.03, '7,05'], ['40×40×2', 66.77, '9,60'], ['50×50×3', 100.15, '14,40']].forEach(function (q) { engel(tube(q[0]), q[1], '6 m à ' + q[2] + ' CHF le mètre'); });
+  [['33,7×2', 49.38, '7,10'], ['42,4×2', 59.81, '8,60'], ['48,3×2', 68.16, '9,80']].forEach(function (q) { engel(barre('Tube rond Ø' + q[0]), q[1], '6 m à ' + q[2] + ' CHF le mètre'); });
+  [['10', 10.18, '2,40', 1.70], ['12', 14.08, '2,30', 2.35], ['14', 19.19, '2,30', 3.20]].forEach(function (q) {
+    engel(barre('Rond plein Ø' + q[0]), q[1], '6 m à ' + q[2] + ' CHF le kg');
+    engel('tige Ø' + q[0], q[3], 'au mètre, à ' + q[2] + ' CHF le kg');
+  });
+  engel(barre('Plat 100×5'), 62.86, '6 m à 2,30 CHF le kg');
+  engel('tole Acier S235 2', 37.09, 'tôle 2000 × 1000 à 2,00 CHF le kg');
+  CH['platine 150×150×8 4'] = [6.71, 'Fenau', '4 trous oblongs, 6,26 CHF', 'https://fenau.ch/schmiedeeisen/ankerplatten.html'];
+  CH['goujon M12'] = [3.80, 'Hornbach', 'Tox M12 × 150, 25 pièces à 88,50 CHF : vérifie la résistance sur la notice', 'https://www.hornbach.ch/shop/Bolzenanker-Tox-S-Fix-Pro-M12x150-54-25-St/6649500/artikel.html'];
+  CH['goujon M10'] = [2.25, 'Hornbach', 'Tox M10 × 105, 25 pièces à 52,50 CHF : vérifie la résistance sur la notice', 'https://www.hornbach.ch/de/c/eisenwaren/befestigungstechnik/duebel/S6682/'];
+  CH['primaire'] = [15.49, 'Hornbach', 'antirouille grise, 2 L à 28,90 CHF', HB + 'hornbach-rostschutzgrundierung-grau-2-l/5780556/'];
+  CH['peinture'] = [20.57, 'Hornbach', '3 en 1 (sert aussi de primaire), 2,5 L à 47,95 CHF : vérifie la couleur', HB + 'hornbach-metallschutzlack-3in1-matt-anthrazit-2-5-l/10022368/'];
+  return { FR: FR, CH: CH };
+})();
+let priceCountryMem = '';
+const priceCountry = function () { try { const c = localStorage.getItem(PRICE_PAYS); return PRICE_REF[c] ? c : ''; } catch (e) { return priceCountryMem; } };
+const priceCountrySet = function (c) { priceCountryMem = c; try { if (c) localStorage.setItem(PRICE_PAYS, c); else localStorage.removeItem(PRICE_PAYS); } catch (e) { /* mémoire bloquée */ } };
+// prix repère d'une ligne, seulement s'il correspond bien à l'article demandé
+function priceRef(country, r) {
+  const table = PRICE_REF[country]; if (!table) return null;
+  const ref = table[/^peinture /.test(r.key) ? 'peinture' : r.key]; if (!ref) return null;
+  if (r.key === 'charniere' && !/encastr/.test(r.full)) return null;           // pas les charnières à souder
+  if (r.key === 'primaire' && /accrochage/.test(r.full)) return null;          // primaire spécial galva ou alu
+  if (r.key === 'sertir' && /inox/.test(r.full)) return null;
+  if (ref[4]) {                                                                // roulettes : à platine et assez fortes
+    const kg = /([\d\s\u202f\u00a0]+) kg chacune/.exec(r.full);
+    if (/tige filetée/.test(r.full) || (kg && parseInt(kg[1].replace(/\D/g, ''), 10) > ref[4])) return null;
+  }
+  return { v: ref[0], shop: ref[1], note: ref[2], url: ref[3] };
+}
 const euro = function (x) { return x.toFixed(2).replace('.', ',') + ' €'; };
 function priceRows(p) {
   const by = {}, R = [];
@@ -6361,51 +6484,79 @@ function priceRows(p) {
     if (!h.key) return;
     if (by[h.key]) { by[h.key].pq += h.pq; return; }
     const unit = h.price === 'le m²' ? 'm²' : h.price === 'le litre' ? 'L' : h.price === 'le mètre' ? 'm' : '';
-    by[h.key] = { key: h.key, name: h.short || h.name.replace(/^\d+ tablettes? : /, 'Panneau : ').replace(/, \d[\d\s\u202f\u00a0]* × .*$/, ''), pq: h.pq, price: h.price, unit: unit };
+    by[h.key] = { key: h.key, full: h.name, name: h.short || h.name.replace(/^\d+ tablettes? : /, 'Panneau : ').replace(/, \d[\d\s\u202f\u00a0]* × .*$/, ''), pq: h.pq, price: h.price, unit: unit };
     R.push(by[h.key]);
   });
   R.forEach(function (r) { const c = /^corniere (\d+)$/.exec(r.key); if (c) r.name = 'Cornière ' + c[1] + '×' + c[1] + '×3';
     if (/^m2 /.test(r.key)) { const e = r.key.split(' ').pop(); r.name = (/^m2 ctp/.test(r.key) ? 'Contreplaqué' : p.matLabel) + ', épaisseur ' + e.replace('.', ',') + ' mm'; } });
   return R;
 }
+const priceRead = function (t) { return parseFloat(String(t || '').replace(/\s|€/g, '').replace(',', '.')); };
 function priceTotal(p) {
-  const all = priceGet(); let sum = 0, missing = 0, filled = 0;
+  const all = priceGet(), country = priceCountry(); let sum = 0, missing = 0, filled = 0, refs = 0;
   const lines = priceRows(p).map(function (r) {
-    const v = parseFloat(String(all[r.key] || '').replace(/\s|€/g, '').replace(',', '.'));
+    let v = priceRead(all[r.key]);
+    if (!all[r.key]) { const f = priceRef(country, r); if (f) { v = f.v; refs++; } }   // ton prix passe toujours avant le repère
     if (!(v >= 0)) { missing++; return null; }
     filled++; sum += v * r.pq; return v * r.pq;
   });
-  return { sum: sum, missing: missing, filled: filled, lines: lines };
+  return { sum: sum, missing: missing, filled: filled, refs: refs, lines: lines };
 }
-function priceHtml(p) {
-  const all = priceGet(), T = priceTotal(p);
+function priceInner(p) {
+  const all = priceGet(), T = priceTotal(p), country = priceCountry(), idp = p.idp || '';
   const esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  return '<p class="note" style="margin-top:0">Écris <b>tes</b> prix (devis, ticket, catalogue) : ils restent dans ton téléphone. L\'application n\'invente aucun prix.</p>' +
+  const btn = function (c, t) { return '<button type="button" data-pref="' + c + '" aria-pressed="' + (country === c) + '">' + t + '</button>'; };
+  return '<div class="pref noprint" role="group" aria-label="Remplir les prix"><b>Remplir les prix</b>' + btn('FR', 'France') + btn('CH', 'Suisse') + btn('', 'Non') + '</div>' +
+    '<p class="note" style="margin-top:0">Écris <b>tes</b> prix (devis, ticket, catalogue) : ils restent dans ton téléphone et ne sont jamais remplacés. ' +
+    (country ? 'Les cases grises sont des <b>prix repères</b> relevés en ligne le ' + PRICE_DAY + (country === 'CH' ? ', en euros (1 € = 0,93 CHF)' : '') + ' : ils changent, vérifie avant d\'acheter.' : 'Ou choisis un pays pour voir des prix repères dans les cases vides.') + '</p>' +
     '<div class="prices">' + priceRows(p).map(function (r, n) {
-      return '<div class="prow"><label for="pr' + n + '"><b>' + esc(r.name) + '</b><small>' + (r.unit ? 'environ ' + fmt(r.pq, 2) + ' ' + r.unit : fmt(r.pq) + (r.price === 'la barre' ? ' barre' : r.price === 'la paire' ? ' paire' : ' pièce') + (r.pq > 1 ? 's' : '')) + '</small></label>' +
-        '<span class="pin"><input id="pr' + n + '" type="text" inputmode="decimal" autocomplete="off" data-pk="' + esc(r.key) + '" value="' + esc(all[r.key] || '') + '"><small>€ ' + r.price + '</small></span>' +
-        '<span class="psum">' + (T.lines[n] === null ? '' : euro(T.lines[n])) + '</span></div>';
-    }).join('') + '</div><p class="ptotal" id="priceTotal">' + priceTotalTxt(T) + '</p>' +
-    '<p class="note">Non compris : ' + (p.bolt ? 'les disques de coupe' : 'les consommables de soudure et de meulage') + ', les petites vis, les chutes et la livraison.</p>';
+      const f = priceRef(country, r);
+      return '<div class="prow"><label for="' + idp + 'pr' + n + '"><b>' + esc(r.name) + '</b><small>' + (r.unit ? 'environ ' + fmt(r.pq, 2) + ' ' + r.unit : fmt(r.pq) + (r.price === 'la barre' ? ' barre' : r.price === 'la paire' ? ' paire' : ' pièce') + (r.pq > 1 ? 's' : '')) + '</small></label>' +
+        '<span class="pin"><input id="' + idp + 'pr' + n + '" type="text" inputmode="decimal" autocomplete="off" data-pk="' + esc(r.key) + '" value="' + esc(all[r.key] || '') + '"' + (f ? ' placeholder="' + f.v.toFixed(2).replace('.', ',') + '"' : '') + '><small>€ ' + r.price + '</small></span>' +
+        '<span class="psum">' + (T.lines[n] === null ? '' : euro(T.lines[n])) + '</span>' +
+        (!country ? '' : f ? '<small class="psrc"' + (all[r.key] ? ' hidden' : '') + '>Repère : <a href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(f.shop) + '</a>, ' + esc(f.note) + '</small>'
+          : '<small class="psrc">Pas de prix repère pour cet article.</small>') + '</div>';
+    }).join('') + '</div><p class="ptotal" id="' + idp + 'priceTotal">' + priceTotalTxt(T) + '</p>' +
+    '<p class="note">Non compris : ' + (p.bolt ? 'les disques de coupe' : 'les consommables de soudure et de meulage') + ', les petites vis, les chutes' + (p.aussi || '') + ' et la livraison.</p>';
 }
+function priceHtml(p) { return '<div class="pbox">' + priceInner(p) + '</div>'; }
 function priceTotalTxt(T) {
   if (!T.filled) return 'Total : écris au moins un prix.';
-  return (T.missing ? 'Total partiel : ' : 'Total estimé : ') + '<b>' + euro(T.sum) + '</b>' + (T.missing ? ' <small>(il manque ' + T.missing + ' prix)</small>' : '');
+  const info = [];
+  if (T.missing) info.push('il manque ' + T.missing + ' prix');
+  if (T.refs) info.push('avec ' + T.refs + ' prix repère' + (T.refs > 1 ? 's' : ''));
+  return (T.missing ? 'Total partiel : ' : 'Total estimé : ') + '<b>' + euro(T.sum) + '</b>' + (info.length ? ' <small>(' + info.join(', ') + ')</small>' : '');
 }
 function priceWire(p, box) {
-  const panel = box.querySelector('#priceTotal').closest('details, section');
-  panel.classList.toggle('noprint', !priceTotal(p).filled);   // sans aucun prix, la section ne s'imprime pas
-  box.querySelectorAll('input[data-pk]').forEach(function (inp) {
-    inp.addEventListener('input', function () {
-      priceSet(inp.getAttribute('data-pk'), inp.value);
-      const T = priceTotal(p), sums = box.querySelectorAll('.psum');
-      T.lines.forEach(function (v, n) { if (sums[n]) sums[n].textContent = v === null ? '' : euro(v); });
-      const tot = box.querySelector('#priceTotal'); if (!tot) return;   // la liste a été redessinée entre-temps
-      tot.innerHTML = priceTotalTxt(T);
-      panel.classList.toggle('noprint', !T.filled);
+  const wrap = box.querySelector('.pbox'); if (!wrap) return;
+  const panel = wrap.closest('details, section');
+  wrap.lpbRefaire = function () { wrap.innerHTML = priceInner(p); wire(); };   // un prix ou un pays changé ailleurs
+  const wire = function () {
+    panel.classList.toggle('noprint', !priceTotal(p).filled);   // sans aucun prix, la section ne s'imprime pas
+    wrap.querySelectorAll('button[data-pref]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const c = b.getAttribute('data-pref');
+        priceCountrySet(c); wrap.lpbRefaire(); priceAutres(wrap);
+        const again = wrap.querySelector('button[data-pref="' + c + '"]'); if (again) again.focus({ preventScroll: true });
+      });
     });
-  });
+    wrap.querySelectorAll('input[data-pk]').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        priceSet(inp.getAttribute('data-pk'), inp.value);
+        inp.setAttribute('value', inp.value);                         // gardé dans la copie pour l'impression
+        const T = priceTotal(p), sums = wrap.querySelectorAll('.psum');
+        T.lines.forEach(function (v, n) { if (sums[n]) sums[n].textContent = v === null ? '' : euro(v); });
+        const src = inp.closest('.prow').querySelector('.psrc a'); if (src) src.parentNode.hidden = !!inp.value;
+        const tot = wrap.querySelector('.ptotal'); if (!tot) return;   // la liste a été redessinée entre-temps
+        tot.innerHTML = priceTotalTxt(T);
+        panel.classList.toggle('noprint', !T.filled);
+        priceAutres(wrap);
+      });
+    });
+  };
+  wire();
 }
+const priceAutres = function (moi) { document.querySelectorAll('.pbox').forEach(function (w) { if (w !== moi && w.lpbRefaire) w.lpbRefaire(); }); };
 
 const FDL_HINT = {
   pdf: 'Dans la fenêtre d\'impression, choisis « Enregistrer au format PDF ». Le PDF contient la page de garde, l\'aperçu 3D, les vues cotées, les pièces cotées, le débit, le plan de coupe et les contrôles.',
@@ -9383,6 +9534,68 @@ function updateTubeUI() {
     const plateDims = function () { return [num('gcPlW'), num('gcPlH'), num('gcPlE')]; };
     /* côté de la platine soudée à chant pour le poteau i sur n : 'g', 'd' ou 'face' (devant). Intérieur : platines vers le milieu de la barrière ; extérieur : vers les bouts. Poteau du milieu (nombre impair) : à droite. */
     const HOLES = { '4': [[-1, -1], [1, -1], [-1, 1], [1, 1]], '2v': [[0, -1], [0, 1]], '2h': [[-1, 0], [1, 0]] };
+
+    /* ---- liste d'achat et prix : mêmes cases et mêmes prix repères que les meubles ---- */
+    const metalCle = function (mk) { return mk === 'acier' ? 'Acier S235' : MATS[mk][0]; };
+    const metalTxt = function (mk) { return mk === 'acier' ? '' : ', ' + MATS[mk][0].toLowerCase(); };
+    const mkCle = function (mk) { return mk === 'acier' ? '' : ' ' + mk; };      // les prix repères ne valent que pour l'acier noir
+    const ligne = function (name, key, price, pq) { return { name: name, short: name, key: key, price: price, pq: pq }; };
+    const enInox = function (mk) { return /inox/i.test(MATS[mk][0]) ? ' inox' : ''; };
+    const achatRivet = function (S, n, R) { return ligne('Rivets pop Ø' + d2(S.rv) + enInox(R.mk), 'rivet Ø' + d2(S.rv) + enInox(R.mk), 'la pièce', n); };
+    const achatCoude = function (R, arc, n) { return ligne('Coude à souder ' + arc + '°, Ø' + d2(R.p) + ' × ' + d2(R.t || 2) + ' mm' + metalTxt(R.mk), 'coude ' + arc + ' Ø' + d2(R.p) + mkCle(R.mk), 'la pièce', n); };
+    const achatEmbout = function (R, n) { return ligne('Bouchons de main courante, ' + (R.round ? 'tube rond Ø' + d2(R.p) : d2(R.p) + ' × ' + d2(R.q)) + ' mm', 'embout ' + (R.round ? 'Ø' + d2(R.p) : d2(R.p) + '×' + d2(R.q)) + mkCle(R.mk), 'la pièce', n); };
+    const achatPlatine = function (w, h, t, pl, n, mk) { const nh = HOLES[pl.N].length; return ligne('Platines de poteau ' + n0(w) + ' × ' + n0(h) + ' × ' + d2(t) + ', ' + nh + ' trous Ø' + d2(pl.D) + metalTxt(mk), 'platine ' + n0(Math.min(w, h)) + '×' + n0(Math.max(w, h)) + '×' + d2(t) + ' ' + nh + mkCle(mk), 'la pièce', n); };
+    const achatBouchon = function (a, b, t, n, mk) { return ligne('Bouchons du haut des poteaux ' + n0(a) + ' × ' + n0(b) + ' × ' + d2(t) + metalTxt(mk), 'bouchon ' + n0(a) + '×' + n0(b) + '×' + d2(t) + mkCle(mk), 'la pièce', n); };
+    const achatSupport = function (l, w, t, R, n) { return ligne('Platines sous la main courante ' + n0(l) + ' × ' + n0(w) + ' × ' + d2(t) + (R.round ? ', à cintrer' : '') + metalTxt(R.mk), 'platine support ' + n0(l) + '×' + n0(w) + '×' + d2(t) + mkCle(R.mk), 'la pièce', n); };
+    const achatTige = function (d, n, len, mk) { return ligne('Fer rond Ø' + d2(d) + ' pour les supports' + metalTxt(mk), 'tige Ø' + d2(d) + mkCle(mk), 'le mètre', Math.ceil(n * (len + 2) / 100) / 10); };
+    /* support : « beton », « bois », « acier » ou « creux » ; trous = nombre total de fixations */
+    const achatFix = function (support, trous, D, inox) {
+      const M = D >= 17 && D <= 19 ? 16 : D >= 13 && D <= 15 ? 12 : D >= 11 && D < 13 ? 10 : D >= 9 && D < 11 ? 8 : 0, Mt = M ? ' M' + M : '';
+      if (support === 'bois') return ligne('Tire-fonds ou boulons traversants' + Mt + ' (support bois)', 'fixation bois' + Mt, 'la pièce', trous);
+      if (support === 'acier') return ligne('Boulons' + Mt + ' (support acier)', 'fixation acier' + Mt, 'la pièce', trous);
+      if (support === 'creux') return ligne('Scellements chimiques' + Mt + ' (maçonnerie creuse)', 'fixation creux' + Mt, 'la pièce', trous);
+      return ligne('Chevilles à goujon ' + (M ? 'M' + M : 'pour trous Ø' + d2(D)) + inox + ' (béton)', 'goujon ' + (M ? 'M' + M : 'Ø' + d2(D)) + inox, 'la pièce', trous);
+    };
+    /* kind : 'd' droit, 'es' escalier, 'cs' colimaçon */
+    const gcAchats = function (r, kind) {
+      const L = [];
+      let aussi = kind === 'cs' ? ', le cintrage' : '';
+      r.buy.forEach(function (x) { L.push(ligne('Barre de 6 m, ' + x.prof.charAt(0).toLowerCase() + x.prof.slice(1) + ' mm' + metalTxt(x.mk), 'barre ' + x.prof + ' 6000 ' + metalCle(x.mk), 'la barre', x.bars)); });
+      if (kind === 'd') r.rows.forEach(function (x) {
+        const q = x.plate;
+        if (q && q.name === 'Platine de poteau') L.push(achatPlatine(q.a, q.b, q.t, { N: r.plN, D: r.plD }, x.qty, x.mk));
+        else if (q && q.name === 'Bouchon de poteau') L.push(achatBouchon(q.a, q.b, q.t, x.qty, x.mk));
+        else if (q && /^Platine de support/.test(q.name)) L.push(achatSupport(q.a, q.b, q.t, r.rail, x.qty));
+        else if (/^Tôle pleine/.test(x.name)) L.push(ligne('Tôle 2 mm pour le bas plein' + metalTxt(x.mk), 'tole ' + metalCle(x.mk) + ' 2', 'le m²', x.kg / (MATS[x.mk][1] * 0.002)));
+        else if (/^Fer rond Ø/.test(x.name)) L.push(achatTige(r.SUP.d, x.qty, x.len, x.mk));
+      });
+      r.acc.forEach(function (x) { (x.achat || []).forEach(function (a) { L.push(a); }); });
+      /* fixations au support */
+      if (kind === 'd') {
+        if (!r.posed && (r.fix === 'top' || r.fix === 'chant')) {
+          const n = r.rows.reduce(function (t, x) { return t + (x.plate && x.plate.name === 'Platine de poteau' ? x.qty : 0); }, 0);
+          if (n) L.push(achatFix(el('mcSup').value, n * HOLES[r.plN].length, r.plD, enInox(r.post.mk)));
+        } else if (!r.posed && r.fix === 'seal') aussi += ', le mortier de scellement';
+      } else {
+        const n = kind === 'es' ? r.nP * r.nSides : r.S.reduce(function (t, s) { return t + s.nP; }, 0);
+        L.push(achatFix(el(kind === 'es' ? 'esMat' : 'csMat').value, n * HOLES[r.pl.N].length, r.pl.D, enInox(r.post.mk)));
+      }
+      /* primaire et peinture, sur l'acier noir (même calcul que les meubles) */
+      let m2 = 0;
+      r.rows.forEach(function (x) {
+        const pr = x.pr;
+        if (pr && pr.mk === 'acier') m2 += x.qty * x.len * (pr.round ? Math.PI * pr.p : 2 * (pr.p + pr.q)) / 1e6;
+        else if (x.flat && x.mk === 'acier') m2 += x.qty * x.len * 2 * (r.ph + r.pt) / 1e6;
+        else if (x.mk === 'acier' && /^Tôle pleine/.test(x.name)) m2 += 2 * x.kg / (MATS.acier[1] * 0.002);
+      });
+      if (m2 > 0) {
+        const quart = function (v) { return Math.ceil(v * 4) / 4; };
+        L.push(ligne('Primaire antirouille (si tu peins)', 'primaire', 'le litre', quart(m2 / 10)));
+        L.push(ligne('Peinture pour métal, 2 couches (si tu peins)', 'peinture garde-corps', 'le litre', quart(2 * m2 / 10)));
+      }
+      return { murRows: L.filter(function (a) { return a.pq > 0; }), matLabel: 'Tôle', bolt: false, idp: 'gc-' + kind + '-', aussi: aussi };
+    };
+    const gcAchatHtml = function (p) { return '<section class="price-panel gc-achat"><div class="sub" style="margin-top:14px">Liste d\'achat et prix</div>' + priceHtml(p) + '</section>'; };
     const sideOf = function (i, n, pos) {
       if (pos !== 'in' && pos !== 'out') return pos;
       const m = (n - 1) / 2; if (i === m) return 'd';
@@ -9581,7 +9794,7 @@ function updateTubeUI() {
         pushS('Fer rond Ø' + d2(SUP.d) + ', tige du support', post.mk, nP, SUP.h, Math.PI * SUP.d * SUP.d / 4, 'Ø' + d2(SUP.d) + ' × ' + n0(SUP.h));
         pushS('Platines de support ' + n0(SUP.l) + '×' + n0(SUP.w) + '×' + d2(SUP.t) + (rail.round ? ', cintrées au rayon ' + d2(rail.p / 2) + ' mm' : '') + ', 2 trous Ø' + d2(hole) + ' en diagonale', rail.mk, nP, SUP.t, SUP.l * SUP.w, n0(SUP.l) + '×' + n0(SUP.w) + '×' + d2(SUP.t));
         rows[rows.length - 1].plate = { name: 'Platine de support' + (rail.round ? ' (à cintrer R ' + d2(rail.p / 2) + ')' : ''), a: SUP.l, b: SUP.w, t: SUP.t, holes: '2 trous Ø' + d2(hole) + ' en diagonale' };
-        acc.push({ name: 'Rivets pop Ø' + d2(SUP.rv) + ', serrage ' + d2((rail.t || 2) + SUP.t) + ' mm', det: (/inox/i.test(rail.m[0]) ? 'inox' : 'acier') + ', 2 par poteau sous la main courante (percer la main courante Ø' + d2(hole) + ')', qty: 2 * nP, kg: 0 });
+        acc.push({ name: 'Rivets pop Ø' + d2(SUP.rv) + ', serrage ' + d2((rail.t || 2) + SUP.t) + ' mm', det: (/inox/i.test(rail.m[0]) ? 'inox' : 'acier') + ', 2 par poteau sous la main courante (percer la main courante Ø' + d2(hole) + ')', qty: 2 * nP, kg: 0, achat: [achatRivet(SUP, 2 * nP, rail)] });
       }
       if (fix !== 'seal' && fix !== 'none') {
         pushS('Platines ' + n0(plW) + '×' + n0(plH) + '×' + d2(plT) + (plPos === 'g' ? ', à chant à gauche du poteau' : plPos === 'd' ? ', à chant à droite du poteau' : plPos === 'in' ? ', à chant côté intérieur' : plPos === 'out' ? ', à chant côté extérieur' : ''), post.mk, nP, plT, plW * plH, n0(plW) + '×' + n0(plH) + '×' + d2(plT));
@@ -9609,7 +9822,7 @@ function updateTubeUI() {
         cinfo.forEach(function (k) { if (k.kind !== 'coude') return; const std = Math.abs(k.phi - 90) < 0.6 ? '90' : Math.abs(k.phi - 45) < 0.6 ? '45' : 'cut'; const key = std === 'cut' ? 'cut' + k.arc + '_' + Math.round(k.phi) : std; (el2[key] = el2[key] || { std: std, phi: k.phi, arc: k.arc, n: 0 }).n++; });
         Object.keys(el2).forEach(function (key) {
           const e2 = el2[key], arc = e2.std === '45' ? 45 : e2.std === '90' ? 90 : e2.arc;
-          acc.push({ name: 'Coude à souder 3D ' + arc + '°, Ø' + d2(rail.p) + ' × ' + d2(rail.t || 2) + ', rayon ' + rElb + ' mm' + (e2.std === 'cut' ? ', à recouper à ' + f1(e2.phi) + '°' : ''), det: rail.m[0] + ', pour les angles de la main courante', qty: e2.n, kg: e2.n * kg(rail.area, Math.PI * rElb * arc / 180, rail.m[1]) });
+          acc.push({ name: 'Coude à souder 3D ' + arc + '°, Ø' + d2(rail.p) + ' × ' + d2(rail.t || 2) + ', rayon ' + rElb + ' mm' + (e2.std === 'cut' ? ', à recouper à ' + f1(e2.phi) + '°' : ''), det: rail.m[0] + ', pour les angles de la main courante', qty: e2.n, kg: e2.n * kg(rail.area, Math.PI * rElb * arc / 180, rail.m[1]), achat: [achatCoude(rail, arc, e2.n)] });
         });
       }
       let nb = 0, gReal = 0, mL = 0, gV = 0;
@@ -9682,7 +9895,7 @@ function updateTubeUI() {
       const buy = Object.keys(groups).map(function (key) {
         const g = groups[key], bins = [];
         g.lens.sort(function (a, b) { return b - a; }).forEach(function (l) { const b = bins.find(function (x) { return x + l + KERF <= BAR + KERF + 1e-9; }); if (b === undefined) bins.push(l + KERF); else bins[bins.indexOf(b)] = b + l + KERF; });
-        return { name: g.pr.label + (g.pr.mk !== genK ? ' · ' + g.pr.m[0] : (Object.keys(used).length > 1 ? ' · ' + g.pr.m[0] : '')), bars: bins.length, join: g.join };
+        return { name: g.pr.label + (g.pr.mk !== genK ? ' · ' + g.pr.m[0] : (Object.keys(used).length > 1 ? ' · ' + g.pr.m[0] : '')), bars: bins.length, join: g.join, prof: g.pr.label, mk: g.pr.mk };
       });
       const res = { pliFace: pliFace && !posed && ph > 0, supOn: supOn, SUP: SUP, zPost: zPost, cornOn: cornOn, cornD: cornD, shape: shape, closed: closed, pts: pts, cinfo: cinfo, Ls: Ls, sides: sides, postX: postX, postAt: postAt, mods: mods, plSide: plSide, corners: corners, rElb: rElb, useElb: useElb, acc: acc, gls: gls, norm: el('gcNorm').value, vide: vide, posed: posed, L: L, H: H, fl: fl, fillK: fillK, genK: genK, gen: gen, post: post, rail: rail, br: br, low: low, ph: ph, pt: pt, nP: nP, s: s, c: c, nS: nS, zTop: zTop, zLow: zLow, nb: nb, gReal: gReal, mL: mL, gV: gV, gmax: gmax, rows: rows, total: tot, usedK: Object.keys(used), buy: buy, needFl: needFl, fix: fix, chant: chant, drop: drop, plW: plW, plH: plH, plT: plT, plHx: plHx, plHy: plHy, plN: plN, plD: plD, plPos: plPos, plZ: plZ, zBot: zBot, holesBad: holesBad, flRaw: flRaw };
       res.load = loadCalc(res, tot);
@@ -10070,11 +10283,13 @@ function updateTubeUI() {
       const tpl = {}; r.gls.forEach(function (g) { if (g.R.round && g.w > 0) tpl[d2(g.w) + '|' + d2(g.R.p)] = [g.w, g.R.p]; });
       const tk = Object.keys(tpl);
       if (tk.length) h += '<p class="note" style="color:var(--ink);margin-top:10px"><b>Gueules de loup</b> : la longueur donnée est prise aux pointes. Gabarit à enrouler sur le tube, à imprimer à l\'échelle 1 :</p><p>' + tk.map(function (k) { const v = tpl[k]; return '<a class="btn gcTpl" href="#outils" data-site="outils" data-tcat="tuyau" data-d="' + v[0] + '" data-dd="' + v[1] + '">Gabarit ' + d2(v[0]) + ' mm sur Ø' + d2(v[1]) + '</a>'; }).join(' ') + '</p><p class="hint" style="margin-top:0">Le bouton ouvre l\'outil Piquage (Outils d\'atelier) déjà rempli : pour une pièce carrée ou plate, le gabarit d\'un tube rond de même largeur donne la bonne courbe.</p>';
+      const achats = gcAchats(r, 'd');
+      h += gcAchatHtml(achats);
       h += loadHtml(r) + chkHtml(checks(r));
       const notes = r.usedK.map(function (k) { return MNOTE[k]; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
       h += '<p class="note">' + notes.join(' ') + (notes.length ? ' ' : '') + 'Poids calculés d\'après la masse volumique de chaque matière, sans les soudures. Plan indicatif : ' + conformite(' sur l\'ouvrage fini') + '.</p>';
       h += '<div class="csprint"><h3 class="sub">Feuille de débit (commande à la coupe)</h3><p class="note">Une feuille à part pour commander à la coupe (Métalodétail, Debrunner…) et pour vérifier : pièces identiques regroupées par profil, quantités et longueurs.</p>' + CutSheet.block('g', gcSheet(r)) + '</div>';
-      box.innerHTML = h; refreshDl(r); if (fabHook) fabHook();
+      box.innerHTML = h; priceWire(achats, box); refreshDl(r); if (fabHook) fabHook();
     }
 
     /* ---- Fichiers à télécharger : PDF (plan complet) et DXF (vue de face, platines) ---- */
@@ -10644,7 +10859,7 @@ function updateTubeUI() {
       const HpL = ind ? 1100 : 1000, dzL = HpL - Hr, xcL = dzL > 0 ? dzL / tanA : 0, rxE = dzL > 0 ? Math.max(rx1, Lh + xcL) : rx1, railLen = (rxE - rx0) / cosA;
       if (rxE > rx1 + 1) push('Main courante', rail, 1, railLen, 'en bas : coupe droite d\'équerre à la pente et bouchon ; en haut : onglet à ' + f1(aDeg / 2) + '° pour le coude vers le palier (prolongée de ' + n0((rxE - rx1) / cosA) + ' mm après le dernier poteau)');
       else push('Main courante', rail, 1, railLen, 'coupes droites d\'équerre à la pente, bouchons aux deux bouts');
-      acc.push({ name: 'Bouchons ou embouts de main courante', det: rail.label, qty: (rxE > rx1 + 1 ? 1 : 2) * nSides });
+      acc.push({ name: 'Bouchons ou embouts de main courante', det: rail.label, qty: (rxE > rx1 + 1 ? 1 : 2) * nSides, achat: [achatEmbout(rail, (rxE > rx1 + 1 ? 1 : 2) * nSides)] });
       /* remplissage */
       let gReal = 0, nbTot = 0, mL = 0, gV = 0, gap0e = gap0;
       /* plinthe rampante soudée devant les poteaux, côté vide, 10 mm au-dessus de la ligne des nez */
@@ -10679,14 +10894,14 @@ function updateTubeUI() {
       if (pli) push('Plinthe rampante', pli, 1, pliLen, biais + ', soudée devant les poteaux, 10 mm au-dessus des nez finis', par(pliLen, pli.p));
       /* platines et supports */
       const plKg = plW * plH * plT * 7.85e-6, holes = stPlateHoles(pl);
-      if (fixK === 'marche') acc.push({ name: 'Platine ' + n0(plW) + '×' + n0(plH) + '×' + d2(plT) + ' posée sur la marche', det: holes, qty: nP * nSides, kg: plKg * nP * nSides });
-      else acc.push({ name: 'Platine ' + n0(plW) + '×' + n0(plH) + '×' + d2(plT) + ' ' + sideTxt, det: 'soudée sur le poteau, ' + holes, qty: nP * nSides, kg: plKg * nP * nSides });
+      if (fixK === 'marche') acc.push({ name: 'Platine ' + n0(plW) + '×' + n0(plH) + '×' + d2(plT) + ' posée sur la marche', det: holes, qty: nP * nSides, kg: plKg * nP * nSides, achat: [achatPlatine(plW, plH, plT, pl, nP * nSides, post.mk)] });
+      else acc.push({ name: 'Platine ' + n0(plW) + '×' + n0(plH) + '×' + d2(plT) + ' ' + sideTxt, det: 'soudée sur le poteau, ' + holes, qty: nP * nSides, kg: plKg * nP * nSides, achat: [achatPlatine(plW, plH, plT, pl, nP * nSides, post.mk)] });
       plates.push({ name: fixK === 'marche' ? 'Platine de poteau, posée sur la marche' : 'Platine de poteau, ' + sideTxt, qty: nP * nSides, a: plW, b: plH, t: plT, holes: holes, mat: MATS[post.mk][0] });
       if (supOn) {
-        acc.push({ name: 'Bouchon 3 mm soudé en haut du poteau', det: post.label, qty: nP * nSides });
-        acc.push({ name: 'Fer rond Ø' + d2(SUP.d) + ' × ' + n0(SUP.L), det: 'support de main courante', qty: nP * nSides, kg: Math.PI / 4 * SUP.d * SUP.d * SUP.L * 7.85e-6 * nP * nSides });
-        acc.push({ name: 'Platine ' + n0(SUP.w) + '×' + n0(SUP.l) + '×' + d2(SUP.t) + (rail.round ? ' cintrée au rayon de la main courante' : ' plate sous la main courante'), det: 'dans le sens de la pente', qty: nP * nSides });
-        acc.push({ name: 'Rivets pop Ø' + d2(SUP.rv), det: '2 par support, en diagonale', qty: 2 * nP * nSides });
+        acc.push({ name: 'Bouchon 3 mm soudé en haut du poteau', det: post.label, qty: nP * nSides, achat: [achatBouchon(post.q, post.p, SUP.cap, nP * nSides, post.mk)] });
+        acc.push({ name: 'Fer rond Ø' + d2(SUP.d) + ' × ' + n0(SUP.L), det: 'support de main courante', qty: nP * nSides, kg: Math.PI / 4 * SUP.d * SUP.d * SUP.L * 7.85e-6 * nP * nSides, achat: [achatTige(SUP.d, nP * nSides, SUP.L, post.mk)] });
+        acc.push({ name: 'Platine ' + n0(SUP.w) + '×' + n0(SUP.l) + '×' + d2(SUP.t) + (rail.round ? ' cintrée au rayon de la main courante' : ' plate sous la main courante'), det: 'dans le sens de la pente', qty: nP * nSides, achat: [achatSupport(SUP.l, SUP.w, SUP.t, rail, nP * nSides)] });
+        acc.push({ name: 'Rivets pop Ø' + d2(SUP.rv), det: '2 par support, en diagonale', qty: 2 * nP * nSides, achat: [achatRivet(SUP, 2 * nP * nSides, rail)] });
       }
       /* poids et barres de 6 m */
       let tot = 0; rows.forEach(function (x) { tot += x.kg; }); acc.forEach(function (x) { tot += x.kg || 0; });
@@ -10695,7 +10910,7 @@ function updateTubeUI() {
       const buy = Object.keys(groups).map(function (key) {
         const gr = groups[key], bins = [];
         gr.lens.sort(function (a, b) { return b - a; }).forEach(function (l) { const i = bins.findIndex(function (x) { return x + l + KERF <= BAR + KERF + 1e-9; }); if (i < 0) bins.push(l + KERF); else bins[i] += l + KERF; });
-        return { name: gr.pr.label + ' · ' + gr.pr.m[0], bars: bins.length, join: gr.join };
+        return { name: gr.pr.label + ' · ' + gr.pr.m[0], bars: bins.length, join: gr.join, prof: gr.pr.label, mk: gr.pr.mk };
       });
       /* ---- contrôles ---- */
       const HrF = Hr - finM, gapF = gap0 - finM * cosA, finTxt = finM > 0 ? ' au-dessus du nez fini (' + n0(Hr) + ' mm sur la marche brute, moins ' + n0(finM) + ' mm de revêtement)' : ' au-dessus du nez de marche';
@@ -10768,12 +10983,14 @@ function updateTubeUI() {
         r.acc.map(function (x) { return '<tr><td>À prévoir : ' + x.name + ' (' + x.det + ')</td><td>' + x.qty + '</td><td>—</td><td>' + (x.kg ? f1(x.kg) : '—') + '</td></tr>'; }).join('') +
         '</tbody><tfoot><tr><th colspan="3">Total</th><th>' + f1(r.tot) + ' kg</th></tr></tfoot></table></div>';
       h += '<p class="note" style="color:var(--ink);margin-top:10px"><b>Barres de 6 m à commander</b> (traits de scie de 2 mm) :</p><ul class="clean">' + r.buy.map(function (x) { return '<li>' + x.bars + ' × ' + x.name + (x.join ? ' (pièce plus longue que 6 m : raccord)' : '') + '</li>'; }).join('') + '</ul>';
+      const achats = gcAchats(r, 'es');
+      h += gcAchatHtml(achats);
       h += glPente(glListe(r, ''), r.aDeg);
       if (r.finM > 0) h += '<p class="note" style="color:var(--ink)"><b>Revêtement des marches</b> : ' + n0(r.finM) + ' mm à venir. Les poteaux sont coupés pour la marche brute ; la main courante sera à ' + n0(r.Hr - r.finM) + ' mm au-dessus des nez finis.</p>';
       h += '<p class="note" style="color:var(--ink)"><b>Au palier</b> : le garde-corps du palier doit faire ' + n0(r.Hp) + ' mm. ' + (r.xc > 0 ? 'La main courante rampante arrive ' + n0(r.Hp - r.Hr) + ' mm plus bas : elle est prolongée dans la pente jusqu\'à ' + n0(r.xc) + ' mm à l\'horizontale après le dernier nez (compris dans le débit), puis coude à ' + f1(r.aDeg) + '° (onglet à ' + f1(r.aDeg / 2) + '° ou coude du commerce recoupé). Fais le palier avec le type « Droit » (étape 02).' : 'La main courante rampante est déjà assez haute : raccord par un coude à ' + f1(r.aDeg) + '°.') + '</p>';
       h += chkHtml(r.chk);
       h += '<p class="note">Cotes à reprendre sur place (étape 01). Plan indicatif : ' + conformite('') + '. Fais aussi vérifier les fixations et la résistance par une personne qualifiée.</p>';
-      box.innerHTML = h; esRedraw(); if (fabHook) fabHook();
+      box.innerHTML = h; priceWire(achats, box); esRedraw(); if (fabHook) fabHook();
     }
     /* pièce droite inclinée : tube rond ou section rectangulaire (p dans le plan du garde-corps, q vers l'extérieur) */
     const beam = function (sc, a, b, pr, hue, sat) {
@@ -10913,7 +11130,7 @@ function updateTubeUI() {
       [['pD', a.dataset.dd], ['pd', a.dataset.d], ['pA', a.dataset.a]].forEach(function (q) { const n = el(q[0]); if (n) { n.value = q[1]; n.dispatchEvent(new Event('input', { bubbles: true })); } });
     }); });
     let esQ = false;
-    const esQueue = function () { if (el('gcKind').value !== 'es') { esLast = null; return; } if (esQ) return; esQ = true; requestAnimationFrame(function () { esQ = false; try { esTable(); } catch (e) { esLast = null; el('esOut').innerHTML = '<p class="note" style="color:var(--ink)">⚠ Calcul impossible avec ces réglages : erreur de l\'appli. N\'utilise pas l\'ancien résultat.</p>'; esRedraw(); if (fabHook) fabHook(); setTimeout(function () { throw e; }, 0); } }); };
+    const esQueue = function (ev) { if (ev && ev.target && ev.target.closest && ev.target.closest('.pbox')) return; if (el('gcKind').value !== 'es') { esLast = null; return; } if (esQ) return; esQ = true; requestAnimationFrame(function () { esQ = false; try { esTable(); } catch (e) { esLast = null; el('esOut').innerHTML = '<p class="note" style="color:var(--ink)">⚠ Calcul impossible avec ces réglages : erreur de l\'appli. N\'utilise pas l\'ancien résultat.</p>'; esRedraw(); if (fabHook) fabHook(); setTimeout(function () { throw e; }, 0); } }); };
     el('cat-garde').addEventListener('input', esQueue); el('cat-garde').addEventListener('change', esQueue);
 
     /* ---------- garde-corps de colimaçon : hélices autour du fût, côté extérieur, intérieur ou les deux ---------- */
@@ -10973,7 +11190,7 @@ function updateTubeUI() {
         push('Poteaux', post, nP, P[0].L + dLp, (supOn ? 'coupes droites, bouchon soudé en haut' : 'en haut : biais à ' + f1(bD) + '°' + (rail.round ? ' et gueule de loup Ø' + d2(rail.p) + (post.round ? ' (gabarit plus bas)' : ' (cotes de traçage plus bas)') : '') + ', longueur à l\'arête la plus longue (' + n0(P[0].L) + ' à l\'axe)') + (chant ? ' ; en bas : coupe droite, platine sur le chant' : ' ; en bas : coupe droite sur platine'), supOn ? null : { a1: 0, a2: bD, Lmin: P[0].L - dLp, face: post.p }, !supOn && rail.round ? 'gueule de loup inclinée Ø' + d2(rail.p) + ' en haut' : '');
         const T0 = P[0].t - pa / 2, T1 = P[nP - 1].t + pa / 2, railLen = (T1 - T0) * R / cb;
         push('Main courante cintrée en hélice', rail, 1, railLen, 'rayon à l\'axe ' + n0(R) + ' mm, pas ' + n0(pitch) + ' mm, rayon de cintrage ' + n0(rho) + ' mm ; coupes d\'équerre, bouchons');
-        acc.push({ name: 'Bouchons de main courante' + tag, det: rail.label, qty: 2 });
+        acc.push({ name: 'Bouchons de main courante' + tag, det: rail.label, qty: 2, achat: [achatEmbout(rail, 2)] });
         let gReal = 0, nbTot = 0, mL = 0, gV = 0, g0s = null;
         if (fillK === 'v') {
           const barL = Hr - (rail.p + gap0 + low.p) / cb + (sadl(rail, br.q) + sadl(low, br.q)) / cb;
@@ -11003,11 +11220,11 @@ function updateTubeUI() {
           push('Plinthe en hélice', pli, 1, Lp, 'devant les poteaux, 10 mm au-dessus des nez finis, coupe en biais à ' + f1(bpD) + '° aux deux bouts ; plat cintré sur chant au rayon ' + n0(rhoP) + ' mm (difficile à la rouleuse : sinon tôle découpée au laser en segments)', par(Lp, pli.p, bpD), 'cintrée sur chant en hélice, rayon ' + n0(rhoP) + ' mm');
         }
         const holes = stPlateHoles(pl);
-        acc.push({ name: 'Platine ' + n0(plW) + '×' + n0(plH) + '×' + d2(plT) + (chant ? (betonC ? ' sur le côté de l\'hélice en béton' : ' sur le côté du limon') : ' posée sur la marche') + tag, det: (chant ? 'soudée sur le poteau, ' : '') + holes, qty: nP, kg: plW * plH * plT * 7.85e-6 * nP });
+        acc.push({ name: 'Platine ' + n0(plW) + '×' + n0(plH) + '×' + d2(plT) + (chant ? (betonC ? ' sur le côté de l\'hélice en béton' : ' sur le côté du limon') : ' posée sur la marche') + tag, det: (chant ? 'soudée sur le poteau, ' : '') + holes, qty: nP, kg: plW * plH * plT * 7.85e-6 * nP, achat: [achatPlatine(plW, plH, plT, pl, nP, post.mk)] });
         plates.push({ name: 'Platine de poteau' + (chant ? (betonC ? ', sur le côté de l\'hélice en béton' : ', sur le côté du limon') : ', posée sur la marche') + tag, qty: nP, a: plW, b: plH, t: plT, holes: holes, mat: MATS[post.mk][0] });
         if (supOn) {
-          acc.push({ name: 'Support : bouchon 3 mm, fer rond Ø' + d2(SUP.d) + ' × ' + n0(SUP.L) + ', platine ' + n0(SUP.w) + '×' + n0(SUP.l) + '×' + d2(SUP.t) + (rail.round ? ' cintrée' : '') + tag, det: 'un par poteau', qty: nP });
-          acc.push({ name: 'Rivets pop Ø' + d2(SUP.rv) + tag, det: '2 par support', qty: 2 * nP });
+          acc.push({ name: 'Support : bouchon 3 mm, fer rond Ø' + d2(SUP.d) + ' × ' + n0(SUP.L) + ', platine ' + n0(SUP.w) + '×' + n0(SUP.l) + '×' + d2(SUP.t) + (rail.round ? ' cintrée' : '') + tag, det: 'un par poteau', qty: nP, achat: [achatBouchon(post.q, post.p, SUP.cap, nP, post.mk), achatTige(SUP.d, nP, SUP.L, post.mk), achatSupport(SUP.l, SUP.w, SUP.t, rail, nP)] });
+          acc.push({ name: 'Rivets pop Ø' + d2(SUP.rv) + tag, det: '2 par support', qty: 2 * nP, achat: [achatRivet(SUP, 2 * nP, rail)] });
         }
         /* contrôles du côté */
         const HrF = Hr - finM, gapF = gap0 - finM * cb, fT = finM > 0 ? ' au-dessus du nez fini (' + n0(Hr) + ' mm sur la marche brute, moins ' + n0(finM) + ' mm de revêtement)' : ' au-dessus du nez';
@@ -11062,7 +11279,7 @@ function updateTubeUI() {
       const buy = Object.keys(groups).map(function (key) {
         const gr = groups[key], bins = [];
         gr.lens.sort(function (a, b) { return b - a; }).forEach(function (l) { const i = bins.findIndex(function (x) { return x + l + KERF <= BAR + KERF + 1e-9; }); if (i < 0) bins.push(l + KERF); else bins[i] += l + KERF; });
-        return { name: gr.pr.label + ' · ' + gr.pr.m[0], bars: bins.length, join: gr.join };
+        return { name: gr.pr.label + ' · ' + gr.pr.m[0], bars: bins.length, join: gr.join, prof: gr.pr.label, mk: gr.pr.mk };
       });
       return { betonC: betonC, matC: matC, paiC: paiC, drop: drop, H: H, n: n, nT: nT, h: h, phi: phi, phiD: phiD, D: D, F: F, Rx: Rx, rF: rF, Hr: Hr, sense: sense, sideK: sideK, fixK: fixK, fillK: fillK, gap0: gap0, post: post, rail: rail, br: br, low: low, supOn: supOn, SUP: SUP, stack: stack, plW: plW, plH: plH, plT: plT, pl: pl, pli: pli, finM: finM, edge: edge, plates: plates, S: S, rows: rows, acc: acc, chk: chk, tot: tot, buy: buy, perTurn: perTurn, ech: ech, rot: nT * phiD, ind: ind };
     }
@@ -11090,12 +11307,14 @@ function updateTubeUI() {
         r.acc.map(function (x) { return '<tr><td>À prévoir : ' + x.name + ' (' + x.det + ')</td><td>' + x.qty + '</td><td>—</td><td>' + (x.kg ? f1(x.kg) : '—') + '</td></tr>'; }).join('') +
         '</tbody><tfoot><tr><th colspan="3">Total</th><th>' + f1(r.tot) + ' kg</th></tr></tfoot></table></div>';
       h += '<p class="note" style="color:var(--ink);margin-top:10px"><b>Barres de 6 m à commander</b> (avant cintrage, ajoute 200 à 300 mm aux pièces cintrées pour les prises de la rouleuse) :</p><ul class="clean">' + r.buy.map(function (x) { return '<li>' + x.bars + ' × ' + x.name + (x.join ? ' (pièce plus longue que 6 m : raccord)' : '') + '</li>'; }).join('') + '</ul>';
+      const achats = gcAchats(r, 'cs');
+      h += gcAchatHtml(achats);
       r.S.forEach(function (sd) { h += glPente(glListe(r, r.S.length > 1 ? ' (' + sd.lab2 + ')' : ''), sd.beta); });
       if (r.finM > 0) h += '<p class="note" style="color:var(--ink)"><b>Revêtement des marches</b> : ' + n0(r.finM) + ' mm à venir. Les poteaux sont coupés pour la marche brute ; la main courante sera à ' + n0(r.Hr - r.finM) + ' mm au-dessus des nez finis.</p>';
       h += '<p class="note" style="color:var(--ink)"><b>Au palier</b> : garde-corps droit de ' + (r.ind ? '1 100' : '1 000') + ' mm (type « Droit » à l\'étape 02), raccordé à la main courante en hélice.</p>';
       h += chkHtml(r.chk);
       h += '<p class="note">Cotes à reprendre sur place (étape 01). Plan indicatif : fais vérifier les fixations, la résistance et le cintrage par une personne qualifiée.</p>';
-      box.innerHTML = h; csRedraw(); if (fabHook) fabHook();
+      box.innerHTML = h; priceWire(achats, box); csRedraw(); if (fabHook) fabHook();
     }
     /* pièce le long d'une hélice : section ronde ou rectangulaire (q vers l'extérieur) ; ang(t) = angle en plan */
     const csHelix = function (sc, ang, R, ta, tb, zf, pr, hue, sat, ea, eb) {
@@ -11241,7 +11460,7 @@ function updateTubeUI() {
       stPrint(h, 'Garde-corps colimacon D' + n0(r.D), msg);
     });
     let csQ = false;
-    const csQueue = function () { if (el('gcKind').value !== 'cs') { csLast = null; return; } if (csQ) return; csQ = true; requestAnimationFrame(function () { csQ = false; try { csTable(); } catch (e) { csLast = null; el('csOut').innerHTML = '<p class="note" style="color:var(--ink)">⚠ Calcul impossible avec ces réglages : erreur de l\'appli. N\'utilise pas l\'ancien résultat.</p>'; csRedraw(); if (fabHook) fabHook(); setTimeout(function () { throw e; }, 0); } }); };
+    const csQueue = function (ev) { if (ev && ev.target && ev.target.closest && ev.target.closest('.pbox')) return; if (el('gcKind').value !== 'cs') { csLast = null; return; } if (csQ) return; csQ = true; requestAnimationFrame(function () { csQ = false; try { csTable(); } catch (e) { csLast = null; el('csOut').innerHTML = '<p class="note" style="color:var(--ink)">⚠ Calcul impossible avec ces réglages : erreur de l\'appli. N\'utilise pas l\'ancien résultat.</p>'; csRedraw(); if (fabHook) fabHook(); setTimeout(function () { throw e; }, 0); } }); };
     el('cat-garde').addEventListener('input', csQueue); el('cat-garde').addEventListener('change', csQueue);
 
     /* type de garde-corps (étape 02) : droit, escalier ou colimaçon. Les étapes 01 à 06, la 3D du haut et le bouton Télécharger suivent le type */

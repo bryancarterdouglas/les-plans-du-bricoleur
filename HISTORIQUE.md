@@ -4,12 +4,12 @@
 
 ## En bref
 
-En 39 jours, du 22 novembre au 30 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 110 versions publiées.
+En 39 jours, du 22 novembre au 30 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 111 versions publiées.
 
 |  | Le 22 novembre | Le 30 décembre |
 | --- | --- | --- |
-| Version | 1.0.0 | 1.5.3 |
-| Lignes de code de la page principale | 2 151 | 17 553 |
+| Version | 1.0.0 | 1.5.4 |
+| Lignes de code de la page principale | 2 151 | 17 772 |
 | Ce qu’on peut faire | des plans de meubles en tube | 24 outils et modèles, dans 5 sections |
 | Vidéos dans l’appli | aucune | 12 |
 
@@ -47,6 +47,7 @@ La plus récente est en haut. Chaque ligne est une mise en ligne.
 
 | Date | Version | Ce qui a changé |
 | --- | --- | --- |
+| 30/12 | 1.5.4 | Liste d’achat et prix : boutons France et Suisse pour remplir des prix repères, dans les meubles et dans le garde-corps (droit, escalier, colimaçon) |
 | 30/12 | 1.5.3 | Comparer les prix selon le pays : de vrais prix ajoutés (Suisse comprise) et une moyenne par pays pour le tube |
 | 30/12 | 1.5.2 | Voir en vrai mis à l’épreuve : rotation plus fine, conseil quand on vise de trop loin, 6 défauts corrigés |
 | 30/12 | 1.5.1 | Voir en vrai : monter, descendre, avancer, reculer, et pose sur le chant d’un balcon en 3 touches |
