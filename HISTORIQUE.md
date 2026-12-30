@@ -4,12 +4,12 @@
 
 ## En bref
 
-En 39 jours, du 22 novembre au 30 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 114 versions publiées.
+En 39 jours, du 22 novembre au 30 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 115 versions publiées.
 
 |  | Le 22 novembre | Le 30 décembre |
 | --- | --- | --- |
-| Version | 1.0.0 | 1.6.0 |
-| Lignes de code de la page principale | 2 151 | 18 069 |
+| Version | 1.0.0 | 1.6.1 |
+| Lignes de code de la page principale | 2 151 | 18 185 |
 | Ce qu’on peut faire | des plans de meubles en tube | 25 outils et modèles, dans 5 sections |
 | Vidéos dans l’appli | aucune | 12 |
 
@@ -47,6 +47,7 @@ La plus récente est en haut. Chaque ligne est une mise en ligne.
 
 | Date | Version | Ce qui a changé |
 | --- | --- | --- |
+| 30/12 | 1.6.1 | Chiffrage : temps saisis en heures, client, ville, secteur, type de fabrication et numéro de projet, fiche à imprimer (avec ou sans les prix) |
 | 30/12 | 1.6.0 | Outils d’atelier : nouvel outil « Chiffrage » en francs suisses (temps, tarif à l’heure avec repères de la métallerie, matière, TVA) et comparaison avec le temps réel après le chantier |
 | 30/12 | 1.5.6 | Garde-corps : la main courante dépasse le dernier poteau de 50 mm (réglable) à chaque bout libre, avec un bouchon à taper au maillet, en droit, escalier et colimaçon |
 | 30/12 | 1.5.5 | Sur ordinateur : page en paysage (3D à gauche, réglages à droite) et vues 3D qu’on déplace à la souris. Prix en francs suisses quand on choisit Suisse. |
