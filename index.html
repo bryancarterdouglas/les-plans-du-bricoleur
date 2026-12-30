@@ -1084,6 +1084,15 @@ button.hubc:disabled:hover{border-color:var(--line)}
 .chfprix{margin:12px 0 4px;padding:14px;border:2px solid var(--accent);border-radius:12px;text-align:center}
 .chfprix span,.chfprix small{display:block;color:var(--muted)}
 .chfprix b{display:block;font:400 40px/1.15 var(--font-display);letter-spacing:.02em;color:var(--ink)}
+.chfeq{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.chfeq:empty{display:none}
+.chfeq.att{color:var(--accent)}
+.chfl .chfeq{grid-column:1 / -1;margin:-6px 0 10px}
+@media print{#gcPrintDoc.chfp td.n,#gcPrintDoc.chfp th.n{text-align:right;white-space:nowrap}
+#gcPrintDoc.chfp tr.tot td{font-weight:700;border-top:2px solid #16202c}
+#gcPrintDoc.chfp .chfinfo td:first-child{width:34%;color:#5d6877}
+#gcPrintDoc.chfp table{font-size:12px}#gcPrintDoc.chfp th,#gcPrintDoc.chfp td{padding:5px 7px}
+#gcPrintDoc.chfp .ligne{border-bottom:1px solid #cfd6de;height:24px}}
 #chfOut .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
 #chfOut .tile{padding:8px 6px}
 #chfOut .tile .v{font-size:22px}
@@ -1663,9 +1672,20 @@ button.hubc:disabled:hover{border-color:var(--line)}
     </nav>
     <div class="panel" id="tools" aria-label="Outils">
     <div class="tgrp tone" data-tg="chiffrage" hidden>
-      <div class="sub">Le temps</div>
+      <div class="sub">Le chantier</div>
       <p class="hint">Chiffrage en francs suisses : remplis de haut en bas, le prix se calcule tout seul. Tout reste dans ton téléphone.</p>
-      <div class="field"><label for="chfPrep">Préparation (minutes)</label><input id="chfPrep" type="number" inputmode="decimal" min="0" step="any" placeholder="ex. 30"></div>
+      <div class="field"><label for="chfCli">Client</label><input id="chfCli" type="text" autocomplete="off" maxlength="80" placeholder="ex. Dupont SA"></div>
+      <div class="row2">
+        <div class="field"><label for="chfVille">Ville</label><input id="chfVille" type="text" autocomplete="off" maxlength="80" placeholder="ex. Yverdon"></div>
+        <div class="field"><label for="chfNum">N° de projet</label><input id="chfNum" type="text" autocomplete="off" maxlength="80" placeholder="si tu en as un"></div>
+      </div>
+      <div class="field"><label for="chfSect">Secteur</label><input id="chfSect" type="text" autocomplete="off" maxlength="80" placeholder="ex. industrie alimentaire" list="chfSects"></div>
+      <datalist id="chfSects"><option value="Industrie alimentaire"></option><option value="Pharmaceutique"></option><option value="Chimie"></option><option value="Bâtiment"></option><option value="Collectivité"></option><option value="Agriculture"></option><option value="Particulier"></option></datalist>
+      <div class="field"><label for="chfType">Type de fabrication</label><input id="chfType" type="text" autocomplete="off" maxlength="80" placeholder="ex. garde-corps" list="chfTypes"></div>
+      <datalist id="chfTypes"><option value="Garde-corps"></option><option value="Escalier"></option><option value="Tuyauterie"></option><option value="Charpente métallique"></option><option value="Tôlerie"></option><option value="Portail ou clôture"></option><option value="Mobilier"></option><option value="Réparation"></option></datalist>
+      <h3 class="sub">Le temps</h3>
+      <p class="note" style="margin-top:0">Écris en <b>heures</b> : 0,25 = un quart d'heure ; 0,5 = une demi-heure ; 1,5 = 1 h 30.</p>
+      <div class="field"><label for="chfPrep">Préparation (heures)</label><input id="chfPrep" type="text" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="ex. 0,5"><small class="chfeq" id="chfPrepEq"></small></div>
       <div id="chfLines"></div>
       <p><button type="button" class="btn alt" id="chfAdd">+ Ajouter une opération</button></p>
       <label class="chfck"><input type="checkbox" id="chfPause"><span>Ajouter 8 % (si tu as chronométré sans les pauses)</span></label>
@@ -1683,8 +1703,11 @@ button.hubc:disabled:hover{border-color:var(--line)}
       <label class="chfck"><input type="checkbox" id="chfTva" checked><span>Ajouter la TVA 8,1 % (si tu la factures)</span></label>
       <h3 class="sub">Le prix</h3>
       <div id="chfOut" aria-live="polite"></div>
+      <label class="chfck"><input type="checkbox" id="chfFPrix" checked><span>Mettre les prix sur la fiche (décoche pour l'atelier)</span></label>
+      <p><button type="button" class="btn" id="chfPrint">Imprimer la fiche</button></p>
+      <p class="note" id="chfPMsg" aria-live="polite"></p>
       <h3 class="sub">Après le chantier</h3>
-      <div class="field"><label for="chfReel">Heures vraiment passées</label><input id="chfReel" type="number" inputmode="decimal" min="0" step="any" placeholder="ex. 4,5"></div>
+      <div class="field"><label for="chfReel">Heures vraiment passées</label><input id="chfReel" type="text" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="ex. 4,5"><small class="chfeq" id="chfReelEq"></small></div>
       <div id="chfApres" aria-live="polite"></div>
       <p><button type="button" class="btn alt" id="chfReset">Tout effacer</button></p>
     </div>
@@ -2207,7 +2230,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.6.0</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.6.1</span></p>
   <p class="histo"><a class="btn alt" href="historique.html">Historique du travail</a></p>
   <p class="createur">Créé par <b>Bryan-Carter Douglas</b>, chaudronnier soudeur</p>
 </div>
@@ -13885,23 +13908,52 @@ window.addEventListener('load', hubNom);
 /* ===================== Chiffrage en francs suisses (Outils d'atelier) =====================
    Repères : tarifs de facturation de la construction métallique, Metaltec Suisse, décembre 2025,
    en CHF de l'heure hors TVA. Lignes = P1 à P6 ; colonnes = base 1 (campagne), 2 (agglomération), 3 (ville).
-   Ces tarifs comprennent déjà salaires, charges, frais de l'entreprise et bénéfice (13,27 CHF/h). */
+   Ces tarifs comprennent déjà salaires, charges, frais de l'entreprise et bénéfice (13,27 CHF/h).
+   Les temps se saisissent en heures ; chaque ligne est arrondie au centième d'heure, comme sur une facture,
+   pour que la fiche imprimée tombe juste à la calculette. */
 (function () {
   const box = el('chfLines'); if (!box) return;
   const TARIF = [[126, 136, 147], [128, 138, 148], [130, 140, 151], [138, 149, 160], [143, 154, 166], [159, 172, 184]];
   const SUP = 13, BENEF = 13.27, TVA = 0.081, KEY = 'lpb.chiffrage';
-  const IDS = ['chfPrep', 'chfCat', 'chfBase', 'chfTaux', 'chfMat', 'chfMaj', 'chfReel'], CK = ['chfPause', 'chfSup', 'chfTva'];
-  let seq = 0;
+  const JOB = ['chfCli', 'chfVille', 'chfNum', 'chfSect', 'chfType'];
+  const IDS = JOB.concat(['chfPrep', 'chfCat', 'chfBase', 'chfTaux', 'chfMat', 'chfMaj', 'chfReel']), CK = ['chfPause', 'chfSup', 'chfTva', 'chfFPrix'];
+  let seq = 0, M = null;
   const lire = function (v) { const x = parseFloat(String(v).replace(',', '.')); return x > 0 && isFinite(x) ? x : 0; };
+  const r2 = function (x) { return Math.round((x + Number.EPSILON) * 100) / 100; };
   const chf = function (x) { return x.toLocaleString('fr-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace('.', ','); };
-  const duree = function (min) { const m = Math.round(min); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + ('0' + (m % 60)).slice(-2); };
+  const num = function (x) { return x.toFixed(2).replace('.', ','); };
+  const hm = function (h) { const m = Math.round(h * 60); return Math.floor(m / 60) + ' h ' + ('0' + (m % 60)).slice(-2); };
+  const esc = function (t) { return String(t || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  // « 1,5 », « 1h30 », « 1:30 », « 45 min » → heures ; 0 si la case est vide ; NaN si ce n'est pas compris
+  function heures(v) {
+    const s = String(v || '').trim().toLowerCase().replace(/,/g, '.');
+    if (!s) return 0;
+    let r = /^(\d+(?:\.\d*)?|\.\d+)\s*h?$/.exec(s), x;
+    if (r) x = +r[1];
+    else if ((r = /^(\d*)\s*[h:]\s*([0-5]?\d)\s*(?:min|mn)?$/.exec(s))) x = +(r[1] || 0) + r[2] / 60;
+    else if ((r = /^(\d+(?:\.\d+)?)\s*(?:min|mn)$/.exec(s))) x = r[1] / 60;
+    else return NaN;
+    return Math.min(x, 100000);
+  }
+  // petite ligne sous une case d'heures : ce qui a été compris
+  function dire(node, v, q) {
+    const h = heures(v);
+    let t = '', att = false;
+    if (isNaN(h)) { t = 'Pas compris : écris par exemple 1,5 ou 1h30.'; att = true; }
+    else if (String(v).trim()) {
+      const piege = /^(\d*)[.,](15|30|45)\s*h?$/.exec(String(v).trim());
+      if (piege) { const e = +(piege[1] || 0), bon = { '15': ',25', '30': ',5', '45': ',75' }[piege[2]]; t = 'Attention : ' + String(v).trim() + ' veut dire ' + hm(h) + '. Pour ' + e + ' h ' + piege[2] + ', écris ' + e + bon + '.'; att = true; }
+      else t = q !== undefined && q !== 1 ? String(q).replace('.', ',') + ' × ' + hm(h) + ' = ' + num(r2(q * h)) + ' h' : '= ' + hm(h);
+    }
+    node.textContent = t; node.className = 'chfeq' + (att ? ' att' : '');
+  }
   function ligne(d) {
     const n = ++seq, row = document.createElement('div');
     row.className = 'chfl';
     row.innerHTML = '<div class="field chft"><label for="chfT' + n + '">Opération</label><input id="chfT' + n + '" type="text" autocomplete="off" maxlength="60" data-k="t" placeholder="ex. poteaux à couper et souder"></div>' +
       '<div class="field"><label for="chfQ' + n + '">Quantité</label><input id="chfQ' + n + '" type="number" inputmode="decimal" min="0" step="any" data-k="q" placeholder="1"></div>' +
-      '<div class="field"><label for="chfM' + n + '">Minutes chacun</label><input id="chfM' + n + '" type="number" inputmode="decimal" min="0" step="any" data-k="m" placeholder="ex. 15"></div>' +
-      '<button type="button" class="chfx" aria-label="Enlever cette ligne">✕</button>';
+      '<div class="field"><label for="chfH' + n + '">Heures par pièce</label><input id="chfH' + n + '" type="text" inputmode="decimal" autocomplete="off" maxlength="12" data-k="h" placeholder="ex. 0,25"></div>' +
+      '<button type="button" class="chfx" aria-label="Enlever cette ligne">✕</button><small class="chfeq"></small>';
     if (d) Array.prototype.forEach.call(row.querySelectorAll('input'), function (i) { i.value = d[i.getAttribute('data-k')] || ''; });
     box.appendChild(row);
   }
@@ -13911,51 +13963,115 @@ window.addEventListener('load', hubNom);
     });
   };
   function garder() {
-    const st = { l: lignes() };
+    const st = { u: 'h', l: lignes() };
     IDS.forEach(function (id) { st[id] = el(id).value; });
     CK.forEach(function (id) { st[id] = el(id).checked; });
     try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* mémoire bloquée */ }
   }
-  function calcul() {
+  function compter() {
     const repere = TARIF[+el('chfCat').value][+el('chfBase').value] + (el('chfSup').checked ? SUP : 0);
-    el('chfTaux').placeholder = String(repere);
-    const sien = lire(el('chfTaux').value), taux = sien || repere;
-    let min = lire(el('chfPrep').value), manque = 0;
+    const sien = lire(el('chfTaux').value);
+    const m = { repere: repere, sien: sien, taux: sien || repere, rows: [], manque: 0, mauvais: 0, prep: 0, pauses: 0 };
+    const p = heures(el('chfPrep').value);
+    if (isNaN(p)) m.mauvais++; else m.prep = r2(p);
+    let somme = m.prep;
     lignes().forEach(function (d) {
-      const m = lire(d.m), q = d.q === '' ? 1 : lire(d.q);
-      if (m) min += q * m; else if (d.t || d.q) manque++;
+      const u = heures(d.h), q = d.q === '' ? 1 : lire(d.q);
+      if (isNaN(u)) m.mauvais++;
+      else if (u) { const h = r2(q * u); if (h) { m.rows.push({ t: d.t, q: q, u: u, h: h }); somme += h; } }
+      else if (d.t || d.q) m.manque++;
     });
-    if (el('chfPause').checked) min *= 1.08;
-    const h = min / 60, travail = h * taux, matiere = lire(el('chfMat').value) * (1 + lire(el('chfMaj').value) / 100);
-    const ht = travail + matiere, tva = el('chfTva').checked ? ht * TVA : 0;
-    const oubli = manque ? '<p class="note" style="color:var(--accent)">Il manque les minutes sur ' + manque + ' ligne' + (manque > 1 ? 's' : '') + '.</p>' : '';
-    if (!(ht > 0)) el('chfOut').innerHTML = oubli + '<p class="note">Écris le temps d\'une opération pour voir le prix.</p>';
+    if (el('chfPause').checked) m.pauses = r2(somme * 0.08);
+    m.total = r2(somme + m.pauses);
+    m.travail = r2(m.total * m.taux);
+    m.matiere = r2(lire(el('chfMat').value) * (1 + lire(el('chfMaj').value) / 100));
+    m.ht = r2(m.travail + m.matiere);
+    m.tva = el('chfTva').checked ? r2(m.ht * TVA) : 0;
+    m.ttc = r2(m.ht + m.tva);
+    return m;
+  }
+  function calcul() {
+    M = compter();
+    el('chfTaux').placeholder = String(M.repere);
+    dire(el('chfPrepEq'), el('chfPrep').value);
+    dire(el('chfReelEq'), el('chfReel').value);
+    Array.prototype.forEach.call(box.querySelectorAll('.chfl'), function (row) {
+      const q = row.querySelector('[data-k="q"]').value;
+      dire(row.querySelector('.chfeq'), row.querySelector('[data-k="h"]').value, q === '' ? 1 : lire(q));
+    });
+    const att = function (t) { return '<p class="note" style="color:var(--accent)">' + t + '</p>'; };
+    const oubli = (M.manque ? att('Il manque les heures sur ' + M.manque + ' ligne' + (M.manque > 1 ? 's' : '') + '.') : '') +
+      (M.mauvais ? att('Temps pas compris sur ' + M.mauvais + ' case' + (M.mauvais > 1 ? 's' : '') + ' : il n\'est pas compté.') : '');
+    if (!(M.ht > 0)) el('chfOut').innerHTML = oubli + '<p class="note">Écris le temps d\'une opération pour voir le prix.</p>';
     else {
       const tuile = function (v, u, l) { return '<div class="tile"><div class="v">' + v + (u ? '<small>' + u + '</small>' : '') + '</div><div class="l">' + l + '</div></div>'; };
-      el('chfOut').innerHTML = oubli + '<div class="tiles">' + tuile(duree(min), '', 'Temps') + tuile(chf(travail), 'CHF', 'Travail') + tuile(chf(matiere), 'CHF', 'Matière') + '</div>' +
-        '<div class="chfprix"><span>Prix pour le client</span><b>' + chf(ht + tva) + ' CHF</b><small>' + (tva ? 'TVA comprise (' + chf(tva) + ' CHF) · ' + chf(ht) + ' CHF sans TVA' : 'sans TVA') + '</small></div>' +
-        (h > 0 ? '<p class="note">Travail : ' + duree(min) + ' × ' + chf(taux) + ' CHF de l\'heure (' + (sien ? 'ton tarif' : 'tarif repère') + ').</p>' : '') +
-        (h > 0 && !sien ? '<p class="note">Bénéfice compris dans ce tarif repère : environ <b>' + chf(h * BENEF) + ' CHF</b>. Si ton entreprise a les mêmes frais que l\'entreprise modèle, ne baisse pas ton prix de plus que ça.</p>' : '');
+      el('chfOut').innerHTML = oubli + '<div class="tiles">' + tuile(num(M.total), 'h', 'Temps') + tuile(chf(M.travail), 'CHF', 'Travail') + tuile(chf(M.matiere), 'CHF', 'Matière') + '</div>' +
+        '<div class="chfprix"><span>Prix pour le client</span><b>' + chf(M.ttc) + ' CHF</b><small>' + (M.tva ? 'TVA comprise (' + chf(M.tva) + ' CHF) · ' + chf(M.ht) + ' CHF sans TVA' : 'sans TVA') + '</small></div>' +
+        (M.total > 0 ? '<p class="note">Travail : ' + num(M.total) + ' h × ' + chf(M.taux) + ' CHF de l\'heure (' + (M.sien ? 'ton tarif' : 'tarif repère') + ').</p>' : '') +
+        (M.total > 0 && !M.sien ? '<p class="note">Bénéfice compris dans ce tarif repère : environ <b>' + chf(M.total * BENEF) + ' CHF</b>. Si ton entreprise a les mêmes frais que l\'entreprise modèle, ne baisse pas ton prix de plus que ça.</p>' : '');
     }
-    const reel = lire(el('chfReel').value);
+    const reel = heures(el('chfReel').value);
     let ap = '<p class="note">Écris ici le temps réel : tu verras si tu avais assez compté.</p>';
-    if (reel && h > 0) {
-      const d = reel - h;
-      if (d > 1 / 60) ap = '<p class="note" style="color:var(--ink)">Tu as passé <b>' + duree(d * 60) + ' de plus</b> que prévu : ' + chf(d * taux) + ' CHF de travail en plus (perdus si ton prix était fixe). La prochaine fois, compte ' + Math.ceil((reel / h - 1) * 100 - 1e-6) + ' % de temps en plus.</p>';
-      else if (d < -1 / 60) ap = '<p class="note" style="color:var(--ink)">Tu as passé <b>' + duree(-d * 60) + ' de moins</b> que prévu : bien compté.</p>';
+    if (reel > 0 && M.total > 0) {
+      const d = r2(reel - M.total);
+      if (d > 0.01) ap = '<p class="note" style="color:var(--ink)">Tu as passé <b>' + num(d) + ' h de plus</b> que prévu : ' + chf(d * M.taux) + ' CHF de travail en plus (perdus si ton prix était fixe). La prochaine fois, compte ' + Math.ceil((reel / M.total - 1) * 100 - 1e-6) + ' % de temps en plus.</p>';
+      else if (d < -0.01) ap = '<p class="note" style="color:var(--ink)">Tu as passé <b>' + num(-d) + ' h de moins</b> que prévu : bien compté.</p>';
       else ap = '<p class="note" style="color:var(--ink)">Pile dans les temps.</p>';
-    } else if (reel) ap = '<p class="note">Remplis d\'abord le temps prévu, en haut.</p>';
+    } else if (reel > 0) ap = '<p class="note">Remplis d\'abord le temps prévu, en haut.</p>';
     el('chfApres').innerHTML = ap;
   }
   function charger() {
     let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { st = {}; }
+    let l = Array.isArray(st.l) && st.l.length ? st.l.slice(0, 60) : [null];
+    if (st.u !== 'h') {   // version d'avant : préparation et lignes étaient en minutes
+      const conv = function (v) { const m = lire(v); if (!m) return ''; const h = m / 60; return Math.abs(r2(h) - h) < 1e-9 ? String(r2(h)).replace('.', ',') : Math.floor(Math.round(m) / 60) + 'h' + ('0' + (Math.round(m) % 60)).slice(-2); };
+      if (typeof st.chfPrep === 'string') st.chfPrep = conv(st.chfPrep);
+      l = l.map(function (d) { return d ? { t: d.t, q: d.q, h: conv(d.m) } : d; });
+    }
     IDS.forEach(function (id) { if (typeof st[id] === 'string' && st[id] !== '') el(id).value = st[id]; });
     CK.forEach(function (id) { if (typeof st[id] === 'boolean') el(id).checked = st[id]; });
-    const l = Array.isArray(st.l) && st.l.length ? st.l.slice(0, 60) : [null];
     l.forEach(ligne);
   }
+  function fiche(m) {
+    const v = function (id) { return el(id).value.trim(); }, vide = '……………………………………';
+    const info = [['Date', new Date().toLocaleDateString('fr-CH')], ['Client', v('chfCli')], ['Ville', v('chfVille')], ['Secteur', v('chfSect')], ['Type de fabrication', v('chfType')]];
+    if (v('chfNum')) info.push(['N° de projet', v('chfNum')]);
+    let h = '<h1>Fiche de chiffrage' + (v('chfNum') ? ' · projet ' + esc(v('chfNum')) : '') + '</h1>';
+    h += '<table class="chfinfo"><tbody>' + info.map(function (r) { return '<tr><td>' + r[0] + '</td><td><b>' + (esc(r[1]) || vide) + '</b></td></tr>'; }).join('') + '</tbody></table>';
+    if (m.total > 0) {
+      const tr = function (a, b, c, d, cl) { return '<tr' + (cl ? ' class="' + cl + '"' : '') + '><td>' + a + '</td><td class="n">' + b + '</td><td class="n">' + c + '</td><td class="n">' + d + '</td></tr>'; };
+      h += '<h2>Temps de travail</h2><table><thead><tr><th>Opération</th><th class="n">Quantité</th><th class="n">Heures par pièce</th><th class="n">Heures</th></tr></thead><tbody>';
+      if (m.prep) h += tr('Préparation', '', '', num(m.prep));
+      m.rows.forEach(function (r, i) { h += tr(esc(r.t) || 'Opération ' + (i + 1), String(r.q).replace('.', ','), num(r.u), num(r.h)); });
+      if (m.pauses) h += tr('Pauses (+ 8 %)', '', '', num(m.pauses));
+      h += tr('Total', '', '', num(m.total) + ' h', 'tot') + '</tbody></table>';
+    }
+    if (el('chfFPrix').checked) {
+      const l = function (a, b, cl) { return '<tr' + (cl ? ' class="' + cl + '"' : '') + '><td>' + a + '</td><td class="n">' + b + ' CHF</td></tr>'; };
+      h += '<h2>Prix</h2><table><tbody>';
+      if (m.total > 0) h += l('Travail : ' + num(m.total) + ' h × ' + chf(m.taux) + ' CHF', chf(m.travail));
+      if (m.matiere) h += l('Matière', chf(m.matiere));
+      if (m.tva) h += l('Total hors TVA', chf(m.ht)) + l('TVA 8,1 %', chf(m.tva)) + l('Total TVA comprise', chf(m.ttc), 'tot');
+      else h += l('Total (sans TVA)', chf(m.ttc), 'tot');
+      h += '</tbody></table>';
+    } else h += '<p style="margin-top:14px">Heures vraiment passées : ……………………</p>';
+    return h + '<h2>Notes</h2>' + '<div class="ligne"></div>'.repeat(4);
+  }
+  el('chfPrint').addEventListener('click', function () {
+    const msg = el('chfPMsg'); calcul();
+    if (M.mauvais || M.manque) { msg.textContent = 'Corrige d\'abord les temps signalés en orange.'; return; }
+    if (!(M.ht > 0 || M.total > 0)) { msg.textContent = 'Écris d\'abord un temps ou un prix de matière.'; return; }
+    let doc = el('gcPrintDoc'); if (!doc) { doc = document.createElement('div'); doc.id = 'gcPrintDoc'; document.body.appendChild(doc); }
+    doc.innerHTML = fiche(M); doc.classList.add('chfp');
+    const t0 = document.title; document.title = ['Fiche', el('chfNum').value.trim(), el('chfCli').value.trim()].filter(Boolean).join(' - ');
+    document.body.classList.add('gcprint');
+    const done = function () { document.body.classList.remove('gcprint'); doc.classList.remove('chfp'); doc.innerHTML = ''; document.title = t0; window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    msg.textContent = 'Dans la fenêtre d\'impression, choisis une imprimante ou « Enregistrer au format PDF ».';
+    setTimeout(function () { try { window.print(); } catch (e) { done(); } }, 80);
+  });
   const grp = box.closest('.tgrp');
-  ['input', 'change'].forEach(function (ev) { grp.addEventListener(ev, function () { calcul(); garder(); }); });
+  ['input', 'change'].forEach(function (ev) { grp.addEventListener(ev, function () { el('chfPMsg').textContent = ''; calcul(); garder(); }); });
   el('chfAdd').addEventListener('click', function () { if (box.children.length < 60) { ligne(); calcul(); garder(); box.lastChild.querySelector('input').focus(); } });
   box.addEventListener('click', function (ev) {
     const b = ev.target.closest('.chfx'); if (!b) return;
@@ -13967,8 +14083,8 @@ window.addEventListener('load', hubNom);
     const b = this;
     if (!sur) { b.textContent = 'Appuie encore pour effacer'; sur = setTimeout(function () { sur = 0; b.textContent = 'Tout effacer'; }, 4000); return; }
     clearTimeout(sur); sur = 0; b.textContent = 'Tout effacer';
-    ['chfPrep', 'chfTaux', 'chfMat', 'chfMaj', 'chfReel'].forEach(function (id) { el(id).value = ''; });   // qui, région, TVA : gardés
-    el('chfPause').checked = false; box.innerHTML = ''; ligne(); calcul(); garder();
+    JOB.concat(['chfPrep', 'chfTaux', 'chfMat', 'chfMaj', 'chfReel']).forEach(function (id) { el(id).value = ''; });   // qui, région, TVA : gardés
+    el('chfPause').checked = false; el('chfPMsg').textContent = ''; box.innerHTML = ''; ligne(); calcul(); garder();
   });
   charger(); calcul();
 })();
