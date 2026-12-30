@@ -4,12 +4,12 @@
 
 ## En bref
 
-En 39 jours, du 22 novembre au 30 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 115 versions publiées.
+En 39 jours, du 22 novembre au 30 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 116 versions publiées.
 
 |  | Le 22 novembre | Le 30 décembre |
 | --- | --- | --- |
-| Version | 1.0.0 | 1.6.1 |
-| Lignes de code de la page principale | 2 151 | 18 185 |
+| Version | 1.0.0 | 1.7.0 |
+| Lignes de code de la page principale | 2 151 | 18 262 |
 | Ce qu’on peut faire | des plans de meubles en tube | 25 outils et modèles, dans 5 sections |
 | Vidéos dans l’appli | aucune | 12 |
 
@@ -29,9 +29,9 @@ L’appli a 5 sections. Elle marche hors ligne et s’installe sur le téléphon
 
 | Section | Ce qu’on y fait |
 | --- | --- |
-| Meubles | Composer son meuble par colonnes et cases, avec les étapes en images ; établis, armoires, servantes, mur d’atelier ; étagères de rangement ; caisse à outils modulable ; panneaux en acier, inox ou alu et tiroirs complets. |
+| Meubles | Composer son meuble par colonnes et cases, avec les étapes en images ; établis, armoires, servantes, mur d’atelier ; étagères de rangement ; caisse à outils modulable ; panneaux en acier, inox ou alu et tiroirs complets ; vue en vrai, à taille réelle, avec la caméra d’un téléphone Android. |
 | Garde-corps | Droit ou en angle, escalier, colimaçon ; prise de cotes chez le client ; particulier ou industriel ; vue éclatée, pièces cotées et étapes de fabrication en images ; vue en vrai, à taille réelle, avec la caméra d’un téléphone Android. |
-| Outils d’atelier | Chiffrage d’un travail (temps et prix) ; millimètres et pouces, angle d’onglet, taraudage, écrous à sertir Tubtara, tuyauterie, tôle pliée. |
+| Outils d’atelier | Chiffrage d’un travail (temps et coût) ; millimètres et pouces, angle d’onglet, taraudage, écrous à sertir Tubtara, tuyauterie, tôle pliée. |
 | Soudure | Réglages TIG, MIG, MAG et MMA ; chalumeau ; déformation avant et après soudure. |
 | Dessin | Dessin 2D (DXF, DWG), assemblage de supports, ouverture des fichiers 3D (STEP, STL, DXF). |
 
@@ -47,6 +47,7 @@ La plus récente est en haut. Chaque ligne est une mise en ligne.
 
 | Date | Version | Ce qui a changé |
 | --- | --- | --- |
+| 30/12 | 1.7.0 | Meubles : bouton « Voir en vrai », le meuble à taille réelle devant la caméra d’un téléphone Android. Chiffrage : « Coût estimé » à la place de « Prix pour le client » |
 | 30/12 | 1.6.1 | Chiffrage : temps saisis en heures, client, ville, secteur, type de fabrication et numéro de projet, fiche à imprimer (avec ou sans les prix) |
 | 30/12 | 1.6.0 | Outils d’atelier : nouvel outil « Chiffrage » en francs suisses (temps, tarif à l’heure avec repères de la métallerie, matière, TVA) et comparaison avec le temps réel après le chantier |
 | 30/12 | 1.5.6 | Garde-corps : la main courante dépasse le dernier poteau de 50 mm (réglable) à chaque bout libre, avec un bouchon à taper au maillet, en droit, escalier et colimaçon |
@@ -163,10 +164,6 @@ La plus récente est en haut. Chaque ligne est une mise en ligne.
 | 28/11 | 1.0.2 | Outil photo pour mesurer et noter des cotes |
 | 22/11 | 1.0.1 | Page de confidentialité |
 | 22/11 | 1.0.0 | Première mise en ligne : plans de meubles en tube d’acier |
-
-## Ce qui arrive
-
-Des idées pour plus tard, pas encore commencées : la création 3D libre, et la vue « Voir en vrai » pour les meubles.
 
 ## À savoir
 
