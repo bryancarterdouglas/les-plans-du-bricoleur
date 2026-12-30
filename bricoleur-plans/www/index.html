@@ -2120,7 +2120,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.5.1</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.5.2</span></p>
   <p class="histo"><a class="btn alt" href="historique.html">Historique du travail</a></p>
   <p class="createur">Créé par <b>Bryan-Carter Douglas</b>, chaudronnier soudeur</p>
 </div>
@@ -17346,7 +17346,8 @@ window.addEventListener('load', hubNom);
       const c = rvb(it.hue, it.sat, Math.max(20, Math.min(85, 56 + (it.lum || 0))));
       t.T.forEach(function (i) { const q = it.pts[i]; D.push((q[0] - ox) / 1000, q[2] / 1000, -(q[1] - oy) / 1000, t.n[0], t.n[2], -t.n[1], c[0], c[1], c[2]); });
     });
-    return { data: new Float32Array(D), n: D.length / 9 };
+    let r = 0.1; for (let i = 0; i < D.length; i += 9) r = Math.max(r, Math.hypot(D[i], D[i + 2]));
+    return { data: new Float32Array(D), n: D.length / 9, r: r };   // r : point le plus loin du pivot (m)
   }
   const mul = function (a, b) { const r = new Float32Array(16); for (let c = 0; c < 4; c++) for (let l = 0; l < 4; l++) r[c * 4 + l] = a[l] * b[c * 4] + a[4 + l] * b[c * 4 + 1] + a[8 + l] * b[c * 4 + 2] + a[12 + l] * b[c * 4 + 3]; return r; };
   const pose = function (p, a) { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, p[0], p[1], p[2], 1]); };
@@ -17397,18 +17398,26 @@ window.addEventListener('load', hubNom);
     const ov = ecran(src); document.body.appendChild(ov); ouvert = true;
     const rate = function () { ov.remove(); ouvert = false; msg.textContent = 'La caméra n’a pas démarré. Autorise l’appareil photo, et installe « Services Google Play pour la RA » si le téléphone le propose.'; };
     navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'anchors'], domOverlay: { root: ov } })
-      .then(function (s) { try { demarrer(s, src, M, ov); } catch (e) { s.end(); rate(); } }, rate);
+      .then(function (s) {
+        const aveugle = function () { msg.textContent = 'La caméra a démarré, mais le téléphone n’arrive pas à détecter les surfaces. Mets à jour « Services Google Play pour la RA », puis réessaie.'; };
+        try { demarrer(s, src, M, ov, aveugle); } catch (e) { s.end(); rate(); }
+      }, rate);
   };
 
-  function demarrer(session, src, M, ov) {
+  function demarrer(session, src, M, ov, aveugle) {
     const cv = document.createElement('canvas'), gl = cv.getContext('webgl', { xrCompatible: true, alpha: true, antialias: true });
     const P = peintre(gl), corps = P.tampon(M.data), rond = P.tampon(viseur()), texte = ov.querySelector('span'), info = ov.querySelector('em');
     let ref = null, sonde = null, touche = null, ancre = null, aAncrer = false;
     let dalle = null, depart = null, angle = null, loin = false, pas = 0.01;   // dalle : point touché sur le dessus du balcon
     let dec = [0, 0, 0], cap = [0, -1], oeil = [0, 0, 0];                       // décalage, direction et place du téléphone
+    let tour = 0, touchA = 0, fini = false;                                      // n° de la pose, heure de la dernière touche
     session.updateRenderState({ baseLayer: new XRWebGLLayer(session, gl) });
     const dire = function (t) { if (texte.textContent !== t) texte.textContent = t; };
-    const noter = function () { const h = Math.round(dec[1] * 100), t = h ? 'Hauteur : ' + (h > 0 ? '+' : '') + h + ' cm' : ''; if (info.textContent !== t) info.textContent = t; };
+    /* petite ligne : la hauteur ajoutée ou, avant la pose, une visée faite de trop loin (à 8 m, un demi-degré fait 40 cm) */
+    const noter = function (d) {
+      const h = Math.round(dec[1] * 100), t = d > 3.5 ? 'Visée à ' + Math.round(d) + ' m : rapproche-toi, ce sera plus précis.' : h ? 'Hauteur : ' + (h > 0 ? '+' : '') + h + ' cm' : '';
+      if (info.textContent !== t) info.textContent = t;
+    };
     const vers = function (a, p) { const dx = p[0] - a[0], dz = p[2] - a[2]; return Math.hypot(dx, dz) < 0.2 ? null : Math.atan2(-dz, dx); };
     /* où va le garde-corps avec ces 2 points. Sur chant, le balcon (le point « dalle ») doit rester du côté intérieur :
        sinon on part de l'autre bout, peu importe l'ordre des deux touches. */
@@ -17419,7 +17428,7 @@ window.addEventListener('load', hubNom);
       let c = cote(dalle); if (Math.abs(c) < 0.15) c = cote(oeil);
       return c > 0 ? { p: [b[0], a[1], b[2]], a: an + Math.PI } : { p: a, a: an };
     };
-    const efface = function () { if (ancre && ancre.delete) ancre.delete(); ancre = null; aAncrer = false; dalle = null; depart = null; angle = null; loin = false; dec = [0, 0, 0]; ov.classList.remove('pose'); noter(); };
+    const efface = function () { tour++; if (ancre && ancre.delete) ancre.delete(); ancre = null; aAncrer = false; dalle = null; depart = null; angle = null; loin = false; dec = [0, 0, 0]; ov.classList.remove('pose'); noter(); };
     const ici = function () { return [depart[0] + dec[0], depart[1] + dec[1], depart[2] + dec[2]]; };
 
     const image = function (t, f) {
@@ -17430,14 +17439,20 @@ window.addEventListener('load', hubNom);
       const V = moi.transform.matrix;
       oeil = [V[12], V[13], V[14]];
       const hx = V[4] - V[8], hz = V[6] - V[10], hl = Math.hypot(hx, hz); if (hl > 0.05) cap = [hx / hl, hz / hl];
-      if (aAncrer && angle !== null) { aAncrer = false; if (f.createAnchor) f.createAnchor(new XRRigidTransform({ x: depart[0], y: depart[1], z: depart[2] }), ref).then(function (a) { if (angle !== null) ancre = a; }, function () {}); }
+      if (aAncrer && angle !== null) {
+        aAncrer = false; const n = tour;   // une ancre arrivée après « Recommencer » ne doit pas ramener l'ancienne place
+        if (f.createAnchor) f.createAnchor(new XRRigidTransform({ x: depart[0], y: depart[1], z: depart[2] }), ref).then(function (a) { if (n === tour) ancre = a; else if (a.delete) a.delete(); }, function () {});
+      }
       if (ancre) { const q = f.getPose(ancre.anchorSpace, ref); if (q) { const o = q.transform.position; depart = [o.x, o.y, o.z]; } }   // l'ancre corrige la dérive
-      touche = null; let pasPlat = false, horsBord = false;
+      touche = null; let pasPlat = false, horsBord = '';
       if (angle === null) {
         if (src.chant && dalle) {
           /* le bord se vise sur le plan du sol du balcon, même un peu dans le vide */
           const dy = -V[9], k = (dalle[1] - V[13]) / dy;
-          if (dy < -0.05 && k > 0 && k < 15) touche = { p: [V[12] - V[8] * k, dalle[1], V[14] - V[10] * k] }; else horsBord = true;
+          if (V[13] <= dalle[1]) horsBord = 'Le sol touché est plus haut que le téléphone : appuie sur « Recommencer ».';
+          else if (dy >= -0.05) horsBord = 'Baisse le téléphone vers le bord.';
+          else if (k >= 15) horsBord = 'Trop loin : rapproche-toi du bord.';
+          else touche = { p: [V[12] - V[8] * k, dalle[1], V[14] - V[10] * k] };
         } else if (sonde) {
           const h = f.getHitTestResults(sonde);
           if (h.length) { const q = h[0].getPose(ref); if (q) {
@@ -17455,11 +17470,12 @@ window.addEventListener('load', hubNom);
         if (vue) P.dessine(corps, vp, pose(vue.p, vue.a), coupe);   // avant la 2e touche : aperçu qui suit la visée
         if (angle === null && touche) P.dessine(rond, vp, pose(touche.p, 0));
       });
-      noter();
+      if (loin && depart && touche && vers(depart, touche.p) !== null) loin = false;   // on vise assez loin : le message s'en va
+      noter(angle === null && touche && !(src.chant && !dalle) ? Math.hypot(touche.p[0] - oeil[0], touche.p[2] - oeil[2]) : 0);
       if (angle !== null) dire(src.chant ? 'Posé sur le chant. Ajuste avec les boutons. Ne t’approche pas du vide.' : 'Posé. Ajuste avec les boutons, puis fais une capture d’écran. Attention au vide.');
       else if (src.chant) {
         if (!dalle) dire(pasPlat ? 'Ce n’est pas à plat : vise le sol du balcon.' : touche ? '1/3 · Vise le sol du balcon, puis touche. Reste à 1 m du vide.' : 'Bouge doucement le téléphone en visant le sol du balcon…');
-        else if (horsBord) dire('Baisse le téléphone vers le bord.');
+        else if (horsBord) dire(horsBord);
         else if (!depart) dire('2/3 · Vise le bord de la dalle à un bout, puis touche. Reste loin du vide.');
         else dire(loin ? 'Trop près du 1er point : vise plus loin.' : '3/3 · Vise le bord à l’autre bout, puis touche.');
       }
@@ -17470,6 +17486,7 @@ window.addEventListener('load', hubNom);
     };
     session.addEventListener('select', function () {
       if (!touche || angle !== null) return;
+      const h = performance.now(); if (h - touchA < 600) return; touchA = h;   // une double touche ne pose pas 2 points
       if (src.chant && !dalle) { dalle = touche.p.slice(); touche = null; return; }
       if (!depart) { depart = touche.p.slice(); touche = null; return; }
       const v = placement(depart, touche.p); if (!v) { loin = true; return; }
@@ -17483,18 +17500,19 @@ window.addEventListener('load', hubNom);
       if (angle === null) return;
       const bouge = function (x, z) { dec[0] += x * pas; dec[2] += z * pas; };
       if (k === 'pas') { pas = pas < 0.05 ? 0.1 : 0.01; b.textContent = 'Pas : ' + Math.round(pas * 100) + ' cm'; }
-      else if (k === 'g' || k === 'd') angle += (k === 'g' ? 1 : -1) * (pas < 0.05 ? 1 : 5) * Math.PI / 180;
+      /* tourner : le bout le plus loin bouge d'un pas (1 ou 10 cm), sans dépasser 1° ou 5° sur un petit modèle */
+      else if (k === 'g' || k === 'd') angle += (k === 'g' ? 1 : -1) * Math.min((pas < 0.05 ? 1 : 5) * Math.PI / 180, pas / M.r);
       else if (k === 'haut') dec[1] += pas; else if (k === 'bas') dec[1] -= pas;
       /* loin, près, gauche, droite : par rapport à la direction où l'on regarde */
       else if (k === 'loin') bouge(cap[0], cap[1]); else if (k === 'pres') bouge(-cap[0], -cap[1]);
       else if (k === 'dr') bouge(-cap[1], cap[0]); else if (k === 'ga') bouge(cap[1], -cap[0]);
     });
-    session.addEventListener('end', function () { sonde = null; ov.remove(); ouvert = false; const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); });
+    session.addEventListener('end', function () { fini = true; sonde = null; ov.remove(); ouvert = false; const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); });
     ov.hidden = false; dire('Bouge doucement le téléphone en visant le sol…');
     session.requestReferenceSpace('local').then(function (r) { ref = r; return session.requestReferenceSpace('viewer'); })
       .then(function (v) { return session.requestHitTestSource({ space: v }); })
       .then(function (h) { sonde = h; session.requestAnimationFrame(image); })
-      .catch(function () { session.end(); });
+      .catch(function () { if (!fini) { session.end(); aveugle(); } });
   }
 })();
 </script>
