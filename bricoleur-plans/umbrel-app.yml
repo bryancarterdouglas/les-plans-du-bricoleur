@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Les plans du bricoleur
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.5.3"
+version: "1.5.4"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Le bricoleur
 submission: ""
-releaseNotes: "Comparer les prix selon le pays : de vrais prix ajoutés (Suisse comprise), avec une moyenne par pays pour le tube."
+releaseNotes: "Liste d'achat et prix : les boutons France et Suisse remplissent des prix repères dans les meubles et dans le garde-corps (droit, escalier, colimaçon). Tes propres prix passent toujours en premier."
