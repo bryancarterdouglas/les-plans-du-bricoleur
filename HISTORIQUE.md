@@ -4,12 +4,12 @@
 
 ## En bref
 
-En 40 jours, du 22 novembre au 31 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 119 versions publiées. Le 31 décembre, « Les plans du bricoleur » devient « Gueule de Loup ».
+En 40 jours, du 22 novembre au 31 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 120 versions publiées. Le 31 décembre, « Les plans du bricoleur » devient « Gueule de Loup ».
 
 |  | Le 22 novembre | Le 31 décembre |
 | --- | --- | --- |
-| Version | 1.0.0 | 1.8.2 |
-| Lignes de code de la page principale | 2 151 | 18 272 |
+| Version | 1.0.0 | 1.8.3 |
+| Lignes de code de la page principale | 2 151 | 18 362 |
 | Ce qu’on peut faire | des plans de meubles en tube | 25 outils et modèles, dans 5 sections |
 | Vidéos dans l’appli | aucune | 12 |
 
@@ -47,6 +47,7 @@ La plus récente est en haut. Chaque ligne est une mise en ligne.
 
 | Date | Version | Ce qui a changé |
 | --- | --- | --- |
+| 31/12 | 1.8.3 | Documents : la place du nom est pour l’entreprise, « Créé par Gueule de Loup » en petit ; le bouton 3D ne cache plus « Télécharger » |
 | 31/12 | 1.8.2 | Le louveteau animé à télécharger pour le mettre en fond d’écran |
 | 31/12 | 1.8.1 | Le louveteau s’anime : il regarde autour de lui, cligne des yeux et rit |
 | 31/12 | 1.8.0 | Nouveau nom « Gueule de Loup » (avant : « Les plans du bricoleur ») et nouveau logo, un louveteau soudeur |

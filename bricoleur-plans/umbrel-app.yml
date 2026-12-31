@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Gueule de Loup
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.8.2"
+version: "1.8.3"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Bryan-Carter Douglas
 submission: ""
-releaseNotes: "Nouveau : le louveteau animé à télécharger pour le mettre en fond d'écran (en bas de la page, à côté de « Confidentialité »)."
+releaseNotes: "Documents : la place du nom est pour ton entreprise (case facultative près des boutons de téléchargement), avec « Créé par Gueule de Loup » en petit. Le bouton « Vue 3D plein écran » ne cache plus la barre de téléchargement."
