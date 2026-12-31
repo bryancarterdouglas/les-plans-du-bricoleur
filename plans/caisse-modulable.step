@@ -1,7 +1,7 @@
 ISO-10303-21;
 HEADER;
-FILE_DESCRIPTION(('Les plans du bricoleur'),'2;1');
-FILE_NAME('Caisse a outils modulable lourde - fabrication.step','2026-12-24T18:00:00',('Les plans du bricoleur'),(''),'Les plans du bricoleur','Les plans du bricoleur','');
+FILE_DESCRIPTION(('Gueule de Loup'),'2;1');
+FILE_NAME('Caisse a outils modulable lourde - fabrication.step','2026-12-24T18:00:00',('Gueule de Loup'),(''),'Gueule de Loup','Gueule de Loup','');
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
 ENDSEC;
 DATA;

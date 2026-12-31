@@ -1,4 +1,4 @@
-/* Les plans du bricoleur : transforme un fichier DWG en DXF, dans un processus à part.
+/* Gueule de Loup : transforme un fichier DWG en DXF, dans un processus à part.
    Utilise LibreDWG (licence GPL 3) : voir SOURCE.txt et LICENCE-GPL-3.0.txt.
    Si ce dossier change, changer aussi le nom DWG dans sw.js. */
 import createModule from './libredwg-web.js';
