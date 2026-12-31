@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # © 2026 Bryan-Carter Douglas. Licence GNU GPL version 3 (fichier LICENSE).
-"""Serveur des Plans du bricoleur : sert le site (dossier www) et reçoit les plans envoyés.
+"""Serveur de Gueule de Loup : sert le site (dossier www) et reçoit les plans envoyés.
 Aucune dépendance : Python 3 seulement.
   Lancer :  python3 server.py   (le mot de passe est créé dans data/admin_token.txt ; ou ADMIN_TOKEN=... pour le choisir)
   Voir les plans reçus :  http://<adresse>/admin

@@ -1,16 +1,16 @@
 manifestVersion: 1
 id: bricoleur-plans
 category: files
-name: Les plans du bricoleur
+name: Gueule de Loup
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.7.0"
+version: "1.8.0"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
   débit, plan de coupe, aperçu 3D, PDF et DXF gratuits. Les utilisateurs qui le souhaitent
   peuvent envoyer leurs plans (modèle et cotes, sans nom) pour constituer une bibliothèque.
   La page /admin affiche les plans reçus.
-developer: Le bricoleur
+developer: Bryan-Carter Douglas
 website: ""
 dependencies: []
 repo: ""
@@ -20,6 +20,6 @@ gallery: []
 path: ""
 defaultUsername: ""
 defaultPassword: ""
-submitter: Le bricoleur
+submitter: Bryan-Carter Douglas
 submission: ""
-releaseNotes: "Meubles : bouton « Voir en vrai » pour voir le meuble à taille réelle avec la caméra d'un téléphone Android. Chiffrage : « Coût estimé » à la place de « Prix pour le client »."
+releaseNotes: "L'application change de nom : « Les plans du bricoleur » devient « Gueule de Loup », avec un nouveau logo (un louveteau soudeur). Tes plans enregistrés ne changent pas."

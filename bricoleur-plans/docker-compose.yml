@@ -9,7 +9,7 @@ services:
       PROXY_AUTH_ADD: "false"
 
   web:
-    image: ghcr.io/bryancarterdouglas/les-plans-du-bricoleur:1.7.0
+    image: ghcr.io/bryancarterdouglas/les-plans-du-bricoleur:1.8.0
     restart: on-failure
     environment:
       PORT: "8088"

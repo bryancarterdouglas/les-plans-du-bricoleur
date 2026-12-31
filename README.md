@@ -1,8 +1,8 @@
-# Les plans du bricoleur, pour Umbrel
+# Gueule de Loup, pour Umbrel
 
 Créateur : **Bryan-Carter Douglas**, chaudronnier soudeur.
 
-Magasin d'applications communautaire pour Umbrel : il ajoute l'appli « Les plans du bricoleur ».
+Magasin d'applications communautaire pour Umbrel : il ajoute l'appli « Gueule de Loup ».
 Le site marche hors ligne (appli installable) et reçoit, si l'utilisateur le veut, les plans créés.
 
 Toutes les mises à jour depuis le début : [historique du travail réalisé](HISTORIQUE.md).
@@ -11,7 +11,7 @@ Toutes les mises à jour depuis le début : [historique du travail réalisé](HI
 1. Crée un dépôt GitHub public (par exemple `plans-bricoleur-umbrel`) et envoie-y tout le contenu de ce dossier
    (`umbrel-app-store.yml`, le dossier `bricoleur-plans`, ce README).
 2. Sur Umbrel : App Store, menu « ⋯ » en haut à droite, « Community App Stores », « Add », colle l'adresse du dépôt.
-3. Le magasin « Les plans du bricoleur » apparaît : installe l'appli. Elle s'ouvre sur `http://umbrel.local:8088`.
+3. Le magasin « Gueule de Loup » apparaît : installe l'appli. Elle s'ouvre sur `http://umbrel.local:8088`.
 
 ## Voir les plans reçus
 Ouvre `http://umbrel.local:8088/admin`. Le mot de passe est créé au premier démarrage ; pour le lire (SSH ou terminal d'Umbrel) :

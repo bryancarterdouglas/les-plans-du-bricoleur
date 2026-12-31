@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Les plans du bricoleur</title>
+<title>Gueule de Loup</title>
 <meta name="theme-color" content="#0f1115">
 <meta name="description" content="Plans de mobilier en tube d'acier : débit, plan de coupe, aperçu 3D. Fonctionne hors ligne.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Plans bricoleur">
+<meta name="apple-mobile-web-app-title" content="Gueule de Loup">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1003,7 +1003,7 @@ details>summary{min-height:44px}
 @keyframes ens-etin{0%,57.8%{opacity:0;transform:scale(.3)}58%{opacity:1;transform:scale(1.5)}60%{opacity:.9;transform:translate(5px,9px) scale(.9)}62.8%{opacity:0;transform:translate(8px,18px) scale(.3)}63%{opacity:1;transform:scale(1.2)}66%{opacity:0;transform:translate(-7px,16px) scale(.3)}71.8%{opacity:0;transform:scale(.3)}72%{opacity:1;transform:scale(1.6)}76%{opacity:0;transform:translate(3px,20px) scale(.2)}100%{opacity:0}}
 /* paquets de neige qui tombent */
 .ens-f{position:absolute;left:0;top:0;opacity:0;height:auto;z-index:3;will-change:transform,opacity}
-.brand .bnom .ens{width:clamp(200px,62vw,300px);margin:-3px 0 -2px -4px}
+.brand .bnom .ens{width:clamp(230px,74vw,340px);margin:-3px 0 -2px -4px}
 .brand .bnom .ens-t{font-size:inherit}
 .brand .ens-art{max-width:none}
 .brand .ens-art img{height:auto;border-radius:0;box-shadow:none}
@@ -1106,7 +1106,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
 <button type="button" class="opt-btn noprint" id="optBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Options</span></button><button type="button" class="split-btn noprint" id="splitBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vue 3D plein écran</span></button>
 <header class="top">
   <div class="hbar">
-    <a class="brand" href="#top"><img src="icon-192.png" width="40" height="40" alt="" decoding="async"><span class="bnom"><span class="ens" data-ens="marque"><span class="ens-t">Les plans du bricoleur</span></span><small>Métallerie · atelier</small></span></a>
+    <a class="brand" href="#top"><span class="bnom"><span class="ens" data-ens="marque"><span class="ens-t">Gueule de Loup</span></span><small>Métallerie · soudure</small></span></a>
 
   </div>
   <div class="prog" aria-hidden="true"><i></i></div>
@@ -1125,13 +1125,13 @@ button.hubc:disabled:hover{border-color:var(--line)}
     <canvas id="fx" aria-hidden="true"></canvas>
     <section class="hero" aria-label="Présentation">
       <div>
-        <div class="eyebrow">Plans de métallerie en acier</div>
-        <h1 class="glitch" data-text="Les plans du bricoleur">Les plans du bricoleur</h1>
+        <div class="eyebrow">Plans de métallerie et de soudure</div>
+        <h1 class="glitch" data-text="Gueule de Loup">Gueule de Loup</h1>
         <p class="lede">Choisis ce que tu fabriques : un meuble, un garde-corps, un calcul d'atelier ou le réglage de ton poste à souder. Règle les cotes en millimètres : le site donne le débit, le plan de coupe des barres, l'aperçu en 3D et les soudures à meuler.</p>
         <div class="nope"><span><i class="ring"></i>Cotes en mm</span><span><i class="ring"></i>Onglets à 45°</span><span><i class="ring"></i>Plan de coupe</span></div>
         <div class="cta"><a class="btn main" href="#meubles" data-site="meubles">Fabriquer un meuble</a><a class="btn main" href="#garde-corps" data-site="garde-corps">Fabriquer un garde-corps</a><a class="btn alt" href="#outils" data-site="outils">Outils d'atelier</a><a class="btn alt" href="#soudure" data-site="soudure">Régler mon poste à souder</a><a class="btn alt" href="#dessin" data-site="dessin">Dessiner une pièce · lire un DXF / STL / STEP</a></div>
       </div>
-      <div class="heroart" id="heroArt"><img src="hero-icon.webp" width="768" height="768" alt="Les plans du bricoleur : scie circulaire et cagoule de soudeur" decoding="async"></div>
+      <div class="heroart" id="heroArt"><img src="hero-icon.webp" width="768" height="768" alt="Le louveteau de Gueule de Loup, avec son masque de soudeur" decoding="async"></div>
     </section>
   </div>
   <section class="catpanel" id="cat-meubles" data-site="meubles">
@@ -2231,7 +2231,7 @@ button.hubc:disabled:hover{border-color:var(--line)}
   </section>
 <!--DW-HTML-END-->
   <p class="disclaimer" style="margin-top:20px">Plans indicatifs. Ce site ne délivre aucune attestation de conformité : une conformité à une norme se démontre par des essais sur le meuble fini. Les charges sont des ordres de grandeur ; l'utilisateur reste responsable de son montage.</p>
-  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.7.0</span></p>
+  <p class="disclaimer" style="margin-top:8px"><a href="confidentialite.html">Confidentialité</a> · <a href="licence.html">Logiciel libre</a> · Version <span id="appVer">1.8.0</span></p>
   <p class="histo"><a class="btn alt" href="historique.html">Historique du travail</a></p>
   <p class="createur">Créé par <b>Bryan-Carter Douglas</b>, chaudronnier soudeur<br>© 2026 Bryan-Carter Douglas</p>
 </div>
@@ -3876,7 +3876,7 @@ const CutSheet = (function () {
       o = []; all.push(o);
       if (first) {
         T('FEUILLE DE DÉBIT', X0, TOP - 2, 17, true);
-        T('Les plans du bricoleur · ' + date, X1, TOP - 1, 8, false, 'r', 0.35);
+        T('Gueule de Loup · ' + date, X1, TOP - 1, 8, false, 'r', 0.35);
         T('Commande à la coupe : longueurs, quantités et angles', X1, TOP - 5.5, 8, false, 'r', 0.35);
         let yy = TOP - 10;
         wrap(S.title, 11.5, X1 - X0, true).forEach(function (ln) { T(ln, X0, yy, 11.5, true); yy -= 5; });
@@ -3896,7 +3896,7 @@ const CutSheet = (function () {
         }
       } else { T('FEUILLE DE DÉBIT (suite) · ' + S.title, X0, TOP - 2, 10, true); y = TOP - 9; }
     }
-    const foot = function () { all.forEach(function (pg, i) { o = pg; LN(X0, 14, X1, 14, 0.2, 0.6); T('Les plans du bricoleur · feuille de débit · ' + S.title, X0, 10, 7, false, '', 0.4); T('page ' + (i + 1) + ' / ' + all.length, X1, 10, 7, false, 'r', 0.4); }); };
+    const foot = function () { all.forEach(function (pg, i) { o = pg; LN(X0, 14, X1, 14, 0.2, 0.6); T('Gueule de Loup · feuille de débit · ' + S.title, X0, 10, 7, false, '', 0.4); T('page ' + (i + 1) + ' / ' + all.length, X1, 10, 7, false, 'r', 0.4); }); };
     const need = function (h) { if (y - h < BOT) page(false); };
     const C = { ck: X0, rep: X0 + 8, q: X0 + 30, l: X0 + 34, c: X0 + 66, s: X0 + 101, n: X0 + 145 };
     function colHead(cols) { RECT(X0, y - 5, X1 - X0, 5, 0.93); cols.forEach(function (c) { T(c[0], c[1], y - 3.6, 6.8, true, c[2] || '', 0.25); }); y -= 5; }
@@ -7027,7 +7027,7 @@ function stepFurn(p, name) {
   const rep = E("ADVANCED_BREP_SHAPE_REPRESENTATION('" + nm + "',(" + [ax0].concat(solids).join(',') + '),' + ctx + ')');
   E('SHAPE_DEFINITION_REPRESENTATION(' + pds + ',' + rep + ')');
   const iso = new Date().toISOString().slice(0, 19);
-  return 'ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((\'Les plans du bricoleur\'),\'2;1\');\nFILE_NAME(\'' + nm + '.step\',\'' + iso + '\',(\'Les plans du bricoleur\'),(\'\'),\'Les plans du bricoleur\',\'Les plans du bricoleur\',\'\');\nFILE_SCHEMA((\'AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }\'));\nENDSEC;\nDATA;\n' + L.join('\n') + '\nENDSEC;\nEND-ISO-10303-21;\n';
+  return 'ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((\'Gueule de Loup\'),\'2;1\');\nFILE_NAME(\'' + nm + '.step\',\'' + iso + '\',(\'Gueule de Loup\'),(\'\'),\'Gueule de Loup\',\'Gueule de Loup\',\'\');\nFILE_SCHEMA((\'AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }\'));\nENDSEC;\nDATA;\n' + L.join('\n') + '\nENDSEC;\nEND-ISO-10303-21;\n';
 }
 
 /* ---------- Export STEP (AP214) d'une vue 3D : chaque pièce (loft ou boîte) devient un solide fermé à faces planes ---------- */
@@ -7119,7 +7119,7 @@ function stepScene(sc, name) {
   const rep_ = E("ADVANCED_BREP_SHAPE_REPRESENTATION('" + nm + "',(" + [ax0].concat(solids).join(',') + '),' + ctx + ')');
   E('SHAPE_DEFINITION_REPRESENTATION(' + pds + ',' + rep_ + ')');
   const iso = new Date().toISOString().slice(0, 19);
-  const txt = 'ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((\'Les plans du bricoleur\'),\'2;1\');\nFILE_NAME(\'' + nm + '.step\',\'' + iso + '\',(\'Les plans du bricoleur\'),(\'\'),\'Les plans du bricoleur\',\'Les plans du bricoleur\',\'\');\nFILE_SCHEMA((\'AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }\'));\nENDSEC;\nDATA;\n' + L.join('\n') + '\nENDSEC;\nEND-ISO-10303-21;\n';
+  const txt = 'ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((\'Gueule de Loup\'),\'2;1\');\nFILE_NAME(\'' + nm + '.step\',\'' + iso + '\',(\'Gueule de Loup\'),(\'\'),\'Gueule de Loup\',\'Gueule de Loup\',\'\');\nFILE_SCHEMA((\'AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }\'));\nENDSEC;\nDATA;\n' + L.join('\n') + '\nENDSEC;\nEND-ISO-10303-21;\n';
   return { text: txt, n: solids.length, skipped: skipped };
 }
 function downloadFurnStep() {
@@ -7211,7 +7211,7 @@ const FabDoc = (function () {
     /* dernière colonne : dessinateur et symbole de projection (méthode européenne, 1er dièdre) */
     const xs = CX + CW - cols[4];
     P.R(xs, CY, cols[4], CH, null, 0.3);
-    P.T('Les plans', xs + cols[4] / 2, CY + CH - 5, 6.5, true, 'c'); P.T('du bricoleur', xs + cols[4] / 2, CY + CH - 8.2, 6.5, true, 'c');
+    P.T('Gueule', xs + cols[4] / 2, CY + CH - 5, 6.5, true, 'c'); P.T('de Loup', xs + cols[4] / 2, CY + CH - 8.2, 6.5, true, 'c');
     const sx = xs + 4, sy = CY + 9;
     P.poly([[sx, sy - 2.5], [sx + 6, sy - 4], [sx + 6, sy + 4], [sx, sy + 2.5]], null, 0.25);
     P.circ(sx + 12, sy, 4, 0.25); P.circ(sx + 12, sy, 2.5, 0.25);
@@ -12573,7 +12573,7 @@ window.addEventListener('afterprint', function () {
     if (!mh || !current) return '';
     const metal = el('metal').selectedOptions[0].text, tubes = (lastPlan && lastPlan.leg) ? tubesText(lastPlan) : '';
     const tile = r.querySelector('.tile .v');
-    return '<div style="font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#5d6877;margin-bottom:18px">Les plans du bricoleur</div><h1>' + current.name + '</h1><div class="sub2">' + current.desc + '</div><table><tbody>' +
+    return '<div style="font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#5d6877;margin-bottom:18px">Gueule de Loup</div><h1>' + current.name + '</h1><div class="sub2">' + current.desc + '</div><table><tbody>' +
       '<tr><td>Dimensions hors tout</td><td><b>' + el('L').value + ' × ' + el('W').value + ' × ' + el('H').value + ' mm</b></td></tr>' +
       '<tr><td>Tubes</td><td>' + tubes + ', ' + metal + '</td></tr>' +
       (tile ? '<tr><td>Poids estimé</td><td>' + tile.textContent + '</td></tr>' : '') +
@@ -15346,7 +15346,7 @@ window.addEventListener('load', hubNom);
     text('Format A4 ' + (land ? 'paysage' : 'portrait'), c1 + 3 * MM, m + cart - 14.5 * MM, 8.5, false, 0, 'l');
     text('Imprimer en taille réelle (100 %)', c1 + 3 * MM, m + cart - 20.5 * MM, 8.5, false, 0, 'l');
     text(date, c2 + 3 * MM, m + cart - 8 * MM, 11, true, 0, 'l');
-    text('Les plans du bricoleur', c2 + 3 * MM, m + cart - 14.5 * MM, 8.5, false, 0, 'l');
+    text('Gueule de Loup', c2 + 3 * MM, m + cart - 14.5 * MM, 8.5, false, 0, 'l');
     text('Vérifie les cotes avant découpe', c2 + 3 * MM, m + cart - 20.5 * MM, 7.5, false, 0, 'l');
     const content = o.join('\n');
     const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
@@ -15572,7 +15572,7 @@ window.addEventListener('load', hubNom);
       text('Échelle 1:' + N, X0 + 123, Y0 + 3 * r + 2.4, 11, true, 0, 'l');
       text('Format ' + (A3 ? 'A3' : 'A4') + ' · feuille ' + sheet + '/' + nsheet, X0 + 123, Y0 + 2 * r + 2.6, 8.5, false, 0, 'l');
       const d = new Date(); text('Date : ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(), X0 + 123, Y0 + r + 2.6, 8.5, false, 0, 'l');
-      text('Les plans du bricoleur', X0 + 123, Y0 + 2.6, 8.5, false, 0, 'l');
+      text('Gueule de Loup', X0 + 123, Y0 + 2.6, 8.5, false, 0, 'l');
       pen(0.7); o.push([FX0, FY0, FX1 - FX0, FY1 - FY0].map(function (v) { return f(v * MM); }).join(' ') + ' re S');
       text('Imprimer en taille réelle (100 %) pour garder l\'échelle.', FX0 + 2, FY0 + 2, 7, false, 0, 'l');
     }
@@ -17813,7 +17813,7 @@ window.addEventListener('load', hubNom);
       text('Échelle 1:' + N, X0 + 123, Y0 + 3 * r + 2.4, 11, true, 0, 'l');
       text('Format ' + (A3 ? 'A3' : 'A4') + ' · feuille ' + sheet + '/' + nsheet, X0 + 123, Y0 + 2 * r + 2.6, 8.5, false, 0, 'l');
       const d = new Date(); text('Date : ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(), X0 + 123, Y0 + r + 2.6, 8.5, false, 0, 'l');
-      text('Les plans du bricoleur', X0 + 123, Y0 + 2.6, 8.5, false, 0, 'l');
+      text('Gueule de Loup', X0 + 123, Y0 + 2.6, 8.5, false, 0, 'l');
       pen(0.7); o.push([FX0, FY0, FX1 - FX0, FY1 - FY0].map(function (v) { return f(v * MM); }).join(' ') + ' re S');
       text('Imprimer en taille réelle (100 %) pour garder l\'échelle. Longueurs de débit hors-tout (pointe à pointe).', FX0 + 2, FY1 - 4, 7, false, 0, 'l');
     }
@@ -17981,7 +17981,7 @@ window.addEventListener('load', hubNom);
 /* ---------- enseignes en tôle : grésillement, étincelles et neige qui tombe ---------- */
 (function enseignes() {
   /* w, h : taille de l'image ; p : zone de la lettre en panne ; e : bout du fil ; n : bord bas de la neige (en %) */
-  const ENS = /*ENS*/{"meuble":{"w":1162,"h":294,"p":[13.3,1.4,78.8],"e":[85.7,85.9],"n":[[3.5,3.9],[9.6,2.8],[15.7,3.2],[21.8,2.3],[28.0,2.9],[34.1,5.8],[40.2,3.6],[46.4,3.4],[52.5,2.4],[58.6,3.9],[64.8,2.5],[70.9,0.7],[77.0,3.2],[83.1,5.5],[89.3,2.6],[95.4,1.8]]},"garde":{"w":1484,"h":272,"p":[3.3,0.0,88.7],"e":[74.9,86.6],"n":[[2.6,2.6],[7.0,2.0],[11.4,6.4],[15.8,4.2],[20.2,1.6],[24.6,5.0],[29.1,4.2],[33.5,3.8],[37.9,2.7],[42.3,3.7],[46.7,4.3],[51.1,3.5],[55.6,4.6],[60.0,4.4],[64.4,5.4],[68.8,5.0],[73.2,3.2],[77.7,4.1],[82.1,3.7],[86.5,7.2],[90.9,4.6],[95.3,3.9]]},"outils":{"w":1482,"h":284,"p":[3.5,1.1,85.9],"e":[60.8,89.5],"n":[[2.6,4.1],[7.2,4.3],[11.8,6.1],[16.4,4.3],[21.0,6.8],[25.6,5.4],[30.2,4.3],[34.9,4.5],[39.5,3.4],[44.1,3.8],[48.6,6.3],[53.3,2.8],[57.9,5.4],[62.5,1.9],[67.1,3.0],[71.7,2.8],[76.3,3.6],[80.9,1.9],[85.5,3.2],[90.1,3.7],[94.7,3.4]]},"soudure":{"w":1485,"h":262,"p":[3.0,31.7,86.3],"e":[69.3,53.6],"n":[[2.2,1.5],[6.0,1.2],[9.9,1.4],[13.7,3.3],[17.6,3.4],[21.4,3.5],[25.2,3.5],[29.1,3.7],[33.0,3.3],[36.8,2.1],[40.6,2.5],[44.5,1.7],[48.3,4.4],[52.2,1.7],[56.0,2.9],[59.9,3.4],[63.7,4.1],[67.6,1.6],[71.4,4.0],[75.3,4.4],[79.1,1.4],[83.0,1.9],[86.8,1.7],[90.7,2.0],[94.5,1.3]]},"dessin":{"w":1487,"h":223,"p":[0.0,0.0,97.0],"e":[66.1,89.5],"n":[[2.1,5.2],[5.7,4.0],[9.2,6.3],[12.8,3.6],[16.5,6.5],[20.1,8.2],[23.6,4.6],[27.2,5.0],[30.8,5.2],[34.4,4.0],[38.0,3.4],[41.6,3.9],[45.2,4.0],[48.8,5.7],[52.4,5.8],[56.0,5.3],[59.6,3.5],[63.2,3.5],[66.8,5.7],[70.4,4.5],[74.0,6.1],[77.6,4.4],[81.2,2.0],[84.8,7.5],[88.4,3.5],[92.0,4.1],[95.6,2.6]]},"marque":{"w":1489,"h":184,"p":[23.5,0.0,75.0],"e":[69.3,94.0],"n":[[1.9,3.5],[5.2,3.5],[8.6,3.7],[11.9,2.4],[15.2,4.7],[18.5,4.7],[21.8,2.7],[25.1,4.6],[28.5,5.2],[31.8,4.5],[35.1,6.1],[38.4,5.6],[41.8,4.1],[45.1,6.2],[48.4,4.3],[51.7,1.9],[55.0,2.5],[58.3,6.5],[61.6,5.0],[65.0,3.9],[68.3,5.5],[71.6,5.5],[74.9,4.0],[78.2,4.3],[81.6,5.5],[84.9,3.0],[88.2,5.4],[91.5,5.7],[94.8,2.6]]}}/*/ENS*/;
+  const ENS = /*ENS*/{"meuble":{"w":1162,"h":294,"p":[13.3,1.4,78.8],"e":[85.7,85.9],"n":[[3.5,3.9],[9.6,2.8],[15.7,3.2],[21.8,2.3],[28.0,2.9],[34.1,5.8],[40.2,3.6],[46.4,3.4],[52.5,2.4],[58.6,3.9],[64.8,2.5],[70.9,0.7],[77.0,3.2],[83.1,5.5],[89.3,2.6],[95.4,1.8]]},"garde":{"w":1484,"h":272,"p":[3.3,0.0,88.7],"e":[74.9,86.6],"n":[[2.6,2.6],[7.0,2.0],[11.4,6.4],[15.8,4.2],[20.2,1.6],[24.6,5.0],[29.1,4.2],[33.5,3.8],[37.9,2.7],[42.3,3.7],[46.7,4.3],[51.1,3.5],[55.6,4.6],[60.0,4.4],[64.4,5.4],[68.8,5.0],[73.2,3.2],[77.7,4.1],[82.1,3.7],[86.5,7.2],[90.9,4.6],[95.3,3.9]]},"outils":{"w":1482,"h":284,"p":[3.5,1.1,85.9],"e":[60.8,89.5],"n":[[2.6,4.1],[7.2,4.3],[11.8,6.1],[16.4,4.3],[21.0,6.8],[25.6,5.4],[30.2,4.3],[34.9,4.5],[39.5,3.4],[44.1,3.8],[48.6,6.3],[53.3,2.8],[57.9,5.4],[62.5,1.9],[67.1,3.0],[71.7,2.8],[76.3,3.6],[80.9,1.9],[85.5,3.2],[90.1,3.7],[94.7,3.4]]},"soudure":{"w":1485,"h":262,"p":[3.0,31.7,86.3],"e":[69.3,53.6],"n":[[2.2,1.5],[6.0,1.2],[9.9,1.4],[13.7,3.3],[17.6,3.4],[21.4,3.5],[25.2,3.5],[29.1,3.7],[33.0,3.3],[36.8,2.1],[40.6,2.5],[44.5,1.7],[48.3,4.4],[52.2,1.7],[56.0,2.9],[59.9,3.4],[63.7,4.1],[67.6,1.6],[71.4,4.0],[75.3,4.4],[79.1,1.4],[83.0,1.9],[86.8,1.7],[90.7,2.0],[94.5,1.3]]},"dessin":{"w":1487,"h":223,"p":[0.0,0.0,97.0],"e":[66.1,89.5],"n":[[2.1,5.2],[5.7,4.0],[9.2,6.3],[12.8,3.6],[16.5,6.5],[20.1,8.2],[23.6,4.6],[27.2,5.0],[30.8,5.2],[34.4,4.0],[38.0,3.4],[41.6,3.9],[45.2,4.0],[48.8,5.7],[52.4,5.8],[56.0,5.3],[59.6,3.5],[63.2,3.5],[66.8,5.7],[70.4,4.5],[74.0,6.1],[77.6,4.4],[81.2,2.0],[84.8,7.5],[88.4,3.5],[92.0,4.1],[95.6,2.6]]},"marque":{"w":1478,"h":326,"p":[6.1,3.1,93.9],"e":[84.7,78.5],"n":[[9.1,19.6],[13.0,19.1],[16.9,19.5],[20.8,21.0],[24.7,20.9],[28.6,18.8],[32.5,20.6],[36.5,20.0],[40.4,19.5],[44.3,21.4],[48.2,19.8],[52.1,21.5],[56.0,21.2],[59.9,20.3],[63.8,19.8],[67.7,19.4],[71.6,21.6],[75.5,18.5],[79.4,20.5],[83.3,21.2],[87.2,20.6],[91.2,20.0],[95.1,20.4]]}}/*/ENS*/;
   const calme = window.matchMedia('(prefers-reduced-motion: reduce)');
   const hasard = function (a, b) { return a + Math.random() * (b - a); };
   const img = function (cls, src) { const i = document.createElement('img'); i.className = cls; i.alt = ''; i.decoding = 'async'; i.src = src; return i; };

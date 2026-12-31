@@ -1,15 +1,15 @@
-# Les plans du bricoleur : tout le travail réalisé
+# Gueule de Loup : tout le travail réalisé
 
-30 décembre 2026 · Créateur : **Bryan-Carter Douglas**, chaudronnier soudeur
+31 décembre 2026 · Créateur : **Bryan-Carter Douglas**, chaudronnier soudeur
 
 ## En bref
 
-En 39 jours, du 22 novembre au 30 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 116 versions publiées.
+En 40 jours, du 22 novembre au 31 décembre 2026, l’appli est passée de plans de meubles à un atelier de poche, en 117 versions publiées. Le 31 décembre, « Les plans du bricoleur » devient « Gueule de Loup ».
 
-|  | Le 22 novembre | Le 30 décembre |
+|  | Le 22 novembre | Le 31 décembre |
 | --- | --- | --- |
-| Version | 1.0.0 | 1.7.0 |
-| Lignes de code de la page principale | 2 151 | 18 262 |
+| Version | 1.0.0 | 1.8.0 |
+| Lignes de code de la page principale | 2 151 | 18 263 |
 | Ce qu’on peut faire | des plans de meubles en tube | 25 outils et modèles, dans 5 sections |
 | Vidéos dans l’appli | aucune | 12 |
 
@@ -47,6 +47,7 @@ La plus récente est en haut. Chaque ligne est une mise en ligne.
 
 | Date | Version | Ce qui a changé |
 | --- | --- | --- |
+| 31/12 | 1.8.0 | Nouveau nom « Gueule de Loup » (avant : « Les plans du bricoleur ») et nouveau logo, un louveteau soudeur |
 | 30/12 | 1.7.0 | Meubles : bouton « Voir en vrai », le meuble à taille réelle devant la caméra d’un téléphone Android. Chiffrage : « Coût estimé » à la place de « Prix pour le client » |
 | 30/12 | 1.6.1 | Chiffrage : temps saisis en heures, client, ville, secteur, type de fabrication et numéro de projet, fiche à imprimer (avec ou sans les prix) |
 | 30/12 | 1.6.0 | Outils d’atelier : nouvel outil « Chiffrage » en francs suisses (temps, tarif à l’heure avec repères de la métallerie, matière, TVA) et comparaison avec le temps réel après le chantier |
