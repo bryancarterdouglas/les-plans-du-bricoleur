@@ -53,5 +53,7 @@ Pour mettre aussi à jour le site HTTPS (GitHub Pages), depuis le dossier du dé
     git push origin $(git subtree split --prefix bricoleur-plans/www main):refs/heads/gh-pages --force
 
 ## Licence
+© 2026 Bryan-Carter Douglas, chaudronnier soudeur.
+
 Code : GNU GPL version 3 (fichier `LICENSE`). Lecture des DWG : GNU LibreDWG, par libredwg-web (voir `bricoleur-plans/www/dwg/SOURCE.txt`).
 Les vidéos, les images et les textes restent à leur auteur.
