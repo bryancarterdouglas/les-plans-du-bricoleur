@@ -4,12 +4,12 @@
 
 ## En bref
 
-En 41 jours, du 22 novembre 2026 au 1er janvier 2027, l’appli est passée de plans de meubles à un atelier de poche, en 123 versions publiées. Le 31 décembre, « Les plans du bricoleur » devient « Gueule de Loup ».
+En 41 jours, du 22 novembre 2026 au 1er janvier 2027, l’appli est passée de plans de meubles à un atelier de poche, en 124 versions publiées. Le 31 décembre, « Les plans du bricoleur » devient « Gueule de Loup ».
 
 |  | Le 22 novembre | Le 1er janvier |
 | --- | --- | --- |
-| Version | 1.0.0 | 1.10.0 |
-| Lignes de code de la page principale | 2 151 | 19 932 |
+| Version | 1.0.0 | 1.10.1 |
+| Lignes de code de la page principale | 2 151 | 19 933 |
 | Ce qu’on peut faire | des plans de meubles en tube | 29 outils et modèles, dans 5 sections |
 | Vidéos dans l’appli | aucune | 12 |
 
@@ -47,6 +47,7 @@ La plus récente est en haut. Chaque ligne est une mise en ligne.
 
 | Date | Version | Ce qui a changé |
 | --- | --- | --- |
+| 01/01 | 1.10.1 | Bouton « Soutenir l’appli » en bas de page (dons sur Tipeee) ; l’appli reste gratuite |
 | 01/01 | 1.10.0 | Construction métallique : soudé à l’atelier et boulonné sur le chantier (ou tout soudé), dessins de perçage, emplacement des soudures, montage pas à pas et alertes |
 | 01/01 | 1.9.0 | Nouvelle section « Construction métallique » dans Dessin (hangar, abri, mezzanine, pergola : plan et débit) et cornières dans les garde-corps |
 | 01/01 | 1.8.4 | Garde-corps : choix du pays et du type de lieu (logement, école, commerce, atelier…), avec les règles de chacun |
