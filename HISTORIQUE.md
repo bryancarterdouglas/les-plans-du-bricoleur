@@ -4,12 +4,12 @@
 
 ## En bref
 
-En 41 jours, du 22 novembre 2026 au 1er janvier 2027, l’appli est passée de plans de meubles à un atelier de poche, en 122 versions publiées. Le 31 décembre, « Les plans du bricoleur » devient « Gueule de Loup ».
+En 41 jours, du 22 novembre 2026 au 1er janvier 2027, l’appli est passée de plans de meubles à un atelier de poche, en 123 versions publiées. Le 31 décembre, « Les plans du bricoleur » devient « Gueule de Loup ».
 
 |  | Le 22 novembre | Le 1er janvier |
 | --- | --- | --- |
-| Version | 1.0.0 | 1.9.0 |
-| Lignes de code de la page principale | 2 151 | 19 405 |
+| Version | 1.0.0 | 1.10.0 |
+| Lignes de code de la page principale | 2 151 | 19 932 |
 | Ce qu’on peut faire | des plans de meubles en tube | 29 outils et modèles, dans 5 sections |
 | Vidéos dans l’appli | aucune | 12 |
 
@@ -33,7 +33,7 @@ L’appli a 5 sections. Elle marche hors ligne et s’installe sur le téléphon
 | Garde-corps | Droit ou en angle, escalier, colimaçon ; en tubes, plats ou cornières ; prise de cotes chez le client ; particulier ou industriel ; vue éclatée, pièces cotées et étapes de fabrication en images ; vue en vrai, à taille réelle, avec la caméra d’un téléphone Android. |
 | Outils d’atelier | Chiffrage d’un travail (temps et coût) ; millimètres et pouces, angle d’onglet, taraudage, écrous à sertir Tubtara, tuyauterie, tôle pliée. |
 | Soudure | Réglages TIG, MIG, MAG et MMA ; chalumeau ; déformation avant et après soudure. |
-| Dessin | Dessin 2D (DXF, DWG), assemblage de supports, ouverture des fichiers 3D (STEP, STL, DXF) ; construction métallique (hangar, abri, mezzanine, pergola) avec plan et débit. |
+| Dessin | Dessin 2D (DXF, DWG), assemblage de supports, ouverture des fichiers 3D (STEP, STL, DXF) ; construction métallique (hangar, abri, mezzanine, pergola) avec plan, débit, fixations, dessins de perçage et montage pas à pas. |
 
 Selon le plan, l’appli donne aussi :
 
@@ -47,6 +47,7 @@ La plus récente est en haut. Chaque ligne est une mise en ligne.
 
 | Date | Version | Ce qui a changé |
 | --- | --- | --- |
+| 01/01 | 1.10.0 | Construction métallique : soudé à l’atelier et boulonné sur le chantier (ou tout soudé), dessins de perçage, emplacement des soudures, montage pas à pas et alertes |
 | 01/01 | 1.9.0 | Nouvelle section « Construction métallique » dans Dessin (hangar, abri, mezzanine, pergola : plan et débit) et cornières dans les garde-corps |
 | 01/01 | 1.8.4 | Garde-corps : choix du pays et du type de lieu (logement, école, commerce, atelier…), avec les règles de chacun |
 | 31/12 | 1.8.3 | Documents : la place du nom est pour l’entreprise, « Créé par Gueule de Loup » en petit ; le bouton 3D ne cache plus « Télécharger » |
