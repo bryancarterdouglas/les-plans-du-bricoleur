@@ -3,7 +3,7 @@ id: bricoleur-plans
 category: files
 name: Gueule de Loup
 icon: https://raw.githubusercontent.com/bryancarterdouglas/les-plans-du-bricoleur/main/bricoleur-plans/icon.png
-version: "1.8.4"
+version: "1.9.0"
 tagline: Plans de mobilier en tube d'acier, hors ligne
 description: >-
   Site et appli installable (PWA) pour créer des plans de mobilier en tube d'acier :
@@ -22,4 +22,4 @@ defaultUsername: ""
 defaultPassword: ""
 submitter: Bryan-Carter Douglas
 submission: ""
-releaseNotes: "Garde-corps : choisis le pays et le type de lieu (logement, école, commerce, atelier…), les règles s’adaptent. En France, les lisses proposées respectent maintenant 11 cm de vide."
+releaseNotes: "Nouveau : construction métallique (hangar, abri, mezzanine, pergola) dans Dessin, et cornières dans les garde-corps. Sur ordinateur, les boutons + et − de la 3D ne sont plus cachés."
