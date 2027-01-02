@@ -1,15 +1,15 @@
 # Gueule de Loup : tout le travail réalisé
 
-1er janvier 2027 · Créateur : **Bryan-Carter Douglas**, chaudronnier soudeur
+2 janvier 2027 · Créateur : **Bryan-Carter Douglas**, chaudronnier soudeur
 
 ## En bref
 
-En 41 jours, du 22 novembre 2026 au 1er janvier 2027, l’appli est passée de plans de meubles à un atelier de poche, en 124 versions publiées. Le 31 décembre, « Les plans du bricoleur » devient « Gueule de Loup ».
+En 42 jours, du 22 novembre 2026 au 2 janvier 2027, l’appli est passée de plans de meubles à un atelier de poche, en 125 versions publiées. Le 31 décembre, « Les plans du bricoleur » devient « Gueule de Loup ».
 
-|  | Le 22 novembre | Le 1er janvier |
+|  | Le 22 novembre | Le 2 janvier |
 | --- | --- | --- |
-| Version | 1.0.0 | 1.10.1 |
-| Lignes de code de la page principale | 2 151 | 19 933 |
+| Version | 1.0.0 | 2.0.0 |
+| Lignes de code de la page principale | 2 151 | 20 851 |
 | Ce qu’on peut faire | des plans de meubles en tube | 29 outils et modèles, dans 5 sections |
 | Vidéos dans l’appli | aucune | 12 |
 
@@ -30,10 +30,10 @@ L’appli a 5 sections. Elle marche hors ligne et s’installe sur le téléphon
 | Section | Ce qu’on y fait |
 | --- | --- |
 | Meubles | Composer son meuble par colonnes et cases, avec les étapes en images ; établis, armoires, servantes, mur d’atelier ; étagères de rangement ; caisse à outils modulable ; panneaux en acier, inox ou alu et tiroirs complets ; vue en vrai, à taille réelle, avec la caméra d’un téléphone Android. |
-| Garde-corps | Droit ou en angle, escalier, colimaçon ; en tubes, plats ou cornières ; prise de cotes chez le client ; particulier ou industriel ; vue éclatée, pièces cotées et étapes de fabrication en images ; vue en vrai, à taille réelle, avec la caméra d’un téléphone Android. |
+| Garde-corps | Droit ou en angle, escalier, colimaçon ; en tubes, plats ou cornières ; prise de cotes chez le client ; particulier ou industriel ; fixation sur dalle ou sur poutre HEA ; vue éclatée, pièces cotées et étapes de fabrication en images ; calcul de résistance simplifié et note de calcul à imprimer ; vue en vrai, à taille réelle, avec la caméra d’un téléphone Android. |
 | Outils d’atelier | Chiffrage d’un travail (temps et coût) ; millimètres et pouces, angle d’onglet, taraudage, écrous à sertir Tubtara, tuyauterie, tôle pliée. |
 | Soudure | Réglages TIG, MIG, MAG et MMA ; chalumeau ; déformation avant et après soudure. |
-| Dessin | Dessin 2D (DXF, DWG), assemblage de supports, ouverture des fichiers 3D (STEP, STL, DXF) ; construction métallique (hangar, abri, mezzanine, pergola) avec plan, débit, fixations, dessins de perçage et montage pas à pas. |
+| Dessin | Dessin 2D (DXF, DWG), assemblage de supports, ouverture des fichiers 3D (STEP, STL, DXF) ; construction métallique (hangar, abri, mezzanine, pergola) avec plan, débit, fixations, dessins de perçage, montage pas à pas, calcul de résistance simplifié (neige, vent, charges) et note de calcul. |
 
 Selon le plan, l’appli donne aussi :
 
@@ -47,6 +47,7 @@ La plus récente est en haut. Chaque ligne est une mise en ligne.
 
 | Date | Version | Ce qui a changé |
 | --- | --- | --- |
+| 02/01 | 2.0.0 | Version 2 : calcul de résistance simplifié et note de calcul à imprimer (garde-corps, escalier, colimaçon, construction métallique avec neige et vent). Garde-corps : fixation sur poutre HEA, selle et support cintrés, lisses continues, raccord à une barrière existante |
 | 01/01 | 1.10.1 | Bouton « Soutenir l’appli » en bas de page (dons sur Tipeee) ; l’appli reste gratuite |
 | 01/01 | 1.10.0 | Construction métallique : soudé à l’atelier et boulonné sur le chantier (ou tout soudé), dessins de perçage, emplacement des soudures, montage pas à pas et alertes |
 | 01/01 | 1.9.0 | Nouvelle section « Construction métallique » dans Dessin (hangar, abri, mezzanine, pergola : plan et débit) et cornières dans les garde-corps |
@@ -178,3 +179,4 @@ La plus récente est en haut. Chaque ligne est une mise en ligne.
 - L’appli existait déjà le 22 novembre : le travail fait avant cette date n’est pas compté ici.
 - Les dates et les numéros viennent de l’historique du projet sur GitHub.
 - Un plan doit être vérifié par une personne qualifiée avant de fabriquer, surtout pour un garde-corps.
+- Le calcul de résistance est simplifié : la note de calcul doit être vérifiée et signée par un bureau d’études ou une personne qualifiée.
